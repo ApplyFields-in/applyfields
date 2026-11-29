@@ -80,6 +80,8 @@ export function NotificationPermissionPrompt() {
             message: t('push_blocked_notice', 'Notifications are blocked in your browser settings. Unblock to receive alerts.'),
             type: 'remove',
           });
+        } else {
+          showAppToast({ message: res.error || 'Notifications could not be enabled.', type: 'remove' });
         }
         handleDismiss();
       }

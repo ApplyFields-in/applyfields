@@ -46,6 +46,8 @@ export function PortalNotificationBanner() {
             message: t('push_blocked_notice', 'Notifications are blocked in your browser settings.'),
             type: 'remove',
           });
+        } else {
+          showAppToast({ message: res.error || 'Notifications could not be enabled.', type: 'remove' });
         }
         handleDismiss();
       }
