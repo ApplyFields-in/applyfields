@@ -26,15 +26,17 @@ import {
 
 export default function InstitutionUnderReviewPage() {
   const router = useRouter();
-  const { user, partner, refreshSession, logout } = usePartnerAuth();
+  const { status, user, partner, refreshSession, logout } = usePartnerAuth();
   const [refreshing, setRefreshing] = useState(false);
   // Skipped KYC at sign-up: this page is where they finish it.
   const docsNeeded = !!partner && partner.verification_status === 'pending' && !kycSubmitted(partner);
 
   // KYC sent (or approved) → the desk. Uploading the last file here moves them on.
   useEffect(() => {
-    if (partner && canUseDashboard(partner)) router.push(partnerHome(partner));
-  }, [partner, router]);
+    if (status === 'unauthenticated') router.replace('/login');
+    else if (status === 'authenticated_no_partner') router.replace('/institution/onboard');
+    else if (partner && canUseDashboard(partner)) router.push(partnerHome(partner));
+  }, [status, partner, router]);
 
   async function handleRefresh() {
     setRefreshing(true);
@@ -42,10 +44,11 @@ export default function InstitutionUnderReviewPage() {
     setTimeout(() => setRefreshing(false), 500);
   }
 
-  const collegeName = partner?.business_name || 'Selected University / College';
-  const officerName = partner?.owner_name || user?.email?.split('@')[0] || 'Admissions Coordinator';
+  const officerName = partner?.owner_name || user?.email?.split('@')[0] || 'Not added yet';
   const officerPhone = partner?.phone || user?.phone || 'Not added yet';
-  const officerEmail = partner?.email || user?.email || 'admissions@college.ac.in';
+  const officerEmail = partner?.email || user?.email || 'Not added yet';
+
+  if (!partner) return null;
 
   return (
     <div className="min-h-screen bg-[#F0F4F8] text-[#082046] selection:bg-blue-500 selection:text-[#082046]">
@@ -71,18 +74,20 @@ export default function InstitutionUnderReviewPage() {
             <button
               type="button"
               onClick={handleRefresh}
+              aria-label="Check status"
               disabled={refreshing}
               className="inline-flex items-center gap-1.5 rounded-xl border border-[#d5deea] bg-white px-3 py-1.5 text-xs font-semibold text-[#243b5b] hover:bg-[#e3eaf3] hover:text-[#082046] transition"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-[#0e7bf4]' : ''}`} />
-              Check Status
+              <span className="hidden sm:inline">Check Status</span>
             </button>
             <button
               type="button"
               onClick={() => logout().then(() => router.push('/login'))}
+              aria-label="Sign out"
               className="inline-flex items-center gap-1.5 rounded-xl border border-[#d5deea] bg-[#F7F9FC] px-3 py-1.5 text-xs font-semibold text-[#536780] hover:text-rose-600 transition"
             >
-              <LogOut className="h-3.5 w-3.5" /> Sign Out
+              <LogOut className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Sign Out</span>
             </button>
           </div>
         </div>
@@ -104,7 +109,7 @@ export default function InstitutionUnderReviewPage() {
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#082046] tracking-tight">
-            {docsNeeded ? `Finish verification for ${collegeName}` : `Verifying Admissions Desk Credentials for ${collegeName}`}
+            {docsNeeded ? `Finish verification for ${partner.business_name}` : `Verifying Admissions Desk Credentials for ${partner.business_name}`}
           </h1>
 
           <p className="mt-3 text-sm text-[#243b5b] leading-relaxed max-w-2xl">
@@ -119,7 +124,7 @@ export default function InstitutionUnderReviewPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div>
                 <span className="text-[#8a9bb3] block">Institution / College Name:</span>
-                <span className="font-bold text-[#082046] text-sm mt-0.5 block">{collegeName}</span>
+                <span className="font-bold text-[#082046] text-sm mt-0.5 block">{partner.business_name}</span>
               </div>
               <div>
                 <span className="text-[#8a9bb3] block">Designated Admissions Officer:</span>

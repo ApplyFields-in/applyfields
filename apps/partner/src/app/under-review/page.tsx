@@ -28,21 +28,25 @@ import {
 
 export default function UnderReviewPage() {
   const router = useRouter();
-  const { user, partner, refreshSession, logout } = usePartnerAuth();
+  const { status, user, partner, refreshSession, logout } = usePartnerAuth();
   const [refreshing, setRefreshing] = useState(false);
   // Skipped KYC at sign-up: this page is where they finish it.
   const docsNeeded = !!partner && partner.verification_status === 'pending' && !kycSubmitted(partner);
 
   // KYC sent (or approved) → the dashboard. Uploading the last file here moves them on.
   useEffect(() => {
-    if (partner && canUseDashboard(partner)) router.push(partnerHome(partner));
-  }, [partner, router]);
+    if (status === 'unauthenticated') router.replace('/login');
+    else if (status === 'authenticated_no_partner') router.replace('/onboard');
+    else if (partner && canUseDashboard(partner)) router.push(partnerHome(partner));
+  }, [status, partner, router]);
 
   async function handleRefresh() {
     setRefreshing(true);
     await refreshSession();
     setTimeout(() => setRefreshing(false), 500);
   }
+
+  if (!partner) return null;
 
   return (
     <div className="min-h-screen bg-[#F0F4F8] text-[#082046] selection:bg-[#38bdf8] selection:text-[#082046]">

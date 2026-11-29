@@ -11,13 +11,11 @@ import type {
 import { Badge, buttonClass, Card, cn } from '@applyfields/ui';
 import {
   CheckCircle2,
-  XCircle,
   Clock,
   Store,
   Phone,
   MapPin,
   ShieldCheck,
-  Search,
   ExternalLink,
   Eye,
   EyeOff,
@@ -27,23 +25,9 @@ import {
   AlertTriangle,
   X,
   Compass,
-  Globe,
-  Calendar,
-  User,
-  Mail,
-  Award,
   DollarSign,
   FileCheck2,
-  ZoomIn,
-  ZoomOut,
-  RotateCcw,
-  RotateCw,
   Building2,
-  BadgeCheck,
-  Camera,
-  CheckSquare,
-  Square,
-  ShieldAlert,
   Download,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -134,21 +118,7 @@ export function PartnersClient({
   const [docUpdatingId, setDocUpdatingId] = useState<string | null>(null);
 
   // Split-Screen KYC Inspector State
-  const [selectedDocKind, setSelectedDocKind] = useState<'trade_license' | 'gst_certificate' | 'kiosk_photo' | 'owner_pan'>('trade_license');
-  const [docZoom, setDocZoom] = useState<number>(1);
-  const [docRotation, setDocRotation] = useState<number>(0);
   const [rejectionPreset, setRejectionPreset] = useState<string>('');
-  const [kycChecks, setKycChecks] = useState<{
-    trade_license_valid: boolean;
-    gstin_active: boolean;
-    kiosk_branding: boolean;
-    geo_lock_match: boolean;
-  }>({
-    trade_license_valid: true,
-    gstin_active: true,
-    kiosk_branding: true,
-    geo_lock_match: true,
-  });
 
   // Open Inspection Modal
   const handleOpenInspect = async (partner: AdminPartnerItem) => {
@@ -156,16 +126,7 @@ export function PartnersClient({
     setIsListedToggle(partner.is_listed);
     setReviewerNote('');
     setActiveTab('docs');
-    setSelectedDocKind('trade_license');
-    setDocZoom(1);
-    setDocRotation(0);
     setRejectionPreset('');
-    setKycChecks({
-      trade_license_valid: true,
-      gstin_active: true,
-      kiosk_branding: true,
-      geo_lock_match: true,
-    });
     setIsLoadingDetail(true);
 
     try {
@@ -274,7 +235,7 @@ export function PartnersClient({
           if (!prev) return null;
           return {
             ...prev,
-            documents: prev.documents?.map((d) => (d.id === docId ? res.data! : d)),
+            documents: prev.documents?.map((d) => (d.id === docId ? { ...res.data!, url: d.url } : d)),
           };
         });
         setFeedback({
@@ -813,418 +774,75 @@ export function PartnersClient({
                 {/* TAB 1: SPLIT-SCREEN KYC INSPECTOR */}
                 {activeTab === 'docs' && (
                   <div className="grid grid-cols-1 lg:grid-cols-12 flex-1 min-h-0 overflow-hidden">
-                    {/* LEFT PANE: ZOOMABLE DOCUMENT & PHOTO VIEWER (lg:col-span-7) */}
-                    <div className="lg:col-span-7 bg-slate-950 flex flex-col border-r border-teal/15 select-none relative">
-                      {/* Document Selector & Zoom Toolbar */}
-                      <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/90 px-4 py-2.5 text-xs">
-                        {/* Document Switcher */}
-                        <div className="flex items-center gap-1 overflow-x-auto">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedDocKind('trade_license');
-                              setDocZoom(1);
-                            }}
-                            className={cn(
-                              'px-2.5 py-1 rounded-lg font-semibold text-[11px] whitespace-nowrap transition',
-                              selectedDocKind === 'trade_license'
-                                ? 'bg-teal text-cream'
-                                : 'text-slate-400 hover:text-white hover:bg-slate-800',
-                            )}
-                          >
-                            Trade License
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedDocKind('gst_certificate');
-                              setDocZoom(1);
-                            }}
-                            className={cn(
-                              'px-2.5 py-1 rounded-lg font-semibold text-[11px] whitespace-nowrap transition',
-                              selectedDocKind === 'gst_certificate'
-                                ? 'bg-teal text-cream'
-                                : 'text-slate-400 hover:text-white hover:bg-slate-800',
-                            )}
-                          >
-                            GST REG-06
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedDocKind('kiosk_photo');
-                              setDocZoom(1);
-                            }}
-                            className={cn(
-                              'px-2.5 py-1 rounded-lg font-semibold text-[11px] whitespace-nowrap transition',
-                              selectedDocKind === 'kiosk_photo'
-                                ? 'bg-teal text-cream'
-                                : 'text-slate-400 hover:text-white hover:bg-slate-800',
-                            )}
-                          >
-                            <Camera className="size-3 inline mr-1" /> Kiosk Photo
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedDocKind('owner_pan');
-                              setDocZoom(1);
-                            }}
-                            className={cn(
-                              'px-2.5 py-1 rounded-lg font-semibold text-[11px] whitespace-nowrap transition',
-                              selectedDocKind === 'owner_pan'
-                                ? 'bg-teal text-cream'
-                                : 'text-slate-400 hover:text-white hover:bg-slate-800',
-                            )}
-                          >
-                            Proprietor PAN
-                          </button>
-                        </div>
-
-                        {/* Zoom / Rotate Controls */}
-                        <div className="flex items-center gap-1.5 text-slate-300">
-                          <button
-                            type="button"
-                            onClick={() => setDocZoom((z) => Math.max(0.6, Math.round((z - 0.2) * 10) / 10))}
-                            className="rounded p-1 hover:bg-slate-800 transition"
-                            title="Zoom out"
-                          >
-                            <ZoomOut className="size-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setDocZoom(1);
-                              setDocRotation(0);
-                            }}
-                            className="font-mono text-[11px] px-1.5 py-0.5 rounded hover:bg-slate-800 text-slate-300 transition"
-                            title="Reset zoom"
-                          >
-                            {Math.round(docZoom * 100)}%
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setDocZoom((z) => Math.min(2.2, Math.round((z + 0.2) * 10) / 10))}
-                            className="rounded p-1 hover:bg-slate-800 transition"
-                            title="Zoom in"
-                          >
-                            <ZoomIn className="size-3.5" />
-                          </button>
-                          <span className="h-3 w-px bg-slate-700 mx-1" />
-                          <button
-                            type="button"
-                            onClick={() => setDocRotation((r) => (r + 90) % 360)}
-                            className="rounded p-1 hover:bg-slate-800 transition"
-                            title="Rotate 90 degrees"
-                          >
-                            <RotateCw className="size-3.5" />
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Document Canvas Viewport */}
-                      <div className="flex-1 overflow-auto p-6 flex items-center justify-center relative bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px]">
-                        <div
-                          style={{
-                            transform: `scale(${docZoom}) rotate(${docRotation}deg)`,
-                            transformOrigin: 'center center',
-                            transition: 'transform 0.15s ease-out',
-                          }}
-                          className="shadow-2xl select-text"
-                        >
-                          {/* TRADE LICENSE PREVIEW */}
-                          {selectedDocKind === 'trade_license' && (
-                            <div className="w-[420px] bg-[#fbf9f4] border-2 border-stone-300 rounded p-6 text-slate-900 font-serif relative">
-                              <div className="border border-stone-300 p-4 space-y-3 relative">
-                                <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.06]">
-                                  <ShieldCheck className="size-48 text-stone-900" />
-                                </div>
-
-                                <div className="text-center space-y-0.5 border-b border-stone-300 pb-2">
-                                  <p className="text-[10px] tracking-widest font-sans uppercase font-bold text-stone-600">
-                                    Municipal Corporation · Government of India
-                                  </p>
-                                  <h3 className="text-xs font-black tracking-tight uppercase text-stone-900">
-                                    Certificate of Trade Registration
-                                  </h3>
-                                  <p className="text-[9px] font-sans text-stone-500">
-                                    Form B (Under Section 7 of Shops &amp; Establishments Act)
-                                  </p>
-                                </div>
-
-                                <div className="space-y-2 text-[10px] leading-tight">
-                                  <div className="flex justify-between">
-                                    <span className="font-sans font-semibold text-stone-500">Registration No:</span>
-                                    <span className="font-mono font-bold text-stone-900">
-                                      TL-{selectedPartner.state_code ?? 'TS'}-2024-99824
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between">
-                                    <span className="font-sans font-semibold text-stone-500">Center Name:</span>
-                                    <span className="font-bold text-stone-900 text-right max-w-[220px]">
-                                      {selectedPartner.business_name}
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between">
-                                    <span className="font-sans font-semibold text-stone-500">Proprietor:</span>
-                                    <span className="font-bold text-stone-900">{selectedPartner.owner_name}</span>
-                                  </div>
-                                  <div className="flex justify-between">
-                                    <span className="font-sans font-semibold text-stone-500">Premises:</span>
-                                    <span className="text-stone-800 text-right max-w-[200px]">
-                                      {selectedPartner.address || `${selectedPartner.city}, ${selectedPartner.district}`}
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between">
-                                    <span className="font-sans font-semibold text-stone-500">Validity:</span>
-                                    <span className="font-sans font-bold text-emerald-700">01-Apr-2023 to 31-Mar-2028</span>
-                                  </div>
-                                </div>
-
-                                <div className="pt-3 border-t border-stone-300 flex items-center justify-between text-[9px] font-sans text-stone-500">
-                                  <div>
-                                    <p className="font-bold text-stone-700">Municipal Health &amp; Revenue Officer</p>
-                                    <p>Digitally signed &amp; attested</p>
-                                  </div>
-                                  <div className="border border-emerald-600 text-emerald-800 font-bold px-2 py-0.5 rounded text-[8px] uppercase">
-                                    Verified Seal
-                                  </div>
-                                </div>
+                    {/* LEFT PANE: the files the centre uploaded; each must be approved before the centre can be. */}
+                    <div className="lg:col-span-7 flex flex-col min-h-0 overflow-y-auto border-r border-teal/15 p-5 space-y-3">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-teal/70">
+                        Uploaded documents ({partnerDetail?.documents?.length ?? 0})
+                      </h4>
+                      {partnerDetail?.documents?.length ? (
+                        partnerDetail.documents.map((doc) => (
+                          <div key={doc.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-teal/15 p-3.5">
+                            <div className="min-w-0 space-y-0.5">
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-bold capitalize text-teal">{doc.document_kind.replace(/_/g, ' ')}</span>
+                                <span
+                                  className={cn(
+                                    'rounded-full border px-2 py-0.5 text-[10px] font-bold capitalize',
+                                    doc.status === 'verified'
+                                      ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                                      : doc.status === 'rejected'
+                                        ? 'bg-rose-100 text-rose-800 border-rose-300'
+                                        : 'bg-amber-100 text-amber-800 border-amber-300',
+                                  )}
+                                >
+                                  {doc.status}
+                                </span>
                               </div>
+                              {doc.url ? (
+                                <a href={doc.url} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-teal underline">
+                                  View file
+                                </a>
+                              ) : (
+                                <span className="text-[11px] text-teal/60">File could not be loaded</span>
+                              )}
+                              {doc.reviewer_note && <p className="text-[10px] italic text-teal/70">Note: {doc.reviewer_note}</p>}
                             </div>
-                          )}
-
-                          {/* GST CERTIFICATE PREVIEW */}
-                          {selectedDocKind === 'gst_certificate' && (
-                            <div className="w-[420px] bg-white border-2 border-slate-300 rounded p-6 text-slate-900 font-sans relative">
-                              <div className="border-2 border-slate-800 p-4 space-y-3">
-                                <div className="text-center space-y-0.5 border-b border-slate-300 pb-2">
-                                  <p className="text-[10px] tracking-widest uppercase font-bold text-slate-500">
-                                    Government of India · Goods and Services Tax
-                                  </p>
-                                  <h3 className="text-xs font-black tracking-tight uppercase text-slate-900">
-                                    Form GST REG-06
-                                  </h3>
-                                  <p className="text-[9px] text-slate-600">
-                                    Registration Certificate (Taxpayer Identification)
-                                  </p>
-                                </div>
-
-                                <div className="space-y-2 text-[10px]">
-                                  <div className="flex justify-between border-b border-dashed border-slate-200 pb-1">
-                                    <span className="font-semibold text-slate-500">GSTIN:</span>
-                                    <span className="font-mono font-extrabold text-blue-900">
-                                      36AAACB1234D1Z5
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between">
-                                    <span className="font-semibold text-slate-500">Legal Name:</span>
-                                    <span className="font-bold text-slate-900">{selectedPartner.owner_name}</span>
-                                  </div>
-                                  <div className="flex justify-between">
-                                    <span className="font-semibold text-slate-500">Trade Name:</span>
-                                    <span className="font-bold text-slate-900">{selectedPartner.business_name}</span>
-                                  </div>
-                                  <div className="flex justify-between">
-                                    <span className="font-semibold text-slate-500">Constitution:</span>
-                                    <span className="text-slate-800">Proprietorship / Citizen Kiosk</span>
-                                  </div>
-                                  <div className="flex justify-between">
-                                    <span className="font-semibold text-slate-500">Date of Validity:</span>
-                                    <span className="font-bold text-emerald-700">From 12/04/2021 · Regular</span>
-                                  </div>
-                                </div>
-
-                                <div className="pt-2 border-t border-slate-300 flex items-center justify-between text-[9px] text-slate-500">
-                                  <span>Jurisdiction: Range-II, Central GST</span>
-                                  <Badge tone="teal" className="text-[9px] py-0">CBIC Active</Badge>
-                                </div>
-                              </div>
+                            <div className="flex items-center gap-2 self-end sm:self-auto">
+                              <button
+                                type="button"
+                                disabled={docUpdatingId === doc.id || doc.status === 'verified'}
+                                onClick={() => handleVerifyDoc(doc.id, 'verified')}
+                                className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-emerald-500 transition disabled:opacity-50"
+                              >
+                                <Check className="size-3" /> Approve
+                              </button>
+                              <button
+                                type="button"
+                                disabled={docUpdatingId === doc.id || doc.status === 'rejected'}
+                                onClick={() => handleVerifyDoc(doc.id, 'rejected', reviewerNote || undefined)}
+                                className="inline-flex items-center gap-1 rounded-xl border border-rose-300 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 transition disabled:opacity-50"
+                              >
+                                <X className="size-3" /> Reject
+                              </button>
                             </div>
-                          )}
-
-                          {/* KIOSK SHOPFRONT PHOTO PREVIEW */}
-                          {selectedDocKind === 'kiosk_photo' && (
-                            <div className="w-[420px] bg-slate-900 border-2 border-slate-700 rounded-xl overflow-hidden shadow-2xl relative text-white">
-                              <div className="relative h-64 bg-linear-to-b from-slate-800 to-slate-950 flex flex-col items-center justify-center p-6 text-center space-y-3">
-                                <div className="w-full max-w-[340px] bg-teal border-2 border-gold rounded-lg py-3 px-4 shadow-lg">
-                                  <p className="text-[10px] font-black uppercase tracking-wider text-cream/90">
-                                    Authorized Citizen Assistance Center
-                                  </p>
-                                  <h4 className="text-sm font-black text-cream">
-                                    {selectedPartner.business_name}
-                                  </h4>
-                                  <p className="text-[9px] text-sandstone font-semibold mt-0.5">
-                                    MeeSeva · CSC · ApplyFields Partner Point · Xerox &amp; Online Forms
-                                  </p>
-                                </div>
-
-                                <div className="flex items-center gap-2 text-xs text-slate-300 font-mono">
-                                  <Store className="size-4 text-gold" />
-                                  <span>Physical Kiosk Front Verified</span>
-                                </div>
-
-                                <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between rounded bg-black/75 px-2.5 py-1 text-[9px] font-mono text-slate-300">
-                                  <span>
-                                    GPS: {selectedPartner.latitude ?? '17.3850'} N, {selectedPartner.longitude ?? '78.4867'} E
-                                  </span>
-                                  <span className="text-emerald-400">Geo-Tagged Live</span>
-                                </div>
-                              </div>
-                            </div>
-                          )}
-
-                          {/* PROPRIETOR PAN PREVIEW */}
-                          {selectedDocKind === 'owner_pan' && (
-                            <div className="w-[420px] bg-linear-to-br from-sky-50 to-blue-50 border-2 border-sky-300 rounded-xl p-5 text-slate-900 font-sans relative shadow-xl">
-                              <div className="border border-sky-200 p-4 rounded-lg bg-white/80 space-y-2.5">
-                                <div className="flex items-center justify-between border-b border-sky-200 pb-2">
-                                  <div>
-                                    <p className="text-[9px] font-bold text-sky-800 uppercase">INCOME TAX DEPARTMENT</p>
-                                    <p className="text-[11px] font-black text-slate-900">GOVERNMENT OF INDIA</p>
-                                  </div>
-                                  <div className="text-right">
-                                    <span className="font-mono text-xs font-black text-sky-950">PERMANENT ACCOUNT CARD</span>
-                                  </div>
-                                </div>
-
-                                <div className="space-y-1.5 text-[10px]">
-                                  <div>
-                                    <span className="text-slate-500 font-medium">Name:</span>
-                                    <p className="font-bold text-slate-900 text-xs">{selectedPartner.owner_name}</p>
-                                  </div>
-                                  <div className="flex justify-between items-center">
-                                    <div>
-                                      <span className="text-slate-500 font-medium">Cardholder ID:</span>
-                                      <p className="font-mono font-black text-sm text-slate-950">AAACB1234D</p>
-                                    </div>
-                                    <div className="rounded border border-emerald-500 bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-800">
-                                      NSDL Verified
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Left Pane Status Footer */}
-                      <div className="border-t border-slate-800 bg-slate-900/90 px-4 py-2 text-[11px] text-slate-400 flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <span>Type: <strong className="text-slate-200">High-Res Official Document</strong></span>
-                          <span className="h-3 w-px bg-slate-700" />
-                          <span>OCR Match: <strong className="text-emerald-400">98.4% Match</strong></span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <ShieldCheck className="size-3 text-emerald-400" />
-                          <span className="font-mono text-[10px] text-slate-400">SHA256 Checksum Valid</span>
-                        </div>
-                      </div>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="rounded-2xl bg-cream/30 py-6 text-center text-xs text-teal/60">No documents uploaded yet.</p>
+                      )}
                     </div>
 
                     {/* RIGHT PANE: KYC VERIFICATION MATRIX & DECISION ACTIONS (lg:col-span-5) */}
                     <div className="lg:col-span-5 bg-canvas flex flex-col min-h-0 border-l border-teal/10">
                       <div className="flex-1 overflow-y-auto p-5 space-y-4">
-                        {/* GSTIN Cross-Check Matrix Card */}
-                        <div className="rounded-2xl border border-teal/20 bg-cream/30 p-4 space-y-2.5">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold uppercase tracking-wider text-teal/70">
-                              GSTIN Cross-Check (CBIC Portal)
-                            </span>
-                            <Badge tone="teal" className="text-[10px]">
-                              <Check className="size-3 mr-1 inline" /> Active &amp; Verified
-                            </Badge>
-                          </div>
-
-                          <div className="space-y-1.5 text-xs text-teal">
-                            <div className="flex justify-between">
-                              <span className="text-teal/70">GSTIN Number:</span>
-                              <span className="font-mono font-bold">36AAACB1234D1Z5</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-teal/70">Trade Name Match:</span>
-                              <span className="font-semibold text-emerald-700">100% Match</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-teal/70">Taxpayer Type:</span>
-                              <span className="font-semibold">Regular / Citizen Kiosk</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-teal/70">Filing Compliance:</span>
-                              <span className="font-semibold text-emerald-700">GSTR-3B Filed (Current)</span>
-                            </div>
-                          </div>
-                        </div>
-
                         {/* Center Profile Summary */}
                         <div className="rounded-2xl border border-teal/15 p-4 space-y-2 bg-canvas text-xs text-teal">
                           <h4 className="text-xs font-bold uppercase tracking-wider text-teal/70">Center Profile</h4>
                           <div className="space-y-1">
                             <p><strong className="text-teal">Owner:</strong> {selectedPartner.owner_name}</p>
-                            <p><strong className="text-teal">Contact:</strong> {selectedPartner.phone || 'Phone verified'} · {selectedPartner.email || 'Email verified'}</p>
-                            <p><strong className="text-teal">Premises:</strong> {selectedPartner.address || 'Address registered'}</p>
+                            <p><strong className="text-teal">Contact:</strong> {selectedPartner.phone || '—'} · {selectedPartner.email || '—'}</p>
+                            <p><strong className="text-teal">Premises:</strong> {selectedPartner.address || '—'}</p>
                             <p><strong className="text-teal">District / State:</strong> {selectedPartner.city}, {selectedPartner.district} ({selectedPartner.state_code})</p>
-                          </div>
-                        </div>
-
-                        {/* Verification Audit Checklist */}
-                        <div className="rounded-2xl border border-teal/20 p-4 space-y-2.5 bg-canvas">
-                          <div className="flex items-center justify-between">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-teal/70">
-                              Staff Audit Checklist
-                            </h4>
-                            <span className="text-[10px] text-teal/60">All 4 mandatory for seal</span>
-                          </div>
-
-                          <div className="space-y-2 text-xs">
-                            <label className="flex items-center gap-2 cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={kycChecks.trade_license_valid}
-                                onChange={(e) =>
-                                  setKycChecks((prev) => ({ ...prev, trade_license_valid: e.target.checked }))
-                                }
-                                className="rounded border-teal/30 text-teal focus:ring-teal"
-                              />
-                              <span className="text-teal font-medium">Trade License is valid and unexpired (2028)</span>
-                            </label>
-
-                            <label className="flex items-center gap-2 cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={kycChecks.gstin_active}
-                                onChange={(e) =>
-                                  setKycChecks((prev) => ({ ...prev, gstin_active: e.target.checked }))
-                                }
-                                className="rounded border-teal/30 text-teal focus:ring-teal"
-                              />
-                              <span className="text-teal font-medium">GSTIN active on CBIC with no cancellation notices</span>
-                            </label>
-
-                            <label className="flex items-center gap-2 cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={kycChecks.kiosk_branding}
-                                onChange={(e) =>
-                                  setKycChecks((prev) => ({ ...prev, kiosk_branding: e.target.checked }))
-                                }
-                                className="rounded border-teal/30 text-teal focus:ring-teal"
-                              />
-                              <span className="text-teal font-medium">Physical signboard shows citizen service branding</span>
-                            </label>
-
-                            <label className="flex items-center gap-2 cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={kycChecks.geo_lock_match}
-                                onChange={(e) =>
-                                  setKycChecks((prev) => ({ ...prev, geo_lock_match: e.target.checked }))
-                                }
-                                className="rounded border-teal/30 text-teal focus:ring-teal"
-                              />
-                              <span className="text-teal font-medium">GPS pin matches physical postal municipal address</span>
-                            </label>
                           </div>
                         </div>
 

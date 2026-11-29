@@ -3,11 +3,12 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ComponentType } from 'react';
-import { Bookmark, Home, LogIn, Search, User } from 'lucide-react';
+import { Bookmark, Home, LogIn, Printer, Search, User } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/language-context';
 import { openCommandPalette } from '@/components/search/command-palette';
+import { SERVICE_PORTAL_URL, goToServicePortal } from '@/lib/urls';
 
-/** Phones: Home · Search · Saved · Sign in (Profile once signed in). Career/Apply sit in the top capsule. */
+/** Phones: Home · Search · Saved · Services portal · Sign in (Profile once signed in). Career/Apply sit in the top capsule. */
 export function MobileBottomNav() {
   const pathname = usePathname();
   const { t } = useLanguage();
@@ -46,6 +47,10 @@ export function MobileBottomNav() {
         <Link href="/saved" data-tour="saved" className={itemClass(isSaved)} aria-current={isSaved ? 'page' : undefined}>
           {inner(Bookmark, t('nav_saved', 'Saved'), isSaved)}
         </Link>
+        {/* The top bar hides its Services link on phones, so this is the phone route to the services portal (signed in via SSO). */}
+        <a href={SERVICE_PORTAL_URL} onClick={(e) => void goToServicePortal(e)} className={itemClass(false)}>
+          {inner(Printer, t('nav_services', 'Services'), false)}
+        </a>
         {signedIn ? (
           <Link href="/profile" data-tour="profile" className={itemClass(isAccount)} aria-current={isAccount ? 'page' : undefined}>
             {inner(User, t('nav_profile_short', 'Profile'), isAccount)}

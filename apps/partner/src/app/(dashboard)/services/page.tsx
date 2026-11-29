@@ -36,7 +36,7 @@ export interface ServiceItem {
   category: 'xerox' | 'aadhaar' | 'pan' | 'meeseva' | 'exams' | 'custom';
   categoryLabel: string;
   description: string;
-  price: number; // in INR
+  price: number | null; // in INR; null = the partner hasn't set one
   turnaround: string; // e.g. "Instant", "1-2 Hours", "Same Day", "24 Hours"
   requiredDocs: string[];
   isActive: boolean;
@@ -281,8 +281,8 @@ export default function ServicesPage() {
                       : 'custom') as ServiceItem['category'],
             categoryLabel: s.name,
             description: s.description || '',
-            price: (s.charge_paise ?? 10000) / 100,
-            turnaround: s.estimated_time_text || 'Instant (15m)',
+            price: s.charge_paise == null ? null : s.charge_paise / 100,
+            turnaround: s.estimated_time_text || '',
             requiredDocs: ['Original Documents', 'Valid Government ID Proof'],
             isActive: s.is_active,
             isCustom: true,
@@ -392,25 +392,26 @@ export default function ServicesPage() {
     }
 
     try {
+      const failed: string[] = [];
       for (const service of activeServices) {
         const payload = {
           name: service.title,
           description: service.description,
-          charge_paise: Math.round(service.price * 100),
-          estimated_time_text: service.turnaround,
+          charge_paise: service.price == null ? undefined : Math.round(service.price * 100),
+          estimated_time_text: service.turnaround || undefined,
           is_active: service.isActive,
         };
 
         if (!service.id.startsWith('pre-') && !service.id.startsWith('custom-')) {
-          await updatePartnerService(service.id, payload).catch(() => {});
+          const res = await updatePartnerService(service.id, payload);
+          if (res.error) failed.push(service.title);
         } else {
-          const res = await createPartnerService(payload).catch(() => null);
-          if (res?.data?.id) {
-            service.id = res.data.id;
-          }
+          const res = await createPartnerService(payload);
+          if (res.data?.id) service.id = res.data.id;
+          else failed.push(service.title);
         }
       }
-      showToast('Rate card catalog saved & synced with live citizen booking engine!');
+      showToast(failed.length ? `Could not save: ${failed.join(', ')}. Please try again.` : 'Rate card saved.');
     } catch {
       showToast('Rate card saved locally.');
     } finally {
@@ -675,7 +676,8 @@ export default function ServicesPage() {
                       <input
                         type="number"
                         min="1"
-                        value={service.price}
+                        value={service.price ?? ''}
+                        placeholder="Set"
                         onChange={(e) => handlePriceChange(service.id, parseInt(e.target.value) || 0)}
                         className="w-14 bg-transparent outline-none pl-1 text-white font-mono"
                       />
@@ -683,9 +685,11 @@ export default function ServicesPage() {
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <span className="text-[11px] text-slate-400 flex items-center gap-1">
-                      <Clock className="h-3 w-3 text-teal-400" /> {service.turnaround}
-                    </span>
+                    {service.turnaround && (
+                      <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                        <Clock className="h-3 w-3 text-teal-400" /> {service.turnaround}
+                      </span>
+                    )}
 
                     <button
                       type="button"

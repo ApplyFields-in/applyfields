@@ -58,11 +58,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         };
         setUser(u);
         localStorage.setItem('currentUser', JSON.stringify(u));
-      } else {
+      } else if (!localStorage.getItem('currentUser')) {
+        // A sign-in that landed while /me was in flight (e.g. /sso) wins over this stale 401.
         setUser(null);
       }
     } catch {
-      setUser(null);
+      if (!localStorage.getItem('currentUser')) setUser(null);
     } finally {
       setLoading(false);
     }
