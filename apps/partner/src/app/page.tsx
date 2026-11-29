@@ -2,349 +2,309 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { partnerHome, usePartnerAuth } from '@/lib/auth-context';
-import {
-  ArrowRight,
-  Award,
-  Building2,
-  CalendarCheck,
-  CheckCircle2,
-  FileCheck2,
-  Fingerprint,
-  MapPin,
-  Printer,
-  ShieldCheck,
-  TrendingUp,
-  Users,
-} from 'lucide-react';
+import { Check, GraduationCap, Store } from 'lucide-react';
+
+/* Public home of the partner portal: centres and colleges deciding whether to join.
+   Everything here describes what the portal really does today; no invented numbers or claims. */
+
+const focusRing =
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7bf4]';
+
+const BUILT_FOR = [
+  'MeeSeva centres',
+  'CSC centres',
+  'Aadhaar & PAN help desks',
+  'Xerox & print shops',
+  'Form-filling desks',
+  'Colleges & universities',
+];
+
+const FEATURES = [
+  {
+    img: '/home/bookings.webp',
+    alt: 'A calendar of booked time slots with one slot highlighted',
+    title: 'Bookings arrive with a time and a reason',
+    body: 'Citizens pick a free slot from the hours you set and choose a service from your rate card. You see who is coming, when, and what they need before they reach your counter.',
+    points: ['You set your opening hours and slots', 'Prices come from your own rate card', 'Walk-in customers go on the same desk'],
+  },
+  {
+    img: '/home/start-code.webp',
+    alt: 'A phone showing four code tiles, next to a shield and a key',
+    title: 'Only the real visitor can start the job',
+    body: "Every booking carries a 4-digit start code in the citizen's app. You enter it at the counter to begin, so nobody can claim a booking that isn't theirs.",
+    points: [
+      'Chat with the citizen before they arrive',
+      'Send a job back when a document needs fixing',
+      'Reopen it once the papers are right',
+    ],
+  },
+  {
+    img: '/home/settlement.webp',
+    alt: 'Stacks of coins, a cash drawer and a rising bar chart',
+    title: 'Close the day knowing what you earned',
+    body: 'Each finished job is recorded with the fee collected. The settlement page shows what you have earned and what has already been paid out.',
+    points: ['Every completed job listed with its fee', 'Daily totals without a notebook', 'Payout history for your records'],
+  },
+];
+
+const STEPS = [
+  { title: 'Register', body: "Your centre's name, services, prices and address." },
+  { title: 'Upload documents', body: "Trade licence, a shop-front photo and the owner's Aadhaar or PAN." },
+  { title: 'Get verified', body: 'ApplyFields staff check your documents, usually within two working days.' },
+  { title: 'Go live', body: 'Citizens can find your centre and book a slot.' },
+];
 
 export default function PartnerLandingPage() {
   const { status, partner, loading } = usePartnerAuth();
-  const router = useRouter();
-
-  // If user is already verified partner, offer quick redirect or banner
-  const isVerified = status === 'verified';
+  const signedIn = !loading && status !== 'unauthenticated';
+  const deskHref = partner ? partnerHome(partner) : '/onboard';
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] text-[#082046] selection:bg-[#38bdf8] selection:text-[#082046]">
-      {/* Top Announcement Bar */}
-      <div className="bg-gradient-to-r from-[#082046] via-[#0e7bf4] to-[#082046] px-4 py-2 text-center text-xs font-semibold text-white tracking-wide">
-        ApplyFields Partner Network is now live in Srikakulam, Vizianagaram &amp; Visakhapatnam. More districts coming soon.
-      </div>
+    <div className="min-h-screen bg-[#F0F4F8] text-[#082046]">
+      {/* Header */}
+      <header className="sticky top-0 z-40 border-b border-[#d5deea]/70 bg-[#F0F4F8]/90 backdrop-blur-md">
+        <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6" aria-label="Main">
+          <Link href="/" className={`flex items-center gap-2.5 rounded-lg ${focusRing}`}>
+            <Image src="/logo-mark.png" alt="" width={36} height={36} className="size-9 object-contain" priority />
+            <span className="leading-tight">
+              <span className="block text-[17px] font-extrabold tracking-tight">ApplyFields</span>
+              <span className="block text-xs font-semibold text-[#526987]">Partners</span>
+            </span>
+          </Link>
 
-      {/* Navigation Header */}
-      <header className="sticky top-0 z-40 border-b border-[#d5deea] bg-[#F0F4F8]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1360px] items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <Image
-              src="/logo-mark.png"
-              alt="ApplyFields Logo"
-              width={38}
-              height={38}
-              className="size-9 object-contain"
-            />
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-lg font-black tracking-tight text-[#082046]">
-                  Apply<span className="text-[#0e7bf4]">Fields</span>
-                </span>
-                <span className="hidden sm:inline rounded-md bg-[#e0edfb] px-2 py-0.5 text-xs font-black uppercase tracking-wider text-[#0e7bf4] border border-[#38bdf8]/30">
-                  Partner Portal
-                </span>
-              </div>
-              <p className="hidden sm:block text-[11px] text-[#526987] font-semibold">Operator &amp; Merchant Network</p>
-            </div>
+          <div className="hidden items-center gap-7 text-sm font-semibold text-[#243b5b] md:flex">
+            <a href="#how" className={`rounded hover:text-[#0e7bf4] ${focusRing}`}>How it works</a>
+            <a href="#colleges" className={`rounded hover:text-[#0e7bf4] ${focusRing}`}>For colleges</a>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            {!loading && status !== 'unauthenticated' ? (
+          <div className="flex items-center gap-2">
+            {signedIn ? (
               <Link
-                href={partner ? partnerHome(partner) : '/onboard'}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#0e7bf4] px-4 py-2 text-sm font-bold text-white transition-all hover:bg-[#0c6fdc] shadow-clay-btn-azure"
+                href={deskHref}
+                className={`rounded-xl bg-[#0e7bf4] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#0c6fdc] ${focusRing}`}
               >
-                Go to Workspace
-                <ArrowRight className="h-4 w-4" />
+                Go to your desk
               </Link>
             ) : (
               <>
                 <Link
                   href="/login"
-                  className="rounded-xl border border-[#c4d2e3] bg-white px-3 sm:px-4 py-2 text-sm font-bold text-[#082046] transition hover:bg-slate-50 shadow-sm"
+                  className={`rounded-xl px-3 py-2 text-sm font-bold text-[#082046] transition-colors hover:bg-white ${focusRing}`}
                 >
-                  Sign In
+                  Sign in
                 </Link>
-                <Link
-                  href="/institution/onboard"
-                  className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-[#0e7bf4]/30 bg-[#e0edfb] px-3.5 py-2 text-xs font-bold text-[#0e7bf4] hover:bg-[#d0e5fb] transition"
+                <a
+                  href="#join"
+                  className={`rounded-xl bg-[#082046] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#0d2a58] ${focusRing}`}
                 >
-                  <Building2 className="h-3.5 w-3.5" />
-                  <span>College Portal</span>
-                </Link>
-                <Link
-                  href="/onboard"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#00a884] px-3 sm:px-4 py-2 text-sm font-bold text-white transition-all hover:bg-[#009172] shadow-md shadow-[#00a884]/25"
-                >
-                  Register Center
-                  <ArrowRight className="hidden sm:block h-4 w-4" />
-                </Link>
+                  Join
+                </a>
               </>
             )}
           </div>
-        </div>
+        </nav>
       </header>
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-32">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(14,123,244,0.08),rgba(255,255,255,0))]" />
-
-        <div className="relative mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="mt-2 text-4xl font-black tracking-tight text-[#082046] sm:text-6xl lg:text-7xl">
-            Turn your digital center into a{' '}
-            <span className="bg-gradient-to-r from-[#0e7bf4] via-[#00a884] to-[#082046] bg-clip-text text-transparent">
-              high-earning citizen hub.
-            </span>
-          </h1>
-
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-[#435775] sm:text-xl leading-relaxed">
-            Join the ApplyFields Partner Network. Receive pre-scheduled citizen appointments for PAN cards, Aadhaar services, MeeSeva certificates, and high-speed Xerox jobs with zero waiting lines.
-          </p>
-
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              href="/onboard"
-              className="inline-flex items-center gap-2 rounded-2xl bg-[#00a884] px-7 py-3.5 text-base font-bold text-white transition-all hover:bg-[#009172] shadow-lg shadow-[#00a884]/25 active:scale-[0.99]"
-            >
-              Register Kiosk / CSC Shop
-              <ArrowRight className="h-5 w-5" />
-            </Link>
-
-            <Link
-              href="/institution/onboard"
-              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#082046] to-[#0e7bf4] px-7 py-3.5 text-base font-bold text-white transition-all hover:opacity-95 shadow-lg shadow-[#082046]/20 active:scale-[0.99]"
-            >
-              <Building2 className="h-5 w-5" />
-              <span>College Admissions Desk</span>
-              <ArrowRight className="h-5 w-5" />
-            </Link>
-
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 rounded-2xl border border-[#c4d2e3] bg-white px-6 py-3.5 text-base font-bold text-[#082046] transition hover:bg-slate-50 shadow-sm"
-            >
-              Sign In to Desk
-            </Link>
-          </div>
-
-          {/* Social Proof Stats */}
-          <div className="mt-16 grid grid-cols-2 gap-4 rounded-3xl border border-white bg-white/90 p-6 shadow-[8px_10px_24px_-12px_rgba(8,32,70,0.15),-8px_-8px_20px_rgba(255,255,255,0.95)] sm:grid-cols-4 max-w-4xl mx-auto">
-            <div>
-              <div className="text-3xl font-black text-[#00a884]">1,480+</div>
-              <div className="text-xs text-[#526987] font-bold mt-1">Verified Centers</div>
-            </div>
-            <div>
-              <div className="text-3xl font-black text-[#0e7bf4]">₹34,500</div>
-              <div className="text-xs text-[#526987] font-bold mt-1">Avg. Monthly Boost</div>
-            </div>
-            <div>
-              <div className="text-3xl font-black text-[#00a884]">100%</div>
-              <div className="text-xs text-[#526987] font-bold mt-1">Reserved Time Slots</div>
-            </div>
-            <div>
-              <div className="text-3xl font-black text-[#0e7bf4]">4.9 / 5.0</div>
-              <div className="text-xs text-[#526987] font-bold mt-1">Operator Satisfaction</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Center Types We Support */}
-      <section className="border-t border-[#d5deea] bg-white py-20">
-        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h2 className="text-xs font-black uppercase tracking-wider text-[#0e7bf4]">Who Can Join</h2>
-            <p className="mt-2 text-3xl font-black tracking-tight text-[#082046] sm:text-4xl">
-              Tailored workspaces for all digital entrepreneurs
+      <main>
+        {/* Hero */}
+        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pb-24 lg:pt-16">
+          <div>
+            <h1 className="max-w-[16ch] text-[2.6rem] font-extrabold leading-[1.04] tracking-[-0.035em] sm:text-6xl">
+              Your counter, booked before you open.
+            </h1>
+            <p className="mt-5 max-w-[34rem] text-[17px] leading-8 text-[#526987]">
+              ApplyFields sends you citizens who have already picked a time and the service they need. They arrive
+              with their details filled in, and you start the job with their code.
             </p>
-          </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {/* MeeSeva */}
-            <div className="rounded-3xl border border-[#d5deea] bg-[#F0F4F8] p-6 transition hover:border-[#0e7bf4]/50 hover:shadow-lg">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#00a884]/15 text-[#00a884]">
-                <Building2 className="h-6 w-6" />
-              </div>
-              <h3 className="mt-4 text-xl font-black text-[#082046]">MeeSeva Centers</h3>
-              <p className="mt-2 text-sm text-[#526987] leading-relaxed">
-                Caste, Income, Residence, Encumbrance Certificates, Land Records &amp; State citizen utility bill payments.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                <span className="rounded-full bg-white border border-[#d5deea] px-2.5 py-0.5 text-xs font-bold text-[#00a884]">Certificates</span>
-                <span className="rounded-full bg-white border border-[#d5deea] px-2.5 py-0.5 text-xs font-bold text-[#00a884]">Revenue Dept</span>
-                <span className="rounded-full bg-white border border-[#d5deea] px-2.5 py-0.5 text-xs font-bold text-[#00a884]">Utility Desk</span>
-              </div>
-            </div>
-
-            {/* CSC Digital Seva */}
-            <div className="rounded-3xl border border-[#d5deea] bg-[#F0F4F8] p-6 transition hover:border-[#0e7bf4]/50 hover:shadow-lg">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0e7bf4]/15 text-[#0e7bf4]">
-                <Fingerprint className="h-6 w-6" />
-              </div>
-              <h3 className="mt-4 text-xl font-black text-[#082046]">CSC / Digital Seva Hubs</h3>
-              <p className="mt-2 text-sm text-[#526987] leading-relaxed">
-                Aadhaar address update, PVC card orders, PM Kisan, Ayushman Bharat, PAN card issuance &amp; Banking Kiosk services.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                <span className="rounded-full bg-white border border-[#d5deea] px-2.5 py-0.5 text-xs font-bold text-[#0e7bf4]">Aadhaar Updates</span>
-                <span className="rounded-full bg-white border border-[#d5deea] px-2.5 py-0.5 text-xs font-bold text-[#0e7bf4]">PAN Services</span>
-                <span className="rounded-full bg-white border border-[#d5deea] px-2.5 py-0.5 text-xs font-bold text-[#0e7bf4]">VLE Desks</span>
-              </div>
-            </div>
-
-            {/* Xerox & Printing */}
-            <div className="rounded-3xl border border-[#d5deea] bg-[#F0F4F8] p-6 transition hover:border-[#0e7bf4]/50 hover:shadow-lg">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0284c7]/15 text-[#0284c7]">
-                <Printer className="h-6 w-6" />
-              </div>
-              <h3 className="mt-4 text-xl font-black text-[#082046]">Xerox &amp; Scanning Desks</h3>
-              <p className="mt-2 text-sm text-[#526987] leading-relaxed">
-                Bulk syllabus printing, college project spiral binding, color photostat, document scanning &amp; lamination jobs.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                <span className="rounded-full bg-white border border-[#d5deea] px-2.5 py-0.5 text-xs font-bold text-[#0284c7]">Bulk Print</span>
-                <span className="rounded-full bg-white border border-[#d5deea] px-2.5 py-0.5 text-xs font-bold text-[#0284c7]">Spiral Binding</span>
-                <span className="rounded-full bg-white border border-[#d5deea] px-2.5 py-0.5 text-xs font-bold text-[#0284c7]">Color Xerox</span>
-              </div>
-            </div>
-
-            {/* Cyber Cafe & Application Assistance */}
-            <div className="rounded-3xl border border-[#d5deea] bg-[#F0F4F8] p-6 transition hover:border-[#0e7bf4]/50 hover:shadow-lg">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f59e0b]/15 text-[#d97706]">
-                <FileCheck2 className="h-6 w-6" />
-              </div>
-              <h3 className="mt-4 text-xl font-black text-[#082046]">Application Assistance Desks</h3>
-              <p className="mt-2 text-sm text-[#526987] leading-relaxed">
-                Online registration for SSC, UPSC, State Police, Railway exams, photo resizing, signature compression &amp; admit card printouts.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                <span className="rounded-full bg-white border border-[#d5deea] px-2.5 py-0.5 text-xs font-bold text-[#d97706]">Exam Forms</span>
-                <span className="rounded-full bg-white border border-[#d5deea] px-2.5 py-0.5 text-xs font-bold text-[#d97706]">Photo Resizing</span>
-                <span className="rounded-full bg-white border border-[#d5deea] px-2.5 py-0.5 text-xs font-bold text-[#d97706]">Hall Tickets</span>
-              </div>
-            </div>
-
-            {/* Passport Studio */}
-            <div className="rounded-3xl border border-[#d5deea] bg-[#F0F4F8] p-6 transition hover:border-[#0e7bf4]/50 hover:shadow-lg">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#9333ea]/15 text-[#9333ea]">
-                <Award className="h-6 w-6" />
-              </div>
-              <h3 className="mt-4 text-xl font-black text-[#082046]">Passport Photo Studios</h3>
-              <p className="mt-2 text-sm text-[#526987] leading-relaxed">
-                Instant white-background biometric passport size photos matching Indian Embassy, US Visa, and OCI specifications.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                <span className="rounded-full bg-white border border-[#d5deea] px-2.5 py-0.5 text-xs font-bold text-[#9333ea]">Passport Photos</span>
-                <span className="rounded-full bg-white border border-[#d5deea] px-2.5 py-0.5 text-xs font-bold text-[#9333ea]">Visa Specs</span>
-              </div>
-            </div>
-
-            {/* GPS Discovery & Footfall Guarantee */}
-            <div className="rounded-3xl border border-[#00a884]/40 bg-gradient-to-br from-[#e6f8f3] to-white p-6 shadow-sm">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#00a884] text-white font-bold">
-                <MapPin className="h-6 w-6" />
-              </div>
-              <h3 className="mt-4 text-xl font-black text-[#00a884]">GPS Distance Discovery</h3>
-              <p className="mt-2 text-sm text-[#435775] leading-relaxed">
-                Citizens find you on <span className="font-mono text-[#00a884] font-bold">service.applyfields.com</span> based on real-time distance from their home, college, or workplace.
-              </p>
-              <div className="mt-4">
-                <Link
-                  href="/onboard"
-                  className="inline-flex items-center gap-1.5 text-sm font-bold text-[#00a884] hover:underline"
-                >
-                  Join in 3 minutes <ArrowRight className="h-4 w-4" />
+            {signedIn && (
+              <p className="mt-6 rounded-xl border border-[#d5deea] bg-white px-4 py-3 text-sm text-[#243b5b]">
+                You&apos;re signed in.{' '}
+                <Link href={deskHref} className={`rounded font-bold text-[#0e7bf4] underline-offset-2 hover:underline ${focusRing}`}>
+                  Go to your desk
                 </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+              </p>
+            )}
 
-      {/* How It Works */}
-      <section className="border-t border-[#d5deea] bg-[#F0F4F8] py-20">
-        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h2 className="text-xs font-black uppercase tracking-wider text-[#0e7bf4]">Operator Workflow</h2>
-            <p className="mt-2 text-3xl font-black tracking-tight text-[#082046] sm:text-4xl">
-              How ApplyFields Works for Your Center
+            {/* The two ways in, given equal weight */}
+            <div id="join" className="mt-8 grid scroll-mt-24 gap-3 sm:grid-cols-2">
+              <Link
+                href="/onboard"
+                className={`group flex flex-col rounded-2xl border border-[#d5deea] bg-white p-5 transition-colors hover:border-[#0e7bf4] ${focusRing}`}
+              >
+                <span className="grid size-11 place-items-center rounded-xl bg-[#e3effd] text-[#0e7bf4]">
+                  <Store className="size-5" aria-hidden />
+                </span>
+                <span className="mt-4 text-lg font-bold">I run a service centre</span>
+                <span className="mt-1 text-sm leading-6 text-[#526987]">MeeSeva, CSC, Aadhaar and PAN help, xerox and form filling.</span>
+                <span className="mt-auto pt-4 text-sm font-bold text-[#0e7bf4] underline-offset-4 group-hover:underline">
+                  Register your centre
+                </span>
+              </Link>
+              <Link
+                href="/institution/onboard"
+                className={`group flex flex-col rounded-2xl border border-[#d5deea] bg-white p-5 transition-colors hover:border-[#00a884] ${focusRing}`}
+              >
+                <span className="grid size-11 place-items-center rounded-xl bg-[#ddf5ee] text-[#00876a]">
+                  <GraduationCap className="size-5" aria-hidden />
+                </span>
+                <span className="mt-4 text-lg font-bold">I run a college</span>
+                <span className="mt-1 text-sm leading-6 text-[#526987]">Take admission enquiries from students looking for your courses.</span>
+                <span className="mt-auto pt-4 text-sm font-bold text-[#00876a] underline-offset-4 group-hover:underline">
+                  Register your college
+                </span>
+              </Link>
+            </div>
+
+            {!signedIn && (
+              <p className="mt-5 text-sm text-[#526987]">
+                Already a partner?{' '}
+                <Link href="/login" className={`rounded font-bold text-[#082046] underline underline-offset-4 ${focusRing}`}>
+                  Sign in
+                </Link>
+              </p>
+            )}
+          </div>
+
+          <div className="relative mx-auto w-full max-w-[520px] overflow-hidden rounded-[32px] bg-[#E9EFF7]">
+            <Image
+              src="/home/counter.webp"
+              alt="A service counter with a phone, a printer, a booking calendar and document cards"
+              width={1000}
+              height={1000}
+              priority
+              sizes="(min-width: 1024px) 520px, 90vw"
+              className="h-auto w-full motion-safe:animate-[af-float_7s_ease-in-out_infinite]"
+            />
+          </div>
+        </section>
+
+        {/* Who it's for */}
+        <section aria-label="Who can join" className="border-y border-[#d5deea]/80 bg-white/60">
+          <ul className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-3 px-4 py-6 text-sm font-semibold text-[#526987] sm:px-6">
+            {BUILT_FOR.map((name) => (
+              <li key={name} className="flex items-center gap-2">
+                <Check className="size-4 text-[#00a884]" aria-hidden />
+                {name}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* What the desk does */}
+        <section className="mx-auto max-w-6xl space-y-20 px-4 py-20 sm:px-6 lg:space-y-28 lg:py-28">
+          {FEATURES.map((f, i) => (
+            <article key={f.title} className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+              <div className={`overflow-hidden rounded-[28px] bg-[#E9EFF7] ${i % 2 ? 'lg:order-2' : ''}`}>
+                <Image src={f.img} alt={f.alt} width={1000} height={1000} sizes="(min-width: 1024px) 540px, 92vw" className="h-auto w-full" />
+              </div>
+              <div className="max-w-[34rem]">
+                <h2 className="text-3xl font-bold leading-tight tracking-[-0.02em] sm:text-4xl">{f.title}</h2>
+                <p className="mt-4 text-[17px] leading-8 text-[#526987]">{f.body}</p>
+                <ul className="mt-6 space-y-3">
+                  {f.points.map((pt) => (
+                    <li key={pt} className="flex items-start gap-3 text-[15px] font-medium text-[#243b5b]">
+                      <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#ddf5ee]">
+                        <Check className="size-3.5 text-[#00876a]" aria-hidden />
+                      </span>
+                      {pt}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </article>
+          ))}
+        </section>
+
+        {/* How joining works: a real sequence, so it is numbered */}
+        <section id="how" className="scroll-mt-20 bg-white py-20 lg:py-24">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <h2 className="max-w-[20ch] text-3xl font-bold leading-tight tracking-[-0.02em] sm:text-4xl">
+              From sign-up to your first booking
+            </h2>
+            <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+              {STEPS.map((s, i) => (
+                <li key={s.title} className="relative">
+                  <span className="grid size-10 place-items-center rounded-full bg-[#082046] text-sm font-bold text-white">
+                    {i + 1}
+                  </span>
+                  {i < STEPS.length - 1 && (
+                    <span aria-hidden className="absolute left-12 right-0 top-5 hidden h-px bg-[#d5deea] lg:block" />
+                  )}
+                  <h3 className="mt-4 text-lg font-bold">{s.title}</h3>
+                  <p className="mt-1.5 text-[15px] leading-7 text-[#526987]">{s.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Colleges */}
+        <section id="colleges" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6 lg:py-28">
+          <div className="grid items-center gap-8 overflow-hidden rounded-[32px] bg-[#E9EFF7] lg:grid-cols-2">
+            <div className="p-8 sm:p-12 lg:order-1">
+              <h2 className="text-3xl font-bold leading-tight tracking-[-0.02em] sm:text-4xl">
+                An admissions desk students can reach
+              </h2>
+              <p className="mt-4 max-w-[32rem] text-[17px] leading-8 text-[#526987]">
+                Colleges get their own desk on ApplyFields. Publish your programmes, answer enquiries from students in
+                one inbox and keep your college page up to date.
+              </p>
+              <ul className="mt-6 space-y-3">
+                {['Programmes and admission details on your page', 'Student enquiries in one inbox', 'Verified with an authorisation letter from your institution'].map((pt) => (
+                  <li key={pt} className="flex items-start gap-3 text-[15px] font-medium text-[#243b5b]">
+                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-white">
+                      <Check className="size-3.5 text-[#00876a]" aria-hidden />
+                    </span>
+                    {pt}
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href="/institution/onboard"
+                className={`mt-8 inline-flex rounded-xl bg-[#00a884] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#009172] ${focusRing}`}
+              >
+                Register your college
+              </Link>
+            </div>
+            <Image
+              src="/home/college.webp"
+              alt="A college building with a graduation cap and admission documents"
+              width={1000}
+              height={1000}
+              sizes="(min-width: 1024px) 560px, 92vw"
+              className="h-auto w-full lg:order-2"
+            />
+          </div>
+        </section>
+
+        {/* Closing call to action */}
+        <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6 lg:pb-28">
+          <div className="rounded-[32px] bg-[#082046] px-6 py-12 text-center text-white sm:px-12 sm:py-16">
+            <h2 className="mx-auto max-w-[22ch] text-3xl font-bold leading-tight tracking-[-0.02em] sm:text-4xl">
+              Open your desk on ApplyFields
+            </h2>
+            <p className="mx-auto mt-4 max-w-[36rem] text-[17px] leading-8 text-[#c3d2e6]">
+              Registering takes a few minutes. Our staff review your documents before citizens can book you.
             </p>
-          </div>
-
-          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-3xl border border-white bg-white p-6 shadow-[6px_8px_20px_-8px_rgba(8,32,70,0.1)]">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e0edfb] text-[#0e7bf4] font-black text-sm">
-                1
-              </div>
-              <h3 className="mt-4 text-lg font-black text-[#082046]">Register Center</h3>
-              <p className="mt-2 text-xs sm:text-sm text-[#526987] leading-relaxed">
-                Submit your center name, category, shop address, GPS pinpoint, and trade/CSC license.
-              </p>
-            </div>
-
-            <div className="rounded-3xl border border-white bg-white p-6 shadow-[6px_8px_20px_-8px_rgba(8,32,70,0.1)]">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e0edfb] text-[#0e7bf4] font-black text-sm">
-                2
-              </div>
-              <h3 className="mt-4 text-lg font-black text-[#082046]">Staff Verification</h3>
-              <p className="mt-2 text-xs sm:text-sm text-[#526987] leading-relaxed">
-                ApplyFields verification officers audit your credentials and verify your storefront within hours.
-              </p>
-            </div>
-
-            <div className="rounded-3xl border border-white bg-white p-6 shadow-[6px_8px_20px_-8px_rgba(8,32,70,0.1)]">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e0edfb] text-[#0e7bf4] font-black text-sm">
-                3
-              </div>
-              <h3 className="mt-4 text-lg font-black text-[#082046]">Set Hours &amp; Slots</h3>
-              <p className="mt-2 text-xs sm:text-sm text-[#526987] leading-relaxed">
-                Define your working shifts, capacity per 30-min window, and service price menu with custom rates.
-              </p>
-            </div>
-
-            <div className="rounded-3xl border border-white bg-white p-6 shadow-[6px_8px_20px_-8px_rgba(8,32,70,0.1)]">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e0edfb] text-[#0e7bf4] font-black text-sm">
-                4
-              </div>
-              <h3 className="mt-4 text-lg font-black text-[#082046]">Serve &amp; Grow</h3>
-              <p className="mt-2 text-xs sm:text-sm text-[#526987] leading-relaxed">
-                Citizens arrive on their reserved time with pre-filled forms and uploaded documents ready to print.
-              </p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <Link
+                href="/onboard"
+                className={`rounded-xl bg-[#0e7bf4] px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-[#2b8cf6] ${focusRing}`}
+              >
+                Register your centre
+              </Link>
+              <Link
+                href="/institution/onboard"
+                className={`rounded-xl border border-white/30 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10 ${focusRing}`}
+              >
+                Register your college
+              </Link>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* CTA Footer Banner */}
-      <section className="border-t border-[#0d2a58] bg-gradient-to-br from-[#082046] via-[#0d2a58] to-[#082046] py-16 text-white">
-        <div className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8 space-y-4">
-          <h2 className="text-3xl font-black text-white sm:text-4xl">
-            Ready to upgrade your digital shop?
-          </h2>
-          <p className="text-[#a8c1de] max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
-            Join thousands of verified digital operators boosting their monthly income with scheduled citizen appointments.
-          </p>
-          <div className="pt-4 flex justify-center gap-4">
-            <Link
-              href="/onboard"
-              className="inline-flex items-center gap-2 rounded-2xl bg-[#00a884] px-8 py-3.5 text-base font-bold text-white transition hover:bg-[#009172] shadow-xl shadow-[#00a884]/30"
-            >
-              Start Registration Wizard
-              <ArrowRight className="h-5 w-5" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
+        </section>
+      </main>
     </div>
   );
 }
