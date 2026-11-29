@@ -7,9 +7,10 @@ import {
   Param,
   Post,
   Req,
+  UseGuards,
 } from '@nestjs/common';
 import type { ChatbotQueryResponse } from '@applyfields/types';
-import type { Request } from 'express';
+import { OptionalAuthGuard, type MaybeUserRequest } from '../auth/auth.guard.js';
 import { ZodPipe } from '../../common/zod.pipe.js';
 import { clientIp } from '../../common/client-ip.js';
 import {
@@ -29,8 +30,9 @@ export class ChatbotController {
    * Returns current user quota (3 free queries/month, resets on the 1st at 12:00 AM IST; field is still named daily_limit)
    */
   @Get('quota')
-  async getQuota(@Req() req: Request) {
-    const userId = (req as any).user?.userId || null;
+  @UseGuards(OptionalAuthGuard)
+  async getQuota(@Req() req: MaybeUserRequest) {
+    const userId = req.user?.userId || null;
     return this.routerService.getQuota(userId, clientIp(req) || '127.0.0.1');
   }
 
@@ -68,11 +70,12 @@ export class ChatbotController {
    */
   @Post('query')
   @HttpCode(200)
+  @UseGuards(OptionalAuthGuard)
   async query(
     @Body(new ZodPipe(chatbotQuerySchema)) input: ChatbotQueryDto,
-    @Req() req: Request,
+    @Req() req: MaybeUserRequest,
   ): Promise<ChatbotQueryResponse> {
-    const userId = (req as any).user?.userId || null;
+    const userId = req.user?.userId || null;
     // Not raw x-forwarded-for: callers can set that and reset the free quota on every request.
     return this.routerService.handleQuery(input, userId, clientIp(req) || '127.0.0.1');
   }

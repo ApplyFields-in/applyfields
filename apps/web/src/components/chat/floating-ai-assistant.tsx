@@ -22,7 +22,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { apiGet, apiPost, apiPut } from '@/lib/api';
+import { apiGet, apiGetWithStatus, apiPost, apiPut } from '@/lib/api';
 import { showAppToast } from '@/components/toast-notification-provider';
 import { usePipApply } from '@/context/pip-apply-context';
 import { FieldyMascot, prefetchFieldy, type FieldyMood } from '@applyfields/ui';
@@ -30,6 +30,7 @@ import type {
   ChatbotAction,
   ChatbotQueryInput,
   ChatbotQueryResponse,
+  MeResponse,
   SaveResult,
 } from '@applyfields/types';
 
@@ -277,36 +278,65 @@ export function FloatingAiAssistant() {
   // Sync auth status and wave Fieldy on launcher mount before switching to resting loop
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    let active = true;
 
-    const syncAuth = () => {
-      const hasToken = Boolean(
+    const refreshQuota = () => {
+      apiGet<QuotaState>('/chatbot/quota')
+        .then((data) => {
+          if (!active || !data) return;
+          setQuota(data);
+          sessionStorage.setItem(QUOTA_STORAGE_KEY, JSON.stringify(data));
+        })
+        .catch(() => {});
+    };
+
+    const syncAuth = async () => {
+      const hasLocalSession = Boolean(
         localStorage.getItem('accessToken') || localStorage.getItem('currentUser'),
       );
-      setIsSignedIn(hasToken);
-      if (hasToken) {
-        apiGet<{ id?: string }>('/me')
-          .then((res) => {
-            if (res && typeof res === 'object' && 'error' in res && res.error) {
-              setIsSignedIn(false);
-            } else if (res) {
-              setIsSignedIn(true);
-            }
-          })
-          .catch(() => {});
+      if (hasLocalSession && active) {
+        setIsSignedIn(true);
+      }
+
+      const { data, status } = await apiGetWithStatus<MeResponse>('/me');
+      if (!active) return;
+
+      if (status === 200 && data?.user) {
+        setIsSignedIn(true);
+        const fullName = data.profile?.full_name?.trim();
+        localStorage.setItem(
+          'currentUser',
+          JSON.stringify({ ...data.user, ...(fullName ? { full_name: fullName } : {}) }),
+        );
+        setMessages((prev) => {
+          const cleaned = prev.filter((m) => !m.text.startsWith('Please **sign in to continue**'));
+          if (cleaned.length !== prev.length) {
+            sessionStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
+          }
+          return cleaned;
+        });
+        refreshQuota();
+      } else if (status === 401) {
+        setIsSignedIn(false);
+        refreshQuota();
       }
     };
 
-    queueMicrotask(syncAuth);
-    window.addEventListener('auth-changed', syncAuth);
-    window.addEventListener('storage', syncAuth);
+    void syncAuth();
+    const handleAuthChanged = () => {
+      void syncAuth();
+    };
+    window.addEventListener('auth-changed', handleAuthChanged);
+    window.addEventListener('storage', handleAuthChanged);
 
     const orbTimer = setTimeout(() => setOrbMood('bored-idle'), 3000);
     return () => {
-      window.removeEventListener('auth-changed', syncAuth);
-      window.removeEventListener('storage', syncAuth);
+      active = false;
+      window.removeEventListener('auth-changed', handleAuthChanged);
+      window.removeEventListener('storage', handleAuthChanged);
       clearTimeout(orbTimer);
     };
-  }, []);
+  }, [pathname]);
 
   // Load chat history & fetch live quota on mount
   useEffect(() => {
@@ -426,13 +456,27 @@ export function FloatingAiAssistant() {
     let answered = false;
 
     try {
-      const hasAuthToken =
+      let hasAuthToken =
         isSignedIn ||
         (typeof window !== 'undefined' &&
           Boolean(localStorage.getItem('accessToken') || localStorage.getItem('currentUser')));
 
       if (!hasAuthToken) {
-        await new Promise((resolve) => setTimeout(resolve, 800));
+        // Double-check live session cookie via /me before treating user as signed out
+        const me = await apiGetWithStatus<MeResponse>('/me');
+        if (me.status === 200 && me.data?.user) {
+          hasAuthToken = true;
+          setIsSignedIn(true);
+          const fullName = me.data.profile?.full_name?.trim();
+          localStorage.setItem(
+            'currentUser',
+            JSON.stringify({ ...me.data.user, ...(fullName ? { full_name: fullName } : {}) }),
+          );
+        }
+      }
+
+      if (!hasAuthToken) {
+        await new Promise((resolve) => setTimeout(resolve, 400));
         answered = true;
         const meta = makeMessageMeta('bot');
         const guestMsg: Message = {

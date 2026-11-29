@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, Clock, Info, ShieldCheck, Sparkles } from 'lucide-react';
-import type { HomeSummary, OpportunityCard } from '@applyfields/types';
+import { ArrowRight, CheckCircle2, Clock, Info, ShieldCheck } from 'lucide-react';
+import type { HomeSummary, MeResponse, OpportunityCard } from '@applyfields/types';
+import { extractNameParts } from '@/lib/name-utils';
 import { HorizontalOpportunityCard } from '@/components/opportunity/horizontal-opportunity-card';
 import { apiGet } from '@/lib/api';
 import { useLanguage } from '@/lib/i18n/language-context';
@@ -21,16 +22,29 @@ export function LoggedInDashboard({ initialHomeData, userName = '' }: LoggedInDa
   useEffect(() => {
     if (!homeData) apiGet<HomeSummary>('/home').then((res) => res && setHomeData(res));
 
-    const stored = localStorage.getItem('currentUser');
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-        const name = parsed.full_name || parsed.email?.split('@')[0];
-        if (name) setCurrentUserName(name.split(' ')[0]);
-      } catch {
-        // Keep the authenticated name supplied by the page.
+    const syncUserName = async () => {
+      const stored = localStorage.getItem('currentUser');
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored) as { full_name?: string; last_name?: string };
+          const quickName = parsed.last_name?.trim() || parsed.full_name?.trim();
+          if (quickName) setCurrentUserName(quickName);
+        } catch {
+          // Keep the authenticated name supplied by the page.
+        }
       }
-    }
+
+      const me = await apiGet<MeResponse>('/me');
+      if (me?.profile) {
+        const { greetingName, lastName, fullName } = extractNameParts(me.profile);
+        const resolved = greetingName || lastName || fullName;
+        if (resolved) setCurrentUserName(resolved);
+      }
+    };
+
+    void syncUserName();
+    window.addEventListener('auth-changed', syncUserName);
+    return () => window.removeEventListener('auth-changed', syncUserName);
   }, [homeData]);
 
   const liveData = homeData && !homeData.sample ? homeData : null;
@@ -63,7 +77,7 @@ export function LoggedInDashboard({ initialHomeData, userName = '' }: LoggedInDa
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-line pb-5">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-celadon/40 px-3 py-1 text-xs font-bold text-teal">
-                <Sparkles className="size-3.5 text-sea" /> {t('dash_quick_start')}
+                {t('dash_quick_start')}
               </span>
               <h2 className="mt-2 text-xl sm:text-2xl font-black text-teal">
                 {t('dash_welcome_banner')}

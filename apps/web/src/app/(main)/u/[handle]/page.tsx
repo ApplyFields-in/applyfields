@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, use } from 'react';
 import Link from 'next/link';
+import { formatExamScoreDisplay } from '@/lib/education-catalog';
 import {
   ArrowLeft,
   Award,
@@ -20,7 +21,6 @@ import {
   Share2,
   ShieldCheck,
   ShieldAlert,
-  Sparkles,
   UserCheck,
   UserX,
   } from 'lucide-react';
@@ -338,7 +338,9 @@ export default function CandidatePublicPage({ params }: CandidatePublicPageProps
                           {exam.all_india_rank ? 'National Rank' : 'Score'}
                         </span>
                         <span className="text-sm font-extrabold text-[#082046]">
-                          {exam.all_india_rank ? `AIR ${exam.all_india_rank}` : exam.score || 'Qualified'}
+                          {exam.all_india_rank
+                            ? `AIR ${exam.all_india_rank}`
+                            : formatExamScoreDisplay(exam.score) || 'Qualified'}
                         </span>
                       </div>
 

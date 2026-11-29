@@ -15,7 +15,6 @@ import {
   Download,
   FileCheck2,
   FileText,
-  FolderLock,
   GraduationCap,
   RefreshCw,
   ShieldCheck,
@@ -356,16 +355,9 @@ export default function DocumentsPage() {
     <div className="space-y-8">
       {/* Header */}
       <div>
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0e7bf4]">
-          <FolderLock className="size-4" />
-          <span>{t('doc_locker_tag', 'Encrypted Citizen Locker')}</span>
-        </div>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#082046] sm:text-3xl">
+        <h1 className="text-2xl font-extrabold tracking-tight text-[#082046] sm:text-3xl">
           {t('doc_title', 'My Documents')}
         </h1>
-        <p className="mt-1 max-w-2xl text-sm text-[#435775]">
-          {t('doc_desc', 'Securely store your educational marksheets, caste certificates, and application assets. Files are encrypted and sensitive numbers like Aadhaar are masked automatically.')}
-        </p>
       </div>
 
       {/* Sign In Required Notice Banner */}
@@ -379,7 +371,7 @@ export default function DocumentsPage() {
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-[#435775] leading-relaxed max-w-2xl">
-              You are currently viewing the Encrypted Citizen Locker in preview mode. To securely upload, encrypt, and link your 10th marksheet, degree certificate, or caste proof for 1-click government applications, please sign in to your ApplyFields account.
+              You are currently viewing your Documents vault in preview mode. To securely upload, encrypt, and link your 10th marksheet, degree certificate, or caste proof for 1-click government applications, please sign in to your ApplyFields account.
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">

@@ -25,12 +25,11 @@ export function ClientAuthDashboardSwitch({
     if (stored || isParamAuth) {
       if (stored) {
         try {
-          const parsed = JSON.parse(stored);
+          const parsed = JSON.parse(stored) as { full_name?: string; last_name?: string };
           setIsLoggedIn(true);
-          if (parsed.full_name) {
-            setUserName(parsed.full_name.split(' ')[0]);
-          } else if (parsed.email) {
-            setUserName(parsed.email.split('@')[0]);
+          const resolved = parsed.last_name?.trim() || parsed.full_name?.trim();
+          if (resolved) {
+            setUserName(resolved);
           }
         } catch {
           setIsLoggedIn(true);

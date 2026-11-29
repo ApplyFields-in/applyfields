@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Download, FileCheck2, RefreshCw, Sparkles, Trash2, UploadCloud } from 'lucide-react';
+import { Download, FileCheck2, RefreshCw, Trash2, UploadCloud } from 'lucide-react';
 import type {
   ExtractedEducationItem,
   ExtractedResumeProfile,
@@ -240,17 +240,12 @@ export function ResumeAutofillCard({ savedResume, busy, rows, onUpload, onDownlo
       />
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-start gap-3">
-          <span className="size-9 shrink-0 rounded-xl bg-blue-50 text-[#0e7bf4] flex items-center justify-center">
-            <Sparkles className="size-4" />
-          </span>
-          <div>
-            <h3 className="text-lg font-bold text-slate-900">Fill your profile from your resume</h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Upload a PDF, Word (.docx), photo or text resume. We read your name, date of birth, address,
-              education and skills — you check them, then save everything at once.
-            </p>
-          </div>
+        <div>
+          <h3 className="text-lg font-bold text-slate-900">Fill your profile from your resume</h3>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Upload a PDF, Word (.docx), photo or text resume. We read your name, date of birth, address,
+            education and skills — you check them, then save everything at once.
+          </p>
         </div>
         {savedResume && (
           <div className="flex items-center gap-2 shrink-0">

@@ -9,6 +9,7 @@ import { PixelAvatar } from '@/components/pixel-avatars';
 import { apiGetWithStatus, apiPost } from '@/lib/api';
 import type { MeResponse, UserSummary } from '@applyfields/types';
 import { flashAppToast } from '@/components/toast-notification-provider';
+import { extractNameParts } from '@/lib/name-utils';
 
 export function TopNavAuth() {
   const router = useRouter();
@@ -32,9 +33,9 @@ export function TopNavAuth() {
 
     if (storedUserRaw) {
       try {
-        const parsed = JSON.parse(storedUserRaw) as UserSummary;
+        const parsed = JSON.parse(storedUserRaw) as UserSummary & { full_name?: string; last_name?: string };
         setUser(parsed);
-        const nameFallback = parsed.email ? parsed.email.split('@')[0] : parsed.phone || 'Citizen';
+        const nameFallback = parsed.last_name?.trim() || parsed.full_name?.trim() || 'Account';
         setDisplayName(nameFallback);
       } catch {
         // parse failure fallback
@@ -48,10 +49,12 @@ export function TopNavAuth() {
       if (me.profile?.avatar_url) {
         setAvatarId(me.profile.avatar_url);
       }
-      if (me.profile?.full_name?.trim()) {
-        setDisplayName(me.profile.full_name.trim());
-      } else if (me.user.email) {
-        setDisplayName(me.user.email.split('@')[0]);
+      const { greetingName, lastName, fullName } = extractNameParts(me.profile);
+      const resolved = greetingName || lastName || fullName;
+      if (resolved) {
+        setDisplayName(resolved);
+      } else {
+        setDisplayName('Account');
       }
     } else if (meStatus === 401) {
       // Only a real 401 signs the navbar out: a slow/cold API (timeout, 5xx) must not drop a valid session

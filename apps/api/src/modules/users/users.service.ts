@@ -422,7 +422,16 @@ export class UsersService {
       yearOfPassing: highestEdu?.year_of_passing ?? undefined,
       score: highestEdu?.score ?? undefined,
       scoreType: highestEdu?.score_type ?? undefined,
-      skills: profile.special_conditions || [],
+      skills: (profile.special_conditions || [])
+        .filter(
+          (c) =>
+            !c.startsWith('pincode:') &&
+            !c.startsWith('pref:') &&
+            !c.startsWith('surname:') &&
+            !c.startsWith('lastname:') &&
+            !c.startsWith('cert:'),
+        )
+        .map((c) => c.replace(/^(skill:|lang:)/, '')),
       targetJobTypes: [
         'Central Government PSUs',
         'State Engineering Services',
