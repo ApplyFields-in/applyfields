@@ -12,7 +12,7 @@
  * a periodic background task (that is the only way "sleeping" can ever appear);
  * iOS evaluates when the app comes back to the foreground.
  */
-import type { ApplicationTrackerItem, NotificationItem, NotificationList } from '@applyfields/types';
+import type { ApplicationTrackerListResponse, NotificationItem, NotificationList } from '@applyfields/types';
 import { requireOptionalNativeModule } from 'expo';
 import * as BackgroundTask from 'expo-background-task';
 import { File, Paths } from 'expo-file-system';
@@ -168,8 +168,8 @@ export function noteNotifications(items: NotificationItem[]): void {
 
 /** Applications the user marked applied/selected/completed on the tracker. */
 async function syncAchievements(): Promise<void> {
-  const res = await api.get<ApplicationTrackerItem[]>('/applications');
-  for (const a of res.data ?? []) {
+  const res = await api.get<ApplicationTrackerListResponse>('/applications');
+  for (const a of res.data?.items ?? []) {
     if (ACHIEVEMENT_STATUSES.has(a.status)) {
       recordMascotEvent({
         type: 'achievement',
