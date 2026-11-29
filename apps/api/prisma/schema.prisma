@@ -1676,6 +1676,7 @@ model users {
   user_competitive_exam_scores                                 user_competitive_exam_scores[]
   user_documents                                               user_documents[]
   user_education                                               user_education[]
+  user_addresses                                               user_addresses[]
   user_passkeys                                                user_passkeys[]
   user_preferences                                             user_preferences?
   user_profiles                                                user_profiles?
@@ -2234,4 +2235,35 @@ enum version_status {
   pending
   approved
   rejected
+}
+
+/// India PIN codes and places with map coordinates (GeoNames, CC BY 4.0). Loaded by scripts/import-postal-places.mjs.
+model postal_places {
+  id        Int     @id @default(autoincrement())
+  pincode   String  @db.Char(6)
+  place     String
+  district  String?
+  state     String?
+  latitude  Decimal @db.Decimal(9, 6)
+  longitude Decimal @db.Decimal(9, 6)
+
+  @@index([pincode], map: "postal_places_pincode_idx")
+  @@index([latitude, longitude], map: "postal_places_latlng_idx")
+}
+
+/// A citizen's saved places, used only to find nearby centres (no house numbers).
+model user_addresses {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String   @db.Uuid
+  label      String
+  area       String
+  pincode    String?  @db.Char(6)
+  district   String?
+  state      String?
+  latitude   Decimal  @db.Decimal(9, 6)
+  longitude  Decimal  @db.Decimal(9, 6)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  users      users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([user_id], map: "user_addresses_user_idx")
 }

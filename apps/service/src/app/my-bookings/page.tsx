@@ -30,6 +30,7 @@ import {
   X,
 } from 'lucide-react';
 import type { BookingDetail, BookingDisputeStatus } from '@applyfields/types';
+import { counterFeePaise } from '@applyfields/types/src/fees';
 import { useAuth } from '@/lib/auth-context';
 import { cancelBooking, fileBookingDispute, getMyBookings, sendBookingMessage } from '@/lib/api';
 import { useLanguage } from '@/lib/i18n';
@@ -107,7 +108,10 @@ function toDisputeView(d: NonNullable<BookingDetail['disputes']>[number]): Citiz
 /** A real booking from GET /bookings/my in this page's shape. The PIN is the start code (until work starts); queue isn't tracked. */
 function fromApi(b: BookingDetail): CitizenBookingItem {
   const at = b.appointment_at ? new Date(b.appointment_at) : null;
-  const total = (b.final_paise ?? b.quoted_paise ?? 0) / 100;
+  const pricePaise = b.final_paise ?? b.quoted_paise;
+  const services = (pricePaise ?? 0) / 100;
+  // Services + counter fee (same rule as checkout); no fee until the centre has set a price
+  const total = pricePaise == null ? 0 : services + counterFeePaise(pricePaise) / 100;
   const stage: BookingStage =
     b.status === 'completed'
       ? 'completed'
@@ -138,7 +142,7 @@ function fromApi(b: BookingDetail): CitizenBookingItem {
       district: '',
       phone: b.partner_phone ?? '',
     },
-    items: [{ title: b.service_name ?? 'Service request', price: total, quantity: 1, category: 'Service' }],
+    items: [{ title: b.service_name ?? 'Service request', price: services, quantity: 1, category: 'Service' }],
     total,
     paymentMode: 'counter',
     isPaid: false,

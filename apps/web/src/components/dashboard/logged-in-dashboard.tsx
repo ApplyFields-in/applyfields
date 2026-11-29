@@ -255,27 +255,6 @@ export function LoggedInDashboard({ initialHomeData, userName = '' }: LoggedInDa
         </div>
       </section>
 
-      <section>
-        <div className="mb-4 border-b border-slate-200 pb-3">
-          <h2 className="text-base font-bold text-[#082046]">{t('dash_important_updates')}</h2>
-        </div>
-        {liveData?.updates.length ? (
-          <div className="grid gap-4 md:grid-cols-2">
-            {liveData.updates.slice(0, 4).map((update, index) => (
-              <article key={update.id} className={`rounded-2xl border p-5 ${index === 0 ? 'border-[#F5E6CC] bg-[#FFF9EE]' : 'border-slate-200 bg-[#F0F5FA]'}`}>
-                <p className="text-xs font-medium text-slate-500">{update.organization} · {update.date}</p>
-                <h3 className="mt-2 text-sm font-semibold text-[#082046]">{update.title}</h3>
-                <Link href="/updates" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#0e7bf4]">
-                  {t('dash_read_notice')} <ArrowRight className="size-3" />
-                </Link>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <p className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">{t('dash_no_updates')}</p>
-        )}
-      </section>
-
       <div className="flex items-start gap-2 border-t border-slate-200 py-4 text-xs text-slate-500">
         <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         <p>{t('dash_independent_notice')}</p>

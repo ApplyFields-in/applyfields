@@ -12,6 +12,7 @@ import {
   MessageSquare,
   Mail,
   Printer,
+  Download,
   Share2,
   AlertCircle,
   FileText,
@@ -21,6 +22,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import {
+  downloadBookingSummary,
   getBookingById,
   getBookingSlipUrl,
   getBookingMessages,
@@ -28,6 +30,7 @@ import {
   sendBookingMessage,
 } from '@/lib/api';
 import { SuccessCheck } from '@applyfields/ui';
+import { counterFeePaise } from '@applyfields/types/src/fees';
 
 interface StoredBooking {
   id: string;
@@ -59,7 +62,22 @@ interface StoredBooking {
   hasSlip?: boolean;
   /** From the API only (never cached in the browser): shown until the centre starts the work. */
   start_code?: string | null;
+  /** false = the centre hasn't set a price yet (no total or counter fee to show). */
+  priced?: boolean;
+  /** Real status changes from the API, oldest first — the order tracker. */
+  events?: Array<{ status: string; at: string; note: string | null }>;
 }
+
+/** Order tracker wording for each status a booking moves through. */
+const STEP_LABEL: Record<string, string> = {
+  new: 'Order placed',
+  accepted: 'Accepted by the centre',
+  in_progress: 'Work started at the centre',
+  needs_fix: 'Sent back: fix your documents',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
+  rejected: 'Declined by the centre',
+};
 
 export default function BookingDetailsPage() {
   const params = useParams();
@@ -70,6 +88,8 @@ export default function BookingDetailsPage() {
   const [notFound, setNotFound] = useState(false);
   const [copied, setCopied] = useState(false);
   const [slipError, setSlipError] = useState<string | null>(null);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
   // ?chat=1 (a "new message" notification) opens the chat straight away. The page waits for the booking
   // before rendering anything, so reading the URL here can't cause a hydration mismatch.
   const [isChatOpen, setIsChatOpen] = useState(
@@ -220,6 +240,12 @@ export default function BookingDetailsPage() {
               createdAt: res.data.created_at,
               officialAppNumber: res.data.official_app_number,
               hasSlip: res.data.has_acknowledgment_slip,
+              priced: Boolean(cached?.items) || (res.data.final_paise ?? res.data.quoted_paise) != null,
+              // Wrong start-code tries are logged with an unchanged status — not progress, so skipped
+              events: (res.data.events ?? [])
+                .filter((e) => e.from_status !== e.to_status)
+                .sort((a, b) => a.created_at.localeCompare(b.created_at))
+                .map((e) => ({ status: e.to_status, at: e.created_at, note: e.note })),
             };
 
             setBooking(apiBooking);
@@ -357,12 +383,68 @@ export default function BookingDetailsPage() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-[#0e7bf4] px-4 py-2 text-xs font-bold text-white hover:bg-[#0c6fdc] shadow-clay-btn-azure"
+              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl border border-[#d5deea] bg-white px-3 py-2 text-xs font-bold text-[#082046] hover:border-[#0e7bf4] shadow-sm"
             >
-              <Printer className="h-3.5 w-3.5" /> Print Slip
+              <Printer className="h-3.5 w-3.5" /> Print
+            </button>
+            <button
+              type="button"
+              disabled={pdfBusy}
+              onClick={async () => {
+                setPdfBusy(true);
+                setPdfError(await downloadBookingSummary(booking.id));
+                setPdfBusy(false);
+              }}
+              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-[#0e7bf4] px-4 py-2 text-xs font-bold text-white hover:bg-[#0c6fdc] shadow-clay-btn-azure disabled:opacity-60"
+            >
+              <Download className="h-3.5 w-3.5" /> {pdfBusy ? 'Preparing…' : 'Download PDF'}
             </button>
           </div>
         </div>
+        {pdfError && (
+          <p className="-mt-3 flex items-center gap-1.5 rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+            <AlertCircle className="h-3.5 w-3.5 shrink-0" /> {pdfError}
+          </p>
+        )}
+
+        {/* Order tracker — every real status change, with time. Notifications point back here. */}
+        {booking.events && booking.events.length > 0 && (
+          <div className="rounded-2xl border border-[#d5deea] bg-[#f8fafc] p-4">
+            <p className="text-[11px] font-black uppercase tracking-wider text-[#526987]">Order progress</p>
+            <ol className="mt-3 space-y-3">
+              {booking.events.map((e, i) => {
+                const latest = i === booking.events!.length - 1;
+                const bad = e.status === 'cancelled' || e.status === 'rejected' || e.status === 'needs_fix';
+                return (
+                  <li key={`${e.status}-${e.at}`} className="flex gap-3">
+                    <span
+                      className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${
+                        bad ? 'bg-rose-500' : latest ? 'bg-[#0e7bf4] ring-4 ring-[#0e7bf4]/20' : 'bg-emerald-500'
+                      }`}
+                    />
+                    <div className="min-w-0">
+                      <p className={`text-xs font-bold ${latest ? 'text-[#082046]' : 'text-[#526987]'}`}>
+                        {STEP_LABEL[e.status] ?? e.status}
+                      </p>
+                      <p className="text-[11px] text-[#7896bc]">
+                        {new Date(e.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+                      </p>
+                      {/* The centre's note when sending back / declining — what the citizen must do */}
+                      {e.note && (e.status === 'needs_fix' || e.status === 'rejected' || e.status === 'cancelled') && (
+                        <p className="mt-0.5 text-[11px] text-rose-700">{e.note}</p>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            {booking.status !== 'completed' && booking.status !== 'cancelled' && booking.status !== 'rejected' && (
+              <p className="mt-3 border-t border-[#d5deea] pt-2 text-[11px] text-[#526987]">
+                We&apos;ll send you a notification at every step.
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Big Token Number & QR Code */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center rounded-2xl border border-[#38bdf8]/40 bg-[#e0edfb] p-5">
@@ -503,21 +585,35 @@ export default function BookingDetailsPage() {
           </div>
         </div>
 
-        {/* Booked Services Summary */}
-        <div className="rounded-2xl bg-white border border-[#d5deea] p-4 space-y-3 shadow-sm">
-          <div className="flex items-center justify-between border-b border-[#d5deea] pb-2">
-            <span className="text-xs font-black text-[#082046]">Booked Services &amp; Estimated Total</span>
-            <span className="font-mono text-sm font-black text-[#0e7bf4]">₹{booking.total}</span>
-          </div>
-          <div className="space-y-1.5">
-            {booking.items.map((it, idx) => (
-              <div key={idx} className="flex items-center justify-between text-xs text-[#526987] font-medium">
-                <span>{it.quantity}x {it.title}</span>
-                <span className="font-mono text-[#082046] font-bold">₹{it.price * it.quantity}</span>
+        {/* Booked Services Summary — services + counter fee (same rule as checkout) */}
+        {(() => {
+          const services = booking.items.reduce((s, it) => s + it.price * it.quantity, 0);
+          const fee = booking.priced === false ? 0 : counterFeePaise(Math.round(services * 100)) / 100;
+          return (
+            <div className="rounded-2xl bg-white border border-[#d5deea] p-4 space-y-3 shadow-sm">
+              <div className="flex items-center justify-between border-b border-[#d5deea] pb-2">
+                <span className="text-xs font-black text-[#082046]">Booked Services &amp; Estimated Total</span>
+                <span className="font-mono text-sm font-black text-[#0e7bf4]">
+                  {booking.priced === false ? 'Price to be confirmed' : `₹${services + fee}`}
+                </span>
               </div>
-            ))}
-          </div>
-        </div>
+              <div className="space-y-1.5">
+                {booking.items.map((it, idx) => (
+                  <div key={idx} className="flex items-center justify-between text-xs text-[#526987] font-medium">
+                    <span>{it.quantity}x {it.title}</span>
+                    <span className="font-mono text-[#082046] font-bold">₹{it.price * it.quantity}</span>
+                  </div>
+                ))}
+                {fee > 0 && (
+                  <div className="flex items-center justify-between text-xs text-[#526987] font-medium">
+                    <span>Counter fee</span>
+                    <span className="font-mono text-[#082046] font-bold">₹{fee}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })()}
 
         <PayOnline bookingId={booking.id} />
 

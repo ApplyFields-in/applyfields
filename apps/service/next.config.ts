@@ -9,7 +9,7 @@ const API_URL = (
   .replace(/\/api\/v1$/, '');
 
 const nextConfig: NextConfig = {
-  transpilePackages: ['@applyfields/ui'],
+  transpilePackages: ['@applyfields/ui', '@applyfields/types'],
   async rewrites() {
     return [
       {

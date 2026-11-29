@@ -77,7 +77,8 @@ export default async function ServicesAdminPage({
       <div className="space-y-5">
         {/* Top KPI counters */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <StatCard label="All records" count={displayData.total} active={!status} href={buildUrl({ status: '' })} />
+          {/* Sum of every status — `total` is only the size of the currently filtered list */}
+          <StatCard label="All records" count={Object.values(displayData.counts).reduce((a, b) => a + b, 0)} active={!status} href={buildUrl({ status: '' })} />
           <StatCard
             label="Live / Published"
             count={displayData.counts.published}

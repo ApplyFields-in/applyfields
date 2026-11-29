@@ -370,7 +370,7 @@ export class UsersService {
       }
     }
 
-    await this.eraseAccount(userId, null);
+    await this.eraseAccount(userId, null, { reason: dto.reason, feedback: dto.feedback });
     return {
       success: true,
       message: 'Your account and all personal data have been permanently deleted.',
@@ -378,8 +378,12 @@ export class UsersService {
   }
 
   /** Permanent delete: DB row (+ cascades), audit entry, then Storage files. actorId = staff, null = the user. */
-  async eraseAccount(userId: string, actorId: string | null): Promise<void> {
-    const paths = await this.store.deleteUserAccount(userId, actorId);
+  async eraseAccount(
+    userId: string,
+    actorId: string | null,
+    why?: { reason?: string; feedback?: string },
+  ): Promise<void> {
+    const paths = await this.store.deleteUserAccount(userId, actorId, why);
     // Uploaded files: resumes live in the resumes bucket, everything else in documents.
     // ponytail: best-effort — a failed Storage call leaves orphan files (logged); add a retry sweep if it happens.
     const resumes = paths.filter((p) => p.startsWith('resumes/'));

@@ -12,7 +12,6 @@ import {
   ShieldCheck,
   Award,
   Clock,
-  Sparkles,
 } from 'lucide-react';
 import { apiGet } from '@/lib/api';
 import type { UpdateItem, UpdateList } from '@applyfields/types';

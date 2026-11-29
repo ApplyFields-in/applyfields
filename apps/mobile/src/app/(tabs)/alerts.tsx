@@ -1,5 +1,5 @@
 /**
- * Alerts — the notification centre. GET /notifications, POST /:id/read.
+ * Alerts — the notification centre. GET /notifications, POST /:id/read (one at a time; no "mark all").
  * The same engine that sends the push notification writes these rows, so the
  * list and the phone's tray always agree.
  */
@@ -49,28 +49,25 @@ export default function Alerts() {
     noteNotifications(data.items); // reading the deadline alert takes the bell off the icon
   }, [data?.unread]);
 
-  async function open(item: NotificationItem) {
-    if (!item.read) {
-      setData((prev) =>
-        prev
-          ? {
-              unread: Math.max(0, prev.unread - 1),
-              items: prev.items.map((n) => (n.id === item.id ? { ...n, read: true } : n)),
-            }
-          : prev,
-      );
-      void api.post(`/notifications/${item.id}/read`);
-    }
+  // One notification at a time — no "mark all as read", so nothing important is cleared unseen.
+  function markRead(item: NotificationItem) {
+    if (item.read) return;
+    setData((prev) =>
+      prev
+        ? {
+            unread: Math.max(0, prev.unread - 1),
+            items: prev.items.map((n) => (n.id === item.id ? { ...n, read: true } : n)),
+          }
+        : prev,
+    );
+    void api.post(`/notifications/${item.id}/read`);
+  }
+
+  function open(item: NotificationItem) {
+    markRead(item);
     // Links are website URLs/paths; open the matching screen when the app has one.
     const route = notificationRoute(item.link);
     if (route) router.push(route as Href);
-  }
-
-  async function markAll() {
-    setData((prev) =>
-      prev ? { unread: 0, items: prev.items.map((n) => ({ ...n, read: true })) } : prev,
-    );
-    void api.post('/notifications/read-all');
   }
 
   return (
@@ -98,18 +95,6 @@ export default function Alerts() {
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={C.blue} />
           }
-          ListHeaderComponent={
-            data?.unread ? (
-              <Pressable
-                onPress={markAll}
-                style={s.markAll}
-                hitSlop={12}
-                accessibilityRole="button"
-              >
-                <Text style={s.markAllText}>Mark all as read</Text>
-              </Pressable>
-            ) : undefined
-          }
           renderItem={({ item }) => (
             <Pressable
               accessibilityRole="button"
@@ -129,7 +114,21 @@ export default function Alerts() {
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={[s.title, !item.read && { fontWeight: '800' }]}>{item.title}</Text>
                 {item.body ? <Muted>{item.body}</Muted> : null}
-                <Muted style={{ fontSize: 11 }}>{formatDate(item.created_at)}</Muted>
+                <View style={s.metaRow}>
+                  <Muted style={{ fontSize: 11 }}>{formatDate(item.created_at)}</Muted>
+                  {!item.read ? (
+                    <Pressable
+                      onPress={() => markRead(item)}
+                      hitSlop={10}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Mark "${item.title}" as read`}
+                      style={s.markRead}
+                    >
+                      <Ionicons name="checkmark" size={13} color={C.blue} />
+                      <Text style={s.markReadText}>Mark as read</Text>
+                    </Pressable>
+                  ) : null}
+                </View>
               </View>
               {!item.read ? <View style={s.dot} /> : null}
             </Pressable>
@@ -155,8 +154,9 @@ const s = StyleSheet.create({
   list: { padding: S.lg, gap: S.md, flexGrow: 1 },
   gate: { flex: 1, justifyContent: 'center' },
   gateButton: { marginHorizontal: S.xl, marginBottom: S.xxl },
-  markAll: { alignSelf: 'flex-end', paddingBottom: S.sm },
-  markAllText: { color: C.blue, fontSize: 12.5, fontWeight: '700' },
+  metaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: S.sm },
+  markRead: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  markReadText: { color: C.blue, fontSize: 12, fontWeight: '700' },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: S.md, padding: S.lg },
   unread: { borderColor: C.blue, backgroundColor: '#fbfdff' },
   title: { color: C.navy, fontSize: 14.5, fontWeight: '700', lineHeight: 20 },

@@ -77,7 +77,7 @@ export function PayOnline({ bookingId }: { bookingId: string }) {
       <dl className="space-y-1 text-xs text-[#526987]">
         <div className="flex justify-between"><dt>Centre&apos;s charge</dt><dd className="font-mono font-bold text-[#082046]">{rs(info.charge_paise)}</dd></div>
         {info.fee_paise > 0 && (
-          <div className="flex justify-between"><dt>ApplyFields convenience fee</dt><dd className="font-mono font-bold text-[#082046]">{rs(info.fee_paise)}</dd></div>
+          <div className="flex justify-between"><dt>Counter fee</dt><dd className="font-mono font-bold text-[#082046]">{rs(info.fee_paise)}</dd></div>
         )}
         <div className="flex justify-between border-t border-[#d5deea] pt-1 font-black text-[#082046]"><dt>Total</dt><dd className="font-mono">{rs(info.total_paise)}</dd></div>
       </dl>

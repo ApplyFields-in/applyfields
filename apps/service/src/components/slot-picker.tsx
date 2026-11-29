@@ -2,7 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import type { AvailableSlotsResponse } from '@applyfields/types';
+import Link from 'next/link';
 import { apiGet } from '@/lib/api';
+import { useCart } from '@/lib/cart-context';
 import { Calendar, Clock, ChevronRight, ChevronLeft, Check, AlertCircle } from 'lucide-react';
 
 export interface TimeSlot {
@@ -54,14 +56,15 @@ export function SlotPicker({
 }: SlotPickerProps) {
   const days = generateUpcomingDays();
   const key = partnerId && selectedDate ? `${partnerId}|${selectedDate}` : null;
-  const [loaded, setLoaded] = useState<{ key: string; data: AvailableSlotsResponse | null } | null>(null);
+  const { clearCart } = useCart();
+  const [loaded, setLoaded] = useState<{ key: string; data: AvailableSlotsResponse | null; status: number } | null>(null);
 
   useEffect(() => {
     if (!partnerId || !selectedDate) return;
     let active = true;
     const k = `${partnerId}|${selectedDate}`;
     apiGet<AvailableSlotsResponse>(`/partners/${encodeURIComponent(partnerId)}/available-slots?date=${selectedDate}`).then((res) => {
-      if (active) setLoaded({ key: k, data: res.data ?? null });
+      if (active) setLoaded({ key: k, data: res.data ?? null, status: res.status });
     });
     return () => {
       active = false;
@@ -70,6 +73,8 @@ export function SlotPicker({
 
   const loading = Boolean(key) && loaded?.key !== key;
   const data = loaded?.key === key ? loaded.data : null;
+  // 404 = the centre in the cart no longer exists (removed, or saved from old demo data) — retrying won't help
+  const centreGone = loaded?.key === key && loaded?.status === 404;
   const slots = data?.slots ?? [];
   const PERIODS = [
     { id: 'morning', label: 'Morning' },
@@ -147,6 +152,20 @@ export function SlotPicker({
           </p>
         ) : loading ? (
           <p className="text-xs font-medium text-[#526987]">Loading {partnerName}&apos;s open times…</p>
+        ) : centreGone ? (
+          <div className="flex flex-col gap-3 rounded-xl bg-amber-50 p-3 text-xs font-medium text-amber-800 sm:flex-row sm:items-center sm:justify-between">
+            <span className="flex items-start gap-2">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              {partnerName} is no longer available on ApplyFields. Please choose another centre.
+            </span>
+            <Link
+              href="/"
+              onClick={clearCart}
+              className="shrink-0 rounded-lg bg-[#082046] px-3 py-2 text-center text-xs font-bold text-white hover:bg-[#0e7bf4]"
+            >
+              Empty cart &amp; choose a centre
+            </Link>
+          </div>
         ) : !data ? (
           <p className="rounded-xl bg-amber-50 p-3 text-xs font-medium text-amber-800">
             Couldn&apos;t load open times right now. Please try again in a minute.

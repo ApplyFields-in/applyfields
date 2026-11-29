@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { ApplyGuide } from './apply-guide';
-import { TranslatedSummary } from './translated-summary';
+import { SourceDisclaimer, TranslatedSummary } from './translated-summary';
 import { CommunityDiscussionSection } from './community-discussion-section';
 import {
   CheckEligibilityButton,
@@ -40,7 +40,7 @@ import { PrintExportButton } from '@/components/print-export-button';
 import { QuickSummaryModal } from '@/components/summary/quick-summary-modal';
 import { StickyMobileActionBar } from '@/components/layout/sticky-mobile-action-bar';
 import { isSaved, apiGetAsUser, apiGetPublic } from '@/lib/server-api';
-import { DATE_KIND_LABEL, DeadlineBadge, DeadlineDot, STATE_NAMES, TYPE_META, daysLeftLabel, estimateSalary, formatCurrency, formatDate } from '@/lib/format';
+import { DATE_KIND_LABEL, DeadlineBadge, ageCutoffDate, DeadlineDot, STATE_NAMES, TYPE_META, daysLeftLabel, estimateSalary, formatCurrency, formatDate } from '@/lib/format';
 
 const RELATED_LINK_LABEL: Record<string, string> = {
   corrigendum: 'Corrigendum',
@@ -260,7 +260,6 @@ export async function OpportunityDetailView({ item }: { item: OpportunityDetail 
             summaryEn={item.summary || item.title}
             summaryTe={item.summary_te ?? item.translations?.te?.summary}
             summaryHi={item.summary_hi ?? item.translations?.hi?.summary}
-            officialNotificationUrl={item.links.notification_pdf_url}
           />
 
           {/* Section: Eligibility Criteria */}
@@ -286,9 +285,9 @@ export async function OpportunityDetailView({ item }: { item: OpportunityDetail 
                       ? `${generalEligibility.age_max} years`
                       : 'No max limit'}
                   </p>
-                  {generalEligibility.age_as_on_date && (
+                  {ageCutoffDate(generalEligibility.age_as_on_date) && (
                     <span className="mt-1 block text-[11px] text-teal/70">
-                      Calculated as on {formatDate(generalEligibility.age_as_on_date)}
+                      Calculated as on {formatDate(ageCutoffDate(generalEligibility.age_as_on_date)!)}
                     </span>
                   )}
                 </div>
@@ -355,6 +354,71 @@ export async function OpportunityDetailView({ item }: { item: OpportunityDetail 
                   </p>
                 </div>
               )}
+            </Card>
+          )}
+
+          {/* Section: Selection Process */}
+          {item.selection_process && item.selection_process.length > 0 && (
+            <Card className="p-5 sm:p-6">
+              <SectionTitle
+                title={
+                  <div className="flex items-center gap-2 text-teal">
+                    <CheckCircle2 className="size-5" />
+                    <span>Selection Process</span>
+                  </div>
+                }
+              />
+              <div className="mt-3 space-y-2.5">
+                {item.selection_process.map((stage, idx) => (
+                  <div key={idx} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-700 text-xs font-bold">
+                      {idx + 1}
+                    </span>
+                    <p className="text-xs font-medium text-teal leading-relaxed mt-0.5">{stage}</p>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
+
+          {/* Section: Required Documents Checklist */}
+          {item.required_documents && item.required_documents.length > 0 && (
+            <Card className="p-5 sm:p-6">
+              <SectionTitle
+                title={
+                  <div className="flex items-center gap-2 text-teal">
+                    <FileCheck className="size-5" />
+                    <span>Required Documents Checklist</span>
+                  </div>
+                }
+              />
+              <p className="text-xs text-teal/70 mb-3">
+                Have scanned soft copies and original physical certificates ready before applying.
+              </p>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {item.required_documents.map((doc, idx) => (
+                  <div
+                    key={idx}
+                    className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50 p-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-xs font-bold text-teal">{doc.name}</p>
+                      {doc.mandatory ? (
+                        <Badge tone="teal" className="text-[10px] shrink-0">
+                          Mandatory
+                        </Badge>
+                      ) : (
+                        <Badge tone="outline" className="text-[10px] shrink-0">
+                          If applicable
+                        </Badge>
+                      )}
+                    </div>
+                    {doc.spec && (
+                      <p className="mt-1 text-[11px] text-teal/70 italic">Spec: {doc.spec}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
             </Card>
           )}
 
@@ -440,71 +504,6 @@ export async function OpportunityDetailView({ item }: { item: OpportunityDetail 
                   />
                 </div>
               )}
-            </Card>
-          )}
-
-          {/* Section: Selection Process */}
-          {item.selection_process && item.selection_process.length > 0 && (
-            <Card className="p-5 sm:p-6">
-              <SectionTitle
-                title={
-                  <div className="flex items-center gap-2 text-teal">
-                    <CheckCircle2 className="size-5" />
-                    <span>Selection Process</span>
-                  </div>
-                }
-              />
-              <div className="mt-3 space-y-2.5">
-                {item.selection_process.map((stage, idx) => (
-                  <div key={idx} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-700 text-xs font-bold">
-                      {idx + 1}
-                    </span>
-                    <p className="text-xs font-medium text-teal leading-relaxed mt-0.5">{stage}</p>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          )}
-
-          {/* Section: Required Documents Checklist */}
-          {item.required_documents && item.required_documents.length > 0 && (
-            <Card className="p-5 sm:p-6">
-              <SectionTitle
-                title={
-                  <div className="flex items-center gap-2 text-teal">
-                    <FileCheck className="size-5" />
-                    <span>Required Documents Checklist</span>
-                  </div>
-                }
-              />
-              <p className="text-xs text-teal/70 mb-3">
-                Have scanned soft copies and original physical certificates ready before applying.
-              </p>
-              <div className="grid gap-2.5 sm:grid-cols-2">
-                {item.required_documents.map((doc, idx) => (
-                  <div
-                    key={idx}
-                    className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50 p-3"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="text-xs font-bold text-teal">{doc.name}</p>
-                      {doc.mandatory ? (
-                        <Badge tone="teal" className="text-[10px] shrink-0">
-                          Mandatory
-                        </Badge>
-                      ) : (
-                        <Badge tone="outline" className="text-[10px] shrink-0">
-                          If applicable
-                        </Badge>
-                      )}
-                    </div>
-                    {doc.spec && (
-                      <p className="mt-1 text-[11px] text-teal/70 italic">Spec: {doc.spec}</p>
-                    )}
-                  </div>
-                ))}
-              </div>
             </Card>
           )}
 
@@ -802,51 +801,55 @@ export async function OpportunityDetailView({ item }: { item: OpportunityDetail 
             </Card>
           )}
 
-          {/* Similar Opportunities */}
-          {similarItems.length > 0 && (
-            <Card className="p-5">
-              <SectionTitle
-                title={
-                  <div className="flex items-center gap-2 text-teal">
-                    <Layers className="size-4" />
-                    <span>Similar Opportunities</span>
-                  </div>
-                }
-              />
-              <div className="mt-3 space-y-2">
-                {similarItems.map((s) => {
-                  const href =
-                    s.type === 'govt_job' ? `/jobs/${s.slug}` :
-                    s.type === 'exam' ? `/exams/${s.slug}` :
-                    s.type === 'scholarship' ? `/scholarships/${s.slug}` :
-                    s.type === 'admission' ? `/admissions/${s.slug}` :
-                    `/services/${s.slug}`;
-                  return (
-                    <Link
-                      key={s.slug}
-                      href={href}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 hover:bg-slate-50 transition-colors group"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-teal line-clamp-1 group-hover:text-sea transition-colors">
-                          {s.title}
-                        </p>
-                        <p className="text-[11px] text-teal/60 mt-0.5 truncate">{s.organization}</p>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        {s.days_left != null && (
-                          <DeadlineBadge days={s.days_left} className="text-[10px]" />
-
-                        )}
-                        <ChevronRight className="size-3.5 text-teal/40 group-hover:text-sea transition-colors" />
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </Card>
-          )}
         </div>
+      </div>
+
+      {/* Recommended — 2 boxes side by side, after the whole job screen */}
+      {similarItems.length > 0 && (
+        <section className="mt-8">
+          <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-teal">
+            <Layers className="size-4" />
+            Recommended for you
+          </h2>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {similarItems.slice(0, 2).map((s) => {
+              const href =
+                s.type === 'govt_job' ? `/jobs/${s.slug}` :
+                s.type === 'exam' ? `/exams/${s.slug}` :
+                s.type === 'scholarship' ? `/scholarships/${s.slug}` :
+                s.type === 'admission' ? `/admissions/${s.slug}` :
+                `/services/${s.slug}`;
+              return (
+                <Link
+                  key={s.slug}
+                  href={href}
+                  className="group flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-colors hover:border-sea/40"
+                >
+                  <div className="min-w-0">
+                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                      {TYPE_META[s.type]?.label ?? 'Opportunity'}
+                    </span>
+                    <p className="mt-2 line-clamp-2 text-sm font-bold text-slate-900 transition-colors group-hover:text-sea">
+                      {s.title}
+                    </p>
+                    <p className="mt-0.5 truncate text-xs text-slate-500">{s.organization}</p>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                    {s.days_left != null ? <DeadlineBadge days={s.days_left} className="text-[10px]" /> : <span />}
+                    <span className="flex items-center gap-1 text-xs font-semibold text-sea">
+                      View details <ChevronRight className="size-3.5" />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Authoritative Source Notice — always last */}
+      <div className="mt-8">
+        <SourceDisclaimer officialNotificationUrl={item.links.notification_pdf_url} />
       </div>
 
       </div>

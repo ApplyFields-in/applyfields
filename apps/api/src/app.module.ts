@@ -14,6 +14,7 @@ import { ServicesModule } from './modules/services/services.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { SavedModule } from './modules/saved/saved.module.js';
+import { LocationsModule } from './modules/locations/locations.module.js';
 import { SearchModule } from './modules/search/search.module.js';
 
 import { CareerModule } from './modules/career/career.module.js';
@@ -53,6 +54,7 @@ import { PaymentsModule } from './modules/payments/payments.module.js';
     AuthModule,
     UsersModule,
     SavedModule,
+    LocationsModule,
     SearchModule,
     NotificationsModule,
     RoadmapsModule,

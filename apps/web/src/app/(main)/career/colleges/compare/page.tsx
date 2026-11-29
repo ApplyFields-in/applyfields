@@ -12,7 +12,6 @@ import {
   GraduationCap,
   MapPin,
   Plus,
-  Sparkles,
   Users,
   X,
 } from 'lucide-react';

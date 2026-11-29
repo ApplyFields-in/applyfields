@@ -12,10 +12,13 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import Image from 'next/image';
+import { MAIN_WEB_URL } from '@/lib/api';
 
 export function Footer() {
-  const MAIN_WEB_URL = process.env.NEXT_PUBLIC_MAIN_WEB_URL || 'http://localhost:3000';
-  const PARTNER_URL = process.env.NEXT_PUBLIC_PARTNER_PORTAL_URL || 'http://localhost:3002';
+  // Live partner portal on Vercel (partners.applyfields.com has no DNS yet); localhost in dev.
+  const PARTNER_URL =
+    process.env.NEXT_PUBLIC_PARTNER_PORTAL_URL ||
+    (process.env.NODE_ENV === 'production' ? 'https://applyfields.vercel.app' : 'http://localhost:3002');
 
   return (
     <footer className="border-t border-[#0d2a58] bg-[#082046] text-[#e0edfb] py-14 text-xs mt-20">
@@ -113,28 +116,16 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* For Operators */}
+          {/* Centres: one small sign-up link only — this portal is for citizens */}
           <div className="space-y-3">
-            <h4 className="text-white font-extrabold uppercase tracking-wider text-[11px]">
-              For Service Center Owners
-            </h4>
-            <p className="text-xs text-[#a8c1de]">
-              Run a MeeSeva, CSC kiosk, or Xerox shop? List your business and get verified appointments.
-            </p>
-            <div className="pt-2 space-y-2">
-              <a
-                href={`${PARTNER_URL}/onboard`}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0e7bf4] px-4 py-2 text-xs font-bold text-white shadow hover:bg-[#0c6fdc] transition"
-              >
-                <span>Partner Onboarding</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
-              <div>
-                <a href={PARTNER_URL} className="text-xs text-[#38bdf8] font-bold hover:underline">
-                  Operator Workspace Login →
-                </a>
-              </div>
-            </div>
+            <h4 className="text-white font-extrabold uppercase tracking-wider text-[11px]">More</h4>
+            <a
+              href={`${PARTNER_URL}/onboard`}
+              className="inline-flex items-center gap-1 text-xs text-[#a8c1de] hover:text-white transition"
+            >
+              Become a Partner <span className="text-[10px] text-[#7896bc]">(MeeSeva/CSC)</span>
+              <ArrowUpRight className="h-3 w-3" />
+            </a>
           </div>
         </div>
 

@@ -98,48 +98,24 @@ export function validatePassword(password: string): PasswordValidation {
   };
 }
 
+/** Shown only while a typed password is missing something, and lists just what is missing. */
 export function PasswordRequirements({ password }: { password?: string }) {
   const v = validatePassword(password || '');
+  if (!password || v.isValid) return null;
 
-  const rules = [
-    { label: '8+ chars', met: v.hasLength },
-    { label: 'Capital (A-Z)', met: v.hasUpper },
-    { label: 'Small (a-z)', met: v.hasLower },
-    { label: 'Digit (0-9)', met: v.hasDigit },
-    { label: 'Symbol (!@#$...)', met: v.hasSymbol },
-  ];
+  const missing = [
+    !v.hasLength && 'at least 8 characters',
+    !v.hasUpper && 'a capital letter (A-Z)',
+    !v.hasLower && 'a small letter (a-z)',
+    !v.hasDigit && 'a number (0-9)',
+    !v.hasSymbol && 'a symbol (!@#$…)',
+  ].filter(Boolean) as string[];
 
   return (
-    <div className="mt-2 rounded-xl border border-line/80 bg-paper/60 p-2.5 text-xs">
-      <div className="flex items-center justify-between font-semibold text-teal/80">
-        <span className="flex items-center gap-1.5">
-          <Lock className="size-3.5 text-sea" />
-          <span>Password Requirements</span>
-        </span>
-        <span className="text-[11px] font-normal text-teal/50">
-          8+ chars, capital, small, digit &amp; symbol
-        </span>
-      </div>
-      <div className="mt-2 flex flex-wrap gap-1.5">
-        {rules.map((rule) => (
-          <span
-            key={rule.label}
-            className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium transition-colors ${
-              rule.met
-                ? 'bg-sea/15 text-sea font-semibold'
-                : 'bg-cream text-teal/50 border border-line/60'
-            }`}
-          >
-            <span
-              className={`inline-block size-1.5 rounded-full ${
-                rule.met ? 'bg-sea' : 'bg-teal/30'
-              }`}
-            />
-            {rule.label}
-          </span>
-        ))}
-      </div>
-    </div>
+    <p className="mt-2 flex items-start gap-1.5 text-xs text-teal/70" aria-live="polite">
+      <Lock className="mt-0.5 size-3.5 shrink-0 text-sea" aria-hidden />
+      <span>Add {missing.join(', ')}.</span>
+    </p>
   );
 }
 

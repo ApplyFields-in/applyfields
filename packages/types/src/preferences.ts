@@ -1,6 +1,6 @@
 /** First-sign-in setup answers (GET/PUT /me/preferences). The API keeps a copy of these lists
  *  in apps/api/src/modules/users/preferences.options.ts, checked equal by a test. */
-export const PERSONAS = ['school_student', 'college_student', 'job_seeker', 'exam_prep'] as const;
+export const PERSONAS = ['school_student', 'inter_student', 'college_student', 'job_seeker', 'exam_prep'] as const;
 export const INTERESTS = [
   'railways',
   'banking',
@@ -29,7 +29,8 @@ export const INTERESTS_BY_PERSONA: Record<Persona, readonly Interest[]> = {
   job_seeker: JOB_INTERESTS,
   exam_prep: JOB_INTERESTS,
   college_student: ['scholarships', 'entrance', 'jobs_after_graduation', 'admissions'],
-  school_student: ['scholarships', 'admissions', 'entrance'],
+  school_student: ['scholarships', 'admissions'], // class 6–10
+  inter_student: ['scholarships', 'admissions', 'entrance'], // class 11–12
 };
 
 export interface UserPreferences {

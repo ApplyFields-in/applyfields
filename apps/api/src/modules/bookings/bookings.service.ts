@@ -42,6 +42,41 @@ import {
   startCode,
   startCodeMatches,
 } from './start-code.js';
+import { bookingToken, buildBookingSummary } from './booking-summary-pdf.js';
+
+/** Where the citizen tracks a booking — the services app (set SERVICE_URL on Render). */
+export const bookingLink = (id: string) =>
+  `${(process.env.SERVICE_URL ?? 'https://service.applyfields.com').replace(/\/$/, '')}/bookings/${id}`;
+
+/** What the citizen is told when the centre moves their booking on. null = no message. */
+export function citizenStatusMessage(
+  status: string,
+  centre: string,
+  opts: { note?: string | null; reason?: string | null; reopened?: boolean } = {},
+): { title: string; body: string } | null {
+  const refund = ' Any payment you made will be refunded.';
+  switch (status) {
+    case 'accepted':
+      return { title: 'Booking accepted', body: `${centre} accepted your booking. Tap to track it.` };
+    case 'in_progress':
+      return opts.reopened
+        ? { title: 'Work resumed on your booking', body: `${centre} accepted your fixed documents and resumed the work.` }
+        : { title: 'Work started on your booking', body: `${centre} has started your service.` };
+    case 'needs_fix':
+      return {
+        title: 'Action needed on your booking',
+        body: opts.note || `${centre} needs you to fix your documents. Open the booking to see what to change.`,
+      };
+    case 'completed':
+      return { title: 'Your service is complete', body: `${centre} has completed your service.` };
+    case 'rejected':
+      return { title: 'Booking declined', body: `${centre} declined your booking${opts.reason ? `: ${opts.reason}` : '.'}${refund}` };
+    case 'cancelled':
+      return { title: 'Booking cancelled by the centre', body: `${opts.reason ? `${opts.reason}.` : `${centre} cancelled your booking.`}${refund}` };
+    default:
+      return null;
+  }
+}
 
 /** The citizen's start code rides only on their own copy, and only until the work has started. */
 const NOT_STARTED = new Set(['new', 'accepted']);
@@ -264,7 +299,35 @@ export class BookingsService {
       return req;
     });
 
-    return this.mapToDetail(created);
+    const detail = this.mapToDetail(created);
+    // Push + in-app "order placed" with a link to track it. The booking is saved either way.
+    if (userId && this.notifications) {
+      const when = detail.appointment_at
+        ? ` on ${new Date(detail.appointment_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`
+        : '';
+      void this.notifications
+        .notify(
+          [userId],
+          {
+            type: 'request_update',
+            title: 'Order placed',
+            body: `Token ${bookingToken(detail.id)} at ${detail.partner_business_name}${when}. We'll update you at every step — tap to track.`,
+            link: bookingLink(detail.id),
+          },
+          () => `booking_created:${detail.id}`,
+        )
+        .catch((err: Error) => this.logger.warn(`Order-placed notification failed for ${detail.id}: ${err.message}`));
+    }
+    return detail;
+  }
+
+  /** Order summary PDF — only for the citizen who booked it, or the centre handling it. */
+  async summaryPdf(userId: string, bookingId: string): Promise<Uint8Array> {
+    const booking = await this.getUserBooking(userId, bookingId);
+    if (booking.user_id !== userId && !(await this.isPartnerMember(userId, booking.partner_id))) {
+      throw new ForbiddenException('You are not authorized to view this booking');
+    }
+    return buildBookingSummary(booking, bookingLink(booking.id));
   }
 
   async listUserBookings(userId: string): Promise<BookingListResponse> {
@@ -741,7 +804,27 @@ export class BookingsService {
     if (input.status === 'rejected' || input.status === 'cancelled') {
       await this.payments?.refundBooking(bookingId, input.cancelled_reason ?? `Booking ${input.status} by the centre`);
     }
-    return this.mapToDetail(updated);
+    const detail = this.mapToDetail(updated);
+
+    // Tell the citizen every time the centre moves their booking on (push + in-app, links to tracking).
+    const message =
+      existing.user_id && existing.status !== input.status
+        ? citizenStatusMessage(input.status, detail.partner_business_name, {
+            note: input.partner_note,
+            reason: input.cancelled_reason,
+            reopened: reopening,
+          })
+        : null;
+    if (message && existing.user_id && this.notifications) {
+      void this.notifications
+        .notify(
+          [existing.user_id],
+          { type: 'request_update', ...message, link: bookingLink(bookingId) },
+          () => `booking_status:${bookingId}:${input.status}:${updated.updated_at.getTime()}`,
+        )
+        .catch((err: Error) => this.logger.warn(`Status notification failed for ${bookingId}: ${err.message}`));
+    }
+    return detail;
   }
 
   /**
@@ -837,7 +920,7 @@ export class BookingsService {
             title: 'Your application has been filed',
             body: `Official Application No. ${appNo}. Your acknowledgment slip is ready to download.`,
             // The booking page lives on the services app, not the main web app.
-            link: `${(process.env.SERVICE_URL ?? 'https://service.applyfields.com').replace(/\/$/, '')}/bookings/${bookingId}`,
+            link: bookingLink(bookingId),
           },
           () => `request_filed:${bookingId}`,
         )

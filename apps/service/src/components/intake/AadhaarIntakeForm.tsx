@@ -51,10 +51,13 @@ export function AadhaarIntakeForm({
   }
 
   function validate(data: AadhaarIntakeData) {
+    // Aadhaar and mobile are optional — but if typed, they must be complete (no half-entered numbers)
+    const uid = data.maskedUid.trim();
+    const mobileDigits = data.mobileLinked.replace(/\D/g, '');
     const isValid = Boolean(
       data.applicantName.trim() &&
-      data.maskedUid.trim().length >= 4 &&
-      data.mobileLinked.trim().length >= 10
+      (uid === '' || uid.length >= 4) &&
+      (mobileDigits === '' || mobileDigits.length >= 10)
     );
     onValidationChange?.(isValid);
   }
@@ -183,11 +186,10 @@ export function AadhaarIntakeForm({
 
         <div>
           <label className="block text-xs font-bold text-[#526987] mb-1">
-            Masked Aadhaar Number (UID) <span className="text-rose-500">*</span>
+            Masked Aadhaar Number (UID) <span className="font-medium text-[#7896bc]">(optional)</span>
           </label>
           <input
             type="text"
-            required
             maxLength={14}
             placeholder="XXXX-XXXX-1234"
             value={formData.maskedUid}
@@ -204,11 +206,10 @@ export function AadhaarIntakeForm({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-bold text-[#526987] mb-1">
-            Active Mobile Number (For OTP Verification) <span className="text-rose-500">*</span>
+            Active Mobile Number (For OTP Verification) <span className="font-medium text-[#7896bc]">(optional)</span>
           </label>
           <input
             type="tel"
-            required
             placeholder="+91 98765 43210"
             value={formData.mobileLinked}
             onChange={(e) => updateField('mobileLinked', e.target.value)}

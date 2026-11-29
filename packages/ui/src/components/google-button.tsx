@@ -14,6 +14,10 @@ type GoogleId = {
 };
 const googleId = () => (window as { google?: { accounts?: { id?: GoogleId } } }).google?.accounts?.id;
 
+// Google allows one initialize() per page; every button after that reuses it and takes over the callback.
+let initializedFor: string | null = null;
+let activeCallback: (credential: string) => void = () => {};
+
 export function GoogleButton({
   clientId: rawClientId,
   onCredential,
@@ -36,12 +40,16 @@ export function GoogleButton({
     const render = () => {
       const gis = googleId();
       if (!gis || !holder.current) return;
-      gis.initialize({
-        client_id: clientId,
-        callback: ({ credential }) => {
-          if (credential) callback.current(credential);
-        },
-      });
+      activeCallback = (credential) => callback.current(credential);
+      if (initializedFor !== clientId) {
+        gis.initialize({
+          client_id: clientId,
+          callback: ({ credential }) => {
+            if (credential) activeCallback(credential);
+          },
+        });
+        initializedFor = clientId;
+      }
       gis.renderButton(holder.current, {
         theme,
         size: 'large',

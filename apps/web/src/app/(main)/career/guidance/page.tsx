@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { AskGuidanceResponse, GuidanceSource } from '@applyfields/types';
 import { buttonClass, Card, cn, PageHeader } from '@applyfields/ui';
-import { Bot, ExternalLink, GraduationCap, Lightbulb, Send, Sparkles, User } from 'lucide-react';
+import { Bot, ExternalLink, GraduationCap, Lightbulb, Send, User } from 'lucide-react';
 import Link from 'next/link';
 import { apiPost } from '@/lib/api';
 import { Spinner } from '@applyfields/ui';
@@ -88,7 +88,7 @@ export default function CareerGuidancePage() {
           eyebrow="Educational Mentorship"
           title="AI Career Guidance"
           description="Personalized degree pathways, competitive exam milestones, and college admission eligibility evaluated by AI against verified ApplyFields data."
-          icon={<Sparkles />}
+          icon={<Bot />}
         />
         <div className="shrink-0 flex items-center gap-2">
           <Link

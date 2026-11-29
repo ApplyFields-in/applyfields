@@ -2365,3 +2365,40 @@ export interface ChatbotFeedbackInput {
 }
 
 export * from './schedule.js';
+
+// ---------------------------------------------------------------------------
+// Locations (services portal "where are you?") and saved addresses
+// ---------------------------------------------------------------------------
+
+/** A searchable place: an area inside a PIN code, with the PIN code's map position. */
+export interface LocationPlace {
+  pincode: string;
+  place: string;
+  district: string | null;
+  state: string | null;
+  lat: number;
+  lng: number;
+}
+
+/** A citizen's saved place (only used to find nearby centres; no house numbers). */
+export interface SavedAddress {
+  id: string;
+  label: string;
+  area: string;
+  pincode: string | null;
+  district: string | null;
+  state: string | null;
+  lat: number;
+  lng: number;
+  created_at: string;
+}
+
+export interface SaveAddressInput {
+  label: string;
+  area: string;
+  pincode?: string | null;
+  district?: string | null;
+  state?: string | null;
+  lat: number;
+  lng: number;
+}

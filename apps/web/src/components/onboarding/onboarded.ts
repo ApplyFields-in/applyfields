@@ -5,6 +5,19 @@
  */
 export const ONBOARDED_KEY = 'applyfields-onboarded';
 
+/** The welcome tour is done for this account (value = user id). */
+export const TOUR_DONE_KEY = 'applyfields-tour-done';
+
+/** An account that already finished setup on the server is not new: never tour it again on another device. */
+export function markTourDone(): void {
+  const id = currentUserId();
+  try {
+    if (id) localStorage.setItem(TOUR_DONE_KEY, id);
+  } catch {
+    // storage blocked: the tour may show once more
+  }
+}
+
 export function currentUserId(): string | null {
   try {
     const u = JSON.parse(localStorage.getItem('currentUser') ?? 'null') as { id?: string } | null;

@@ -15,7 +15,6 @@ import {
   Newspaper,
   RefreshCw,
   Send,
-  Sparkles,
   Store,
   ThumbsDown,
   ThumbsUp,
@@ -650,7 +649,6 @@ export function FloatingAiAssistant() {
             onClick={openChat}
             className="hidden sm:flex items-center gap-2.5 rounded-full border border-blue-200/80 bg-white/95 px-4 py-2.5 shadow-xl shadow-blue-900/10 backdrop-blur-md text-xs font-bold text-[#082046] hover:border-[#0e7bf4] hover:shadow-blue-500/15 focus-visible:ring-2 focus-visible:ring-[#0e7bf4] focus-visible:outline-none transition-all group cursor-pointer"
           >
-            <Sparkles className="size-3.5 text-[#0e7bf4] motion-safe:animate-pulse" />
             <div className="flex flex-col text-left">
               <span className="text-[11px] leading-tight font-black text-[#082046]">
                 Ask Fieldy AI
@@ -877,11 +875,6 @@ export function FloatingAiAssistant() {
                         <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[9.5px] font-bold text-emerald-700">
                           <Zap className="size-2.5 text-emerald-600" />
                           Instant answer
-                        </span>
-                      ) : m.mode === 'llm' ? (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-purple-50 px-1.5 py-0.5 text-[9.5px] font-bold text-purple-700">
-                          <Sparkles className="size-2.5 text-purple-600" />
-                          Claude AI Intelligence
                         </span>
                       ) : m.mode === 'limit_reached' ? (
                         <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-1.5 py-0.5 text-[9.5px] font-bold text-amber-700">

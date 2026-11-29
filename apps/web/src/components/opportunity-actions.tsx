@@ -19,6 +19,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { ShareModal } from '@/components/share/share-modal';
+import { ageCutoffDate, formatDate } from '@/lib/format';
 
 /* ------------------------------------------------------------------ Share Button */
 
@@ -186,11 +187,12 @@ export function CheckEligibilityButton({
   const [userQual, setUserQual] = useState<QualificationLevel>('graduate');
   const [submitted, setSubmitted] = useState(false);
 
-  // Compute check
+  // Compute check — stale cutoffs fall back to today
+  const cutoff = ageCutoffDate(ageAsOnDate);
   let computedAge: number | null = null;
   if (dob) {
-    const birth = new Date(dob);
-    const reference = ageAsOnDate ? new Date(`${ageAsOnDate}T00:00:00`) : new Date();
+    const birth = new Date(`${dob}T00:00:00`);
+    const reference = cutoff ? new Date(`${cutoff}T00:00:00`) : new Date();
     let age = reference.getFullYear() - birth.getFullYear();
     const m = reference.getMonth() - birth.getMonth();
     if (m < 0 || (m === 0 && reference.getDate() < birth.getDate())) {
@@ -273,11 +275,9 @@ export function CheckEligibilityButton({
                   }}
                   className="mt-1 h-10 w-full rounded-xl border border-line bg-canvas px-3 text-sm focus:border-teal focus:outline-none"
                 />
-                {ageAsOnDate && (
-                  <span className="mt-1 block text-[11px] text-teal/70">
-                    Age calculated as on {ageAsOnDate}
-                  </span>
-                )}
+                <span className="mt-1 block text-[11px] text-teal/70">
+                  Age calculated as on {cutoff ? formatDate(cutoff) : 'today'}
+                </span>
               </div>
 
               <div>

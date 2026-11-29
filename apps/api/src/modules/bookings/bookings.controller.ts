@@ -136,6 +136,24 @@ export class BookingsController {
     return res.send(slip.buffer);
   }
 
+  /** Citizen (or the centre): the order summary as a downloadable PDF. */
+  @Get(':id/summary')
+  @UseGuards(AuthGuard)
+  async getSummaryPdf(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) bookingId: string,
+    @Res() res: Response,
+  ) {
+    const pdf = await this.bookingsService.summaryPdf(req.user.userId, bookingId);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader(
+      'Content-Disposition',
+      contentDisposition('attachment', `ApplyFields-order-AF-${bookingId.slice(0, 8).toUpperCase()}.pdf`),
+    );
+    res.setHeader('Cache-Control', 'no-store');
+    return res.send(Buffer.from(pdf));
+  }
+
   /** Citizen: which locker documents the centre may open for this booking (replaces the set). */
   @Put(':id/documents')
   @UseGuards(AuthGuard)

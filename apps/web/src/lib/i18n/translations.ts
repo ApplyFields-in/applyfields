@@ -545,7 +545,7 @@ export const translations = {
     notif_desc: 'Reminders, admit cards, results and date changes for what you saved — only the ones you choose.',
     notif_inbox: 'Inbox',
     notif_mark_all_read: 'Mark all as read',
-    notif_mark_read: 'Mark read',
+    notif_mark_read: 'Mark as read',
     notif_unread: 'unread',
     notif_all_caught_up: 'All caught up',
     notif_empty_title: 'Nothing in your inbox',

@@ -20,14 +20,42 @@ import { VaultService } from '../../common/vault.service.js';
 import { sanitizeFields } from './document-fields.js';
 
 export const DOCUMENT_TYPE_LABELS: Record<string, string> = {
+  tenth_marksheet: '10th Marksheet / Matriculation Certificate',
   marksheet_10th: '10th Marksheet / Matriculation Certificate',
+  intermediate_certificate: 'Intermediate / 12th Class Marksheet',
   degree_certificate: 'Degree Certificate / Graduation Memo',
+  transcripts: 'Academic Transcripts / Grade Sheets',
   caste_certificate: 'Category / Caste Certificate (OBC/SC/ST/EWS)',
   photo: 'Recent Passport Photograph',
   signature: 'Applicant Signature Specimen',
   resume: 'Resume / Curriculum Vitae',
+  aadhaar: 'Aadhaar Card',
+  pan_card: 'PAN Card',
+  identity_proof: 'Other Photo ID (Voter ID / Passport / Driving Licence)',
   id_proof: 'Government ID Proof (Aadhaar / Voter ID / PAN)',
+  other: 'Other Document',
 };
+
+/** Custom documents the person names themselves: any number allowed, never replace each other. */
+export const CUSTOM_DOCUMENT_CODE = 'other';
+
+/** Readiness: which uploaded document codes satisfy a requirement, by its name. Order = preference. */
+export function codesForRequirement(name: string): string[] {
+  const n = name.toLowerCase();
+  // Education first: "transcripts" contains "sc" and "class xii" contains "class x"
+  if (/12th|intermediate|class xii|higher secondary|\+2/.test(n)) return ['intermediate_certificate'];
+  if (/10th|matric|class x\b|sslc/.test(n)) return ['tenth_marksheet', 'marksheet_10th'];
+  if (/transcript|grade sheet/.test(n)) return ['transcripts'];
+  if (/degree|graduat|diploma|memo/.test(n)) return ['degree_certificate'];
+  if (/aadhaa?r/.test(n)) return ['aadhaar', 'identity_proof', 'id_proof'];
+  if (/\bpan\b/.test(n)) return ['pan_card', 'identity_proof', 'id_proof'];
+  if (/identity|\bid\b|photo id|voter/.test(n)) return ['aadhaar', 'pan_card', 'identity_proof', 'id_proof'];
+  if (/caste|category|obc|\bsc\b|\bst\b|ews/.test(n)) return ['caste_certificate'];
+  if (/photo/.test(n)) return ['photo'];
+  if (/sign/.test(n)) return ['signature'];
+  if (/resume|\bcv\b/.test(n)) return ['resume'];
+  return [];
+}
 
 const ALLOWED_MIME_TYPES = new Set([
   'application/pdf',
@@ -223,15 +251,18 @@ export class DocumentsService {
 
     if (this.isPrismaUsable()) {
       try {
-        // Soft-delete any existing document of this type for clean replacement if needed
-        await this.prisma.user_documents.updateMany({
-          where: {
-            user_id: userId,
-            document_type_code: params.documentTypeCode,
-            deleted_at: null,
-          },
-          data: { deleted_at: new Date() },
-        });
+        // Soft-delete any existing document of this type for clean replacement (one per slot);
+        // custom named documents are kept side by side.
+        if (params.documentTypeCode !== CUSTOM_DOCUMENT_CODE) {
+          await this.prisma.user_documents.updateMany({
+            where: {
+              user_id: userId,
+              document_type_code: params.documentTypeCode,
+              deleted_at: null,
+            },
+            data: { deleted_at: new Date() },
+          });
+        }
 
         // Ensure document_types entry exists
         await this.prisma.document_types.upsert({
@@ -311,9 +342,13 @@ export class DocumentsService {
       storage_path: storagePath,
     };
 
-    // Remove any previous of same type
+    // Remove any previous of same type (custom named documents are kept side by side)
     for (const [key, val] of this.inMemoryDocs.entries()) {
-      if (val.user_id === userId && val.document_type_code === params.documentTypeCode) {
+      if (
+        params.documentTypeCode !== CUSTOM_DOCUMENT_CODE &&
+        val.user_id === userId &&
+        val.document_type_code === params.documentTypeCode
+      ) {
         this.inMemoryDocs.delete(key);
       }
     }
@@ -622,28 +657,11 @@ export class DocumentsService {
 
     // Match document requirements against user's documents
     const mapped = oppReqDocs.map((req) => {
-      const lower = req.name.toLowerCase();
-      let matchedCode: string | null = null;
-
-      if (lower.includes('10th') || lower.includes('matric') || lower.includes('class x')) {
-        matchedCode = 'marksheet_10th';
-      } else if (lower.includes('degree') || lower.includes('graduat') || lower.includes('diploma') || lower.includes('memo')) {
-        matchedCode = 'degree_certificate';
-      } else if (lower.includes('caste') || lower.includes('category') || lower.includes('obc') || lower.includes('sc') || lower.includes('st') || lower.includes('ews')) {
-        matchedCode = 'caste_certificate';
-      } else if (lower.includes('photo') || lower.includes('photograph')) {
-        matchedCode = 'photo';
-      } else if (lower.includes('sign') || lower.includes('signature')) {
-        matchedCode = 'signature';
-      } else if (lower.includes('resume') || lower.includes('cv')) {
-        matchedCode = 'resume';
-      } else if (lower.includes('aadhaar') || lower.includes('id') || lower.includes('pan')) {
-        matchedCode = 'id_proof';
-      }
-
-      const matchedDoc = matchedCode
-        ? userDocs.items.find((d) => d.document_type_code === matchedCode)
-        : null;
+      // Each requirement accepts every code that satisfies it (e.g. the web's tenth_marksheet and
+      // the older marksheet_10th), in order of preference.
+      const matchedDoc = codesForRequirement(req.name)
+        .map((code) => userDocs.items.find((d) => d.document_type_code === code))
+        .find(Boolean);
 
       return {
         name: req.name,

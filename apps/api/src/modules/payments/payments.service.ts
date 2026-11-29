@@ -11,6 +11,7 @@ import {
 import { z } from 'zod';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { counterFeePaise } from './counter-fee.js';
 import {
   checkoutSignature,
   razorpay,
@@ -53,7 +54,6 @@ export const refundSchema = z.object({
 export type RefundInput = z.infer<typeof refundSchema>;
 
 const unix = (s: number | null | undefined) => (s ? new Date(s * 1000) : null);
-const feePaise = () => Math.max(0, Number(process.env.BOOKING_CONVENIENCE_FEE_PAISE) || 0);
 
 interface WebhookEvent {
   event: string;
@@ -67,7 +67,8 @@ interface WebhookEvent {
 /**
  * Razorpay money flows (session 14, module 3):
  * - ApplyFields Plus: a Razorpay subscription (₹50/month). Cancel = stop renewing; Plus stays until `ends_at`.
- * - Pay a booking online: one order = the centre's charge + ApplyFields' convenience fee (`platform_fee_paise`).
+ * - Pay a booking online: one order = the centre's charge + the ApplyFields counter fee (`platform_fee_paise`,
+ *   ₹5 under ₹50 / ₹10 from ₹50 — counter-fee.ts).
  * - Refunds (staff, or automatic when a paid booking is cancelled/rejected).
  * Every state change is idempotent: the checkout callback and the webhook can both arrive, in any order, more than once.
  */
@@ -93,7 +94,6 @@ export class PaymentsService {
       key_id: keys?.keyId ?? null,
       plus_enabled: Boolean(keys && process.env.RAZORPAY_PLUS_PLAN_ID?.trim()),
       plus_price_paise: 5000,
-      convenience_fee_paise: feePaise(),
     };
   }
 
@@ -203,7 +203,7 @@ export class PaymentsService {
   async bookingPayment(userId: string, bookingId: string) {
     const b = await this.ownBooking(userId, bookingId);
     const charge = b.final_paise ?? b.quoted_paise ?? 0;
-    const fee = feePaise();
+    const fee = counterFeePaise(charge);
     const paid = await this.prisma.payments.findFirst({
       where: { service_request_id: b.id, status: { in: ['paid', 'refunded'] } },
       orderBy: { created_at: 'desc' },
@@ -229,7 +229,7 @@ export class PaymentsService {
     }
     const charge = b.final_paise ?? b.quoted_paise ?? 0;
     if (charge <= 0) throw new BadRequestException('The centre has not set a price for this booking yet.');
-    const fee = feePaise();
+    const fee = counterFeePaise(charge);
     const total = charge + fee;
 
     const existing = await this.prisma.payments.findMany({ where: { service_request_id: b.id, status: { not: 'failed' } } });

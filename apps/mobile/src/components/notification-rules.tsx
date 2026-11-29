@@ -18,9 +18,7 @@ const TYPES: { key: MutableNotificationType; label: string }[] = [
   { key: 'correction_window', label: 'Correction windows' },
   { key: 'date_change', label: 'Date changes and extensions' },
   { key: 'saved_item_changed', label: 'Other updates to saved items' },
-  { key: 'daily_morning', label: 'Morning pick (9 am)' },
   { key: 'daily_afternoon', label: 'Afternoon deadline alert (2 pm)' },
-  { key: 'daily_evening', label: 'Evening career spotlight (7 pm)' },
 ];
 const DAYS = [30, 14, 7, 3, 1, 0];
 const MAX_DAYS = 5; // the API's limit

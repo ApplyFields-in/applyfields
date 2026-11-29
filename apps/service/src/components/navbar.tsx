@@ -4,15 +4,12 @@ import Image from 'next/image';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
-  MapPin,
   ShoppingBag,
   User,
-  Store,
   ArrowUpRight,
   LogOut,
   ChevronDown,
   LocateFixed,
-  Search,
   Briefcase,
   Send,
   Printer,
@@ -20,11 +17,13 @@ import {
   Home,
   CheckCircle2,
   Languages,
-  X,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
+import { MAIN_WEB_URL } from '@/lib/api';
 import { useCart } from '@/lib/cart-context';
 import { useLanguage, SUPPORTED_LOCALES } from '@/lib/i18n';
+import { usePathname } from 'next/navigation';
+import { LocationPicker, LOCATION_DISMISSED_KEY } from './location-picker';
 
 export function Navbar() {
   const { user, isLoggedIn, logout } = useAuth();
@@ -35,60 +34,21 @@ export function Navbar() {
   const [showLocationModal, setShowLocationModal] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showLangMenu, setShowLangMenu] = useState(false);
-  const [tempLocation, setTempLocation] = useState('');
-  const [gpsError, setGpsError] = useState('');
 
-  const MAIN_WEB_URL = process.env.NEXT_PUBLIC_MAIN_WEB_URL || 'http://localhost:3000';
-  const PARTNER_URL = process.env.NEXT_PUBLIC_PARTNER_PORTAL_URL || 'http://localhost:3002';
 
+  const pathname = usePathname();
+
+  // Remember the chosen place; on a first visit to the home page, ask where they are (once per visit).
   React.useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('applyfields_service_location');
-      if (saved) queueMicrotask(() => setLocationName(saved));
-    }
+    const saved = localStorage.getItem('applyfields_service_location');
+    if (saved) queueMicrotask(() => setLocationName(saved));
+    else if (pathname === '/' && !sessionStorage.getItem(LOCATION_DISMISSED_KEY)) queueMicrotask(() => setShowLocationModal(true));
+  }, [pathname]);
+
+  const closeLocationPicker = React.useCallback(() => {
+    sessionStorage.setItem(LOCATION_DISMISSED_KEY, '1');
+    setShowLocationModal(false);
   }, []);
-
-  function handleSaveLocation(customLoc?: string) {
-    const loc = customLoc || tempLocation.trim();
-    if (loc) {
-      setLocationName(loc);
-      setShowLocationModal(false);
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('applyfields_service_location', loc);
-        localStorage.removeItem('applyfields_service_coords');
-        window.dispatchEvent(
-          new CustomEvent('applyfields:location-change', { detail: { location: loc } }),
-        );
-      }
-    }
-  }
-
-  function handleDetectGps() {
-    setGpsError('');
-    if (typeof window !== 'undefined' && 'geolocation' in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lat = pos.coords.latitude;
-          const lng = pos.coords.longitude;
-          const loc = 'Current GPS Location';
-          setLocationName(loc);
-          setShowLocationModal(false);
-          localStorage.setItem('applyfields_service_location', loc);
-          localStorage.setItem('applyfields_service_coords', JSON.stringify({ lat, lng }));
-          window.dispatchEvent(
-            new CustomEvent('applyfields:location-change', {
-              detail: { location: loc, coords: { lat, lng } },
-            }),
-          );
-        },
-        () => {
-          setGpsError('Location access was blocked. Type your PIN code or town instead.');
-        },
-      );
-    } else {
-      setGpsError('This browser cannot share your location. Type your PIN code or town instead.');
-    }
-  }
 
   return (
     <>
@@ -272,15 +232,6 @@ export function Navbar() {
                         <User className="h-3.5 w-3.5 text-[#0e7bf4]" />
                         <span>Citizen Profile</span>
                       </a>
-                      <a
-                        href={PARTNER_URL}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-xs font-bold text-[#082046] hover:bg-[#F0F4F8]"
-                      >
-                        <Store className="h-3.5 w-3.5 text-[#0e7bf4]" />
-                        <span>{t('partnerDesk')}</span>
-                      </a>
                       <button
                         type="button"
                         onClick={logout}
@@ -305,75 +256,7 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Change Location Modal */}
-      {showLocationModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-3xl border border-white bg-[#F0F4F8] p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[#d5deea] pb-3">
-              <h3 className="text-base font-bold text-[#082046] flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-[#0e7bf4]" />
-                Select Your City or Pincode
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowLocationModal(false)}
-                className="text-slate-400 hover:text-[#082046]"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
-
-            <p className="text-xs text-[#526987]">
-              Enter your PIN code, mandal, or locality to view nearby MeeSeva and Xerox kiosks.
-            </p>
-
-            <div className="space-y-3">
-              <div className="flex items-center rounded-2xl bg-white border border-[#d5deea] p-2 focus-within:border-[#0e7bf4] shadow-sm">
-                <Search className="h-4 w-4 text-slate-400 ml-2 mr-2" />
-                <input
-                  type="text"
-                  placeholder="PIN code, mandal or town"
-                  value={tempLocation}
-                  onChange={(e) => setTempLocation(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSaveLocation()}
-                  className="w-full bg-transparent text-sm text-[#082046] outline-none"
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={handleDetectGps}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-[#0e7bf4]/60 bg-[#e0edfb] py-2.5 text-xs font-bold text-[#0e7bf4] hover:bg-[#d0e5fb] transition"
-              >
-                <LocateFixed className="h-4 w-4" /> Use my current location
-              </button>
-
-              {gpsError && (
-                <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
-                  {gpsError}
-                </p>
-              )}
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#d5deea]">
-              <button
-                type="button"
-                onClick={() => setShowLocationModal(false)}
-                className="rounded-xl px-4 py-2 text-xs font-bold text-[#526987] hover:bg-white"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSaveLocation()}
-                className="rounded-xl bg-[#0e7bf4] px-5 py-2 text-xs font-bold text-white shadow-clay-btn-azure hover:bg-[#0c6fdc]"
-              >
-                Save Location
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {showLocationModal && <LocationPicker onClose={closeLocationPicker} onPicked={setLocationName} />}
     </>
   );
 }

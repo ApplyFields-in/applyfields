@@ -1,6 +1,6 @@
 import type { ReviewDate } from '@applyfields/types';
 import { Badge } from '@applyfields/ui';
-import { Check, Clock, Bell, Sparkles } from 'lucide-react';
+import { Check, Clock, Bell } from 'lucide-react';
 import { formatDate } from '@/lib/format';
 
 interface TimelineStep {

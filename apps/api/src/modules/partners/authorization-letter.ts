@@ -30,9 +30,9 @@ const W = 595.28; // A4
 const H = 841.89;
 
 /** The built-in PDF fonts only cover Latin-1; anything else (e.g. Telugu) would throw. */
-const latin = (s: string) => s.replace(/[^\x20-\x7e\xa0-\xff]/g, '').trim();
+export const latin = (s: string) => s.replace(/[^\x20-\x7e\xa0-\xff]/g, '').trim();
 
-function wrap(text: string, font: PDFFont, size: number, width: number): string[] {
+export function wrap(text: string, font: PDFFont, size: number, width: number): string[] {
   const lines: string[] = [];
   let line = '';
   for (const word of latin(text).split(/\s+/)) {
