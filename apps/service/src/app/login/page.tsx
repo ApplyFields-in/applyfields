@@ -18,7 +18,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { GoogleButton } from '@applyfields/ui';
-import { apiPost } from '@/lib/api';
+import { apiPost, MAIN_WEB_URL } from '@/lib/api';
 import { useAuth, type CitizenUser } from '@/lib/auth-context';
 import { flashToast } from '@applyfields/ui';
 import { SuccessCheck } from '@applyfields/ui';
@@ -63,7 +63,6 @@ function ServiceLoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const MAIN_WEB_URL = process.env.NEXT_PUBLIC_MAIN_WEB_URL || 'http://localhost:3000';
 
   const passwordVal = validatePassword(password);
 

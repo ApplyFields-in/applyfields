@@ -121,9 +121,17 @@ describe('UsersService', () => {
       mockStore.findUserById.mockResolvedValue({ id: 'u-1', password_hash: hashed, email: 'user@example.com' });
       mockStore.deleteUserAccount.mockResolvedValue(['resumes/u-1/a.pdf', 'documents/u-1/marks/b.pdf']);
 
-      const res = await service.deleteUserAccount('u-1', { password: 'SecretPass123!' });
+      const res = await service.deleteUserAccount('u-1', {
+        password: 'SecretPass123!',
+        reason: 'too_many_notifications',
+        feedback: 'Got 5 alerts a day',
+      });
       expect(res.success).toBe(true);
-      expect(mockStore.deleteUserAccount).toHaveBeenCalledWith('u-1', null);
+      // The optional leaving reason reaches the deletion audit entry
+      expect(mockStore.deleteUserAccount).toHaveBeenCalledWith('u-1', null, {
+        reason: 'too_many_notifications',
+        feedback: 'Got 5 alerts a day',
+      });
       expect(mockStorageService.remove).toHaveBeenCalledWith('resumes', ['resumes/u-1/a.pdf']);
       expect(mockStorageService.remove).toHaveBeenCalledWith('documents', ['documents/u-1/marks/b.pdf']);
     });
@@ -146,7 +154,8 @@ describe('UsersService', () => {
       const res = await service.deleteUserAccount('u-1', { code: '123456' });
       expect(res.success).toBe(true);
       expect(mockStore.markOtpUsed).toHaveBeenCalledWith('otp-1');
-      expect(mockStore.deleteUserAccount).toHaveBeenCalledWith('u-1', null);
+      // No reason given: deletion still goes ahead
+      expect(mockStore.deleteUserAccount).toHaveBeenCalledWith('u-1', null, { reason: undefined, feedback: undefined });
     });
   });
 

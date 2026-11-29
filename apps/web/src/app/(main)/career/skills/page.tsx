@@ -13,7 +13,6 @@ import {
   ArrowRight,
   BookOpen,
   Route,
-  Sparkles,
   CheckCircle2,
 } from 'lucide-react';
 

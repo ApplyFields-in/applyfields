@@ -16,6 +16,18 @@ import { showAppToast } from '@/components/toast-notification-provider';
 import { apiGet, apiPost, apiDelete } from '@/lib/api';
 import type { UserSessionItem, UserDataExport } from '@applyfields/types';
 
+/** "Why are you leaving?" choices on the delete-account form. Codes are saved in the deletion audit log. */
+const DELETE_REASONS: { code: string; label: string }[] = [
+  { code: 'not_useful', label: "I didn't find it useful" },
+  { code: 'got_job_or_admission', label: 'I got a job / admission' },
+  { code: 'too_many_notifications', label: 'Too many notifications' },
+  { code: 'privacy', label: 'Privacy concerns' },
+  { code: 'hard_to_use', label: 'Hard to use' },
+  { code: 'using_another_app', label: 'Using another app / website' },
+  { code: 'duplicate_account', label: 'I have another account' },
+  { code: 'other', label: 'Something else' },
+];
+
 export function AdvancedAccountSettings() {
   // -------------------------------------------------------------
   // A. Active Sessions & Cyber Cafe Auto-Logout State
@@ -88,6 +100,9 @@ export function AdvancedAccountSettings() {
   const [deleteConfirmationText, setDeleteConfirmationText] = useState('');
   const [deletePassword, setDeletePassword] = useState('');
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  // Optional "why are you leaving" — never required to delete (DPDP: erasure can't be made conditional)
+  const [deleteReason, setDeleteReason] = useState('');
+  const [deleteFeedback, setDeleteFeedback] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
@@ -130,6 +145,8 @@ export function AdvancedAccountSettings() {
     try {
       const res = await apiPost<{ success: boolean; message?: string }>('/me/delete', {
         password: deletePassword.trim() || undefined,
+        reason: deleteReason || undefined,
+        feedback: deleteFeedback.trim() || undefined,
       });
 
       if (res.error) {
@@ -315,7 +332,7 @@ export function AdvancedAccountSettings() {
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#082046]/45 backdrop-blur-xs animate-in fade-in duration-150"
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-red-300 bg-white shadow-2xl p-6 sm:p-7 space-y-4 animate-in zoom-in-95 duration-150"
+            className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-red-300 bg-white shadow-2xl p-6 sm:p-7 space-y-4 animate-in zoom-in-95 duration-150"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3 text-red-700">
@@ -337,6 +354,49 @@ export function AdvancedAccountSettings() {
                 {deleteError}
               </div>
             )}
+
+            {/* Optional feedback — helps us improve; deleting never depends on it */}
+            <fieldset className="space-y-2">
+              <legend className="text-[11px] font-bold uppercase text-[#536780]">
+                Why are you leaving? <span className="font-medium normal-case text-slate-400">(optional)</span>
+              </legend>
+              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                {DELETE_REASONS.map((r) => (
+                  <label
+                    key={r.code}
+                    className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs transition-colors ${
+                      deleteReason === r.code
+                        ? 'border-[#0e7bf4] bg-blue-50 font-semibold text-[#082046]'
+                        : 'border-slate-200 text-[#435775] hover:bg-slate-50'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="delete-reason"
+                      value={r.code}
+                      checked={deleteReason === r.code}
+                      onChange={() => setDeleteReason(r.code)}
+                      className="accent-[#0e7bf4]"
+                    />
+                    {r.label}
+                  </label>
+                ))}
+              </div>
+              {deleteReason === 'too_many_notifications' && (
+                <p className="rounded-xl bg-blue-50 px-3 py-2 text-[11px] text-[#082046]">
+                  Tip: you can keep your account and switch off the notifications you don&apos;t want in your notification
+                  settings (the bell icon).
+                </p>
+              )}
+              <textarea
+                value={deleteFeedback}
+                onChange={(e) => setDeleteFeedback(e.target.value)}
+                maxLength={500}
+                rows={2}
+                placeholder="Anything else you'd like to tell us? (Please don't include personal details.)"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-[#082046] focus:border-[#0e7bf4] focus:outline-none"
+              />
+            </fieldset>
 
             <div className="space-y-1.5">
               <label htmlFor="delete-account-password" className="text-[11px] font-bold uppercase text-[#536780]">
@@ -377,6 +437,8 @@ export function AdvancedAccountSettings() {
                   setDeleteConfirmationText('');
                   setDeletePassword('');
                   setDeleteError(null);
+                  setDeleteReason('');
+                  setDeleteFeedback('');
                 }}
                 className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-[#536780] hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none transition-colors"
               >

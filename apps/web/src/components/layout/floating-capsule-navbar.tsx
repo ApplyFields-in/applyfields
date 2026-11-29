@@ -22,7 +22,7 @@ import {
 import { apiGetWithStatus, apiPost } from '@/lib/api';
 import type { MeResponse, UserSummary } from '@applyfields/types';
 import { useLanguage } from '@/lib/i18n/language-context';
-import { PARTNER_PORTAL_URL, SERVICE_PORTAL_URL, goToServicePortal } from '@/lib/urls';
+import { SERVICE_PORTAL_URL, goToServicePortal } from '@/lib/urls';
 import { openCommandPalette } from '@/components/search/command-palette';
 import { flashAppToast } from '@/components/toast-notification-provider';
 import { extractNameParts } from '@/lib/name-utils';
@@ -219,21 +219,9 @@ export function FloatingCapsuleNavbar() {
           </nav>
         </div>
 
-        {/* Center: Career / Apply / Services Mode Switcher Capsule (phones: Career + Apply with labels) */}
+        {/* Center: Apply / Career / Services Mode Switcher Capsule (phones: Apply + Career with labels) */}
         <div className="flex sm:hidden md:flex h-12 sm:h-14 shrink-0 items-center rounded-full border border-white bg-[#F0F4F8] px-1.5 shadow-[10px_14px_32px_-10px_rgba(8,32,70,0.20),-8px_-8px_24px_rgba(255,255,255,0.95)]">
           <div className="flex items-center gap-1 rounded-full bg-[#edf2f8] p-1 shadow-[inset_2px_2px_5px_#d8e0eb,inset_-2px_-2px_5px_#ffffff]">
-            <Link
-              href="/career"
-              data-tour="career"
-              className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 lg:px-4 text-[14px] font-extrabold transition-all ${
-                isCareer
-                  ? 'bg-[#F0F4F8] text-[#0e7bf4] shadow-[2px_2px_6px_#d8e0eb,-2px_-2px_6px_#ffffff]'
-                  : 'text-[#082046] hover:text-[#0e7bf4]'
-              }`}
-            >
-              <Briefcase className="size-4 sm:size-4.5 text-[#0e7bf4]" />
-              <span className="hidden max-sm:inline lg:inline">{t('nav_career', 'Career')}</span>
-            </Link>
             <Link
               href="/apply"
               data-tour="apply"
@@ -245,6 +233,18 @@ export function FloatingCapsuleNavbar() {
             >
               <Send className="size-4 sm:size-4.5 text-[#0e7bf4]" />
               <span className="hidden max-sm:inline lg:inline">{t('nav_apply', 'Apply')}</span>
+            </Link>
+            <Link
+              href="/career"
+              data-tour="career"
+              className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 lg:px-4 text-[14px] font-extrabold transition-all ${
+                isCareer
+                  ? 'bg-[#F0F4F8] text-[#0e7bf4] shadow-[2px_2px_6px_#d8e0eb,-2px_-2px_6px_#ffffff]'
+                  : 'text-[#082046] hover:text-[#0e7bf4]'
+              }`}
+            >
+              <Briefcase className="size-4 sm:size-4.5 text-[#0e7bf4]" />
+              <span className="hidden max-sm:inline lg:inline">{t('nav_career', 'Career')}</span>
             </Link>
             <a
               href={SERVICE_PORTAL_URL}
@@ -359,15 +359,6 @@ export function FloatingCapsuleNavbar() {
                   <Link href="/account" onClick={() => setDropdownOpen(false)} className="flex items-center gap-2.5 px-4 py-2.5 text-[#334a69] hover:bg-[#f4f7fb]">
                     <Building2 className="size-4 text-[#536780]" /> {t('nav_account_plans', 'Account & Plans')}
                   </Link>
-                  <a
-                    href={PARTNER_PORTAL_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setDropdownOpen(false)}
-                    className="flex items-center gap-2.5 px-4 py-2.5 text-emerald-600 hover:bg-[#ecfdf5] font-semibold"
-                  >
-                    <Building2 className="size-4 text-emerald-600" /> {t('nav_partner_portal', 'Partner Portal (MeeSeva/CSC)')}
-                  </a>
                   <div className="my-1 border-t border-[#e3eaf3]" />
                   <button onClick={handleLogout} className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-[#be123c] hover:bg-[#fff1f2] font-semibold">
                     <LogOut className="size-4" /> {t('nav_sign_out', 'Sign out')}

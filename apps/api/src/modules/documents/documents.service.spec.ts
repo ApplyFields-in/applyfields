@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  codesForRequirement,
   DocumentsService,
   maskSensitiveIdentifier,
 } from './documents.service.js';
@@ -108,6 +109,41 @@ describe('DocumentsService & Sensitive ID Masking', () => {
       const list = await service.listDocuments(userId);
       expect(list.total).toBeGreaterThanOrEqual(1);
       expect(list.items[0].document_type_code).toBe('marksheet_10th');
+    });
+
+    it('keeps every custom named document instead of replacing the previous one', async () => {
+      const u = '22222222-2222-2222-2222-222222222222';
+      const up = (title: string) =>
+        service.uploadDocument(u, {
+          documentTypeCode: 'other',
+          title,
+          fileName: `${title}.pdf`,
+          mimeType: 'application/pdf',
+          fileBase64: Buffer.from(title).toString('base64'),
+        });
+      await up('Income Certificate');
+      await up('Experience Letter');
+      const titles = (await service.listDocuments(u)).items.map((d) => d.title).sort();
+      expect(titles).toEqual(['Experience Letter', 'Income Certificate']);
+    });
+
+    it('counts the web 10th marksheet code and Aadhaar/PAN slots in readiness', async () => {
+      expect(codesForRequirement('10th Marksheet / Matriculation Certificate')).toContain('tenth_marksheet');
+      expect(codesForRequirement('Intermediate / 12th Marksheet')).toEqual(['intermediate_certificate']);
+      expect(codesForRequirement('Academic Transcripts')).toEqual(['transcripts']); // not caste ("sc")
+      expect(codesForRequirement('Aadhaar Card')[0]).toBe('aadhaar');
+      expect(codesForRequirement('PAN Card')[0]).toBe('pan_card');
+      expect(codesForRequirement('Domicile / Residence Certificate')).toEqual([]); // "residence" is not an ID
+
+      const u = '33333333-3333-3333-3333-333333333333';
+      await service.uploadDocument(u, {
+        documentTypeCode: 'tenth_marksheet',
+        fileName: 'ssc.pdf',
+        mimeType: 'application/pdf',
+        fileBase64: Buffer.from('ssc').toString('base64'),
+      });
+      const readiness = await service.checkReadiness(u, 'test-slug');
+      expect(readiness.required_documents.find((r) => r.name.startsWith('10th'))?.matched).toBe(true);
     });
 
     it('evaluates readiness check against opportunity requirements', async () => {

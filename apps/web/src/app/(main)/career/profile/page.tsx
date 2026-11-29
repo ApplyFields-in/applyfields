@@ -12,7 +12,6 @@ import {
   Layers,
   Lightbulb,
   Save,
-  Sparkles,
   Target,
   UserCheck,
 } from 'lucide-react';
@@ -362,7 +361,6 @@ export default function CareerProfilePage() {
           <Card className="p-6 sticky top-24">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-teal">
-                <Sparkles className="size-5 text-teal" />
                 <h3 className="text-base font-bold">Recommended For You</h3>
               </div>
               <Badge tone="teal" className="text-[10px]">

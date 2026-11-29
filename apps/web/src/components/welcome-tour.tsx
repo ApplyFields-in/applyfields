@@ -4,18 +4,18 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
 import { getStoredConsent } from '@/lib/cookies/use-cookie-consent';
-import { ONBOARDED_KEY, currentUserId, isOnboarded } from '@/components/onboarding/onboarded';
+import { ONBOARDED_KEY, TOUR_DONE_KEY, currentUserId, isOnboarded } from '@/components/onboarding/onboarded';
 
 /**
- * First-visit tour for signed-in users on Home. Each step points at an element marked
+ * Tour for a brand-new account on Home, shown once: right after first-sign-in setup (/welcome) is
+ * finished or skipped. Accounts that finished setup earlier (on any device) never see it again.
+ * Signed-in users on Home. Each step points at an element marked
  * data-tour="<key>" (navbar or mobile bottom bar). If that element is hidden on this screen
  * size, the step shows as a centred card instead. Starts only after the cookie banner is answered
  * and first-sign-in setup is finished or skipped. Skipping or finishing hides it for good
  * for that account on this browser. ponytail: remembered per browser+account (localStorage); move to the user profile
  * if it should follow people across devices.
  */
-const DONE_KEY = 'applyfields-tour-done';
-
 const STEPS: { target?: string; title: string; body: string }[] = [
   {
     title: 'Welcome to ApplyFields 👋',
@@ -35,11 +35,6 @@ const STEPS: { target?: string; title: string; body: string }[] = [
     target: 'services',
     title: 'Services',
     body: 'Need help with PAN, Aadhaar, MeeSeva or a printout? Book a nearby centre here.',
-  },
-  {
-    target: 'search',
-    title: 'Search everything',
-    body: 'Find any job, exam, college or update in one search. Tip: press Ctrl + K anywhere.',
   },
   {
     target: 'notifications',
@@ -76,7 +71,7 @@ export function WelcomeTour() {
     if (pathname !== '/') return;
     let pending = false;
     try {
-      pending = !!currentUserId() && localStorage.getItem(DONE_KEY) !== currentUserId();
+      pending = !!currentUserId() && localStorage.getItem(TOUR_DONE_KEY) !== currentUserId();
     } catch {
       return;
     }
@@ -85,7 +80,8 @@ export function WelcomeTour() {
     let t: ReturnType<typeof setTimeout> | undefined;
     const ready = () => {
       try {
-        return !!getStoredConsent() && isOnboarded();
+        // Re-checked: Home may have just learned from the server that this is an existing account.
+        return !!getStoredConsent() && isOnboarded() && localStorage.getItem(TOUR_DONE_KEY) !== currentUserId();
       } catch {
         return false;
       }
@@ -105,7 +101,7 @@ export function WelcomeTour() {
 
   const close = useCallback(() => {
     try {
-      localStorage.setItem(DONE_KEY, currentUserId() ?? '');
+      localStorage.setItem(TOUR_DONE_KEY, currentUserId() ?? '');
     } catch {
       // storage blocked: the tour may show again next time
     }

@@ -1,5 +1,5 @@
 /** API copy of the setup option lists in @applyfields/types (preferences.ts); preferences.spec.ts checks they match. */
-export const PERSONAS = ['school_student', 'college_student', 'job_seeker', 'exam_prep'] as const;
+export const PERSONAS = ['school_student', 'inter_student', 'college_student', 'job_seeker', 'exam_prep'] as const;
 export const INTERESTS = [
   'railways',
   'banking',

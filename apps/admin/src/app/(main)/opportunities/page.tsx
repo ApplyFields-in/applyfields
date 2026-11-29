@@ -88,7 +88,8 @@ export default async function OpportunitiesPage({
       <div className="space-y-5">
         {/* Top KPI counters */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          <StatCard label="All records" count={displayData.total} active={!status} href={buildUrl({ status: '' })} />
+          {/* Sum of every status — `total` is only the size of the currently filtered list */}
+          <StatCard label="All records" count={Object.values(displayData.counts).reduce((a, b) => a + b, 0)} active={!status} href={buildUrl({ status: '' })} />
           <StatCard label="Live / Published" count={displayData.counts.published} active={status === 'published'} href={buildUrl({ status: 'published' })} tone="teal" />
           <StatCard label="Drafts" count={displayData.counts.draft} active={status === 'draft'} href={buildUrl({ status: 'draft' })} tone="celadon" />
           <StatCard label="Closed" count={displayData.counts.closed} active={status === 'closed'} href={buildUrl({ status: 'closed' })} tone="tea" />

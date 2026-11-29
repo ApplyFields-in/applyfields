@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { SearchX, RotateCcw, Compass, ArrowRight, Sparkles } from 'lucide-react';
+import { SearchX, RotateCcw, Compass, ArrowRight } from 'lucide-react';
 
 interface PopularChip {
   label: string;
@@ -93,8 +93,8 @@ export function ZeroResultRecovery({
       {/* Popular Suggestions Quick Chips */}
       {chips.length > 0 && (
         <div className="pt-4 border-t border-[#dec9a5]/50">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#76562d] mb-2 flex items-center justify-center gap-1.5">
-            <Sparkles className="size-3 text-[#76562d]" /> Popular Categories &amp; Presets
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#76562d] mb-2 text-center">
+            Popular Categories &amp; Presets
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2">
             {chips.map((chip) => (

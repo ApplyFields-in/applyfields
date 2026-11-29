@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Bell, Globe, Check, AlertCircle, Sparkles, Volume2, X } from 'lucide-react';
+import { Bell, Globe, Check, AlertCircle, Volume2, X } from 'lucide-react';
 import { useWebPush } from '@/lib/push/use-web-push';
 import { useLanguage } from '@/lib/i18n/language-context';
 import { showAppToast } from '@/components/toast-notification-provider';
@@ -245,10 +245,7 @@ export function NotificationAllowBoard({
               ) : push.isSubscribed ? (
                 'Disable'
               ) : (
-                <>
-                  <Sparkles className="size-3" />
-                  <span>Allow Push</span>
-                </>
+                <span>Allow Push</span>
               )}
             </button>
           </div>

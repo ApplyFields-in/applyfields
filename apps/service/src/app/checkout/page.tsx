@@ -23,11 +23,14 @@ import { useAuth } from '@/lib/auth-context';
 import { DynamicIntakeForm, type CombinedIntakePayload } from '@/components/intake/DynamicIntakeForm';
 import { SlotPicker, type TimeSlot } from '@/components/slot-picker';
 import { createBooking, shareBookingDocuments } from '@/lib/api';
+import { counterFeePaise } from '@applyfields/types/src/fees';
 import { ShareLockerDocuments } from '@/components/share-locker-documents';
 import { trackServiceEvent } from '@/lib/analytics/tracker';
 
 export default function CheckoutPage() {
   const { items, partner, subtotal, totalQuantity, clearCart } = useCart();
+  const counterFee = counterFeePaise(Math.round(subtotal * 100)) / 100;
+  const orderTotal = subtotal + counterFee;
   const { user } = useAuth();
   const router = useRouter();
 
@@ -157,7 +160,7 @@ export default function CheckoutPage() {
         quantity: it.quantity,
         category: it.category,
       })),
-      total: subtotal,
+      total: orderTotal,
       intakeData: intakePayload,
       createdAt: new Date().toISOString(),
     };
@@ -174,7 +177,7 @@ export default function CheckoutPage() {
     trackServiceEvent('booking_slot_completed', {
       entity_type: 'service',
       entity_id: bookingRecordId,
-      metadata: { token, partner_id: partner?.id, total: subtotal },
+      metadata: { token, partner_id: partner?.id, total: orderTotal, counter_fee: counterFee },
     });
 
     clearCart();
@@ -333,12 +336,13 @@ export default function CheckoutPage() {
                 <span className="font-mono font-black text-[#082046]">₹{subtotal}</span>
               </div>
               <div className="flex justify-between text-[#526987] font-medium">
-                <span>Counter Priority Reservation:</span>
-                <span className="text-emerald-700 font-bold uppercase text-[10px]">Free</span>
+                <span>Counter Fee:</span>
+                <span className="font-mono font-black text-[#082046]">₹{counterFee}</span>
               </div>
+              <p className="-mt-1 text-[10px] text-[#7896bc]">₹5 for services under ₹50, ₹10 from ₹50 up.</p>
               <div className="flex justify-between border-t border-[#d5deea] pt-2 text-sm font-black text-[#082046]">
                 <span>Estimated Total:</span>
-                <span className="font-mono text-[#0e7bf4] text-base">₹{subtotal}</span>
+                <span className="font-mono text-[#0e7bf4] text-base">₹{orderTotal}</span>
               </div>
             </div>
 

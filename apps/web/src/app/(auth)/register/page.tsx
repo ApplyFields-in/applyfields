@@ -15,7 +15,6 @@ import {
   LABEL,
   Notice,
   PasswordInput,
-  PasswordRequirements,
   PRIMARY,
   TEXT_BTN,
   validatePassword,
@@ -361,7 +360,6 @@ function RegisterForm() {
             placeholder="At least 8 characters with capital, small, digit & symbol"
             required
           />
-          <PasswordRequirements password={password} />
         </div>
 
         <div>

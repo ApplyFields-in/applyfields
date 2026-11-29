@@ -562,7 +562,7 @@ export function PersonalSection({
                 <option value="male">Male</option>
                 <option value="female">Female</option>
                 <option value="transgender">Transgender</option>
-                <option value="other">Other / Prefer not to say</option>
+                <option value="prefer_not_to_say">Other / Prefer not to say</option>
               </select>
               {fieldErrors.gender ? (
                 <p className="mt-1 text-xs text-red-600 font-medium">{fieldErrors.gender}</p>

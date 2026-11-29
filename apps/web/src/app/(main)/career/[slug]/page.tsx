@@ -11,7 +11,6 @@ import {
   Compass,
   GraduationCap,
   Laptop,
-  Sparkles,
   TrendingUp,
   Video,
   XCircle,
@@ -159,8 +158,8 @@ export default async function CareerDetailPage({ params }: PageProps) {
           <section className="rounded-card bg-cream p-6 shadow-card sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="flex items-center gap-2 text-xl font-bold text-teal">
-                  <Sparkles className="size-5 text-teal" /> Suggested Learning Resources
+                <h2 className="text-xl font-bold text-teal">
+                  Suggested Learning Resources
                 </h2>
                 <p className="mt-1 text-xs text-teal/70">Hand-curated books, video lectures, and practice platforms for this career path.</p>
               </div>

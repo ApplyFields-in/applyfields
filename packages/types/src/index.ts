@@ -6,3 +6,4 @@ export * from './auth.js';
 export * from './schedule.js';
 export * from './partner-documents.js';
 export * from './preferences.js';
+export * from './fees.js';

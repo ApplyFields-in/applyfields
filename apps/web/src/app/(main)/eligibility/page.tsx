@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   SlidersHorizontal,
   UserCheck,
-  Sparkles,
   ShieldCheck,
 } from 'lucide-react';
 import { apiGet } from '@/lib/api';
@@ -251,8 +250,7 @@ export default function EligibilityPage() {
 
           {/* Sync with profile note */}
           <div className="rounded-2xl border border-[#c4d2e3] bg-[#F8FBFF] p-4 text-xs text-[#435775] space-y-2">
-            <div className="flex items-center gap-1.5 font-bold text-[#082046]">
-              <Sparkles className="size-4 text-[#0e7bf4]" />
+            <div className="font-bold text-[#082046]">
               <span>Save to your profile</span>
             </div>
             <p>

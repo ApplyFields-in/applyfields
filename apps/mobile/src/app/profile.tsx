@@ -148,7 +148,7 @@ export default function Profile() {
     setFullName(p?.full_name || '');
     setDob(p?.date_of_birth || '');
     setGender(p?.gender || 'male');
-    setCategory(p?.category || 'general');
+    setCategory(p?.category || '');
     setFamilyIncome(p?.annual_family_income ? p.annual_family_income.toString() : '');
     setShowPersonalModal(true);
   };
@@ -159,7 +159,8 @@ export default function Profile() {
       full_name: fullName.trim() || undefined,
       date_of_birth: dob.trim() || undefined,
       gender: (gender as UserGender) || undefined,
-      category: (category as SocialCategory) || undefined,
+      // Only the API's codes; anything else is left out so the rest of the profile still saves.
+      category: (['GEN', 'OBC', 'SC', 'ST', 'EWS'] as SocialCategory[]).includes(category as SocialCategory) ? (category as SocialCategory) : undefined,
       annual_family_income: familyIncome ? parseInt(familyIncome, 10) : undefined,
     });
     setSaving(false);
@@ -444,10 +445,10 @@ export default function Profile() {
                 style={s.input}
               />
 
-              <Text style={s.fieldLabel}>Social Category (general / obc_ncl / sc / st / ews)</Text>
+              <Text style={s.fieldLabel}>Social category (GEN / OBC / SC / ST / EWS)</Text>
               <TextInput
                 value={category}
-                onChangeText={(v) => setCategory(v.toLowerCase())}
+                onChangeText={(v) => setCategory(v.trim().toUpperCase())}
                 placeholder="general / obc_ncl / sc / st / ews"
                 placeholderTextColor={C.muted}
                 style={s.input}

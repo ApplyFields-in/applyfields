@@ -8,7 +8,6 @@ import {
   Eye,
   Check,
   Moon,
-  Sparkles,
 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/language-context';
 import type { SupportedLanguage } from '@/lib/i18n/translations';

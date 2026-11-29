@@ -11,7 +11,6 @@ import {
   GraduationCap,
   MapPin,
   Phone,
-  Sparkles,
   Users,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -23,6 +22,115 @@ import { PrintExportButton } from '@/components/print-export-button';
 import { ShareModal } from '@/components/share/share-modal';
 import { QuickSummaryModal } from '@/components/summary/quick-summary-modal';
 import { StickyMobileActionBar } from '@/components/layout/sticky-mobile-action-bar';
+import { parseAdmissions } from '@/lib/parse-admissions';
+
+/** Scraped admissions text, shown structured: program cards with eligibility, exams and a dates table. */
+function AdmissionsDetails({ text }: { text: string }) {
+  const parsed = parseAdmissions(text);
+
+  if (!parsed) {
+    // Not the program-block format: an intro sentence + news-style updates, or one paragraph
+    const [intro, ...updates] = text.split('\n').map((l) => l.trim()).filter(Boolean);
+    return (
+      <div className="space-y-3 text-xs sm:text-sm text-[#435775] leading-relaxed">
+        <p className="font-medium text-[#082046]">{intro}</p>
+        {updates.length > 0 && (
+          <ul className="space-y-2">
+            {updates.map((u, i) => (
+              <li key={i} className="flex gap-2 rounded-md border border-[#dec9a5]/70 bg-[#f8f5ef] p-3">
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#76562d]" />
+                <span>{u}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {parsed.intro && <p className="text-xs sm:text-sm font-medium text-[#435775]">{parsed.intro}</p>}
+      {parsed.programs.map((p, i) => (
+        <div key={i} className="rounded-md border border-[#dec9a5] bg-[#f8f5ef]/60 p-4 space-y-3">
+          {/* Program header */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-bold text-[#082046]">{p.title}</h3>
+            <div className="flex flex-wrap gap-1.5">
+              {p.courses && (
+                <span className="rounded border border-[#dec9a5] bg-[#ffffff] px-2 py-0.5 text-[11px] font-semibold text-[#76562d]">
+                  {p.courses}
+                </span>
+              )}
+              {p.duration && (
+                <span className="rounded border border-[#dec9a5] bg-[#ffffff] px-2 py-0.5 text-[11px] font-semibold text-[#536780]">
+                  {p.duration}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Eligibility + exams */}
+          <dl className="grid gap-3 text-xs sm:grid-cols-2">
+            {p.eligibility.length > 0 && (
+              <div>
+                <dt className="font-bold uppercase tracking-wider text-[10px] text-[#76562d]">Eligibility</dt>
+                {p.eligibility.map((e, j) => (
+                  <dd key={j} className="mt-1 text-[#082046]">{e}</dd>
+                ))}
+              </div>
+            )}
+            {p.exams.length > 0 && (
+              <div>
+                <dt className="font-bold uppercase tracking-wider text-[10px] text-[#76562d]">Accepting exams</dt>
+                <dd className="mt-1 flex flex-wrap gap-1.5">
+                  {p.exams.map((ex) => (
+                    <span key={ex} className="rounded bg-[#082046] px-2 py-0.5 text-[11px] font-semibold text-white">
+                      {ex}
+                    </span>
+                  ))}
+                </dd>
+              </div>
+            )}
+          </dl>
+
+          {/* Important dates */}
+          {p.dates.length > 0 && (
+            <div className="overflow-hidden rounded-md border border-[#dec9a5] bg-[#ffffff]">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#F4E8D1] text-[10px] font-bold uppercase tracking-wider text-[#76562d]">
+                  <tr>
+                    <th className="px-3 py-2">Dates</th>
+                    <th className="px-3 py-2">Event</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#dec9a5]/50">
+                  {p.dates.map((d, j) => (
+                    <tr key={j}>
+                      <td className="whitespace-nowrap px-3 py-2 font-semibold text-[#082046]">{d.when}</td>
+                      <td className="px-3 py-2 text-[#435775]">
+                        {d.event}
+                        {d.status && (
+                          <span
+                            className={`ml-2 inline-block rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                              /ongoing/i.test(d.status) ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+                            }`}
+                          >
+                            {d.status}
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 interface CollegeDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -326,9 +434,7 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
                     <BookOpen className="size-4 text-[#76562d]" /> Admissions &amp; Application
                     Dates
                   </h2>
-                  <div className="text-xs sm:text-sm text-[#435775] leading-relaxed whitespace-pre-line space-y-2">
-                    {accreditation.admissions_details}
-                  </div>
+                  <AdmissionsDetails text={accreditation.admissions_details} />
                 </div>
               )}
 
@@ -398,13 +504,14 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
               </div>
             </div>
 
-            {/* Right Column: Placements, Recruiters & Campus - Rectangular rounded-md */}
-            <div className="space-y-6">
+            {/* Right Column: Placements, Recruiters & Campus. Sticks beside the long left column while
+                scrolling (same as the job page); capped to the screen so a tall column still scrolls fully. */}
+            <div className="space-y-6 lg:sticky lg:top-28 lg:self-start lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto lg:-m-1 lg:p-1 scrollbar-thin">
               {/* Placements & Package Records (only when the college published them) */}
               {hasPlacements && (
                 <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6 space-y-4 shadow-sm">
-                  <h2 className="text-base font-bold text-[#082046] flex items-center gap-2">
-                    <Sparkles className="size-4 text-[#76562d]" /> Placements &amp; Highest CTC
+                  <h2 className="text-base font-bold text-[#082046]">
+                    Placements &amp; Highest CTC
                   </h2>
 
                   {placementStats.highest_package && (

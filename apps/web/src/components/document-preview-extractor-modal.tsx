@@ -14,7 +14,6 @@ import {
   Maximize2,
   FileText,
   ShieldCheck,
-  Sparkles,
   Edit3,
   Save,
   Plus,
@@ -319,9 +318,6 @@ export function DocumentPreviewExtractorModal({
             <div className="border-b border-slate-200 bg-white p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="flex size-7 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600">
-                    <Sparkles className="size-4" />
-                  </div>
                   <div>
                     <h4 className="text-sm font-bold text-[#082046]">Saved details</h4>
                     <p className="text-[11px] text-slate-500">Copy into official exam & job forms</p>

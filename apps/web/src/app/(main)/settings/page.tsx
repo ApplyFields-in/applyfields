@@ -8,7 +8,6 @@ import {
   Palette,
   Filter,
   Check,
-  Sparkles,
   SunMedium,
   Moon,
   Eye,
@@ -391,12 +390,9 @@ export default function SettingsPage() {
 
             {/* Live Translation Preview Box */}
             <div className="rounded-2xl border border-dashed border-[#c4d2e3] bg-[#F8FAFC] p-5 sm:p-6 space-y-4">
-              <div className="flex items-center gap-2">
-                <Sparkles className="size-4 text-[#0e7bf4]" />
-                <h3 className="text-xs font-black uppercase tracking-wider text-[#082046]">
-                  {t('settings_preview_title')}
-                </h3>
-              </div>
+              <h3 className="text-xs font-black uppercase tracking-wider text-[#082046]">
+                {t('settings_preview_title')}
+              </h3>
 
               <div className="rounded-xl border border-white bg-white p-4 shadow-sm space-y-2">
                 <div className="flex items-center gap-2">

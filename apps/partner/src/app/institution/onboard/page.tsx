@@ -28,6 +28,9 @@ import { usePartnerAuth } from '@/lib/auth-context';
 import { Spinner } from '@applyfields/ui';
 import { SuccessCheck } from '@applyfields/ui';
 
+/** Indian PIN code: 6 digits, never starting with 0. */
+const PIN_RE = /^[1-9][0-9]{5}$/;
+
 export default function InstitutionOnboardPage() {
   const router = useRouter();
   const { status } = usePartnerAuth();
@@ -115,7 +118,7 @@ export default function InstitutionOnboardPage() {
       setError('Please provide all admissions officer contact fields.');
       return;
     }
-    if (!city.trim() || !/^[1-9][0-9]{5}$/.test(pincode.trim())) {
+    if (!city.trim() || !PIN_RE.test(pincode.trim())) {
       setError('Please enter the college city and a valid 6-digit PIN code.');
       return;
     }
@@ -481,6 +484,43 @@ export default function InstitutionOnboardPage() {
                 />
               </div>
 
+              {/* City + PIN: submit needs both, so they're asked here (city comes pre-filled from step 1) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="inst-city" className="block text-xs font-semibold text-[#243b5b]">
+                    Campus City
+                  </label>
+                  <input
+                    id="inst-city"
+                    type="text"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    placeholder="e.g. Warangal"
+                    className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-xs text-[#082046] focus:border-[#0e7bf4] focus:outline-none"
+                    required
+                  />
+                </div>
+                <div>
+                  <label htmlFor="inst-pincode" className="block text-xs font-semibold text-[#243b5b]">
+                    Campus PIN Code
+                  </label>
+                  <input
+                    id="inst-pincode"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={pincode}
+                    onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
+                    placeholder="6-digit PIN, e.g. 506004"
+                    className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-xs font-mono text-[#082046] focus:border-[#0e7bf4] focus:outline-none"
+                    required
+                  />
+                  {pincode.length > 0 && !PIN_RE.test(pincode) && (
+                    <p className="mt-1 text-[10px] font-medium text-rose-600">Enter a valid 6-digit PIN code.</p>
+                  )}
+                </div>
+              </div>
+
               <div className="pt-4 flex justify-between">
                 <button
                   type="button"
@@ -491,7 +531,9 @@ export default function InstitutionOnboardPage() {
                 </button>
                 <button
                   type="button"
-                  disabled={!repName.trim() || !officialEmail.trim() || !mobilePhone.trim()}
+                  disabled={
+                    !repName.trim() || !officialEmail.trim() || !mobilePhone.trim() || !city.trim() || !PIN_RE.test(pincode)
+                  }
                   onClick={() => setStep(3)}
                   className="inline-flex items-center gap-2 rounded-xl bg-[#0e7bf4] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#0c6fdc] transition disabled:opacity-40"
                 >

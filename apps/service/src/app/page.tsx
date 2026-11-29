@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { listDirectoryPartners } from '@/lib/api';
+import { listDirectoryPartners, MAIN_WEB_URL } from '@/lib/api';
 import {
   MapPin,
   Clock,
@@ -52,9 +52,6 @@ export interface VerifiedCenter {
   }[];
 }
 
-const MAIN_WEB_URL =
-  process.env.NEXT_PUBLIC_MAIN_WEB_URL ||
-  (process.env.NODE_ENV === 'production' ? 'https://applyfields.com' : 'http://localhost:3000');
 
 /** Slugs seeded by database/changes/2026-11-06_likhith_top10_citizen_services_ts_ap.sql */
 const POPULAR_GUIDES: [string, string][] = [

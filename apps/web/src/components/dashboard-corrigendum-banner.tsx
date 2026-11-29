@@ -68,7 +68,7 @@ export function DashboardCorrigendumBanner({ bulletins, className }: Props) {
         </span>
       </div>
 
-      <div className="space-y-2.5">
+      <div className="grid gap-2.5 md:grid-cols-2 items-start">
         {bulletins.map((item) => {
           const meta = CATEGORY_STYLES[item.category] ?? {
             label: 'Official Notice',

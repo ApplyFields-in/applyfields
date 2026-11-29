@@ -20,7 +20,6 @@ import {
 } from 'lucide-react';
 import type { PartnerDirectoryResponse, PartnerSummary } from '@applyfields/types';
 import { apiGet } from '@/lib/api';
-import { PARTNER_PORTAL_URL } from '@/lib/urls';
 import { useLanguage } from '@/lib/i18n/language-context';
 
 const SERVICE_FILTERS = [
@@ -139,17 +138,6 @@ export default function AssistancePage() {
             )}
           </p>
         </div>
-
-        <div>
-          <a
-            href={`${PARTNER_PORTAL_URL}/onboard`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#c4d2e3] bg-white px-4 py-2.5 text-xs font-semibold text-[#082046] shadow-sm transition hover:bg-[#F0F4F8]"
-          >
-            <Store className="size-4 text-[#0e7bf4]" /> {t('account_btn_partner_portal', 'Register as a Center (Partner Portal)')}
-          </a>
-        </div>
       </div>
 
       {/* Search & Location Bar */}
@@ -256,14 +244,6 @@ export default function AssistancePage() {
                   {t('btn_clear', 'Clear search')}
                 </button>
               )}
-              <a
-                href={`${PARTNER_PORTAL_URL}/onboard`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#082046] px-4 py-2 text-xs font-bold text-white hover:bg-[#061835]"
-              >
-                <Store className="size-3.5" /> Register your center (Partner Portal)
-              </a>
             </div>
           </div>
         ) : (

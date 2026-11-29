@@ -323,11 +323,13 @@ export function CommandPalette() {
       role="dialog"
       aria-modal="true"
       aria-label="Universal Command Palette"
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-[#082046]/45 backdrop-blur-xs animate-in fade-in duration-150"
+      // Phones: a full screen of its own (not a floating popup). sm+: centred popup over a dimmed page.
+      // z-60 keeps it above the chat bubble and the bottom nav (both z-40/50).
+      className="fixed inset-0 z-60 flex items-start justify-center bg-[#ffffff] sm:bg-[#082046]/45 sm:pt-24 sm:px-4 sm:backdrop-blur-xs animate-in fade-in duration-150"
       onClick={() => setIsOpen(false)}
     >
       <div
-        className="w-full max-w-2xl rounded-xl border border-[#dec9a5] bg-[#ffffff] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150 flex flex-col max-h-[80vh]"
+        className="w-full h-dvh sm:h-auto sm:max-w-2xl sm:rounded-xl sm:border border-[#dec9a5] bg-[#ffffff] sm:shadow-2xl overflow-hidden animate-in sm:zoom-in-95 duration-150 flex flex-col sm:max-h-[80vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Bar */}
@@ -342,8 +344,9 @@ export function CommandPalette() {
               setSelectedIndex(0);
             }}
             onKeyDown={handleInputKeyDown}
-            placeholder="Type a command or search colleges, jobs, roadmaps, degrees..."
-            className="w-full bg-transparent text-sm font-semibold text-[#082046] placeholder:text-[#536780]/70 outline-none"
+            placeholder="Search colleges, jobs, roadmaps, degrees..."
+            // text-base on phones: iOS zooms the page into inputs smaller than 16px
+            className="w-full bg-transparent text-base sm:text-sm font-semibold text-[#082046] placeholder:text-[#536780]/70 outline-none"
           />
           {query ? (
             <button
@@ -361,6 +364,14 @@ export function CommandPalette() {
               ESC
             </kbd>
           )}
+          {/* Phones have no Esc key — a visible way out of the full-screen search */}
+          <button
+            type="button"
+            onClick={() => setIsOpen(false)}
+            className="sm:hidden shrink-0 text-sm font-bold text-sea"
+          >
+            Cancel
+          </button>
         </div>
 
         {/* Results List */}
@@ -433,7 +444,8 @@ export function CommandPalette() {
         </div>
 
         {/* Footer Navigation Hints */}
-        <div className="border-t border-[#dec9a5] bg-[#f8f5ef] px-4 py-2.5 flex items-center justify-between text-[11px] text-[#536780] shrink-0">
+        {/* Keyboard hints — desktop only */}
+        <div className="hidden sm:flex border-t border-[#dec9a5] bg-[#f8f5ef] px-4 py-2.5 items-center justify-between text-[11px] text-[#536780] shrink-0">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1">
               <kbd className="rounded border border-[#dec9a5] bg-[#ffffff] px-1.5 py-0.5 font-mono text-[10px] font-bold">Up</kbd>

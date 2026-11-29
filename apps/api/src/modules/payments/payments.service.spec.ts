@@ -15,7 +15,6 @@ beforeEach(() => {
   process.env.RAZORPAY_KEY_SECRET = 'secret_x';
   process.env.RAZORPAY_WEBHOOK_SECRET = SECRET;
   process.env.RAZORPAY_PLUS_PLAN_ID = 'plan_x';
-  process.env.BOOKING_CONVENIENCE_FEE_PAISE = '1000';
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -83,7 +82,20 @@ describe('webhook', () => {
 });
 
 describe('bookings', () => {
-  it('orders charge + convenience fee, computed on the server', async () => {
+  it('adds the ₹5 counter fee to a service under ₹50', async () => {
+    vi.stubGlobal('fetch', fetchReturning({ id: 'order_small', amount: 4500, status: 'created' }));
+    const prisma: any = {
+      service_requests: {
+        findUnique: vi.fn(async () => ({ id: 'b1', user_id: 'u1', partner_id: 'c1', status: 'accepted', quoted_paise: 4000, final_paise: null })),
+      },
+      payments: { findMany: vi.fn(async () => []), updateMany: vi.fn(async () => ({ count: 0 })), create: vi.fn(async () => ({})) },
+    };
+    const res = await new PaymentsService(prisma).bookingOrder('u1', 'b1');
+    expect(res.amount_paise).toBe(4500);
+    expect(prisma.payments.create.mock.calls[0][0].data).toMatchObject({ amount_paise: 4500, platform_fee_paise: 500 });
+  });
+
+  it('orders charge + ₹10 counter fee (₹50 and up), computed on the server', async () => {
     const fetchMock = fetchReturning({ id: 'order_new', amount: 6000, status: 'created' });
     vi.stubGlobal('fetch', fetchMock);
     const prisma: any = {

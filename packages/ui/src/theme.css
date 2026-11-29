@@ -53,8 +53,9 @@
     inset 0 4px 10px color-mix(in srgb, #082046 12%, transparent),
     inset 0 -2px 5px color-mix(in srgb, #ffffff 70%, transparent);
 
-  /* smooth page entrance */
-  --animate-rise: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* smooth page entrance. `backwards`, not `both`: a transform left on <main> after the
+     animation traps every `position: fixed` popup inside it (opens off-screen). */
+  --animate-rise: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 
   @keyframes rise {
     from {

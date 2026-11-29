@@ -3,11 +3,7 @@
 import type { UserDocumentSummary } from '@applyfields/types';
 import { FileText, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { listMyDocuments } from '@/lib/api';
-
-const MAIN_WEB_URL =
-  process.env.NEXT_PUBLIC_MAIN_WEB_URL ||
-  (process.env.NODE_ENV === 'production' ? 'https://applyfields.com' : 'http://localhost:3000');
+import { listMyDocuments, MAIN_WEB_URL } from '@/lib/api';
 
 /**
  * Pick Document Locker files the centre may open for this booking. Shared after the booking is

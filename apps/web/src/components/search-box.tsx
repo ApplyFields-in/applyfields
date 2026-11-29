@@ -2,7 +2,7 @@
 
 import type { SearchResult, SearchSuggestResponse } from '@applyfields/types';
 import { cn } from '@applyfields/ui';
-import { ArrowUpRight, Search, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Search } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type KeyboardEvent, useEffect, useId, useState } from 'react';
@@ -154,8 +154,8 @@ export function SearchBox() {
           {/* 2. Related Topic Pills */}
           {related.length > 0 && (
             <div className="mb-2 border-t border-line/60 px-3 pt-2">
-              <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-teal/60">
-                <Sparkles className="size-3 text-teal" /> Related topics
+              <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-teal/60">
+                Related topics
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {related.map((rel) => (

@@ -31,7 +31,6 @@ import {
   Lock,
   ExternalLink,
   ChevronRight,
-  Sparkles,
   Copy,
   X,
 } from 'lucide-react';
@@ -47,9 +46,63 @@ interface DocTypeConfig {
   hasIdentifier: boolean;
   identifierPlaceholder?: string;
   identifierLabel?: string;
+  group: 'identity' | 'education' | 'other';
 }
 
+/** Section headings, in page order. Custom named documents get their own section below these. */
+const DOC_GROUPS: { key: DocTypeConfig['group']; title: string }[] = [
+  { key: 'identity', title: 'Identity Proofs' },
+  { key: 'education', title: 'Education' },
+  { key: 'other', title: 'Certificates, Photo & Signature' },
+];
+
+/** Code for documents the person names themselves; the API keeps any number of these. */
+const CUSTOM_DOC_CODE = 'other';
+const CUSTOM_SLOT: DocTypeConfig = {
+  code: CUSTOM_DOC_CODE,
+  label: 'Other Document',
+  description: 'Added and named by you.',
+  icon: <FileText className="size-5 text-slate-600" />,
+  allowedFormats: 'PDF, JPG, PNG (Max 5MB)',
+  hasIdentifier: false,
+  group: 'other',
+};
+
 const DOCUMENT_TYPES: DocTypeConfig[] = [
+  {
+    code: 'aadhaar',
+    label: 'Aadhaar Card',
+    description: 'UIDAI Aadhaar card. Only the last 4 digits are ever shown (**** **** 1234).',
+    icon: <IdCard className="size-5 text-cyan-600" />,
+    allowedFormats: 'PDF, JPG, PNG (Max 5MB)',
+    hasIdentifier: true,
+    identifierLabel: 'Aadhaar Number',
+    identifierPlaceholder: 'e.g. 1234 5678 9012',
+    group: 'identity',
+  },
+  {
+    code: 'pan_card',
+    label: 'PAN Card',
+    description: 'Income Tax PAN card. The number is masked (*****1234F).',
+    icon: <IdCard className="size-5 text-orange-600" />,
+    allowedFormats: 'PDF, JPG, PNG (Max 5MB)',
+    hasIdentifier: true,
+    identifierLabel: 'PAN Number',
+    identifierPlaceholder: 'e.g. ABCDE1234F',
+    group: 'identity',
+  },
+  {
+    // Kept as identity_proof so IDs uploaded before the Aadhaar/PAN split still show here
+    code: 'identity_proof',
+    label: 'Other Photo ID (Voter ID / Passport / Driving Licence)',
+    description: 'Any other government photo ID. Sensitive digits are always masked.',
+    icon: <IdCard className="size-5 text-slate-600" />,
+    allowedFormats: 'PDF, JPG, PNG (Max 5MB)',
+    hasIdentifier: true,
+    identifierLabel: 'ID Number',
+    identifierPlaceholder: 'e.g. ABC1234567',
+    group: 'identity',
+  },
   {
     code: 'tenth_marksheet',
     label: '10th Class Marksheet',
@@ -59,6 +112,18 @@ const DOCUMENT_TYPES: DocTypeConfig[] = [
     hasIdentifier: true,
     identifierLabel: 'Roll / Certificate Number',
     identifierPlaceholder: 'e.g. 10293847',
+    group: 'education',
+  },
+  {
+    code: 'intermediate_certificate',
+    label: 'Intermediate / 12th Class Marksheet',
+    description: 'Intermediate, 12th / Higher Secondary or equivalent marks memo.',
+    icon: <GraduationCap className="size-5 text-sky-600" />,
+    allowedFormats: 'PDF, JPG, PNG (Max 5MB)',
+    hasIdentifier: true,
+    identifierLabel: 'Hall Ticket / Roll Number',
+    identifierPlaceholder: 'e.g. 2312104567',
+    group: 'education',
   },
   {
     code: 'degree_certificate',
@@ -69,6 +134,16 @@ const DOCUMENT_TYPES: DocTypeConfig[] = [
     hasIdentifier: true,
     identifierLabel: 'Registration / Degree Number',
     identifierPlaceholder: 'e.g. DEG-2022-9812',
+    group: 'education',
+  },
+  {
+    code: 'transcripts',
+    label: 'Transcripts / Grade Sheets',
+    description: 'Consolidated marks memo or semester-wise grade sheets from your university.',
+    icon: <FileText className="size-5 text-indigo-500" />,
+    allowedFormats: 'PDF, JPG, PNG (Max 5MB)',
+    hasIdentifier: false,
+    group: 'education',
   },
   {
     code: 'caste_certificate',
@@ -79,6 +154,7 @@ const DOCUMENT_TYPES: DocTypeConfig[] = [
     hasIdentifier: true,
     identifierLabel: 'Certificate Application Number',
     identifierPlaceholder: 'e.g. AP/2026/OBC/44129',
+    group: 'other',
   },
   {
     code: 'photo',
@@ -87,6 +163,7 @@ const DOCUMENT_TYPES: DocTypeConfig[] = [
     icon: <Camera className="size-5 text-emerald-600" />,
     allowedFormats: 'JPG, PNG (Max 2MB)',
     hasIdentifier: false,
+    group: 'other',
   },
   {
     code: 'signature',
@@ -95,6 +172,7 @@ const DOCUMENT_TYPES: DocTypeConfig[] = [
     icon: <PenTool className="size-5 text-purple-600" />,
     allowedFormats: 'JPG, PNG (Max 2MB)',
     hasIdentifier: false,
+    group: 'other',
   },
   {
     code: 'resume',
@@ -103,16 +181,7 @@ const DOCUMENT_TYPES: DocTypeConfig[] = [
     icon: <FileText className="size-5 text-teal" />,
     allowedFormats: 'PDF (Max 5MB)',
     hasIdentifier: false,
-  },
-  {
-    code: 'identity_proof',
-    label: 'Identity Proof (Aadhaar / Voter / PAN)',
-    description: 'Masked government photo ID. Sensitive digits are always masked (**** **** 1234).',
-    icon: <IdCard className="size-5 text-cyan-600" />,
-    allowedFormats: 'PDF, JPG, PNG (Max 5MB)',
-    hasIdentifier: true,
-    identifierLabel: 'Aadhaar / ID Number',
-    identifierPlaceholder: 'e.g. 1234 5678 9012',
+    group: 'other',
   },
 ];
 
@@ -142,8 +211,6 @@ export default function DocumentsPage() {
         return t('doc_type_signature', fallback);
       case 'resume':
         return t('doc_type_resume', fallback);
-      case 'identity_proof':
-        return t('doc_type_identity', fallback);
       default:
         return fallback;
     }
@@ -163,8 +230,6 @@ export default function DocumentsPage() {
         return t('doc_type_signature_desc', fallback);
       case 'resume':
         return t('doc_type_resume_desc', fallback);
-      case 'identity_proof':
-        return t('doc_type_identity_desc', fallback);
       default:
         return fallback;
     }
@@ -348,8 +413,154 @@ export default function DocumentsPage() {
     existingMap.set(doc.document_type_code, doc);
   }
 
-  const uploadedCount = documents.length;
+  // Fixed slots only — custom named documents don't count toward "x of N slots filled"
+  const uploadedCount = DOCUMENT_TYPES.filter((d) => existingMap.has(d.code)).length;
   const readyPercentage = Math.round((uploadedCount / DOCUMENT_TYPES.length) * 100);
+
+  const customDocs = documents.filter((d) => d.document_type_code === CUSTOM_DOC_CODE);
+
+  /** One document slot card: empty (upload) or filled (preview / download / replace / delete). */
+  const slotCard = (typeConfig: DocTypeConfig, uploaded?: UserDocumentSummary) => (
+              <Card
+                key={uploaded?.id ?? typeConfig.code}
+                className={`relative flex flex-col justify-between rounded-2xl border p-5 shadow-sm transition ${
+                  uploaded
+                    ? 'border-emerald-200/90 bg-white'
+                    : 'border-dashed border-[#c4d2e3] bg-[#F8FBFF]'
+                }`}
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="rounded-xl border border-[#c4d2e3]/60 bg-white p-2.5 shadow-sm">
+                      {typeConfig.icon}
+                    </div>
+
+                    {uploaded ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                        <CheckCircle2 className="size-3" />
+                        {t('doc_status_uploaded', 'Uploaded')}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                        {t('doc_status_empty', 'Empty Slot')}
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="mt-3 text-sm font-bold text-[#082046]">{getDocTypeLabel(typeConfig.code, typeConfig.label)}</h3>
+                  <p className="mt-1 text-xs text-[#536780] leading-relaxed">
+                    {getDocTypeDesc(typeConfig.code, typeConfig.description)}
+                  </p>
+
+                  {uploaded && (
+                    <div className="mt-3 rounded-2xl bg-[#F0F4F8] p-3 text-xs space-y-2 border border-slate-200/60">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="truncate font-bold text-[#082046]">
+                          {uploaded.title || uploaded.file_name}
+                        </span>
+                        <span className="shrink-0 rounded bg-white px-1.5 py-0.5 text-[10px] font-mono font-bold text-slate-700 border border-slate-200">
+                          {uploaded.file_name?.toLowerCase().endsWith('.pdf') ? 'PDF' : 'IMG'}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {(uploaded.details?.extracted_fields?.length ?? 0) > 0 && (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 bg-amber-100/70 rounded-lg px-2 py-0.5">
+                            <span>{uploaded.details?.extracted_fields?.length} {t('doc_fields_extracted', 'Saved details')}</span>
+                          </span>
+                        )}
+                      </div>
+
+                      {uploaded.masked_identifier && (
+                        <div className="flex items-center gap-1.5 text-[11px] text-[#0e7bf4] font-mono font-semibold">
+                          <Lock className="size-3 shrink-0" />
+                          <span className="truncate">ID: {uploaded.masked_identifier}</span>
+                        </div>
+                      )}
+
+                      <div className="text-[11px] text-[#536780] flex items-center justify-between border-t border-slate-200/80 pt-1.5">
+                        <span>
+                          {uploaded.size_bytes
+                            ? `${(uploaded.size_bytes / 1024).toFixed(1)} KB`
+                            : t('doc_verified', 'Document verified')}
+                        </span>
+                        <span>
+                          {new Date(uploaded.updated_at || uploaded.created_at).toLocaleDateString('en-IN')}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Actions */}
+                <div className="mt-5 border-t border-[#c4d2e3]/50 pt-3 flex items-center justify-between gap-2">
+                  {uploaded ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setInspectingDoc(uploaded);
+                          setIsInspectorOpen(true);
+                        }}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0e7bf4] py-2 px-3 text-xs font-bold text-white shadow-sm hover:bg-[#0c6cd7] transition"
+                      >
+                        <Eye className="size-3.5" />
+                        <span>{t('doc_btn_preview_copy', 'Preview & Copy')}</span>
+                      </button>
+
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleDownload(uploaded.id, uploaded.file_name || 'doc.pdf')}
+                          title="Download document"
+                          className="rounded-xl border border-[#c4d2e3] p-2 text-[#536780] hover:text-[#082046] hover:bg-[#F0F4F8] transition"
+                        >
+                          <Download className="size-3.5" />
+                        </button>
+                        {/* Custom documents are each their own file — "Add document" adds another */}
+                        {typeConfig.code !== CUSTOM_DOC_CODE && (
+                          <button
+                            type="button"
+                            onClick={() => openUploadModal(typeConfig.code)}
+                            title="Replace file"
+                            className="rounded-xl border border-[#c4d2e3] p-2 text-[#536780] hover:text-[#082046] hover:bg-[#F0F4F8] transition"
+                          >
+                            <RefreshCw className="size-3.5" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleDelete(uploaded.id, uploaded.title || typeConfig.label)
+                          }
+                          title="Delete from locker"
+                          className="rounded-xl border border-rose-200 p-2 text-rose-600 hover:bg-rose-50 transition"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </div>
+                    </>
+                  ) : isAuthenticated ? (
+                    <button
+                      type="button"
+                      onClick={() => openUploadModal(typeConfig.code)}
+                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#082046] py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#061835] transition"
+                    >
+                      <UploadCloud className="size-3.5" />
+                      <span>{t('doc_btn_upload', 'Upload')} {getDocTypeLabel(typeConfig.code, typeConfig.label).split(' ')[0]}</span>
+                    </button>
+                  ) : (
+                    <Link
+                      href="/login?redirect=/documents"
+                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#082046] py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#0e7bf4] transition"
+                    >
+                      <Lock className="size-3.5" />
+                      <span>Sign In to Upload {typeConfig.label.split(' ')[0]}</span>
+                    </Link>
+                  )}
+                </div>
+              </Card>
+  );
 
   return (
     <div className="space-y-8">
@@ -429,10 +640,7 @@ export default function DocumentsPage() {
       <Card className="rounded-3xl border border-[#c4d2e3] bg-gradient-to-br from-[#F8FBFF] to-white p-5 sm:p-6 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Sparkles className="size-4 text-[#0e7bf4]" />
-              <h2 className="text-base font-bold text-[#082046]">{t('doc_readiness_title', 'Opportunity Readiness Checker')}</h2>
-            </div>
+            <h2 className="text-base font-bold text-[#082046]">{t('doc_readiness_title', 'Opportunity Readiness Checker')}</h2>
             <p className="text-xs text-[#536780]">
               {t('doc_readiness_desc', 'Verify if your uploaded certificates meet the mandatory requirements for upcoming recruitment drives.')}
             </p>
@@ -528,151 +736,38 @@ export default function DocumentsPage() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {DOCUMENT_TYPES.map((typeConfig) => {
-            const uploaded = existingMap.get(typeConfig.code);
+        <div className="space-y-6">
+          {DOC_GROUPS.map((g) => (
+            <section key={g.key}>
+              <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-[#536780]">{g.title}</h3>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {DOCUMENT_TYPES.filter((d) => d.group === g.key).map((d) => slotCard(d, existingMap.get(d.code)))}
+              </div>
+            </section>
+          ))}
 
-            return (
-              <Card
-                key={typeConfig.code}
-                className={`relative flex flex-col justify-between rounded-2xl border p-5 shadow-sm transition ${
-                  uploaded
-                    ? 'border-emerald-200/90 bg-white'
-                    : 'border-dashed border-[#c4d2e3] bg-[#F8FBFF]'
-                }`}
+          {/* Documents the person names themselves — any number, never replace each other */}
+          <section>
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-[#536780]">My Other Documents</h3>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {customDocs.map((doc) =>
+                slotCard({ ...CUSTOM_SLOT, label: doc.title || doc.file_name || CUSTOM_SLOT.label }, doc),
+              )}
+              <button
+                type="button"
+                onClick={() => openUploadModal(CUSTOM_DOC_CODE)}
+                className="flex min-h-[180px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#c4d2e3] bg-[#F8FBFF] p-5 text-center transition hover:border-[#0e7bf4] hover:bg-white"
               >
-                <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="rounded-xl border border-[#c4d2e3]/60 bg-white p-2.5 shadow-sm">
-                      {typeConfig.icon}
-                    </div>
-
-                    {uploaded ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                        <CheckCircle2 className="size-3" />
-                        {t('doc_status_uploaded', 'Uploaded')}
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
-                        {t('doc_status_empty', 'Empty Slot')}
-                      </span>
-                    )}
-                  </div>
-
-                  <h3 className="mt-3 text-sm font-bold text-[#082046]">{getDocTypeLabel(typeConfig.code, typeConfig.label)}</h3>
-                  <p className="mt-1 text-xs text-[#536780] leading-relaxed">
-                    {getDocTypeDesc(typeConfig.code, typeConfig.description)}
-                  </p>
-
-                  {uploaded && (
-                    <div className="mt-3 rounded-2xl bg-[#F0F4F8] p-3 text-xs space-y-2 border border-slate-200/60">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="truncate font-bold text-[#082046]">
-                          {uploaded.title || uploaded.file_name}
-                        </span>
-                        <span className="shrink-0 rounded bg-white px-1.5 py-0.5 text-[10px] font-mono font-bold text-slate-700 border border-slate-200">
-                          {uploaded.file_name?.toLowerCase().endsWith('.pdf') ? 'PDF' : 'IMG'}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {(uploaded.details?.extracted_fields?.length ?? 0) > 0 && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 bg-amber-100/70 rounded-lg px-2 py-0.5">
-                            <Sparkles className="size-3 text-amber-600" />
-                            <span>{uploaded.details?.extracted_fields?.length} {t('doc_fields_extracted', 'Saved details')}</span>
-                          </span>
-                        )}
-                      </div>
-
-                      {uploaded.masked_identifier && (
-                        <div className="flex items-center gap-1.5 text-[11px] text-[#0e7bf4] font-mono font-semibold">
-                          <Lock className="size-3 shrink-0" />
-                          <span className="truncate">ID: {uploaded.masked_identifier}</span>
-                        </div>
-                      )}
-
-                      <div className="text-[11px] text-[#536780] flex items-center justify-between border-t border-slate-200/80 pt-1.5">
-                        <span>
-                          {uploaded.size_bytes
-                            ? `${(uploaded.size_bytes / 1024).toFixed(1)} KB`
-                            : t('doc_verified', 'Document verified')}
-                        </span>
-                        <span>
-                          {new Date(uploaded.updated_at || uploaded.created_at).toLocaleDateString('en-IN')}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Actions */}
-                <div className="mt-5 border-t border-[#c4d2e3]/50 pt-3 flex items-center justify-between gap-2">
-                  {uploaded ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setInspectingDoc(uploaded);
-                          setIsInspectorOpen(true);
-                        }}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0e7bf4] py-2 px-3 text-xs font-bold text-white shadow-sm hover:bg-[#0c6cd7] transition"
-                      >
-                        <Eye className="size-3.5" />
-                        <span>{t('doc_btn_preview_copy', 'Preview & Copy')}</span>
-                        <Sparkles className="size-3 text-amber-300" />
-                      </button>
-
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleDownload(uploaded.id, uploaded.file_name || 'doc.pdf')}
-                          title="Download document"
-                          className="rounded-xl border border-[#c4d2e3] p-2 text-[#536780] hover:text-[#082046] hover:bg-[#F0F4F8] transition"
-                        >
-                          <Download className="size-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => openUploadModal(typeConfig.code)}
-                          title="Replace file"
-                          className="rounded-xl border border-[#c4d2e3] p-2 text-[#536780] hover:text-[#082046] hover:bg-[#F0F4F8] transition"
-                        >
-                          <RefreshCw className="size-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleDelete(uploaded.id, uploaded.title || typeConfig.label)
-                          }
-                          title="Delete from locker"
-                          className="rounded-xl border border-rose-200 p-2 text-rose-600 hover:bg-rose-50 transition"
-                        >
-                          <Trash2 className="size-3.5" />
-                        </button>
-                      </div>
-                    </>
-                  ) : isAuthenticated ? (
-                    <button
-                      type="button"
-                      onClick={() => openUploadModal(typeConfig.code)}
-                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#082046] py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#061835] transition"
-                    >
-                      <UploadCloud className="size-3.5" />
-                      <span>{t('doc_btn_upload', 'Upload')} {getDocTypeLabel(typeConfig.code, typeConfig.label).split(' ')[0]}</span>
-                    </button>
-                  ) : (
-                    <Link
-                      href="/login?redirect=/documents"
-                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#082046] py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#0e7bf4] transition"
-                    >
-                      <Lock className="size-3.5" />
-                      <span>Sign In to Upload {typeConfig.label.split(' ')[0]}</span>
-                    </Link>
-                  )}
-                </div>
-              </Card>
-            );
-          })}
+                <span className="rounded-full bg-[#082046] p-2.5 text-white">
+                  <Plus className="size-4" />
+                </span>
+                <span className="text-sm font-bold text-[#082046]">Add document</span>
+                <span className="text-xs text-[#536780]">
+                  Upload anything else and name it yourself — income certificate, experience letter, NOC…
+                </span>
+              </button>
+            </div>
+          </section>
         </div>
       </div>
 
@@ -715,25 +810,37 @@ export default function DocumentsPage() {
                   onChange={(e) => {
                     setSelectedDocType(e.target.value);
                     const cfg = DOCUMENT_TYPES.find((d) => d.code === e.target.value);
-                    if (cfg) setDocTitle(getDocTypeLabel(cfg.code, cfg.label));
+                    setDocTitle(cfg ? getDocTypeLabel(cfg.code, cfg.label) : ''); // custom: person names it
                   }}
                   className="mt-1 w-full rounded-xl border border-[#c4d2e3] bg-white p-2.5 text-xs text-[#082046] outline-none focus:border-[#0e7bf4]"
                 >
-                  {DOCUMENT_TYPES.map((cfg) => (
-                    <option key={cfg.code} value={cfg.code}>
-                      {getDocTypeLabel(cfg.code, cfg.label)}
-                    </option>
+                  {DOC_GROUPS.map((g) => (
+                    <optgroup key={g.key} label={g.title}>
+                      {DOCUMENT_TYPES.filter((d) => d.group === g.key).map((cfg) => (
+                        <option key={cfg.code} value={cfg.code}>
+                          {getDocTypeLabel(cfg.code, cfg.label)}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
+                  <option value={CUSTOM_DOC_CODE}>Other document (name it yourself)</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#082046]">{t('doc_modal_title', 'Document Title')}</label>
+                <label className="block text-xs font-bold text-[#082046]">
+                  {selectedDocType === CUSTOM_DOC_CODE ? 'Document Name' : t('doc_modal_title', 'Document Title')}
+                </label>
                 <input
                   type="text"
                   value={docTitle}
                   onChange={(e) => setDocTitle(e.target.value)}
-                  placeholder="e.g. 10th Class SSC Board Certificate"
+                  placeholder={
+                    selectedDocType === CUSTOM_DOC_CODE
+                      ? 'e.g. Income Certificate, Experience Letter, NOC'
+                      : 'e.g. 10th Class SSC Board Certificate'
+                  }
+                  maxLength={120}
                   required
                   className="mt-1 w-full rounded-xl border border-[#c4d2e3] bg-white p-2.5 text-xs text-[#082046] outline-none focus:border-[#0e7bf4]"
                 />

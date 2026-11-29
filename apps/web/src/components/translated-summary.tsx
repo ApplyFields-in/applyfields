@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Badge, Card } from '@applyfields/ui';
-import { AlertCircle, Globe, ShieldAlert, Sparkles } from 'lucide-react';
+import { Globe, ShieldAlert } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/language-context';
 import type { SupportedLanguage } from '@/lib/i18n/translations';
 
@@ -10,16 +10,14 @@ interface TranslatedSummaryProps {
   summaryEn: string;
   summaryTe?: string | null;
   summaryHi?: string | null;
-  officialNotificationUrl?: string | null;
 }
 
 export function TranslatedSummary({
   summaryEn,
   summaryTe,
   summaryHi,
-  officialNotificationUrl,
 }: TranslatedSummaryProps) {
-  const { locale, t } = useLanguage();
+  const { locale } = useLanguage();
   const [activeLang, setActiveLang] = useState<SupportedLanguage>(locale || 'en');
 
   useEffect(() => {
@@ -84,7 +82,6 @@ export function TranslatedSummary({
       {/* AI Translation Badge */}
       {activeLang !== 'en' && (
         <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#0e7bf4] bg-[#F0F7FF] px-2.5 py-1 rounded-lg w-fit border border-[#0e7bf4]/20">
-          <Sparkles className="size-3" />
           <span>{activeLang === 'te' ? 'AI ధృవీకరించిన అనువాదం' : 'AI सत्यापित अनुवाद'}</span>
         </div>
       )}
@@ -93,27 +90,32 @@ export function TranslatedSummary({
       <div className="text-xs sm:text-sm text-[#334a69] leading-relaxed whitespace-pre-line">
         {currentText}
       </div>
-
-      {/* Authoritative Source Disclaimer */}
-      <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 flex items-start gap-2.5 text-xs text-amber-900">
-        <ShieldAlert className="size-4 shrink-0 text-amber-600 mt-0.5" />
-        <div className="space-y-1">
-          <span className="font-bold">{t('disclaimer_title')}</span>
-          <p className="text-[11px] text-amber-800 leading-relaxed">
-            {t('disclaimer_text')}
-          </p>
-          {officialNotificationUrl && (
-            <a
-              href={officialNotificationUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block text-[11px] font-bold text-[#0e7bf4] underline hover:text-[#082046] mt-0.5"
-            >
-              Verify with Original Notification PDF →
-            </a>
-          )}
-        </div>
-      </div>
     </Card>
+  );
+}
+
+/** Authoritative Source Notice — rendered once at the very bottom of a detail page. */
+export function SourceDisclaimer({ officialNotificationUrl }: { officialNotificationUrl?: string | null }) {
+  const { t } = useLanguage();
+  return (
+    <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 flex items-start gap-2.5 text-xs text-amber-900">
+      <ShieldAlert className="size-4 shrink-0 text-amber-600 mt-0.5" />
+      <div className="space-y-1">
+        <span className="font-bold">{t('disclaimer_title')}</span>
+        <p className="text-[11px] text-amber-800 leading-relaxed">
+          {t('disclaimer_text')}
+        </p>
+        {officialNotificationUrl && (
+          <a
+            href={officialNotificationUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block text-[11px] font-bold text-[#0e7bf4] underline hover:text-[#082046] mt-0.5"
+          >
+            Verify with Original Notification PDF →
+          </a>
+        )}
+      </div>
+    </div>
   );
 }

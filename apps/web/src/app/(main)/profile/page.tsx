@@ -216,7 +216,12 @@ export default function ProfilePage() {
       {/* Top Banner & Profile Quick Overview */}
       <div className="rounded-3xl bg-white border border-slate-200/80 p-6 md:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-center gap-5">
-          <div className="size-20 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
+          <button
+            type="button"
+            onClick={() => scrollToSection('photo-avatar-section')}
+            title="Change your photo"
+            className="group relative size-20 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-center shrink-0 overflow-hidden shadow-xs focus-visible:ring-2 focus-visible:ring-[#0E7BF4] focus-visible:outline-none"
+          >
             {profile?.avatar_url && profile.avatar_url.startsWith('pixel-') ? (
               <PixelAvatar avatarId={profile.avatar_url} size={72} />
             ) : (
@@ -224,7 +229,10 @@ export default function ProfilePage() {
                 {initials}
               </div>
             )}
-          </div>
+            <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-white opacity-0 group-hover:opacity-100 transition-opacity">
+              <Camera className="size-5" />
+            </span>
+          </button>
 
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
@@ -298,14 +306,14 @@ export default function ProfilePage() {
 
           <div className="space-y-1">
             {[
-              { id: 'eligibility-section', label: 'Eligibility Readiness', completed: sectionStatus.eligibility },
               { id: 'personal-section', label: 'Personal & Demographic', completed: sectionStatus.personal },
               { id: 'address-domicile-section', label: 'Address & Domicile', completed: sectionStatus.address },
+              { id: 'skills-languages-section', label: 'Skills & Languages', completed: sectionStatus.skills },
               { id: 'education-section', label: 'Education Qualifications', completed: sectionStatus.education },
               { id: 'exam-scores-section', label: 'Competitive Exam Scores', completed: sectionStatus.examScores },
               { id: 'preferences-section', label: 'Preferences & Public Link', completed: sectionStatus.preferences },
-              { id: 'skills-languages-section', label: 'Skills & Languages', completed: sectionStatus.skills },
               { id: 'photo-avatar-section', label: 'Photo & Persona Avatar', completed: sectionStatus.photo },
+              { id: 'eligibility-section', label: 'Eligibility Readiness', completed: sectionStatus.eligibility },
             ].map((sec) => (
               <button
                 key={sec.id}
@@ -330,7 +338,58 @@ export default function ProfilePage() {
 
         {/* RIGHT COLUMN: Stack of Clean Modular Section Components */}
         <div className="space-y-6">
-          {/* Real-time Corrigenda & Official Exam Bulletins */}
+          {/* 1. Personal & Demographic — plus resume upload that fills the rest */}
+          <PersonalSection
+            profile={profile}
+            user={currentUser}
+            onProfileUpdate={setProfile}
+            onUserUpdate={setCurrentUser}
+          />
+
+          <ResumeAutofill
+            profile={profile}
+            educations={educations}
+            onProfileUpdate={setProfile}
+            onEducationsChange={setEducations}
+          />
+
+          {/* 2. Address & Domicile */}
+          <AddressDomicileSection
+            profile={profile}
+            onProfileUpdate={setProfile}
+          />
+
+          {/* 3. Skills & Languages / Certificates */}
+          <SkillsLanguagesSection
+            profile={profile}
+            onProfileUpdate={setProfile}
+          />
+
+          {/* 4. Education Qualifications & Competitive Exam Scores */}
+          <EducationSection
+            educations={educations}
+            onEducationsChange={setEducations}
+          />
+          <ExamScoresSection onScoresChange={setExamScores} />
+
+          {/* Preferences & Public Link */}
+          <PreferencesSection
+            profile={profile}
+            onProfileUpdate={setProfile}
+          />
+
+          {/* Photo & Persona Avatar */}
+          <PhotoAvatarSection
+            profile={profile}
+            onProfileUpdate={setProfile}
+          />
+
+          {/* 5. Eligibility Readiness */}
+          <div id="eligibility-section">
+            <EligibilityCompletenessCard profile={profile} educations={educations} />
+          </div>
+
+          {/* After everything — real-time corrigenda & official exam bulletins (horizontal) */}
           <DashboardCorrigendumBanner
             bulletins={[
               {
@@ -355,59 +414,6 @@ export default function ProfilePage() {
                 official_pdf_url: 'https://gate.iitr.ac.in',
               },
             ]}
-          />
-
-          {/* Name and personal details come first; the resume upload can fill the rest. */}
-          <PersonalSection
-            profile={profile}
-            user={currentUser}
-            onProfileUpdate={setProfile}
-            onUserUpdate={setCurrentUser}
-          />
-
-          <ResumeAutofill
-            profile={profile}
-            educations={educations}
-            onProfileUpdate={setProfile}
-            onEducationsChange={setEducations}
-          />
-
-          {/* Eligibility Completeness Card */}
-          <div id="eligibility-section">
-            <EligibilityCompletenessCard profile={profile} educations={educations} />
-          </div>
-
-          {/* SECTION 3: Address & Domicile */}
-          <AddressDomicileSection
-            profile={profile}
-            onProfileUpdate={setProfile}
-          />
-
-          {/* SECTION 4: Education Qualifications */}
-          <EducationSection
-            educations={educations}
-            onEducationsChange={setEducations}
-          />
-
-          {/* SECTION 5: Competitive Exam Scores */}
-          <ExamScoresSection onScoresChange={setExamScores} />
-
-          {/* SECTION 6: Preferences & Public Link */}
-          <PreferencesSection
-            profile={profile}
-            onProfileUpdate={setProfile}
-          />
-
-          {/* SECTION 7: Skills & Languages */}
-          <SkillsLanguagesSection
-            profile={profile}
-            onProfileUpdate={setProfile}
-          />
-
-          {/* SECTION 8: Photo & Persona Avatar */}
-          <PhotoAvatarSection
-            profile={profile}
-            onProfileUpdate={setProfile}
           />
         </div>
       </div>

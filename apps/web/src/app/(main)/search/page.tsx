@@ -1,6 +1,6 @@
 import type { SearchResponse, SearchResult, SearchResultType } from '@applyfields/types';
 import { Badge, buttonClass, Card, cn, EmptyState, IconTile, PageHeader } from '@applyfields/ui';
-import { CalendarDays, MapPin, Search, Sparkles } from 'lucide-react';
+import { CalendarDays, MapPin, Search } from 'lucide-react';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { ApiOffline, FilterBar, type ListSearchParams } from '@/components/opportunity';
@@ -86,8 +86,8 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
           />
           {data?.related && data.related.length > 0 && (
             <div className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-cream p-4 shadow-clay">
-              <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal/70">
-                <Sparkles className="size-3.5 text-teal" /> Try searching for
+              <p className="text-xs font-bold uppercase tracking-wider text-teal/70">
+                Try searching for
               </p>
               <div className="flex flex-wrap justify-center gap-2">
                 {data.related.map((rel) => (
@@ -107,8 +107,8 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
         <>
           {data.related && data.related.length > 0 && (
             <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-cream px-4 py-2.5 shadow-clay">
-              <span className="flex items-center gap-1.5 text-xs font-bold text-teal/70">
-                <Sparkles className="size-3.5 text-teal" /> Related searches:
+              <span className="text-xs font-bold text-teal/70">
+                Related searches:
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {data.related.map((rel) => (

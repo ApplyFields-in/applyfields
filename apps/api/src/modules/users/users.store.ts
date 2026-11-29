@@ -1771,13 +1771,20 @@ export class UsersStore implements OnModuleInit {
    * like bookings/audit logs keep the row, lose the link). Returns the Storage keys of the user's
    * files so the caller can delete the objects too.
    */
-  async deleteUserAccount(userId: string, actorId: string | null = null): Promise<string[]> {
+  async deleteUserAccount(
+    userId: string,
+    actorId: string | null = null,
+    why?: { reason?: string; feedback?: string },
+  ): Promise<string[]> {
     if (this.prisma && !this.isTestEnv()) {
       const docs = await this.prisma.user_documents.findMany({
         where: { user_id: userId },
         select: { storage_path: true },
       });
       // Proof of erasure (DPDP): id + time only, no personal data. target_id has no FK, so it survives.
+      // Plus the optional leaving reason / comment the person chose to give on the deletion form.
+      const reason = why?.reason?.trim();
+      const feedback = why?.feedback?.trim();
       await this.prisma.$transaction([
         this.prisma.audit_logs.create({
           data: {
@@ -1785,7 +1792,7 @@ export class UsersStore implements OnModuleInit {
             action: actorId ? 'user.admin_delete' : 'user.self_delete',
             target_type: 'user',
             target_id: userId,
-            details: { files: docs.length },
+            details: { files: docs.length, ...(reason && { reason }), ...(feedback && { feedback }) },
           },
         }),
         this.prisma.users.delete({ where: { id: userId } }),

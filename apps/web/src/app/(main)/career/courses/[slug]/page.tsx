@@ -183,6 +183,9 @@ export async function generateMetadata({ params }: CourseDetailPageProps) {
   };
 }
 
+/** Colleges listed up front; the rest open under "View N more colleges". */
+const COLLEGES_SHOWN = 10;
+
 export default async function CourseDetailPage({ params }: CourseDetailPageProps) {
   const { slug } = await params;
   await connection();
@@ -254,6 +257,47 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
   if (!course) {
     notFound();
   }
+
+  const collegeCard = (inst: CourseDetail['institutions'][number]) => (
+    <div
+      key={inst.id}
+      className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-5 hover:border-[#082046]/50 transition-all shadow-sm"
+    >
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="space-y-1">
+          <Link
+            href={`/career/colleges/${inst.slug}`}
+            className="font-bold text-[#082046] hover:text-[#0e7bf4] hover:underline text-sm sm:text-base transition-colors"
+          >
+            {inst.name}
+          </Link>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#536780]">
+            <span className="flex items-center gap-1">
+              <MapPin className="size-3 text-[#76562d]" /> {inst.city}, {inst.state_code}
+            </span>
+            {inst.seats && <span>· {inst.seats} Approved Intake</span>}
+          </div>
+          {inst.admission_process && (
+            <p className="mt-2 text-xs text-[#536780] max-w-2xl">
+              <strong className="text-[#082046] font-semibold">Admission:</strong> {inst.admission_process}
+            </p>
+          )}
+        </div>
+
+        <div className="shrink-0 text-left sm:text-right pt-2 sm:pt-0 border-t sm:border-t-0 border-[#dec9a5]/40">
+          <span className="text-xs font-bold text-[#76562d]">{inst.fees_text || 'Subsidized Fee Structure'}</span>
+          <div className="mt-2">
+            <Link
+              href={`/career/colleges/${inst.slug}`}
+              className="inline-flex min-h-8 items-center gap-1 rounded-md border border-[#dec9a5] bg-[#F4E8D1] px-3 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
+            >
+              View College <ArrowRight className="size-3" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 
   const levelLabel = LEVEL_LABELS[course.level] || course.level.toUpperCase();
   const durationText = course.duration_months
@@ -388,32 +432,6 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
                 </div>
               </div>
 
-              {/* Curriculum & Skills Developed - Rectangular rounded-md */}
-              {course.skills_developed && course.skills_developed.length > 0 && (
-                <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6 space-y-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-base font-bold text-[#082046] flex items-center gap-2">
-                      <Layers className="size-4 text-[#76562d]" /> Curriculum &amp; Core Competencies
-                    </h2>
-                    <span className="text-xs font-semibold text-[#76562d]">
-                      {course.skills_developed.length} Core Skills
-                    </span>
-                  </div>
-
-                  <div className="grid gap-2.5 sm:grid-cols-2">
-                    {course.skills_developed.map((skill, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-center gap-2.5 rounded-md border border-[#dec9a5]/70 bg-[#f8f5ef] p-3 text-xs font-medium text-[#082046]"
-                      >
-                        <CheckCircle2 className="size-4 text-[#76562d] shrink-0" />
-                        <span>{skill}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
               {/* Offering Colleges - Rectangular rounded-md */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
@@ -434,49 +452,18 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {course.institutions.map((inst) => (
-                      <div
-                        key={inst.id}
-                        className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-5 hover:border-[#082046]/50 transition-all shadow-sm"
-                      >
-                        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                          <div className="space-y-1">
-                            <Link
-                              href={`/career/colleges/${inst.slug}`}
-                              className="font-bold text-[#082046] hover:text-[#0e7bf4] hover:underline text-sm sm:text-base transition-colors"
-                            >
-                              {inst.name}
-                            </Link>
-                            <div className="flex flex-wrap items-center gap-2 text-xs text-[#536780]">
-                              <span className="flex items-center gap-1">
-                                <MapPin className="size-3 text-[#76562d]" /> {inst.city}, {inst.state_code}
-                              </span>
-                              {inst.seats && <span>· {inst.seats} Approved Intake</span>}
-                            </div>
-                            {inst.admission_process && (
-                              <p className="mt-2 text-xs text-[#536780] max-w-2xl">
-                                <strong className="text-[#082046] font-semibold">Admission:</strong>{' '}
-                                {inst.admission_process}
-                              </p>
-                            )}
-                          </div>
-
-                          <div className="shrink-0 text-left sm:text-right pt-2 sm:pt-0 border-t sm:border-t-0 border-[#dec9a5]/40">
-                            <span className="text-xs font-bold text-[#76562d]">
-                              {inst.fees_text || 'Subsidized Fee Structure'}
-                            </span>
-                            <div className="mt-2">
-                              <Link
-                                href={`/career/colleges/${inst.slug}`}
-                                className="inline-flex min-h-8 items-center gap-1 rounded-md border border-[#dec9a5] bg-[#F4E8D1] px-3 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
-                              >
-                                View College <ArrowRight className="size-3" />
-                              </Link>
-                            </div>
-                          </div>
+                    {course.institutions.slice(0, COLLEGES_SHOWN).map(collegeCard)}
+                    {course.institutions.length > COLLEGES_SHOWN && (
+                      /* Native expand — no JS; the rest render only when opened */
+                      <details className="group space-y-3">
+                        <summary className="flex cursor-pointer list-none items-center justify-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#ffffff] p-3 text-xs font-bold text-[#0e7bf4] shadow-sm hover:bg-[#f8f5ef] group-open:hidden [&::-webkit-details-marker]:hidden">
+                          View {course.institutions.length - COLLEGES_SHOWN} more colleges <ArrowRight className="size-3" />
+                        </summary>
+                        <div className="space-y-3">
+                          {course.institutions.slice(COLLEGES_SHOWN).map(collegeCard)}
                         </div>
-                      </div>
-                    ))}
+                      </details>
+                    )}
                   </div>
                 )}
               </div>
@@ -551,6 +538,32 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
                   <p className="text-xs font-medium text-[#082046] leading-relaxed">
                     {course.career_outcomes}
                   </p>
+                </div>
+              )}
+
+              {/* Curriculum & Core Competencies — right side, below the career cards */}
+              {course.skills_developed && course.skills_developed.length > 0 && (
+                <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6 space-y-4 shadow-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-base font-bold text-[#082046] flex items-center gap-2">
+                      <Layers className="size-4 text-[#76562d]" /> Curriculum &amp; Core Competencies
+                    </h3>
+                    <span className="shrink-0 text-xs font-semibold text-[#76562d]">
+                      {course.skills_developed.length} Skills
+                    </span>
+                  </div>
+
+                  <div className="space-y-2">
+                    {course.skills_developed.map((skill, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center gap-2.5 rounded-md border border-[#dec9a5]/70 bg-[#f8f5ef] p-3 text-xs font-medium text-[#082046]"
+                      >
+                        <CheckCircle2 className="size-4 text-[#76562d] shrink-0" />
+                        <span>{skill}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

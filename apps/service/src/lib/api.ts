@@ -9,6 +9,15 @@ const BACKEND_API_URL =
  */
 export const API_URL = typeof window === 'undefined' ? BACKEND_API_URL : '/api/v1';
 
+/**
+ * The main citizen site (links back from this portal). One definition for the whole app.
+ * ponytail: live Vercel URL because applyfields.com is still a parked domain (its /lander 403s);
+ * switch to https://applyfields.com once DNS points at Vercel, or set NEXT_PUBLIC_MAIN_WEB_URL.
+ */
+export const MAIN_WEB_URL =
+  process.env.NEXT_PUBLIC_MAIN_WEB_URL ||
+  (process.env.NODE_ENV === 'production' ? 'https://applyfields-web-two.vercel.app' : 'http://localhost:3000');
+
 export interface ApiResponse<T> {
   data: T | null;
   error: string | null;
@@ -118,8 +127,9 @@ export async function apiPost<T, B = unknown>(path: string, body?: B): Promise<A
 
 export const apiPatch = <T, B = unknown>(path: string, body?: B) => apiWrite<T, B>('PATCH', path, body);
 export const apiPut = <T, B = unknown>(path: string, body?: B) => apiWrite<T, B>('PUT', path, body);
+export const apiDelete = <T>(path: string) => apiWrite<T>('DELETE', path);
 
-async function apiWrite<T, B = unknown>(method: 'PATCH' | 'PUT', path: string, body?: B): Promise<ApiResponse<T>> {
+async function apiWrite<T, B = unknown>(method: 'PATCH' | 'PUT' | 'DELETE', path: string, body?: B): Promise<ApiResponse<T>> {
   try {
     const res = await send(`${API_URL}${path.startsWith('/') ? path : `/${path}`}`, () => ({
       method,
@@ -215,6 +225,33 @@ export async function getMyBookings(): Promise<ApiResponse<BookingListResponse>>
   return apiGet<BookingListResponse>('/bookings/my');
 }
 
+/**
+ * Download the order summary PDF (signed-in citizen or the centre). Goes through send() so an
+ * expired login is refreshed first — a plain link can't do that. Returns an error message or null.
+ */
+export async function downloadBookingSummary(id: string): Promise<string | null> {
+  try {
+    const res = await send(`${API_URL}/bookings/${encodeURIComponent(id)}/summary`, () => ({
+      credentials: 'include',
+      headers: getAuthHeader(),
+      signal: AbortSignal.timeout(30000),
+    }));
+    if (res.status === 401) return 'Please sign in to download your order summary.';
+    if (!res.ok) return 'Could not create the PDF right now. Please try again.';
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ApplyFields-order-AF-${id.slice(0, 8).toUpperCase()}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000); // let the download start first
+    return null;
+  } catch {
+    return 'Could not reach the server. Please check your internet and try again.';
+  }
+}
+
 /** Short-lived download link for the acknowledgment slip (citizen or partner centre only). */
 export async function getBookingSlipUrl(id: string): Promise<ApiResponse<{ url: string }>> {
   return apiGet<{ url: string }>(`/bookings/${encodeURIComponent(id)}/slip`);
@@ -298,3 +335,15 @@ export async function markBookingMessagesRead(
   );
 }
 
+
+// ============================================================================
+// LOCATION ("where are you?") & SAVED ADDRESSES
+// ============================================================================
+
+import type { LocationPlace, SaveAddressInput, SavedAddress } from '@applyfields/types';
+
+export const searchPlaces = (q: string) => apiGet<LocationPlace[]>(`/locations/search?q=${encodeURIComponent(q)}`);
+export const nearestPlace = (lat: number, lng: number) => apiGet<LocationPlace | null>(`/locations/nearest?lat=${lat}&lng=${lng}`);
+export const listMyAddresses = () => apiGet<SavedAddress[]>('/me/addresses');
+export const saveMyAddress = (input: SaveAddressInput) => apiPost<SavedAddress[], SaveAddressInput>('/me/addresses', input);
+export const deleteMyAddress = (id: string) => apiDelete<SavedAddress[]>(`/me/addresses/${id}`);

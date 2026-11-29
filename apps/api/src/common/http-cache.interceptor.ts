@@ -22,6 +22,10 @@ export class HttpCacheInterceptor implements NestInterceptor {
 
     return next.handle().pipe(
       tap(() => {
+        // Handlers using @Res() (file downloads, SSE stream, unsubscribe pages) have already sent
+        // the response — setting a header now throws ERR_HTTP_HEADERS_SENT.
+        if (res.headersSent) return;
+
         if (req.method !== 'GET') {
           res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
           return;

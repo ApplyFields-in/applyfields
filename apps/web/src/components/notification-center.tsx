@@ -8,7 +8,7 @@ import type {
   NotificationPreferencesInput,
 } from '@applyfields/types';
 import { Badge, buttonClass, Card, cn, EmptyState, SectionTitle } from '@applyfields/ui';
-import { Bell, CheckCheck } from 'lucide-react';
+import { Bell, Check } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { API_URL, apiPost, apiPut } from '@/lib/api';
@@ -34,9 +34,7 @@ const MUTABLE: { key: MutableNotificationType; label: string }[] = [
   { key: 'correction_window', label: 'Correction windows' },
   { key: 'date_change', label: 'Date changes and extensions' },
   { key: 'saved_item_changed', label: 'Other updates to saved items' },
-  { key: 'daily_morning', label: 'Morning pick (9 am)' },
   { key: 'daily_afternoon', label: 'Afternoon deadline alert (2 pm)' },
-  { key: 'daily_evening', label: 'Evening career spotlight (7 pm)' },
 ];
 
 const DAY_CHOICES = [30, 14, 7, 3, 1, 0];
@@ -54,12 +52,13 @@ export function NotificationInbox({ initial }: { initial: NotificationList }) {
   const { t } = useLanguage();
   const [list, setList] = useState(initial);
 
-  async function read(id?: string) {
-    const res = await apiPost(id ? `/notifications/${id}/read` : '/notifications/read-all');
+  // One notification at a time — no "mark all read", so nothing important is cleared unseen.
+  async function read(id: string) {
+    const res = await apiPost(`/notifications/${id}/read`);
     if (res.status >= 400) return;
     setList((l) => ({
-      unread: id ? Math.max(0, l.unread - (l.items.find((i) => i.id === id && !i.read) ? 1 : 0)) : 0,
-      items: l.items.map((i) => (!id || i.id === id ? { ...i, read: true } : i)),
+      unread: Math.max(0, l.unread - (l.items.find((i) => i.id === id && !i.read) ? 1 : 0)),
+      items: l.items.map((i) => (i.id === id ? { ...i, read: true } : i)),
     }));
     window.dispatchEvent(new Event('notifications-read'));
   }
@@ -86,13 +85,6 @@ export function NotificationInbox({ initial }: { initial: NotificationList }) {
     <Card className="p-4 sm:p-5">
       <SectionTitle
         title={list.unread ? `${list.unread} ${t('notif_unread', 'unread')}` : t('notif_all_caught_up', 'All caught up')}
-        action={
-          list.unread > 0 && (
-            <button type="button" onClick={() => read()} className={buttonClass({ variant: 'secondary', size: 'sm' })}>
-              <CheckCheck className="size-4" aria-hidden="true" /> {t('notif_mark_all_read', 'Mark all read')}
-            </button>
-          )
-        }
       />
       <ul className="divide-y divide-line">
         {list.items.map((n) => (
@@ -114,8 +106,12 @@ export function NotificationInbox({ initial }: { initial: NotificationList }) {
                 <Badge tone="outline">{TYPE_LABEL[n.type] ?? 'Update'}</Badge>
                 {timeAgo(n.created_at)}
                 {!n.read && (
-                  <button type="button" onClick={() => read(n.id)} className="font-semibold underline">
-                    {t('notif_mark_read', 'Mark read')}
+                  <button
+                    type="button"
+                    onClick={() => read(n.id)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-0.5 font-semibold text-teal hover:bg-tea/50"
+                  >
+                    <Check className="size-3" aria-hidden="true" /> {t('notif_mark_read', 'Mark as read')}
                   </button>
                 )}
               </div>

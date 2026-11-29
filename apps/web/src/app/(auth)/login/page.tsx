@@ -16,7 +16,6 @@ import {
   LABEL,
   Notice,
   PasswordInput,
-  PasswordRequirements,
   PRIMARY,
   SIDE_BTN,
   TEXT_BTN,
@@ -193,14 +192,14 @@ function LoginForm() {
 
   return (
     <div className="w-full">
-      <h1 className="text-3xl font-extrabold tracking-tight text-teal sm:text-4xl">
-        {mode === 'forgot' ? 'Reset your password' : 'Welcome back!'}
-      </h1>
-      <p className="mt-2 text-base text-teal/60">
-        {mode === 'forgot'
-          ? "We'll send a reset code to your mobile number or email."
-          : 'Log in to explore opportunities tailored for you.'}
-      </p>
+      {mode === 'forgot' ? (
+        <>
+          <h1 className="text-3xl font-extrabold tracking-tight text-teal sm:text-4xl">Reset your password</h1>
+          <p className="mt-2 text-base text-teal/60">We&apos;ll send a reset code to your mobile number or email.</p>
+        </>
+      ) : (
+        <h1 className="sr-only">Log in</h1>
+      )}
 
       <Notice error={error} success={success} />
 
@@ -263,7 +262,6 @@ function LoginForm() {
               placeholder="Enter your password"
               required
             />
-            <PasswordRequirements password={password} />
           </div>
 
           <div className="flex items-center justify-between gap-3">
@@ -401,7 +399,6 @@ function LoginForm() {
                   placeholder="At least 8 characters with capital, small, digit & symbol"
                   required
                 />
-                <PasswordRequirements password={newPassword} />
               </div>
 
               <button
