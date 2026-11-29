@@ -74,6 +74,23 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         } catch {}
       }
     }
+    // Signed out (here or in another tab): empty the cart, so the next person on a shared phone or
+    // kiosk never sees it. A guest who never signs in keeps theirs; signing in keeps it too.
+    const onAuthChange = () => {
+      if (localStorage.getItem('currentUser')) return;
+      localStorage.removeItem('applyfields_citizen_cart_v1');
+      setItems([]);
+      setPartner(null);
+    };
+    window.addEventListener('auth-changed', onAuthChange);
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'currentUser') onAuthChange();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('auth-changed', onAuthChange);
+      window.removeEventListener('storage', onStorage);
+    };
   }, []);
 
   // Save to localStorage whenever items or partner change
