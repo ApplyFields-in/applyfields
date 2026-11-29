@@ -5,7 +5,6 @@ import {
   Param,
   Patch,
   Post,
-  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -40,9 +39,8 @@ export class MessagesController {
   async getMessages(
     @Param('id') bookingId: string,
     @Req() req: MaybeUserRequest,
-    @Query('token') token?: string,
   ): Promise<ChatMessageItem[]> {
-    return this.messagesService.getMessages(bookingId, req.user?.userId, token);
+    return this.messagesService.getMessages(bookingId, req.user?.userId);
   }
 
   @Post('bookings/:id/messages')
@@ -50,11 +48,10 @@ export class MessagesController {
   async sendMessage(
     @Param('id') bookingId: string,
     @Req() req: MaybeUserRequest,
-    @Query('token') token: string | undefined,
     @Body(new ZodPipe(sendChatMessageSchema)) body: SendChatMessageInput,
   ): Promise<ChatMessageItem> {
     const senderUserId = req.user?.userId ?? null;
-    return this.messagesService.sendMessage(bookingId, senderUserId, body, token);
+    return this.messagesService.sendMessage(bookingId, senderUserId, body);
   }
 
   @Patch('bookings/:id/messages/read')
@@ -62,10 +59,9 @@ export class MessagesController {
   async markRead(
     @Param('id') bookingId: string,
     @Req() req: MaybeUserRequest,
-    @Query('token') token: string | undefined,
     @Body(new ZodPipe(markReadSchema)) body: { reader_type: 'citizen' | 'partner' },
   ): Promise<{ count: number }> {
-    return this.messagesService.markAsRead(bookingId, body.reader_type, req.user?.userId, token);
+    return this.messagesService.markAsRead(bookingId, body.reader_type, req.user?.userId);
   }
 
   // =========================================================================

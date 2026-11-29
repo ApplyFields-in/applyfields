@@ -88,7 +88,7 @@ export class MessagesService {
     }
     if (senderType !== 'partner') {
       const members = await this.prisma.partner_members.findMany({
-        where: { partner_id: booking.partner_id, is_active: true },
+        where: { partner_id: booking.partner_id },
         select: { user_id: true },
       });
       const ids = members.map((m) => m.user_id).filter((uid) => uid !== senderUserId);
@@ -112,23 +112,20 @@ export class MessagesService {
    * 1. Citizen who owns the booking (booking.user_id === userId)
    * 2. Partner operator / staff of the booking's assigned partner center
    * 3. System admin / staff
-   * 4. Guest applicant holding the unique appointment pass token
    */
   async assertBookingAccess(
     bookingId: string,
     userId?: string | null,
-    token?: string | null,
   ): Promise<{
     id: string;
     partner_id: string;
     user_id: string | null;
-    token?: string | null;
     /** Who the caller is on this booking, worked out here and never taken from the request body. */
     role: 'citizen' | 'partner' | 'staff';
   }> {
     const booking = await this.prisma.service_requests.findUnique({
       where: { id: bookingId },
-      select: { id: true, partner_id: true, user_id: true, token: true },
+      select: { id: true, partner_id: true, user_id: true },
     });
 
     if (!booking) {
@@ -143,7 +140,7 @@ export class MessagesService {
     // 2. Partner operator / member
     if (userId) {
       const isPartnerStaff = await this.prisma.partner_members.findFirst({
-        where: { user_id: userId, partner_id: booking.partner_id, is_active: true },
+        where: { user_id: userId, partner_id: booking.partner_id },
       });
       if (isPartnerStaff) return { ...booking, role: 'partner' };
 
@@ -154,20 +151,14 @@ export class MessagesService {
       if (isStaff) return { ...booking, role: 'staff' };
     }
 
-    // 4. Token-based access (appointment pass for guest check-in) = the citizen side
-    if (token && booking.token && token === booking.token) {
-      return { ...booking, role: 'citizen' };
-    }
-
     throw new ForbiddenException('You are not authorized to access messages for this booking');
   }
 
   async getMessages(
     bookingId: string,
     userId?: string | null,
-    token?: string | null,
   ): Promise<ChatMessageItem[]> {
-    await this.assertBookingAccess(bookingId, userId, token);
+    await this.assertBookingAccess(bookingId, userId);
     const rows = await this.prisma.booking_messages.findMany({
       where: { request_id: bookingId },
       orderBy: { created_at: 'asc' },
@@ -191,9 +182,8 @@ export class MessagesService {
     bookingId: string,
     senderUserId: string | null,
     input: SendChatMessageInput,
-    token?: string | null,
   ): Promise<ChatMessageItem> {
-    const booking = await this.assertBookingAccess(bookingId, senderUserId, token);
+    const booking = await this.assertBookingAccess(bookingId, senderUserId);
 
     // Type AND name come from who the caller is, never from the body (no posing as the centre or support).
     let senderType: ChatSenderType = 'citizen';
@@ -245,9 +235,8 @@ export class MessagesService {
     bookingId: string,
     readerType: 'citizen' | 'partner',
     userId?: string | null,
-    token?: string | null,
   ): Promise<{ count: number }> {
-    const access = await this.assertBookingAccess(bookingId, userId, token);
+    const access = await this.assertBookingAccess(bookingId, userId);
     // The reader's side comes from their access, not the body; staff only read on the side they asked for.
     const side = access.role === 'staff' ? readerType : access.role;
     const targetSenderType = side === 'partner' ? 'citizen' : 'partner';
