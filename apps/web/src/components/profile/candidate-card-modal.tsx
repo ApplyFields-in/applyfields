@@ -23,6 +23,8 @@ import {
 import { PixelAvatar } from '@/components/pixel-avatars';
 import { showAppToast } from '@/components/toast-notification-provider';
 import type { CompetitiveExamScore } from './competitive-exam-scores-card';
+import { ModalPortal } from '@/components/ui/modal-portal';
+import { formatExamScoreDisplay } from '@/lib/education-catalog';
 
 interface CandidateCardModalProps {
   isOpen: boolean;
@@ -81,8 +83,8 @@ export function CandidateCardModal({ isOpen, onClose, candidate }: CandidateCard
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto">
-      <div className="w-full max-w-3xl rounded-3xl border border-slate-200 bg-[#fbfbf9] shadow-2xl my-auto max-h-[95vh] flex flex-col overflow-hidden">
+    <ModalPortal open={isOpen} onClose={onClose}>
+      <div className="w-full max-w-3xl rounded-3xl border border-slate-200 bg-[#fbfbf9] shadow-2xl my-auto max-h-[92vh] flex flex-col overflow-hidden">
         {/* Top Action Bar */}
         <div className="p-4 sm:p-5 border-b border-slate-200/80 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
           <div>
@@ -293,7 +295,7 @@ export function CandidateCardModal({ isOpen, onClose, candidate }: CandidateCard
                         {exam.allIndiaRank ? (
                           <span className="font-extrabold text-[#082046]">AIR {exam.allIndiaRank}</span>
                         ) : exam.score ? (
-                          <span className="font-bold text-[#082046]">{exam.score}</span>
+                          <span className="font-bold text-[#082046]">{formatExamScoreDisplay(exam.score)}</span>
                         ) : (
                           <span className="font-semibold text-emerald-700">Qualified</span>
                         )}
@@ -365,6 +367,6 @@ export function CandidateCardModal({ isOpen, onClose, candidate }: CandidateCard
           </div>
         </div>
       </div>
-    </div>
+    </ModalPortal>
   );
 }

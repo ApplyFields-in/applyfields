@@ -26,6 +26,8 @@ import { apiPut, apiPost } from '@/lib/api';
 import { showAppToast } from '@/components/toast-notification-provider';
 import { useLanguage } from '@/lib/i18n/language-context';
 import { Spinner } from '@applyfields/ui';
+import { ModalPortal } from '@/components/ui/modal-portal';
+import { extractNameParts } from '@/lib/name-utils';
 
 function calculateAge(dobString: string | null): { years: number; months: number } | null {
   if (!dobString) return null;
@@ -67,8 +69,11 @@ export function PersonalSection({
   const [savedJustNow, setSavedJustNow] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
+  const initialNameParts = extractNameParts(profile);
+
   // Form Fields
-  const [fullName, setFullName] = useState(profile?.full_name || '');
+  const [surname, setSurname] = useState(initialNameParts.surname);
+  const [lastName, setLastName] = useState(initialNameParts.lastName);
   const [dob, setDob] = useState(profile?.date_of_birth || '');
   const [gender, setGender] = useState<UserGender | ''>(profile?.gender || '');
   const [category, setCategory] = useState<SocialCategory | ''>(profile?.category || '');
@@ -91,7 +96,9 @@ export function PersonalSection({
   const liveAge = useMemo(() => calculateAge(dob || null), [dob]);
 
   const handleStartEdit = () => {
-    setFullName(profile?.full_name || '');
+    const parts = extractNameParts(profile);
+    setSurname(parts.surname);
+    setLastName(parts.lastName);
     setDob(profile?.date_of_birth || '');
     setGender(profile?.gender || '');
     setCategory(profile?.category || '');
@@ -115,10 +122,14 @@ export function PersonalSection({
     e.preventDefault();
     const errors: Record<string, string> = {};
 
-    if (!fullName.trim()) {
-      errors.fullName = 'Full name is required as per matriculation records.';
-    } else if (fullName.trim().length < 2) {
-      errors.fullName = 'Please enter your complete legal name.';
+    const cleanSurname = surname.trim();
+    const cleanLastName = lastName.trim();
+    const combinedName = [cleanSurname, cleanLastName].filter(Boolean).join(' ').trim();
+
+    if (!cleanLastName) {
+      errors.lastName = 'Last name is required as per official records.';
+    } else if (combinedName.length < 2) {
+      errors.lastName = 'Please enter your complete legal name.';
     }
 
     if (!dob) {
@@ -142,8 +153,18 @@ export function PersonalSection({
     setError(null);
     setFieldErrors({});
 
+    const existingConditions = (profile?.special_conditions || []).filter(
+      (c) => !c.startsWith('surname:') && !c.startsWith('lastname:'),
+    );
+    const updatedConditions = [
+      ...existingConditions,
+      ...(cleanSurname ? [`surname:${cleanSurname}`] : []),
+      ...(cleanLastName ? [`lastname:${cleanLastName}`] : []),
+    ];
+
     const payload = {
-      full_name: fullName.trim() || undefined,
+      full_name: combinedName || undefined,
+      special_conditions: updatedConditions,
       date_of_birth: dob || undefined,
       gender: (gender as UserGender) || undefined,
       category: (category as SocialCategory) || undefined,
@@ -165,6 +186,9 @@ export function PersonalSection({
       setSavedJustNow(true);
       setTimeout(() => setSavedJustNow(false), 4500);
       showAppToast({ message: 'Personal details updated successfully!', type: 'success' });
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('auth-changed'));
+      }
     }
   };
 
@@ -292,14 +316,30 @@ export function PersonalSection({
       {!editing ? (
         <div className="mt-5 space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div className="p-3.5 rounded-2xl bg-[#F8FBFF] border border-[#c4d2e3]/60">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
-                Full Name
-              </span>
-              <span className="text-sm font-bold text-slate-900 block">
-                {profile?.full_name || <span className="text-slate-400 italic">Not set</span>}
-              </span>
-            </div>
+            {(() => {
+              const nameParts = extractNameParts(profile);
+              return (
+                <>
+                  <div className="p-3.5 rounded-2xl bg-[#F8FBFF] border border-[#c4d2e3]/60">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                      Surname
+                    </span>
+                    <span className="text-sm font-bold text-slate-900 block">
+                      {nameParts.surname || <span className="text-slate-400 italic">Not set</span>}
+                    </span>
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl bg-[#F8FBFF] border border-[#c4d2e3]/60">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                      Last Name
+                    </span>
+                    <span className="text-sm font-bold text-slate-900 block">
+                      {nameParts.lastName || <span className="text-slate-400 italic">Not set</span>}
+                    </span>
+                  </div>
+                </>
+              );
+            })()}
 
             <div className="p-3.5 rounded-2xl bg-[#F8FBFF] border border-[#c4d2e3]/60">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
@@ -434,27 +474,42 @@ export function PersonalSection({
         <form onSubmit={handleSave} className="mt-5 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
-              <label htmlFor="field-fullname" className="block text-xs font-semibold text-slate-700 mb-1">
-                Full Name <span className="text-red-500">*</span>
+              <label htmlFor="field-surname" className="block text-xs font-semibold text-slate-700 mb-1">
+                Surname
               </label>
               <input
-                id="field-fullname"
+                id="field-surname"
                 type="text"
-                value={fullName}
+                value={surname}
+                onChange={(e) => setSurname(e.target.value)}
+                placeholder="Surname / Family Name (e.g. Mankala)"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0E7BF4] focus-visible:ring-2 focus-visible:ring-[#0E7BF4]/25 transition-all"
+              />
+              <p className="mt-1 text-[11px] text-slate-400">As recorded in official certificates</p>
+            </div>
+
+            <div>
+              <label htmlFor="field-lastname" className="block text-xs font-semibold text-slate-700 mb-1">
+                Last Name <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="field-lastname"
+                type="text"
+                value={lastName}
                 onChange={(e) => {
-                  setFullName(e.target.value);
-                  if (fieldErrors.fullName) setFieldErrors((prev) => ({ ...prev, fullName: '' }));
+                  setLastName(e.target.value);
+                  if (fieldErrors.lastName) setFieldErrors((prev) => ({ ...prev, lastName: '' }));
                 }}
-                placeholder="Full Name (as per Class 10 certificate)"
+                placeholder="Last Name (used in greetings)"
                 className={`w-full min-h-[44px] rounded-xl border px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0E7BF4] focus-visible:ring-2 focus-visible:ring-[#0E7BF4]/25 transition-all ${
-                  fieldErrors.fullName ? 'border-red-400 bg-red-50/30' : 'border-slate-200 bg-white'
+                  fieldErrors.lastName ? 'border-red-400 bg-red-50/30' : 'border-slate-200 bg-white'
                 }`}
                 required
               />
-              {fieldErrors.fullName ? (
-                <p className="mt-1 text-xs text-red-600 font-medium">{fieldErrors.fullName}</p>
+              {fieldErrors.lastName ? (
+                <p className="mt-1 text-xs text-red-600 font-medium">{fieldErrors.lastName}</p>
               ) : (
-                <p className="mt-1 text-[11px] text-slate-400">As recorded in official records</p>
+                <p className="mt-1 text-[11px] text-slate-400">We greet you with your last name</p>
               )}
             </div>
 
@@ -533,11 +588,11 @@ export function PersonalSection({
                 required
               >
                 <option value="">Select Category</option>
-                <option value="general">General / Unreserved</option>
-                <option value="obc_ncl">OBC-NCL (Non-Creamy Layer)</option>
-                <option value="sc">SC (Scheduled Caste)</option>
-                <option value="st">ST (Scheduled Tribe)</option>
-                <option value="ews">EWS (Economically Weaker Section)</option>
+                <option value="GEN">General / Unreserved</option>
+                <option value="OBC">OBC-NCL (Non-Creamy Layer)</option>
+                <option value="SC">SC (Scheduled Caste)</option>
+                <option value="ST">ST (Scheduled Tribe)</option>
+                <option value="EWS">EWS (Economically Weaker Section)</option>
               </select>
               {fieldErrors.category ? (
                 <p className="mt-1 text-xs text-red-600 font-medium">{fieldErrors.category}</p>
@@ -630,9 +685,8 @@ export function PersonalSection({
       )}
 
       {/* CHANGE EMAIL / PHONE MODAL */}
-      {contactModalType && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-xl">
+      <ModalPortal open={Boolean(contactModalType)} onClose={handleCloseContactModal}>
+        <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-xl my-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 {contactModalType === 'email' ? (
@@ -740,8 +794,7 @@ export function PersonalSection({
               </form>
             )}
           </div>
-        </div>
-      )}
+      </ModalPortal>
     </section>
   );
 }

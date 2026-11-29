@@ -1,12 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { GraduationCap, Plus, Pencil, Trash2, X, AlertCircle } from 'lucide-react';
 import type { UserEducation, EducationLevel, EducationStatus, ScoreType } from '@applyfields/types';
 import { apiPost, apiPut, apiDelete } from '@/lib/api';
 import { showAppToast } from '@/components/toast-notification-provider';
 import { useLanguage } from '@/lib/i18n/language-context';
 import { Spinner } from '@applyfields/ui';
+import { ModalPortal } from '@/components/ui/modal-portal';
+import { SearchableCombobox } from '@/components/ui/searchable-combobox';
+import { DEGREE_OPTIONS, STREAM_OPTIONS } from '@/lib/education-catalog';
 
 export const EDUCATION_LEVEL_LABELS: Record<EducationLevel, string> = {
   '10th': '10th / Secondary (SSC)',
@@ -46,6 +49,13 @@ export function EducationSection({
   const [eduScore, setEduScore] = useState<string>('');
   const [eduScoreType, setEduScoreType] = useState<ScoreType>('percentage');
   const [eduStatus, setEduStatus] = useState<EducationStatus>('completed');
+
+  // Put degrees matching the selected education level first in the searchable list
+  const orderedDegreeOptions = useMemo(() => {
+    const matching = DEGREE_OPTIONS.filter((d) => d.levels?.includes(eduLevel));
+    const rest = DEGREE_OPTIONS.filter((d) => !d.levels?.includes(eduLevel));
+    return [...matching, ...rest];
+  }, [eduLevel]);
 
   const handleOpenAddModal = () => {
     setEditingId(null);
@@ -277,81 +287,80 @@ export function EducationSection({
       )}
 
       {/* Add / Edit Qualification Modal */}
-      {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xl max-h-[92vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <GraduationCap className="size-5 text-[#0E7BF4]" />
-                <h3 className="text-base font-bold text-slate-900">
-                  {editingId ? 'Edit Educational Qualification' : 'Add Educational Qualification'}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowModal(false)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
-                aria-label="Close modal"
+      <ModalPortal open={showModal} onClose={() => setShowModal(false)}>
+        <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xl max-h-[90vh] overflow-y-auto my-auto">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex items-center gap-2">
+              <GraduationCap className="size-5 text-[#0E7BF4]" />
+              <h3 className="text-base font-bold text-slate-900">
+                {editingId ? 'Edit Educational Qualification' : 'Add Educational Qualification'}
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowModal(false)}
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
+              aria-label="Close modal"
+            >
+              <X className="size-5" />
+            </button>
+          </div>
+
+          {error && (
+            <div className="mt-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2">
+              <AlertCircle className="size-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSaveEducation} className="mt-4 space-y-4">
+            <div>
+              <label htmlFor="edu-level" className="block text-xs font-semibold text-slate-700 mb-1">
+                Education Level <span className="text-rose-500">*</span>
+              </label>
+              <select
+                id="edu-level"
+                value={eduLevel}
+                onChange={(e) => setEduLevel(e.target.value as EducationLevel)}
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0E7BF4] focus-visible:ring-2 focus-visible:ring-[#0E7BF4]/25 transition-all"
+                required
               >
-                <X className="size-5" />
-              </button>
+                {Object.entries(EDUCATION_LEVEL_LABELS).map(([val, label]) => (
+                  <option key={val} value={val}>
+                    {label}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            {error && (
-              <div className="mt-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2">
-                <AlertCircle className="size-4 shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSaveEducation} className="mt-4 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label htmlFor="edu-level" className="block text-xs font-semibold text-slate-700 mb-1">
-                  Education Level <span className="text-rose-500">*</span>
+                <label htmlFor="edu-degree" className="block text-xs font-semibold text-slate-700 mb-1">
+                  Degree Title
                 </label>
-                <select
-                  id="edu-level"
-                  value={eduLevel}
-                  onChange={(e) => setEduLevel(e.target.value as EducationLevel)}
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0E7BF4] focus-visible:ring-2 focus-visible:ring-[#0E7BF4]/25 transition-all"
-                  required
-                >
-                  {Object.entries(EDUCATION_LEVEL_LABELS).map(([val, label]) => (
-                    <option key={val} value={val}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
+                <SearchableCombobox
+                  id="edu-degree"
+                  value={eduDegree}
+                  onChange={setEduDegree}
+                  options={orderedDegreeOptions}
+                  placeholder="Search degree (e.g. B.Tech, B.Sc, MBA)"
+                  emptyText="No matching preset — press Enter to use your entry."
+                />
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="edu-degree" className="block text-xs font-semibold text-slate-700 mb-1">
-                    Degree Title
-                  </label>
-                  <input
-                    id="edu-degree"
-                    type="text"
-                    value={eduDegree}
-                    onChange={(e) => setEduDegree(e.target.value)}
-                    placeholder="e.g. B.Tech / B.Sc / BA / M.Com"
-                    className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0E7BF4] focus-visible:ring-2 focus-visible:ring-[#0E7BF4]/25 transition-all"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="edu-stream" className="block text-xs font-semibold text-slate-700 mb-1">
-                    Stream / Branch
-                  </label>
-                  <input
-                    id="edu-stream"
-                    type="text"
-                    value={eduStream}
-                    onChange={(e) => setEduStream(e.target.value)}
-                    placeholder="e.g. Computer Science / Mechanical / Commerce"
-                    className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0E7BF4] focus-visible:ring-2 focus-visible:ring-[#0E7BF4]/25 transition-all"
-                  />
-                </div>
+              <div>
+                <label htmlFor="edu-stream" className="block text-xs font-semibold text-slate-700 mb-1">
+                  Stream / Branch
+                </label>
+                <SearchableCombobox
+                  id="edu-stream"
+                  value={eduStream}
+                  onChange={setEduStream}
+                  options={STREAM_OPTIONS}
+                  placeholder="Search branch (e.g. CSE, ECE, Commerce)"
+                  emptyText="No matching preset — press Enter to use your entry."
+                />
               </div>
+            </div>
 
               <div>
                 <label htmlFor="edu-institution" className="block text-xs font-semibold text-slate-700 mb-1">
@@ -486,8 +495,7 @@ export function EducationSection({
               </div>
             </form>
           </div>
-        </div>
-      )}
+      </ModalPortal>
     </section>
   );
 }

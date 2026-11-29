@@ -23,7 +23,6 @@ import {
   GraduationCap,
   Award,
   Sliders,
-  Sparkles,
   Camera,
   Share2,
   ExternalLink,
@@ -138,7 +137,9 @@ export default function ProfilePage() {
       education: educations.length > 0,
       examScores: examScores.length > 0,
       preferences: Boolean(profile?.state_code || profile?.preferred_language),
-      skills: (profile?.special_conditions || []).some((c) => c.startsWith('skill:')),
+      skills: (profile?.special_conditions || []).some(
+        (c) => c.startsWith('skill:') || c.startsWith('cert:'),
+      ),
       photo: Boolean(profile?.avatar_url),
     };
   }, [profile, educations, examScores]);
@@ -356,10 +357,13 @@ export default function ProfilePage() {
             ]}
           />
 
-          {/* SECTION 1: Eligibility Completeness Card */}
-          <div id="eligibility-section">
-            <EligibilityCompletenessCard profile={profile} educations={educations} />
-          </div>
+          {/* Name and personal details come first; the resume upload can fill the rest. */}
+          <PersonalSection
+            profile={profile}
+            user={currentUser}
+            onProfileUpdate={setProfile}
+            onUserUpdate={setCurrentUser}
+          />
 
           <ResumeAutofill
             profile={profile}
@@ -368,13 +372,10 @@ export default function ProfilePage() {
             onEducationsChange={setEducations}
           />
 
-          {/* SECTION 2: Personal Details */}
-          <PersonalSection
-            profile={profile}
-            user={currentUser}
-            onProfileUpdate={setProfile}
-            onUserUpdate={setCurrentUser}
-          />
+          {/* Eligibility Completeness Card */}
+          <div id="eligibility-section">
+            <EligibilityCompletenessCard profile={profile} educations={educations} />
+          </div>
 
           {/* SECTION 3: Address & Domicile */}
           <AddressDomicileSection
@@ -417,7 +418,7 @@ export default function ProfilePage() {
         onClose={() => setShowCandidateCardModal(false)}
         candidate={{
           handle: candidateHandle,
-          fullName: profile?.full_name || currentUser?.email?.split('@')[0] || 'Candidate',
+          fullName: profile?.full_name?.trim() || 'Candidate',
           avatarUrl: profile?.avatar_url || 'pixel-scholar',
           stateName: stateObj?.name || profile?.state_code || undefined,
           district: profile?.district || undefined,

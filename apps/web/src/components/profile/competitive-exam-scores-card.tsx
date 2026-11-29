@@ -22,6 +22,8 @@ import { showAppToast } from '@/components/toast-notification-provider';
 import { useLanguage } from '@/lib/i18n/language-context';
 import { apiGet, apiPost, apiPut, apiDelete } from '@/lib/api';
 import type { UserCompetitiveExamScore } from '@applyfields/types';
+import { ModalPortal } from '@/components/ui/modal-portal';
+import { parseScoreFraction } from '@/lib/education-catalog';
 
 export type ExamType =
   | 'GATE'
@@ -104,7 +106,8 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
   const [rollNumber, setRollNumber] = useState('');
   const [registrationNumber, setRegistrationNumber] = useState('');
   const [disciplineOrPaper, setDisciplineOrPaper] = useState('');
-  const [score, setScore] = useState('');
+  const [marksObtained, setMarksObtained] = useState('');
+  const [marksTotal, setMarksTotal] = useState('');
   const [marks, setMarks] = useState('');
   const [percentile, setPercentile] = useState('');
   const [allIndiaRank, setAllIndiaRank] = useState('');
@@ -139,7 +142,8 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
     setRollNumber('');
     setRegistrationNumber('');
     setDisciplineOrPaper('Computer Science and Information Technology (CS)');
-    setScore('');
+    setMarksObtained('');
+    setMarksTotal('');
     setMarks('');
     setPercentile('');
     setAllIndiaRank('');
@@ -157,7 +161,9 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
     setRollNumber(item.rollNumber || '');
     setRegistrationNumber(item.registrationNumber || '');
     setDisciplineOrPaper(item.disciplineOrPaper || '');
-    setScore(item.score || '');
+    const parsedScore = parseScoreFraction(item.score || item.marks);
+    setMarksObtained(parsedScore.obtained);
+    setMarksTotal(parsedScore.total);
     setMarks(item.marks || '');
     setPercentile(item.percentile || '');
     setAllIndiaRank(item.allIndiaRank || '');
@@ -207,6 +213,10 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
       }
     }
 
+    if (marksTotal.trim() && !marksObtained.trim()) {
+      errors.score = 'Enter marks obtained along with the total marks.';
+    }
+
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
       return;
@@ -215,6 +225,12 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
     setSaving(true);
     setFieldErrors({});
 
+    const formattedScore = marksObtained.trim()
+      ? marksTotal.trim()
+        ? `${marksObtained.trim()} / ${marksTotal.trim()}`
+        : marksObtained.trim()
+      : undefined;
+
     const payload = {
       exam_type: examType,
       exam_name: examName.trim() || `${examType} ${year}`,
@@ -222,7 +238,7 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
       roll_number: rollNumber.trim() || undefined,
       registration_number: registrationNumber.trim() || undefined,
       discipline_or_paper: disciplineOrPaper.trim() || undefined,
-      score: score.trim() || undefined,
+      score: formattedScore,
       marks: marks.trim() || undefined,
       percentile: percentile.trim() || undefined,
       all_india_rank: allIndiaRank.trim() || undefined,
@@ -402,49 +418,74 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
                   </div>
 
                   {/* Score & Rank Highlights Bar */}
-                  <div className="mt-3.5 grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/60">
-                    <div>
-                      <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider block">
-                        {hasRank ? 'All India Rank' : 'Score / Marks'}
-                      </span>
-                      <span className="text-sm font-extrabold text-[#082046]">
-                        {hasRank ? `AIR ${item.allIndiaRank}` : item.score || item.marks || 'Qualified'}
-                      </span>
-                    </div>
+                  {(() => {
+                    const parsedFraction = parseScoreFraction(item.score || item.marks);
+                    const scoreDisplay = parsedFraction.total
+                      ? `${parsedFraction.obtained} / ${parsedFraction.total}`
+                      : item.score || item.marks || 'Qualified';
+                    return (
+                      <>
+                        <div className="mt-3.5 grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/60">
+                          <div>
+                            <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider block">
+                              {hasRank ? 'All India Rank' : 'Marks Obtained'}
+                            </span>
+                            <span className="text-sm font-extrabold text-[#082046]">
+                              {hasRank ? (
+                                `AIR ${item.allIndiaRank}`
+                              ) : parsedFraction.total ? (
+                                <>
+                                  {parsedFraction.obtained}{' '}
+                                  <span className="text-xs font-semibold text-slate-500">
+                                    out of {parsedFraction.total}
+                                  </span>
+                                </>
+                              ) : (
+                                scoreDisplay
+                              )}
+                            </span>
+                          </div>
 
-                    <div>
-                      <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider block">
-                        {hasPercentile ? 'Percentile' : 'Status'}
-                      </span>
-                      <span className="text-sm font-bold text-[#0e7bf4]">
-                        {hasPercentile ? `${item.percentile} %ile` : item.awardOrStatus || 'Eligible'}
-                      </span>
-                    </div>
-                  </div>
+                          <div>
+                            <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider block">
+                              {hasPercentile ? 'Percentile' : 'Status'}
+                            </span>
+                            <span className="text-sm font-bold text-[#0e7bf4]">
+                              {hasPercentile ? `${item.percentile} %ile` : item.awardOrStatus || 'Eligible'}
+                            </span>
+                          </div>
+                        </div>
 
-                  {/* Additional Metrics Row */}
-                  {(item.score || item.marks || item.categoryRank) && (
-                    <div className="mt-3 text-[11px] text-slate-600 space-y-1">
-                      {item.score && hasRank && (
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-400 font-medium">Score:</span>
-                          <span className="font-semibold text-slate-800">{item.score}</span>
-                        </div>
-                      )}
-                      {item.marks && (
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-400 font-medium">Marks:</span>
-                          <span className="font-semibold text-slate-800">{item.marks}</span>
-                        </div>
-                      )}
-                      {item.categoryRank && (
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-400 font-medium">Category Rank:</span>
-                          <span className="font-semibold text-slate-800">{item.categoryRank}</span>
-                        </div>
-                      )}
-                    </div>
-                  )}
+                        {/* Additional Metrics Row */}
+                        {(item.score || item.marks || item.categoryRank) && (
+                          <div className="mt-3 text-[11px] text-slate-600 space-y-1">
+                            {(item.score && (hasRank || parsedFraction.total)) && (
+                              <div className="flex items-center justify-between">
+                                <span className="text-slate-400 font-medium">Marks / Total:</span>
+                                <span className="font-semibold text-slate-800">
+                                  {parsedFraction.total
+                                    ? `${parsedFraction.obtained} out of ${parsedFraction.total}`
+                                    : item.score}
+                                </span>
+                              </div>
+                            )}
+                            {item.marks && item.marks !== item.score && (
+                              <div className="flex items-center justify-between">
+                                <span className="text-slate-400 font-medium">Marks:</span>
+                                <span className="font-semibold text-slate-800">{item.marks}</span>
+                              </div>
+                            )}
+                            {item.categoryRank && (
+                              <div className="flex items-center justify-between">
+                                <span className="text-slate-400 font-medium">Category Rank:</span>
+                                <span className="font-semibold text-slate-800">{item.categoryRank}</span>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
 
                 {/* Bottom Roll Number footer */}
@@ -488,9 +529,8 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
       </div>
 
       {/* Add / Edit Exam Score Modal */}
-      {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xl max-h-[92vh] overflow-y-auto">
+      <ModalPortal open={showModal} onClose={() => setShowModal(false)}>
+        <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xl max-h-[90vh] overflow-y-auto my-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <Award className="size-5 text-[#0e7bf4]" />
@@ -663,19 +703,40 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
                 </div>
               </div>
 
-              {/* Score / Marks & Category Rank */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Score / Marks Obtained & Out of Total + Category Rank */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label htmlFor="exam-score-input" className="block text-xs font-semibold text-slate-700 mb-1">
-                    Score / Marks Obtained
+                  <label htmlFor="exam-score-obtained" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Marks Obtained
                   </label>
                   <input
-                    id="exam-score-input"
+                    id="exam-score-obtained"
                     type="text"
-                    value={score}
-                    onChange={(e) => setScore(e.target.value)}
-                    placeholder="e.g. 768/1000 or 675/720"
-                    className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0e7bf4] focus-visible:ring-2 focus-visible:ring-[#0e7bf4]/25 transition-all"
+                    value={marksObtained}
+                    onChange={(e) => {
+                      setMarksObtained(e.target.value);
+                      if (fieldErrors.score) setFieldErrors((prev) => ({ ...prev, score: '' }));
+                    }}
+                    placeholder="e.g. 675 or 768"
+                    className={`w-full min-h-[44px] rounded-xl border px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0E7BF4] focus-visible:ring-2 focus-visible:ring-[#0E7BF4]/25 transition-all ${
+                      fieldErrors.score ? 'border-rose-400 bg-rose-50/20' : 'border-slate-200'
+                    }`}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="exam-score-total" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Out of (Total)
+                  </label>
+                  <input
+                    id="exam-score-total"
+                    type="text"
+                    value={marksTotal}
+                    onChange={(e) => {
+                      setMarksTotal(e.target.value);
+                      if (fieldErrors.score) setFieldErrors((prev) => ({ ...prev, score: '' }));
+                    }}
+                    placeholder="e.g. 720 or 1000"
+                    className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0E7BF4] focus-visible:ring-2 focus-visible:ring-[#0E7BF4]/25 transition-all"
                   />
                 </div>
                 <div>
@@ -688,10 +749,13 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
                     value={categoryRank}
                     onChange={(e) => setCategoryRank(e.target.value)}
                     placeholder="e.g. OBC-NCL AIR 64"
-                    className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0e7bf4] focus-visible:ring-2 focus-visible:ring-[#0e7bf4]/25 transition-all"
+                    className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0E7BF4] focus-visible:ring-2 focus-visible:ring-[#0E7BF4]/25 transition-all"
                   />
                 </div>
               </div>
+              {fieldErrors.score && (
+                <p className="mt-1 text-xs text-rose-600 font-medium">{fieldErrors.score}</p>
+              )}
 
               {/* Award / Status */}
               <div>
@@ -727,8 +791,7 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
               </div>
             </form>
           </div>
-        </div>
-      )}
+      </ModalPortal>
     </div>
   );
 }

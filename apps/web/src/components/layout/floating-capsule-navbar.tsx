@@ -25,6 +25,7 @@ import { useLanguage } from '@/lib/i18n/language-context';
 import { PARTNER_PORTAL_URL, SERVICE_PORTAL_URL, goToServicePortal } from '@/lib/urls';
 import { openCommandPalette } from '@/components/search/command-palette';
 import { flashAppToast } from '@/components/toast-notification-provider';
+import { extractNameParts } from '@/lib/name-utils';
 import { BellIcon } from '@applyfields/ui';
 
 export function FloatingCapsuleNavbar() {
@@ -40,9 +41,16 @@ export function FloatingCapsuleNavbar() {
   const menuRef = useRef<HTMLDivElement>(null);
 
   const isCareer = pathname.startsWith('/career');
-  const isApply = pathname.startsWith('/apply') || pathname.startsWith('/jobs') || pathname.startsWith('/exams') || pathname.startsWith('/scholarships') || pathname.startsWith('/admissions');
+  const isApply =
+    pathname.startsWith('/apply') ||
+    pathname.startsWith('/jobs') ||
+    pathname.startsWith('/exams') ||
+    pathname.startsWith('/scholarships') ||
+    pathname.startsWith('/admissions') ||
+    pathname.startsWith('/services');
   const isHome = pathname === '/';
   const isCommunity = pathname.startsWith('/community');
+  const isDocuments = pathname.startsWith('/documents');
 
   const syncAuth = useCallback(async () => {
     if (typeof window === 'undefined') return;
@@ -60,9 +68,9 @@ export function FloatingCapsuleNavbar() {
 
     if (storedUserRaw) {
       try {
-        const parsed = JSON.parse(storedUserRaw) as UserSummary & { full_name?: string };
+        const parsed = JSON.parse(storedUserRaw) as UserSummary & { full_name?: string; last_name?: string };
         setUser(parsed);
-        const name = parsed.full_name || parsed.email?.split('@')[0] || 'Account';
+        const name = parsed.last_name?.trim() || parsed.full_name?.trim() || 'Account';
         setDisplayName(name);
         const parts = name.trim().split(' ');
         setInitials(name === 'Account' ? '' : parts.length > 1 ? `${parts[0][0]}${parts[1][0]}`.toUpperCase() : name.slice(0, 2).toUpperCase());
@@ -74,9 +82,15 @@ export function FloatingCapsuleNavbar() {
     // Also sync from backend /me
     const { data: me, status: meStatus } = await apiGetWithStatus<MeResponse>('/me');
     if (me && me.user) {
+      const cachedName = me.profile?.full_name?.trim();
+      const storedSummary = {
+        ...me.user,
+        ...(cachedName ? { full_name: cachedName } : {}),
+      };
       setUser(me.user);
-      localStorage.setItem('currentUser', JSON.stringify(me.user));
-      const name = me.profile?.full_name?.trim() || me.user.email?.split('@')[0] || 'Account';
+      localStorage.setItem('currentUser', JSON.stringify(storedSummary));
+      const { greetingName, lastName, fullName } = extractNameParts(me.profile);
+      const name = greetingName || lastName || fullName || 'Account';
       setDisplayName(name);
       const parts = name.trim().split(' ');
       setInitials(name === 'Account' ? '' : parts.length > 1 ? `${parts[0][0]}${parts[1][0]}`.toUpperCase() : name.slice(0, 2).toUpperCase());
@@ -194,11 +208,13 @@ export function FloatingCapsuleNavbar() {
             </Link>
             <Link
               href="/documents"
-              title={t('nav_documents', 'Resources')}
-              className="flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 transition-colors hover:bg-white hover:text-[#082046]"
+              title={t('nav_documents', 'Documents')}
+              className={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 transition-colors ${
+                isDocuments ? 'text-[#0e7bf4] bg-white/80 shadow-xs font-black' : 'hover:bg-white hover:text-[#082046]'
+              }`}
             >
               <FolderOpen className="size-4.5" />
-              <span className="hidden 2xl:inline">{t('nav_documents', 'Resources')}</span>
+              <span className="hidden 2xl:inline">{t('nav_documents', 'Documents')}</span>
             </Link>
           </nav>
         </div>
