@@ -262,24 +262,24 @@ export default function BookingsPage() {
     <div className="max-w-6xl mx-auto space-y-8 pb-16">
       {/* Toast Notice */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-2xl border border-cyan-500/40 bg-slate-900/95 px-5 py-3 text-sm font-semibold text-cyan-400 shadow-2xl shadow-cyan-500/20 backdrop-blur-md animate-in fade-in slide-in-from-bottom-2">
-          <SuccessCheck key={toastMessage} size={20} className="text-cyan-400 shrink-0" />
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-2xl border border-cyan-500/40 bg-white/95 px-5 py-3 text-sm font-semibold text-cyan-600 shadow-2xl shadow-cyan-500/20 backdrop-blur-md animate-in fade-in slide-in-from-bottom-2">
+          <SuccessCheck key={toastMessage} size={20} className="text-cyan-600 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Top Header & Search Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-400 mb-2">
+          <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-600 mb-2">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>Citizen Booking &amp; Walk-in Execution Desk</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-black text-[#082046] tracking-tight">
             Bookings Execution Desk
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Real-time queue of scheduled appointments from <span className="text-cyan-400 font-mono">service.applyfields.com</span> with pre-filled forms and uploaded documents.
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            Real-time queue of scheduled appointments from <span className="text-cyan-600 font-mono">service.applyfields.com</span> with pre-filled forms and uploaded documents.
           </p>
         </div>
 
@@ -291,26 +291,26 @@ export default function BookingsPage() {
             placeholder="Search by name, phone, or token..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-2xl border border-slate-800 bg-slate-950 pl-10 pr-4 py-2.5 text-xs text-white placeholder:text-slate-500 outline-none focus:border-cyan-400 transition"
+            className="w-full rounded-2xl border border-slate-200 bg-[#F0F4F8] pl-10 pr-4 py-2.5 text-xs text-[#082046] placeholder:text-slate-500 outline-none focus:border-cyan-400 transition"
           />
         </div>
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-800/80 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-slate-200/80 pb-3">
         <button
           type="button"
           onClick={() => setActiveTab('today')}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
             activeTab === 'today'
-              ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
-              : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
+              ? 'bg-[#0e7bf4] text-white shadow-md shadow-cyan-500/20'
+              : 'bg-slate-100/80 text-slate-700 hover:bg-slate-200'
           }`}
         >
           <span>Today&apos;s Reserved Visits</span>
           <span
             className={`rounded-full px-2 py-0.5 text-[10px] font-black ${
-              activeTab === 'today' ? 'bg-slate-950 text-cyan-300' : 'bg-slate-900 text-slate-400'
+              activeTab === 'today' ? 'bg-[#F0F4F8] text-cyan-700' : 'bg-white text-slate-500'
             }`}
           >
             {todayCount}
@@ -322,8 +322,8 @@ export default function BookingsPage() {
           onClick={() => setActiveTab('upcoming')}
           className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
             activeTab === 'upcoming'
-              ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
-              : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
+              ? 'bg-[#0e7bf4] text-white shadow-md shadow-cyan-500/20'
+              : 'bg-slate-100/80 text-slate-700 hover:bg-slate-200'
           }`}
         >
           Upcoming Bookings
@@ -334,8 +334,8 @@ export default function BookingsPage() {
           onClick={() => setActiveTab('completed')}
           className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
             activeTab === 'completed'
-              ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
-              : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
+              ? 'bg-[#0e7bf4] text-white shadow-md shadow-cyan-500/20'
+              : 'bg-slate-100/80 text-slate-700 hover:bg-slate-200'
           }`}
         >
           Completed &amp; Delivered
@@ -346,8 +346,8 @@ export default function BookingsPage() {
           onClick={() => setActiveTab('cancelled')}
           className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
             activeTab === 'cancelled'
-              ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
-              : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
+              ? 'bg-[#0e7bf4] text-white shadow-md shadow-cyan-500/20'
+              : 'bg-slate-100/80 text-slate-700 hover:bg-slate-200'
           }`}
         >
           Cancelled / No Show
@@ -356,18 +356,18 @@ export default function BookingsPage() {
 
       {/* Bookings Queue Cards */}
       {loadState === 'loading' ? (
-        <p className="text-sm text-slate-400">Loading your bookings…</p>
+        <p className="text-sm text-slate-500">Loading your bookings…</p>
       ) : loadState === 'error' ? (
-        <div className="rounded-3xl border border-amber-500/40 bg-amber-500/10 p-6 text-sm text-amber-200">
+        <div className="rounded-3xl border border-amber-500/40 bg-amber-500/10 p-6 text-sm text-amber-800">
           Couldn&apos;t load your bookings. Check your internet and refresh the page.
         </div>
       ) : filteredBookings.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-800 bg-slate-900/40 p-12 text-center space-y-3">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-800 text-slate-400">
+        <div className="rounded-3xl border border-dashed border-slate-200 bg-white/40 p-12 text-center space-y-3">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
             <FileCheck2 className="h-6 w-6" />
           </div>
-          <h3 className="text-base font-bold text-white">No Bookings Found</h3>
-          <p className="text-xs text-slate-400 max-w-sm mx-auto">
+          <h3 className="text-base font-bold text-[#082046]">No Bookings Found</h3>
+          <p className="text-xs text-slate-500 max-w-sm mx-auto">
             {activeTab === 'today'
               ? 'No more pending bookings scheduled for today. New reservations from citizens will appear automatically.'
               : 'No appointments listed under this filter.'}
@@ -380,10 +380,10 @@ export default function BookingsPage() {
               key={booking.id}
               className={`rounded-3xl border p-6 transition-all ${
                 booking.status === 'arrived'
-                  ? 'border-emerald-500/50 bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/30 ring-1 ring-emerald-500/30'
+                  ? 'border-emerald-500/50 bg-gradient-to-r from-white via-white to-emerald-50 ring-1 ring-emerald-500/30'
                   : booking.status === 'completed'
-                  ? 'border-slate-800/70 bg-slate-950/60 opacity-80'
-                  : 'border-slate-800 bg-slate-900/80 hover:border-slate-700'
+                  ? 'border-slate-200/70 bg-[#F0F4F8]/60 opacity-80'
+                  : 'border-slate-200 bg-white/80 hover:border-slate-300'
               }`}
             >
               <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
@@ -391,37 +391,37 @@ export default function BookingsPage() {
                 <div className="space-y-3">
                   {/* Status & Slot Time Badge */}
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="flex items-center gap-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 px-3 py-1 font-mono text-xs font-bold text-cyan-300">
+                    <span className="flex items-center gap-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 px-3 py-1 font-mono text-xs font-bold text-cyan-700">
                       <Clock className="h-3.5 w-3.5" />
                       {booking.slotTime}
                     </span>
 
                     {booking.status === 'arrived' && (
-                      <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-400">
+                      <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-600">
                         Arrived at Counter
                       </span>
                     )}
 
                     {booking.status === 'scheduled' && (
-                      <span className="rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
+                      <span className="rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">
                         Scheduled Visit
                       </span>
                     )}
 
                     {booking.status === 'needs_fix' && (
-                      <span className="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[11px] font-bold text-rose-300">
+                      <span className="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[11px] font-bold text-rose-700">
                         Sent back to fix
                       </span>
                     )}
 
                     {booking.status === 'completed' && (
-                      <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-bold text-slate-300">
+                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
                         Completed
                       </span>
                     )}
 
                     {booking.status === 'cancelled' && (
-                      <span className="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[11px] font-bold text-rose-400">
+                      <span className="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[11px] font-bold text-rose-600">
                         Cancelled
                       </span>
                     )}
@@ -431,15 +431,15 @@ export default function BookingsPage() {
 
                   {/* Citizen Name & Phone */}
                   <div>
-                    <h3 className="text-lg font-black text-white flex items-center gap-2">
-                      <User className="h-4 w-4 text-cyan-400" />
+                    <h3 className="text-lg font-black text-[#082046] flex items-center gap-2">
+                      <User className="h-4 w-4 text-cyan-600" />
                       {booking.citizenName}
                     </h3>
-                    <div className="flex items-center gap-3 mt-1 text-xs text-slate-400 font-mono">
+                    <div className="flex items-center gap-3 mt-1 text-xs text-slate-500 font-mono">
                       <span>{booking.citizenPhone}</span>
                       <a
                         href={`tel:${booking.citizenPhone}`}
-                        className="text-cyan-400 hover:text-cyan-300 flex items-center gap-1 font-sans font-semibold"
+                        className="text-cyan-600 hover:text-cyan-700 flex items-center gap-1 font-sans font-semibold"
                       >
                         <Phone className="h-3 w-3" /> Call
                       </a>
@@ -447,7 +447,7 @@ export default function BookingsPage() {
                         href={`https://wa.me/${booking.citizenPhone.replace(/[^0-9]/g, '')}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-emerald-400 hover:text-emerald-300 flex items-center gap-1 font-sans font-semibold"
+                        className="text-emerald-600 hover:text-emerald-700 flex items-center gap-1 font-sans font-semibold"
                       >
                         <MessageSquare className="h-3 w-3" /> WhatsApp
                       </a>
@@ -455,23 +455,23 @@ export default function BookingsPage() {
                   </div>
 
                   {/* Booked Service & Payment Status */}
-                  <div className="rounded-2xl border border-slate-800 bg-slate-950 p-3.5 space-y-1 text-xs">
-                    <div className="flex items-center justify-between text-slate-300">
-                      <span className="font-bold text-white">{booking.serviceTitle}</span>
-                      <span className="font-mono font-black text-cyan-300 text-sm">₹{booking.fee}</span>
+                  <div className="rounded-2xl border border-slate-200 bg-[#F0F4F8] p-3.5 space-y-1 text-xs">
+                    <div className="flex items-center justify-between text-slate-700">
+                      <span className="font-bold text-[#082046]">{booking.serviceTitle}</span>
+                      <span className="font-mono font-black text-cyan-700 text-sm">₹{booking.fee}</span>
                     </div>
-                    <div className="flex items-center justify-between text-[11px] text-slate-400">
+                    <div className="flex items-center justify-between text-[11px] text-slate-500">
                       <span>Category: {booking.serviceCategory}</span>
                       <span
                         className={`font-semibold ${
-                          booking.isPaid ? 'text-emerald-400' : 'text-amber-400'
+                          booking.isPaid ? 'text-emerald-600' : 'text-amber-600'
                         }`}
                       >
                         {booking.isPaid ? 'Paid Online' : 'Pay ₹' + booking.fee + ' at Center'}
                       </span>
                     </div>
                     {booking.notes && (
-                      <p className="text-[11px] text-slate-400/90 pt-1 border-t border-slate-800/80 italic">
+                      <p className="text-[11px] text-slate-500/90 pt-1 border-t border-slate-200/80 italic">
                         &quot;{booking.notes}&quot;
                       </p>
                     )}
@@ -481,8 +481,8 @@ export default function BookingsPage() {
                 {/* Right: Uploaded Files & Operator Actions */}
                 <div className="space-y-4 lg:w-96 shrink-0">
                   {/* Uploaded Documents Box */}
-                  <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4 space-y-2">
-                    <div className="flex items-center justify-between text-xs font-bold text-slate-300">
+                  <div className="rounded-2xl border border-slate-200 bg-[#F0F4F8] p-4 space-y-2">
+                    <div className="flex items-center justify-between text-xs font-bold text-slate-700">
                       <span>Documents shared by the citizen ({booking.documents.length})</span>
                     </div>
 
@@ -493,13 +493,13 @@ export default function BookingsPage() {
                       {booking.documents.map((doc, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center justify-between rounded-xl border border-slate-800/80 bg-slate-900/80 px-3 py-2 text-xs"
+                          className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2 text-xs"
                         >
                           <div className="flex items-center gap-2 truncate pr-2">
-                            <span className="text-cyan-400 font-bold text-[10px] uppercase">
+                            <span className="text-cyan-600 font-bold text-[10px] uppercase">
                               {doc.kind}
                             </span>
-                            <span className="truncate text-slate-200 font-medium text-[11px]">
+                            <span className="truncate text-[#082046] font-medium text-[11px]">
                               {doc.name}
                             </span>
                           </div>
@@ -509,7 +509,7 @@ export default function BookingsPage() {
                               type="button"
                               disabled={openingDoc === doc.shareId}
                               onClick={() => void openDocument(booking.id, doc)}
-                              className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-2 py-1.5 text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-slate-700 transition disabled:opacity-60"
+                              className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1.5 text-[11px] font-semibold text-slate-700 hover:text-[#082046] hover:bg-slate-200 transition disabled:opacity-60"
                               title="Open in a new tab to view or print"
                             >
                               <Eye className="h-3.5 w-3.5" /> {openingDoc === doc.shareId ? 'Opening…' : 'View / Print'}
@@ -522,7 +522,7 @@ export default function BookingsPage() {
 
                   {/* 1-Click Action Buttons */}
                   {booking.status === 'needs_fix' && booking.fixReason && (
-                    <p className="rounded-xl border border-rose-500/30 bg-rose-950/30 px-3 py-2 text-xs text-rose-200">
+                    <p className="rounded-xl border border-rose-500/30 bg-rose-50 px-3 py-2 text-xs text-rose-800">
                       <span className="font-bold">Waiting for the citizen to fix:</span> {booking.fixReason}
                     </p>
                   )}
@@ -533,7 +533,7 @@ export default function BookingsPage() {
                         <button
                           type="button"
                           onClick={() => handleReopen(booking.id)}
-                          className="flex-1 rounded-xl bg-emerald-500 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition text-center shadow-md shadow-emerald-500/20"
+                          className="flex-1 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition text-center shadow-md shadow-emerald-500/20"
                         >
                           Documents fixed, reopen
                         </button>
@@ -543,7 +543,7 @@ export default function BookingsPage() {
                         <button
                           type="button"
                           onClick={() => setStartingBooking(booking)}
-                          className="flex-1 rounded-xl bg-emerald-500 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition text-center shadow-md shadow-emerald-500/20"
+                          className="flex-1 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition text-center shadow-md shadow-emerald-500/20"
                         >
                           Mark Arrived
                         </button>
@@ -552,7 +552,7 @@ export default function BookingsPage() {
                       <button
                         type="button"
                         onClick={() => setFillingBooking(booking)}
-                        className="rounded-xl border border-cyan-500/30 bg-cyan-950/40 px-3 py-2.5 text-xs font-bold text-cyan-300 hover:bg-cyan-900/40 transition text-center shadow-sm"
+                        className="rounded-xl border border-cyan-500/30 bg-cyan-50 px-3 py-2.5 text-xs font-bold text-cyan-700 hover:bg-cyan-50 transition text-center shadow-sm"
                         title="Open Split-Screen Form Assistant"
                       >
                         Form Assistant
@@ -562,7 +562,7 @@ export default function BookingsPage() {
                       <button
                         type="button"
                         onClick={() => setCompletingBooking(booking)}
-                        className="flex-1 rounded-xl bg-cyan-400 py-2.5 text-xs font-bold text-slate-950 hover:bg-cyan-300 transition text-center shadow-md shadow-cyan-500/20"
+                        className="flex-1 rounded-xl bg-cyan-400 py-2.5 text-xs font-bold text-[#082046] hover:bg-cyan-300 transition text-center shadow-md shadow-cyan-500/20"
                       >
                         Complete &amp; Receipt
                       </button>
@@ -571,7 +571,7 @@ export default function BookingsPage() {
                       <button
                         type="button"
                         onClick={() => handleCancel(booking.id)}
-                        className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2.5 text-xs font-semibold text-rose-400 hover:bg-rose-500/20 transition"
+                        className="rounded-xl border border-slate-300 bg-slate-100 px-3 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-500/20 transition"
                         title="Cancel appointment"
                       >
                         Cancel
@@ -588,18 +588,18 @@ export default function BookingsPage() {
 
       {/* Completion & Acknowledgment Slip Modal */}
       {startingBooking && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-md animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#082046]/30 p-4 backdrop-blur-md animate-in fade-in">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               void handleStartWithCode();
             }}
-            className="w-full max-w-sm rounded-3xl border border-slate-800 bg-slate-900 p-6 shadow-2xl space-y-4"
+            className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4"
           >
             <div>
-              <h3 className="text-lg font-bold text-white">Citizen arrived?</h3>
-              <p className="mt-1 text-xs text-slate-400">
-                Ask <strong className="text-white">{startingBooking.citizenName}</strong> for the 4-digit start code shown in
+              <h3 className="text-lg font-bold text-[#082046]">Citizen arrived?</h3>
+              <p className="mt-1 text-xs text-slate-500">
+                Ask <strong className="text-[#082046]">{startingBooking.citizenName}</strong> for the 4-digit start code shown in
                 their ApplyFields booking (they can also send it in the chat). The work starts only with the right code.
               </p>
             </div>
@@ -615,10 +615,10 @@ export default function BookingsPage() {
               }}
               aria-label="Start code"
               placeholder="••••"
-              className="w-full rounded-2xl border border-slate-700 bg-slate-950 py-3 text-center font-mono text-3xl font-black tracking-[0.5em] text-white outline-none focus:border-emerald-400"
+              className="w-full rounded-2xl border border-slate-300 bg-[#F0F4F8] py-3 text-center font-mono text-3xl font-black tracking-[0.5em] text-[#082046] outline-none focus:border-emerald-400"
             />
             {startCodeError && (
-              <p role="alert" className="text-xs font-semibold text-rose-400">
+              <p role="alert" className="text-xs font-semibold text-rose-600">
                 {startCodeError}
               </p>
             )}
@@ -630,11 +630,11 @@ export default function BookingsPage() {
                   setStartCodeInput('');
                   setStartCodeError(null);
                 }}
-                className="flex-1 rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-xs font-semibold text-slate-300"
+                className="flex-1 rounded-xl border border-slate-300 bg-slate-100 py-2.5 text-xs font-semibold text-slate-700"
               >
                 Cancel
               </button>
-              <button type="submit" className="flex-1 rounded-xl bg-emerald-500 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400">
+              <button type="submit" className="flex-1 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-700">
                 Start work
               </button>
             </div>
@@ -643,22 +643,22 @@ export default function BookingsPage() {
       )}
 
       {completingBooking && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-md animate-in fade-in">
-          <div className="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900 p-6 shadow-2xl space-y-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/20 text-cyan-400">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#082046]/30 p-4 backdrop-blur-md animate-in fade-in">
+          <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/20 text-cyan-600">
               <CheckCircle2 className="h-6 w-6" />
             </div>
 
             <div className="space-y-1">
-              <h3 className="text-lg font-bold text-white">Complete Booking &amp; Issue Receipt</h3>
-              <p className="text-xs text-slate-300">
-                Candidate: <strong className="text-white">{completingBooking.citizenName}</strong> · {completingBooking.serviceTitle}
+              <h3 className="text-lg font-bold text-[#082046]">Complete Booking &amp; Issue Receipt</h3>
+              <p className="text-xs text-slate-700">
+                Candidate: <strong className="text-[#082046]">{completingBooking.citizenName}</strong> · {completingBooking.serviceTitle}
               </p>
             </div>
 
             <div className="space-y-3 text-xs pt-1">
               <div>
-                <label className="block text-slate-400 font-semibold mb-1">
+                <label className="block text-slate-500 font-semibold mb-1">
                   Official Portal Application / Acknowledgment Number (Optional)
                 </label>
                 <input
@@ -666,7 +666,7 @@ export default function BookingsPage() {
                   placeholder="e.g. SSC-2026-991204 or MeeSeva App ID..."
                   value={completionAckNumber}
                   onChange={(e) => setCompletionAckNumber(e.target.value)}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white outline-none focus:border-cyan-400 font-mono text-xs"
+                  className="w-full rounded-xl border border-slate-300 bg-[#F0F4F8] px-3 py-2 text-[#082046] outline-none focus:border-cyan-400 font-mono text-xs"
                 />
                 <p className="text-[11px] text-slate-500 mt-1">
                   This will be sent to the citizen’s mobile / WhatsApp as proof of submission.
@@ -674,18 +674,18 @@ export default function BookingsPage() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+            <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
               <button
                 type="button"
                 onClick={() => setCompletingBooking(null)}
-                className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-700"
+                className="rounded-xl border border-slate-300 bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmComplete}
-                className="rounded-xl bg-cyan-400 px-5 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-300"
+                className="rounded-xl bg-cyan-400 px-5 py-2 text-xs font-bold text-[#082046] hover:bg-cyan-300"
               >
                 Mark Completed
               </button>
@@ -696,24 +696,24 @@ export default function BookingsPage() {
 
       {/* Split-Screen Form-Filling Assistant Modal */}
       {fillingBooking && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-3 sm:p-6 backdrop-blur-md animate-in fade-in">
-          <div className="w-full max-w-5xl rounded-3xl border border-slate-800 bg-slate-900 shadow-2xl flex flex-col h-[90vh] overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#082046]/30 p-3 sm:p-6 backdrop-blur-md animate-in fade-in">
+          <div className="w-full max-w-5xl rounded-3xl border border-slate-200 bg-white shadow-2xl flex flex-col h-[90vh] overflow-hidden">
             {/* Modal Header */}
-            <div className="p-4 sm:p-5 border-b border-slate-800 bg-slate-950 flex flex-wrap items-center justify-between gap-3">
+            <div className="p-4 sm:p-5 border-b border-slate-200 bg-[#F0F4F8] flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
-                  <span className="rounded-md bg-cyan-400/10 px-2.5 py-0.5 text-xs font-bold text-cyan-300 font-mono">
+                  <span className="rounded-md bg-cyan-400/10 px-2.5 py-0.5 text-xs font-bold text-cyan-700 font-mono">
                     #{fillingBooking.token}
                   </span>
-                  <h3 className="text-base font-bold text-white">
+                  <h3 className="text-base font-bold text-[#082046]">
                     Split-Screen Form-Filling Assistant
                   </h3>
-                  <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
+                  <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-600">
                     Vault 1-Click Copy Ready
                   </span>
                 </div>
-                <p className="text-xs text-slate-400">
-                  Citizen: <strong className="text-white">{fillingBooking.citizenName}</strong> · Service: {fillingBooking.serviceTitle}
+                <p className="text-xs text-slate-500">
+                  Citizen: <strong className="text-[#082046]">{fillingBooking.citizenName}</strong> · Service: {fillingBooking.serviceTitle}
                 </p>
               </div>
 
@@ -726,7 +726,7 @@ export default function BookingsPage() {
                     setFillingBooking(null);
                     setCompletingBooking(b);
                   }}
-                  className="rounded-xl bg-cyan-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-300 transition shadow-sm"
+                  className="rounded-xl bg-cyan-400 px-4 py-2 text-xs font-bold text-[#082046] hover:bg-cyan-300 transition shadow-sm"
                 >
                   Proceed to Complete &amp; Receipt
                 </button>
@@ -734,7 +734,7 @@ export default function BookingsPage() {
                 <button
                   type="button"
                   onClick={() => setFillingBooking(null)}
-                  className="text-slate-400 hover:text-white text-xs font-bold p-1 rounded-lg hover:bg-slate-800"
+                  className="text-slate-500 hover:text-[#082046] text-xs font-bold p-1 rounded-lg hover:bg-slate-100"
                 >
                   Close
                 </button>
@@ -742,15 +742,15 @@ export default function BookingsPage() {
             </div>
 
             {/* Split Screen Body */}
-            <div className="flex-1 grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-800 overflow-hidden">
+            <div className="flex-1 grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200 overflow-hidden">
               {/* Left Column: Verified Profile & Document Vault (1-Click Copy) */}
-              <div className="p-5 overflow-y-auto space-y-4 bg-slate-950/40">
-                <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-white">
-                    <ShieldCheck className="h-4 w-4 text-emerald-400" />
+              <div className="p-5 overflow-y-auto space-y-4 bg-[#F0F4F8]/40">
+                <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#082046]">
+                    <ShieldCheck className="h-4 w-4 text-emerald-600" />
                     Verified Candidate Vault &amp; Intake Data
                   </div>
-                  <span className="text-[10px] text-slate-400 font-mono">Click card to copy</span>
+                  <span className="text-[10px] text-slate-500 font-mono">Click card to copy</span>
                 </div>
 
                 {/* 1-Click Copy Cards */}
@@ -772,15 +772,15 @@ export default function BookingsPage() {
                         onClick={() => copyField(field.key, field.value)}
                         className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${
                           isCopied
-                            ? 'border-emerald-500 bg-emerald-950/30 text-emerald-300'
-                            : 'border-slate-800 bg-slate-900/60 hover:border-cyan-400/60 hover:bg-slate-900'
+                            ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
+                            : 'border-slate-200 bg-white/60 hover:border-cyan-400/60 hover:bg-white'
                         }`}
                       >
                         <div className="space-y-0.5">
-                          <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">
+                          <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block">
                             {field.label}
                           </span>
-                          <span className="text-xs font-bold text-white font-mono block">
+                          <span className="text-xs font-bold text-[#082046] font-mono block">
                             {field.value}
                           </span>
                         </div>
@@ -788,8 +788,8 @@ export default function BookingsPage() {
                         <span
                           className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-lg ${
                             isCopied
-                              ? 'bg-emerald-500/20 text-emerald-300'
-                              : 'bg-slate-800 text-slate-400 group-hover:text-white'
+                              ? 'bg-emerald-500/20 text-emerald-700'
+                              : 'bg-slate-100 text-slate-500 group-hover:text-[#082046]'
                           }`}
                         >
                           {isCopied ? (
@@ -808,22 +808,22 @@ export default function BookingsPage() {
                 </div>
 
                 {/* Uploaded Documents List */}
-                <div className="space-y-2 pt-2 border-t border-slate-800">
-                  <span className="text-[11px] font-bold text-white flex items-center gap-1.5">
-                    <FileCheck2 className="h-3.5 w-3.5 text-cyan-400" /> Documents shared by the citizen ({fillingBooking.documents.length})
+                <div className="space-y-2 pt-2 border-t border-slate-200">
+                  <span className="text-[11px] font-bold text-[#082046] flex items-center gap-1.5">
+                    <FileCheck2 className="h-3.5 w-3.5 text-cyan-600" /> Documents shared by the citizen ({fillingBooking.documents.length})
                   </span>
                   <div className="space-y-1.5">
                     {fillingBooking.documents.map((doc) => (
                       <div
                         key={doc.shareId}
-                        className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900 p-2.5 text-xs"
+                        className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-2.5 text-xs"
                       >
-                        <span className="text-slate-200 truncate max-w-[200px]">{doc.name}</span>
+                        <span className="text-[#082046] truncate max-w-[200px]">{doc.name}</span>
                         <button
                           type="button"
                           disabled={openingDoc === doc.shareId}
                           onClick={() => void openDocument(fillingBooking.id, doc)}
-                          className="rounded-lg bg-slate-800 px-2 py-1 text-[11px] text-cyan-400 hover:bg-slate-700 disabled:opacity-60"
+                          className="rounded-lg bg-slate-100 px-2 py-1 text-[11px] text-cyan-600 hover:bg-slate-200 disabled:opacity-60"
                         >
                           {openingDoc === doc.shareId ? 'Opening…' : 'View / Print'}
                         </button>
@@ -834,16 +834,16 @@ export default function BookingsPage() {
               </div>
 
               {/* Right Column: Official Government Portal Quick Launch */}
-              <div className="p-5 overflow-y-auto space-y-4 bg-slate-900/30">
-                <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-white">
-                    <ExternalLink className="h-4 w-4 text-cyan-400" />
+              <div className="p-5 overflow-y-auto space-y-4 bg-white/30">
+                <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#082046]">
+                    <ExternalLink className="h-4 w-4 text-cyan-600" />
                     Official Government Application Gateways
                   </div>
-                  <span className="text-[10px] text-emerald-400 font-semibold">Authorized Channels</span>
+                  <span className="text-[10px] text-emerald-600 font-semibold">Authorized Channels</span>
                 </div>
 
-                <div className="rounded-xl border border-cyan-800/40 bg-cyan-950/20 p-3 text-[11px] text-slate-300 leading-relaxed">
+                <div className="rounded-xl border border-cyan-200/40 bg-cyan-50 p-3 text-[11px] text-slate-700 leading-relaxed">
                   <strong>Operator Directive:</strong> Use the 1-click copy cards on the left to paste student data into the official government portal. Complete application, pay government fee if needed, and paste the generated acknowledgment number to conclude the booking.
                 </div>
 
@@ -883,21 +883,21 @@ export default function BookingsPage() {
                   ].map((gw, idx) => (
                     <div
                       key={idx}
-                      className="rounded-2xl border border-slate-800 bg-slate-950/80 p-3.5 space-y-2 hover:border-slate-700 transition"
+                      className="rounded-2xl border border-slate-200 bg-[#F0F4F8]/80 p-3.5 space-y-2 hover:border-slate-300 transition"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-white">{gw.title}</span>
-                        <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-400">
+                        <span className="text-xs font-bold text-[#082046]">{gw.title}</span>
+                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
                           {gw.badge}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-400">{gw.desc}</p>
+                      <p className="text-[11px] text-slate-500">{gw.desc}</p>
                       <div className="pt-1">
                         <a
                           href={gw.portalUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-bold text-cyan-300 hover:bg-slate-700 hover:text-white transition"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-cyan-700 hover:bg-slate-200 hover:text-[#082046] transition"
                         >
                           Launch Official Portal <ExternalLink className="h-3 w-3" />
                         </a>

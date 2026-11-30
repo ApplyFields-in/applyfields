@@ -41,13 +41,13 @@ const rupees = (n: number | null) => (n == null ? '—' : `₹${n.toLocaleString
 const years = (m: number | null) => (m == null ? '—' : m % 12 === 0 ? `${m / 12} years` : `${m} months`);
 
 const INPUT =
-  'w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none';
+  'w-full rounded-lg border border-slate-300 bg-[#F0F4F8] px-3 py-2 text-xs text-[#082046] focus:border-blue-500 focus:outline-none';
 
 function ProgramForm({ draft, onChange }: { draft: Draft; onChange: (d: Draft) => void }) {
   const set = (k: keyof Draft) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     onChange({ ...draft, [k]: e.target.value });
   return (
-    <div className="grid grid-cols-2 gap-3 text-[11px] font-semibold text-slate-400">
+    <div className="grid grid-cols-2 gap-3 text-[11px] font-semibold text-slate-500">
       <label className="space-y-1">
         <span>Seats (intake)</span>
         <input type="number" min={0} inputMode="numeric" value={draft.seats} onChange={set('seats')} className={INPUT} />
@@ -153,8 +153,8 @@ export default function ProgramsPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">Programs &amp; seats</h1>
-          <p className="mt-1 text-xs text-slate-400">
+          <h1 className="text-xl font-extrabold tracking-tight text-[#082046] sm:text-2xl">Programs &amp; seats</h1>
+          <p className="mt-1 text-xs text-slate-500">
             The courses your college offers, with seats and fees. Students see these on your college page in Career Mode.
           </p>
         </div>
@@ -175,21 +175,21 @@ export default function ProgramsPage() {
       </div>
 
       {toast && (
-        <div role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/20 px-4 py-2.5 text-xs font-bold text-emerald-300">
+        <div role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/20 px-4 py-2.5 text-xs font-bold text-emerald-700">
           {toast}
         </div>
       )}
       {error && (
-        <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-950/30 px-4 py-2.5 text-xs font-semibold text-rose-300">
+        <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700">
           {error}
         </div>
       )}
 
       {adding && (
-        <div className="space-y-4 rounded-2xl border border-blue-500/30 bg-slate-900/90 p-5">
+        <div className="space-y-4 rounded-2xl border border-blue-500/30 bg-white/90 p-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-white">{picked ? picked.name : 'Find the course'}</h2>
-            <button type="button" onClick={() => setAdding(false)} aria-label="Cancel" className="text-slate-400 hover:text-white">
+            <h2 className="text-sm font-bold text-[#082046]">{picked ? picked.name : 'Find the course'}</h2>
+            <button type="button" onClick={() => setAdding(false)} aria-label="Cancel" className="text-slate-500 hover:text-[#082046]">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -205,7 +205,7 @@ export default function ProgramsPage() {
                   className={`${INPUT} pl-9`}
                 />
               </div>
-              <div className="divide-y divide-slate-800 rounded-xl border border-slate-800">
+              <div className="divide-y divide-slate-200 rounded-xl border border-slate-200">
                 {shown.map((c) => (
                   <button
                     key={c.id}
@@ -214,9 +214,9 @@ export default function ProgramsPage() {
                       setPicked(c);
                       setDraft({ ...toDraft(), months: c.duration_months?.toString() ?? '' });
                     }}
-                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs hover:bg-slate-800/60"
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs hover:bg-slate-100/60"
                   >
-                    <span className="font-semibold text-white">{c.name}</span>
+                    <span className="font-semibold text-[#082046]">{c.name}</span>
                     <span className="shrink-0 text-slate-500">{c.level.toUpperCase()}</span>
                   </button>
                 ))}
@@ -245,25 +245,25 @@ export default function ProgramsPage() {
       )}
 
       {programs === null ? (
-        <p className="text-xs text-slate-400">Loading programs…</p>
+        <p className="text-xs text-slate-500">Loading programs…</p>
       ) : programs.length === 0 && !adding ? (
-        <div className="rounded-2xl border border-dashed border-slate-700 p-10 text-center">
+        <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center">
           <BookOpen className="mx-auto h-8 w-8 text-slate-600" />
-          <p className="mt-3 text-sm font-semibold text-white">No programs yet</p>
-          <p className="mt-1 text-xs text-slate-400">Add the courses you offer so students can find them.</p>
+          <p className="mt-3 text-sm font-semibold text-[#082046]">No programs yet</p>
+          <p className="mt-1 text-xs text-slate-500">Add the courses you offer so students can find them.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {programs.map((p) => {
             const editing = editingId === p.course_id;
             return (
-              <div key={p.course_id} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/90 p-5">
-                <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
+              <div key={p.course_id} className="space-y-3 rounded-2xl border border-slate-200 bg-white/90 p-5">
+                <div className="flex items-start justify-between gap-2 border-b border-slate-200 pb-3">
                   <div>
-                    <span className="rounded bg-blue-500/20 px-2 py-0.5 text-[10px] font-bold uppercase text-blue-300">
+                    <span className="rounded bg-blue-500/20 px-2 py-0.5 text-[10px] font-bold uppercase text-blue-700">
                       {p.level} · {p.mode.replace('_', ' ')}
                     </span>
-                    <h3 className="mt-2 text-sm font-bold text-white">{p.name}</h3>
+                    <h3 className="mt-2 text-sm font-bold text-[#082046]">{p.name}</h3>
                   </div>
                   {!editing && (
                     <div className="flex gap-1.5">
@@ -274,7 +274,7 @@ export default function ProgramsPage() {
                           setEditingId(p.course_id);
                           setDraft(toDraft(p));
                         }}
-                        className="rounded-lg border border-slate-700 bg-slate-800 p-2 text-slate-300 hover:text-white"
+                        className="rounded-lg border border-slate-300 bg-slate-100 p-2 text-slate-700 hover:text-[#082046]"
                       >
                         <Edit3 className="h-3.5 w-3.5" />
                       </button>
@@ -283,7 +283,7 @@ export default function ProgramsPage() {
                         aria-label={`Remove ${p.name}`}
                         disabled={busy}
                         onClick={() => void remove(p)}
-                        className="rounded-lg border border-slate-700 bg-slate-800 p-2 text-slate-300 hover:text-rose-300"
+                        className="rounded-lg border border-slate-300 bg-slate-100 p-2 text-slate-700 hover:text-rose-700"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -307,7 +307,7 @@ export default function ProgramsPage() {
                       <button
                         type="button"
                         onClick={() => setEditingId(null)}
-                        className="rounded-lg border border-slate-700 px-3 py-2 text-xs font-bold text-slate-300 hover:text-white"
+                        className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:text-[#082046]"
                       >
                         Cancel
                       </button>
@@ -316,21 +316,21 @@ export default function ProgramsPage() {
                 ) : (
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
                     <dt className="text-slate-500">Seats</dt>
-                    <dd className="font-semibold text-white">{p.seats ?? '—'}</dd>
+                    <dd className="font-semibold text-[#082046]">{p.seats ?? '—'}</dd>
                     <dt className="text-slate-500">Fee</dt>
-                    <dd className="font-semibold text-white">{rupees(p.fee_per_year)}</dd>
+                    <dd className="font-semibold text-[#082046]">{rupees(p.fee_per_year)}</dd>
                     <dt className="text-slate-500">Duration</dt>
-                    <dd className="font-semibold text-white">{years(p.duration_months)}</dd>
+                    <dd className="font-semibold text-[#082046]">{years(p.duration_months)}</dd>
                     {p.fees_text && (
                       <>
                         <dt className="text-slate-500">Fee note</dt>
-                        <dd className="text-slate-300">{p.fees_text}</dd>
+                        <dd className="text-slate-700">{p.fees_text}</dd>
                       </>
                     )}
                     {p.admission_process && (
                       <>
                         <dt className="col-span-2 text-slate-500">Admission</dt>
-                        <dd className="col-span-2 whitespace-pre-line text-slate-300">{p.admission_process}</dd>
+                        <dd className="col-span-2 whitespace-pre-line text-slate-700">{p.admission_process}</dd>
                       </>
                     )}
                   </dl>
