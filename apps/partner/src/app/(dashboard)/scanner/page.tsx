@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { ScannerClient } from './scanner-client';
 
 export const metadata: Metadata = {
-  title: 'Document Scanner & Asset Resizer | Partner Desk',
+  title: 'Document Scanner & Asset Resizer',
   description: 'In-browser photo cropping, signature binarizing, and multi-page certificate PDF bundler.',
 };
 

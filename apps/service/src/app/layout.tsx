@@ -7,11 +7,15 @@ import { LanguageProvider } from '@/lib/i18n';
 import { Navbar } from '@/components/navbar';
 import { CartDrawer } from '@/components/cart-drawer';
 import { Footer } from '@/components/footer';
-import { FlashToast, ScrollToTop } from '@applyfields/ui';
+import { FlashToast, OfflineScreen, ScrollToTop } from '@applyfields/ui';
 import { PageViewTracker } from '@/components/page-view-tracker';
 
 export const metadata: Metadata = {
-  title: 'ApplyFields Services — Book MeeSeva, CSC, PAN, Aadhaar & Xerox Online',
+  metadataBase: new URL('https://service.applyfields.com'),
+  title: {
+    default: 'ApplyFields Services — Book MeeSeva, CSC, PAN, Aadhaar & Xerox Online',
+    template: '%s · ApplyFields Services',
+  },
   description:
     'Dedicated citizen service booking portal for Telangana, Andhra Pradesh, Karnataka and Maharashtra. Reserve time slots at local verified centers with zero waiting lines.',
   icons: {
@@ -44,6 +48,7 @@ export default function RootLayout({
               <CartDrawer />
               <ScrollToTop />
         <FlashToast />
+        <OfflineScreen />
             </CartProvider>
           </AuthProvider>
         </LanguageProvider>
