@@ -967,7 +967,7 @@ export function ResumeSheet({ data, previewMode = false, onChange }: ResumeSheet
           value={data.personal.full_name}
           placeholder="Your Full Name"
           ariaLabel="Full Name"
-          className={`text-xl sm:text-2xl font-black tracking-tight ${
+          className={`block text-xl sm:text-2xl font-black tracking-tight ${
             isModern ? 'text-white placeholder:text-white/70' : 'text-[#082046]'
           } ${isClassic ? 'text-center' : ''}`}
           onChange={(v) => setPersonal({ full_name: v })}
@@ -978,7 +978,7 @@ export function ResumeSheet({ data, previewMode = false, onChange }: ResumeSheet
             value={data.personal.headline}
             placeholder="Headline (e.g. B.Tech Graduate · SSC / Banking Aspirant)"
             ariaLabel="Headline"
-            className={`text-[13px] font-semibold mt-0.5 ${
+            className={`block text-[13px] font-semibold mt-0.5 ${
               isModern ? 'text-blue-50 placeholder:text-blue-100/75' : 'text-slate-600'
             } ${isClassic ? 'text-center' : ''}`}
             onChange={(v) => setPersonal({ headline: v })}
