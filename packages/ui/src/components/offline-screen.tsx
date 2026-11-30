@@ -8,6 +8,7 @@ import { WifiOff } from 'lucide-react';
  * hides when it's back. The player and the animation (~1.3 MB, 127 frames) can't be fetched once
  * the connection is gone, so they're loaded ahead into memory when the page is idle; skipped on
  * Data Saver, where the overlay shows without the animation.
+ * Each app serves the file at public/lottie/no-internet.json.
  */
 type Player = typeof import('lottie-web/build/player/lottie_light').default;
 let preload: Promise<[Player, unknown]> | null = null;

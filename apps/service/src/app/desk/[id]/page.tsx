@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { LiveWorkstation } from './workstation-client';
 
 export const metadata: Metadata = {
-  title: 'Service Workstation | ApplyFields Services Hub',
+  title: 'Service Workstation',
   description: 'Application filing workstation, candidate biodata vault, and government portal assistant.',
 };
 

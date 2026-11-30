@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import { SettlementClient } from './settlement-client';
 
 export const metadata: Metadata = {
-  title: 'Earnings & Settlements | Partner Desk',
+  title: 'Earnings & Settlements',
   description: 'Completed services, earnings, and payouts from ApplyFields.',
 };
 

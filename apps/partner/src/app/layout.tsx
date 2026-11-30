@@ -2,10 +2,11 @@ import type { Metadata } from 'next';
 import '@fontsource-variable/plus-jakarta-sans';
 import './globals.css';
 import { PartnerAuthProvider } from '@/lib/auth-context';
-import { FlashToast, ScrollToTop } from '@applyfields/ui';
+import { FlashToast, OfflineScreen, ScrollToTop } from '@applyfields/ui';
 import { Footer } from '@/components/footer';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://partners.applyfields.com'),
   title: {
     default: 'ApplyFields Partner Portal · Operator Desk',
     template: '%s · ApplyFields Partner Portal',
@@ -35,6 +36,7 @@ export default function RootLayout({
           <Footer />
           <ScrollToTop />
         <FlashToast />
+        <OfflineScreen />
         </PartnerAuthProvider>
       </body>
     </html>

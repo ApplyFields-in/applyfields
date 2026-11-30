@@ -16,4 +16,5 @@ export { FlashToast, flashToast } from './components/flash-toast';
 export { BellIcon, BookmarkIcon, Spinner, SuccessCheck } from './components/animated-icons';
 export { FieldyMascot, prefetchFieldy } from './components/fieldy-mascot';
 export type { FieldyMood } from './components/fieldy-mascot';
+export { OfflineScreen } from './components/offline-screen';
 export { openRazorpayCheckout, type RazorpayOptions, type RazorpayResult } from './razorpay';
