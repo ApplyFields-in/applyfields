@@ -2,9 +2,14 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import * as argon2 from 'argon2';
 import { createHash } from 'node:crypto';
+import * as shared from '@applyfields/types';
 import { UsersService } from './users.service.js';
 import type { UsersStore } from './users.store.js';
 import type { StorageService } from '../../common/storage.service.js';
+import {
+  RESUME_EDUCATION_LEVELS,
+  RESUME_TEMPLATE_IDS,
+} from './dto/resume.dto.js';
 
 describe('UsersService', () => {
   let service: UsersService;
@@ -36,6 +41,8 @@ describe('UsersService', () => {
       saveOtp: vi.fn(),
       updateUser: vi.fn(),
       exportUserData: vi.fn(),
+      saveUserResumeDocument: vi.fn(),
+      getUserResumeDocument: vi.fn(),
     };
 
     mockStorageService = {
@@ -268,6 +275,164 @@ describe('UsersService', () => {
       expect(mockStore.updateUser).toHaveBeenCalledWith('u-1', expect.objectContaining({
         email: 'new@example.com',
       }));
+    });
+  });
+
+  describe('Resume Upload & Builder Persistence', () => {
+    const validBuilder: shared.ResumeBuilderData = {
+      version: 1,
+      template: 'classic',
+      personal: {
+        full_name: 'Karthik Rao',
+        headline: 'B.Tech CSE Graduate',
+        email: 'karthik@example.com',
+        phone: '+919876543210',
+        city: 'Hyderabad',
+        state_code: 'TS',
+        pin_code: '500016',
+        date_of_birth: '2001-05-10',
+        gender: 'male',
+        linkedin: 'https://linkedin.com/in/karthik',
+        github: '',
+        portfolio: '',
+      },
+      summary: 'Final year CS student targeting PSU and software roles.',
+      experience: [],
+      education: [
+        {
+          id: 'edu-1',
+          level: 'graduate',
+          degree: 'B.Tech',
+          stream: 'Computer Science',
+          institution_name: 'JNTU Hyderabad',
+          board_or_university: 'JNTUH',
+          year_of_passing: 2025,
+          score: 8.6,
+          score_type: 'cgpa',
+          status: 'completed',
+        },
+      ],
+      projects: [],
+      certifications: [],
+      skills: ['TypeScript', 'SQL'],
+      languages: ['English', 'Telugu'],
+    };
+
+    it('keeps API resume template IDs matching @applyfields/types', () => {
+      expect([...RESUME_TEMPLATE_IDS]).toEqual([...shared.RESUME_TEMPLATE_IDS]);
+      expect(RESUME_EDUCATION_LEVELS).toContain('graduate');
+    });
+
+    it('stores and returns builder JSON when uploaded with valid builder data', async () => {
+      mockStore.findUserById.mockResolvedValue({ id: 'u-1', email: 'karthik@example.com' });
+      mockStorageService.upload.mockResolvedValue('resumes/u-1/Karthik_Rao_Resume.pdf');
+      mockStore.saveUserResumeDocument.mockImplementation(async (_uid: string, payload: any) => ({
+        id: 'doc-res-1',
+        user_id: 'u-1',
+        document_type_code: 'resume',
+        ...payload,
+        created_at: '2026-11-30T10:00:00Z',
+        updated_at: '2026-11-30T10:00:00Z',
+      }));
+
+      const pdfBytes = Buffer.from('%PDF-1.7 sample').toString('base64');
+      const res = await service.uploadAndExtractResume('u-1', {
+        fileName: 'Karthik_Rao_Resume.pdf',
+        mimeType: 'application/pdf',
+        fileBase64: `data:application/pdf;base64,${pdfBytes}`,
+        builder: validBuilder,
+      });
+
+      expect(res.success).toBe(true);
+      expect(res.builder).toEqual(validBuilder);
+      expect(res.resume?.details?.builder).toEqual(validBuilder);
+      expect(res.qualifications).toHaveLength(1);
+      expect(res.qualifications?.[0].level).toBe('graduate');
+      expect(res.profile?.full_name).toBe('Karthik Rao');
+      expect(mockStore.saveUserResumeDocument).toHaveBeenCalledWith(
+        'u-1',
+        expect.objectContaining({
+          details: expect.objectContaining({
+            builder: validBuilder,
+          }),
+        }),
+      );
+
+      mockStore.getUserResumeDocument.mockResolvedValue({
+        id: 'doc-res-1',
+        user_id: 'u-1',
+        document_type_code: 'resume',
+        title: 'Resume - Karthik_Rao_Resume.pdf',
+        file_name: 'Karthik_Rao_Resume.pdf',
+        storage_path: 'resumes/u-1/Karthik_Rao_Resume.pdf',
+        mime_type: 'application/pdf',
+        size_bytes: 15,
+        details: { builder: validBuilder },
+        created_at: '2026-11-30T10:00:00Z',
+        updated_at: '2026-11-30T10:00:00Z',
+      });
+      const fetched = await service.getResume('u-1');
+      expect(fetched?.details?.builder).toEqual(validBuilder);
+    });
+
+    it('uploads and parses plain resume normally without builder', async () => {
+      mockStore.findUserById.mockResolvedValue({ id: 'u-1', email: 'karthik@example.com' });
+      mockStorageService.upload.mockResolvedValue('resumes/u-1/plain.txt');
+      mockStore.saveUserResumeDocument.mockImplementation(async (_uid: string, payload: any) => ({
+        id: 'doc-res-2',
+        user_id: 'u-1',
+        document_type_code: 'resume',
+        ...payload,
+        created_at: '2026-11-30T10:00:00Z',
+        updated_at: '2026-11-30T10:00:00Z',
+      }));
+
+      const plain = 'Karthik Rao\nB.Tech Computer Science 2024 85%\nSkills: Python, SQL';
+      const res = await service.uploadAndExtractResume('u-1', {
+        fileName: 'plain.txt',
+        mimeType: 'text/plain',
+        fileBase64: Buffer.from(plain).toString('base64'),
+      });
+
+      expect(res.success).toBe(true);
+      expect(res.builder).toBeNull();
+      expect(res.resume?.details?.builder).toBeUndefined();
+    });
+
+    it('rejects invalid builder payloads before uploading', async () => {
+      mockStore.findUserById.mockResolvedValue({ id: 'u-1', email: 'karthik@example.com' });
+
+      await expect(
+        service.uploadAndExtractResume('u-1', {
+          fileName: 'bad.pdf',
+          mimeType: 'application/pdf',
+          fileBase64: Buffer.from('%PDF-1.7').toString('base64'),
+          builder: { ...validBuilder, template: 'unknown_template' as any },
+        }),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(mockStorageService.upload).not.toHaveBeenCalled();
+      expect(mockStore.saveUserResumeDocument).not.toHaveBeenCalled();
+    });
+
+    it('rejects builder payloads exceeding 100 KB before uploading', async () => {
+      mockStore.findUserById.mockResolvedValue({ id: 'u-1', email: 'karthik@example.com' });
+      const oversized: shared.ResumeBuilderData = {
+        ...validBuilder,
+        summary: 'a'.repeat(110 * 1024),
+      };
+
+      await expect(
+        service.uploadAndExtractResume('u-1', {
+          fileName: 'huge.pdf',
+          mimeType: 'application/pdf',
+          fileBase64: Buffer.from('%PDF-1.7').toString('base64'),
+          builder: oversized,
+        }),
+      ).rejects.toThrow('100 KB');
+
+      expect(mockStorageService.upload).not.toHaveBeenCalled();
+      expect(mockStore.saveUserResumeDocument).not.toHaveBeenCalled();
     });
   });
 });

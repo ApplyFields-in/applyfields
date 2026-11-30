@@ -18,11 +18,12 @@ import {
   MessageSquare,
   Building2,
   Printer,
+  FilePenLine,
 } from 'lucide-react';
 import { apiGetWithStatus, apiPost } from '@/lib/api';
 import type { MeResponse, UserSummary } from '@applyfields/types';
 import { useLanguage } from '@/lib/i18n/language-context';
-import { SERVICE_PORTAL_URL, goToServicePortal } from '@/lib/urls';
+import { RESUME_MAKER_URL, SERVICE_PORTAL_URL, goToResumeMaker, goToServicePortal } from '@/lib/urls';
 import { openCommandPalette } from '@/components/search/command-palette';
 import { flashAppToast } from '@/components/toast-notification-provider';
 import { extractNameParts } from '@/lib/name-utils';
@@ -344,6 +345,16 @@ export function FloatingCapsuleNavbar() {
                   <Link href="/profile" onClick={() => setDropdownOpen(false)} className="flex items-center gap-2.5 px-4 py-2.5 text-[#334a69] hover:bg-[#f4f7fb]">
                     <User className="size-4 text-[#536780]" /> {t('nav_profile', 'My Profile')}
                   </Link>
+                  <a
+                    href={RESUME_MAKER_URL}
+                    onClick={(e) => {
+                      setDropdownOpen(false);
+                      void goToResumeMaker(e);
+                    }}
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-[#334a69] hover:bg-[#f4f7fb]"
+                  >
+                    <FilePenLine className="size-4 text-[#0e7bf4]" /> Resume Maker
+                  </a>
                   <Link href="/community" onClick={() => setDropdownOpen(false)} className="flex items-center gap-2.5 px-4 py-2.5 text-[#334a69] hover:bg-[#f4f7fb]">
                     <MessageSquare className="size-4 text-[#536780]" /> {t('nav_community', 'Community Discussions')}
                   </Link>

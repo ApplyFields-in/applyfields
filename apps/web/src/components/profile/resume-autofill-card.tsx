@@ -1,17 +1,27 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Download, FileCheck2, RefreshCw, Trash2, UploadCloud } from 'lucide-react';
+import {
+  Download,
+  FileCheck2,
+  FilePenLine,
+  RefreshCw,
+  Sparkles,
+  Trash2,
+  UploadCloud,
+} from 'lucide-react';
 import type {
   ExtractedEducationItem,
   ExtractedResumeProfile,
   ResumeApiResponse,
+  ResumeBuilderData,
   UserEducation,
   UserProfile,
   UserResumeDocument,
 } from '@applyfields/types';
 import { API_URL, apiDelete, apiGet, apiPost, apiPut } from '@/lib/api';
 import { convertFileToBase64 } from '@/lib/resume-parser';
+import { RESUME_MAKER_URL, goToResumeMaker } from '@/lib/urls';
 import { showAppToast } from '@/components/toast-notification-provider';
 import { INDIAN_STATES } from '@/app/(main)/profile/page';
 import { EDUCATION_LEVEL_LABELS } from '@/components/profile/education-section';
@@ -28,6 +38,46 @@ const MIME_BY_EXT: Record<string, string> = {
 
 const prefixed = (conds: string[], p: string) =>
   conds.filter((c) => c.startsWith(p)).map((c) => c.slice(p.length));
+
+function normalizeStateCode(raw: string | null | undefined): string | null {
+  const val = raw?.trim();
+  if (!val) return null;
+  const byCode = INDIAN_STATES.find((s) => s.code.toLowerCase() === val.toLowerCase());
+  if (byCode) return byCode.code;
+  const byName = INDIAN_STATES.find((s) => s.name.toLowerCase() === val.toLowerCase());
+  return byName?.code || null;
+}
+
+/** Maps Resume Maker structured JSON into the existing profile/qualifications review shape (no PDF parsing). */
+export function builderDataToResumeReview(builder: ResumeBuilderData): {
+  profile: ExtractedResumeProfile;
+  qualifications: ExtractedEducationItem[];
+} {
+  return {
+    profile: {
+      full_name: builder.personal.full_name?.trim() || null,
+      date_of_birth: builder.personal.date_of_birth?.trim() || null,
+      gender: builder.personal.gender || null,
+      state_code: normalizeStateCode(builder.personal.state_code),
+      district: builder.personal.city?.trim() || null,
+      pin_code: builder.personal.pin_code?.trim() || null,
+      skills: (builder.skills || []).map((s) => s.trim()).filter(Boolean),
+      languages: (builder.languages || []).map((l) => l.trim()).filter(Boolean),
+    },
+    qualifications: (builder.education || []).map((e) => ({
+      level: e.level,
+      degree: e.degree || '',
+      stream: e.stream || '',
+      board_or_university: e.board_or_university || '',
+      institution_name: e.institution_name || '',
+      year_of_passing: e.year_of_passing ?? null,
+      score: e.score ?? null,
+      score_type: e.score_type || 'percentage',
+      status: e.status || 'completed',
+      confidence: 1,
+    })),
+  };
+}
 
 /** Turns what the API read from the resume into review rows, compared with the current profile. */
 function buildRows(
@@ -111,6 +161,23 @@ export function ResumeAutofill({
     }
   };
 
+  const onFillFromBuilder = () => {
+    const builder = savedResume?.details?.builder;
+    if (!builder) return;
+    const mapped = builderDataToResumeReview(builder);
+    const nextRows = buildRows(mapped.profile, mapped.qualifications, profile, educations);
+    if (nextRows.length === 0) {
+      showAppToast('Your profile already matches this resume.');
+      return;
+    }
+    setFound({
+      success: true,
+      resume: savedResume,
+      profile: mapped.profile,
+      qualifications: mapped.qualifications,
+    });
+  };
+
   const onApply = async (keys: Set<string>) => {
     if (!found) return;
     const p = found.profile;
@@ -170,6 +237,7 @@ export function ResumeAutofill({
       busy={busy}
       rows={rows}
       onUpload={onUpload}
+      onFillFromBuilder={onFillFromBuilder}
       onDownload={() => window.open(`${API_URL}/me/resume/download`, '_blank')}
       onDelete={async () => {
         if (!confirm('Remove your saved resume?')) return;
@@ -197,6 +265,7 @@ interface Props {
   busy: boolean;
   rows: AutofillRow[];
   onUpload: (file: File) => void;
+  onFillFromBuilder?: () => void;
   onDownload: () => void;
   onDelete: () => void;
   onApply: (keys: Set<string>) => void;
@@ -208,11 +277,24 @@ interface Props {
  * Empty profile fields are ticked by default; fields that already have a value are not,
  * so nothing the citizen typed is overwritten unless they choose it.
  */
-export function ResumeAutofillCard({ savedResume, busy, rows, onUpload, onDownload, onDelete, onApply, onDismiss }: Props) {
+export function ResumeAutofillCard({
+  savedResume,
+  busy,
+  rows,
+  onUpload,
+  onFillFromBuilder,
+  onDownload,
+  onDelete,
+  onApply,
+  onDismiss,
+}: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   // Keys the citizen flipped away from the default (default = ticked when the profile field is empty)
   const [flipped, setFlipped] = useState<Set<string>>(new Set());
   const checked = new Set(rows.filter((r) => !r.current !== flipped.has(r.key)).map((r) => r.key));
+  const hasBuilder = Boolean(savedResume?.details?.builder);
+  const resumeMakerEditPath = hasBuilder ? '/edit?source=profile' : undefined;
+  const resumeMakerHref = resumeMakerEditPath ? `${RESUME_MAKER_URL}${resumeMakerEditPath}` : RESUME_MAKER_URL;
 
   const toggle = (key: string) =>
     setFlipped((prev) => {
@@ -243,12 +325,19 @@ export function ResumeAutofillCard({ savedResume, busy, rows, onUpload, onDownlo
         <div>
           <h3 className="text-lg font-bold text-slate-900">Fill your profile from your resume</h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            Upload a PDF, Word (.docx), photo or text resume. We read your name, date of birth, address,
-            education and skills — you check them, then save everything at once.
+            Upload a PDF, Word (.docx), photo or text resume — or build one in Resume Maker. We check your name,
+            date of birth, address, education and skills, then save everything at once.
           </p>
         </div>
         {savedResume && (
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <a
+              href={resumeMakerHref}
+              onClick={(e) => void goToResumeMaker(e, resumeMakerEditPath)}
+              className="px-3 py-1.5 rounded-lg bg-[#e0edfb] border border-[#38bdf8]/40 text-xs font-semibold text-[#082046] hover:bg-[#d2e5fa] flex items-center gap-1"
+            >
+              <FilePenLine className="size-3 text-[#0e7bf4]" /> Make / edit resume
+            </a>
             <button
               type="button"
               onClick={onDownload}
@@ -277,24 +366,67 @@ export function ResumeAutofillCard({ savedResume, busy, rows, onUpload, onDownlo
       </div>
 
       {savedResume ? (
-        <p className="mt-4 flex items-center gap-2 text-xs text-slate-600">
-          <FileCheck2 className="size-4 text-[#0e7bf4]" />
-          <span className="font-semibold text-slate-800">{savedResume.file_name || 'Resume'}</span>
-          {savedResume.size_bytes ? <span>· {Math.round(savedResume.size_bytes / 1024)} KB</span> : null}
-        </p>
+        <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 px-4 py-3">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+            <FileCheck2 className="size-4 text-[#0e7bf4] shrink-0" />
+            <span className="font-semibold text-slate-800">{savedResume.file_name || 'Resume'}</span>
+            {savedResume.size_bytes ? <span>· {Math.round(savedResume.size_bytes / 1024)} KB</span> : null}
+            {hasBuilder && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#e0edfb] px-2.5 py-0.5 text-[11px] font-bold text-[#0e7bf4]">
+                <Sparkles className="size-3" /> Made with Resume Maker
+              </span>
+            )}
+          </div>
+          {hasBuilder && (
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={`${RESUME_MAKER_URL}/edit?source=profile`}
+                onClick={(e) => void goToResumeMaker(e, '/edit?source=profile')}
+                className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-[#082046] hover:border-[#0e7bf4] hover:text-[#0e7bf4] inline-flex items-center gap-1.5"
+              >
+                <FilePenLine className="size-3.5" /> Edit in Resume Maker
+              </a>
+              {onFillFromBuilder && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFlipped(new Set());
+                    onFillFromBuilder();
+                  }}
+                  disabled={busy}
+                  className="px-3 py-1.5 rounded-lg bg-[#0e7bf4] text-white text-xs font-semibold hover:bg-blue-600 disabled:opacity-50 inline-flex items-center gap-1.5"
+                >
+                  <Sparkles className="size-3.5" /> Fill my profile from this resume
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       ) : (
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          disabled={busy}
-          className="mt-4 w-full py-5 rounded-2xl border border-dashed border-blue-200 hover:border-blue-400 bg-blue-50/30 flex flex-col items-center gap-1 text-xs text-slate-600"
-        >
-          <UploadCloud className="size-5 text-[#0e7bf4]" />
-          <span className="font-semibold text-slate-800">
-            {busy ? 'Reading your resume…' : 'Upload your resume'}
-          </span>
-          <span className="text-[11px] text-slate-400">PDF, DOCX, JPG/PNG or TXT · up to 5 MB</span>
-        </button>
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            disabled={busy}
+            className="w-full py-5 px-4 rounded-2xl border border-dashed border-blue-200 hover:border-blue-400 bg-blue-50/30 flex flex-col items-center justify-center gap-1 text-xs text-slate-600 transition"
+          >
+            <UploadCloud className="size-5 text-[#0e7bf4]" />
+            <span className="font-semibold text-slate-800">
+              {busy ? 'Reading your resume…' : 'Upload your resume'}
+            </span>
+            <span className="text-[11px] text-slate-400">PDF, DOCX, JPG/PNG or TXT · up to 5 MB</span>
+          </button>
+
+          <a
+            href={RESUME_MAKER_URL}
+            onClick={(e) => void goToResumeMaker(e)}
+            className="w-full py-5 px-4 rounded-2xl border border-[#c4d7ec] bg-gradient-to-br from-[#f8fbff] to-[#e0edfb]/60 hover:border-[#0e7bf4] flex flex-col items-center justify-center gap-1 text-xs text-[#082046] transition text-center"
+          >
+            <FilePenLine className="size-5 text-[#0e7bf4]" />
+            <span className="font-semibold text-[#082046]">Don&apos;t have one? Make a resume</span>
+            <span className="text-[11px] text-slate-500">6 free A4 templates · prefilled from your profile</span>
+          </a>
+        </div>
       )}
 
       {rows.length > 0 && (

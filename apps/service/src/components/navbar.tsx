@@ -200,20 +200,35 @@ export function Navbar() {
 
             {/* User Account Menu */}
             <div className="relative">
-              {isLoggedIn ? (
+              {isLoggedIn ? (() => {
+                const displayName = user?.full_name?.trim() || user?.phone?.trim() || user?.email?.trim() || 'Citizen';
+                const avatarLetter = (
+                  user?.full_name?.trim() ||
+                  user?.phone?.replace(/^\+/, '').trim() ||
+                  user?.email?.trim() ||
+                  'Citizen'
+                )
+                  .charAt(0)
+                  .toUpperCase();
+                const contactSubtext = user?.phone || user?.email;
+                return (
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => setShowUserMenu(!showUserMenu)}
+                    aria-label={`Account menu for ${displayName}`}
+                    title={displayName}
                     className="flex h-9 w-9 items-center justify-center rounded-full bg-white border border-[#d5deea] shadow-sm text-xs font-black text-[#082046] hover:border-[#0e7bf4]"
                   >
-                    {user?.full_name?.[0] || 'U'}
+                    {avatarLetter}
                   </button>
                   {showUserMenu && (
                     <div className="absolute right-0 top-12 z-50 w-56 rounded-2xl border border-white bg-white p-3 shadow-2xl animate-in fade-in space-y-2">
                       <div className="border-b border-slate-100 pb-2">
-                        <p className="text-xs font-bold text-[#082046] truncate">{user?.full_name || 'Citizen User'}</p>
-                        <p className="text-[11px] text-slate-500 font-mono truncate">{user?.phone || user?.email}</p>
+                        <p className="text-xs font-bold text-[#082046] truncate">{displayName}</p>
+                        {contactSubtext && contactSubtext !== displayName && (
+                          <p className="text-[11px] text-slate-500 font-mono truncate">{contactSubtext}</p>
+                        )}
                       </div>
                       <Link
                         href="/my-bookings"
@@ -243,7 +258,8 @@ export function Navbar() {
                     </div>
                   )}
                 </div>
-              ) : (
+                );
+              })() : (
                 <Link
                   href="/login"
                   className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5deea] bg-white px-3.5 text-xs font-bold text-[#082046] shadow-sm hover:border-[#0e7bf4] hover:text-[#0e7bf4] transition"
