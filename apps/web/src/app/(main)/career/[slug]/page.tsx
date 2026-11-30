@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: PageProps) {
   if (!career) return { title: 'Career Not Found' };
   return {
     title: `${career.title} — Career Pathway & Learning Resources`,
+    alternates: { canonical: `/career/${slug}` },
     description: career.summary,
   };
 }

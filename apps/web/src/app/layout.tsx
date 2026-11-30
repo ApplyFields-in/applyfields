@@ -34,10 +34,44 @@ export const metadata: Metadata = {
   ...(process.env.NEXT_PUBLIC_IOS_APP_STORE_ID ? { itunes: { appId: process.env.NEXT_PUBLIC_IOS_APP_STORE_ID } } : {}),
 };
 
+/** Tells search engines who runs the site and how to search it (Google's sitelinks search box). */
+const SITE_LD = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
+      name: 'ApplyFields',
+      url: SITE_URL,
+      logo: `${SITE_URL}/logo.png`,
+      email: 'support@applyfields.com',
+      description:
+        'Government jobs, exams, scholarships, admissions, government services and career guidance for India, with links to the official application route.',
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      name: 'ApplyFields',
+      url: SITE_URL,
+      inLanguage: 'en-IN',
+      publisher: { '@id': `${SITE_URL}/#organization` },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${SITE_URL}/search?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    },
+  ],
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full font-sans">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_LD).replace(/</g, '\\u003c') }}
+        />
         <LanguageProvider>
           <PipApplyProvider>
             {children}

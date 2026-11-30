@@ -136,6 +136,7 @@ export function Footer() {
             <a href={`${MAIN_WEB_URL}/help`} className="hover:text-white transition">Help &amp; FAQs</a>
             <a href={`${MAIN_WEB_URL}/privacy`} className="hover:text-white transition">Privacy Policy</a>
             <a href={`${MAIN_WEB_URL}/terms`} className="hover:text-white transition">Terms of Service</a>
+            <a href={`${MAIN_WEB_URL}/refund-policy`} className="hover:text-white transition">Refunds</a>
           </div>
         </div>
 

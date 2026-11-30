@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { CookiePreferencesTrigger } from '@/components/cookie-banner';
 
 export const metadata = {
+  alternates: { canonical: '/cookie-policy' },
   title: 'Cookie & Tracking Policy',
   description:
     'Comprehensive disclosure of cookies, local storage, and privacy controls on ApplyFields under the Digital Personal Data Protection Act (DPDP Act 2023, India).',

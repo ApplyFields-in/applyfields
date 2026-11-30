@@ -177,6 +177,7 @@ export async function generateMetadata({ params }: CourseDetailPageProps) {
   const course = res || STATIC_COURSES[slug];
   return {
     title: course ? `${course.name} - Eligibility, Skills & Colleges` : 'Course Details',
+    alternates: { canonical: `/career/courses/${slug}` },
     description: course
       ? `Explore duration, eligibility criteria, curriculum skills, top colleges, and careers for ${course.name}.`
       : 'Explore comprehensive degree and course curriculum details.',

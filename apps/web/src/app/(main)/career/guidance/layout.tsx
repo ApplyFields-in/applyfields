@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 // The page is a client component, so its title and description live here.
 export const metadata: Metadata = {
+  alternates: { canonical: '/career/guidance' },
   title: 'Career Guidance Assistant',
   description: 'Ask questions about careers, courses, colleges and entrance exams and get guidance based on your profile.',
 };

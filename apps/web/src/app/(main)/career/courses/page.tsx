@@ -8,6 +8,7 @@ import { CoursesGridClient } from './courses-grid-client';
 import { ActiveFilterTray, type ActiveFilterItem } from '@/components/active-filter-tray';
 
 export const metadata = {
+  alternates: { canonical: '/career/courses' },
   title: 'Courses & Degrees Directory',
   description:
     'Explore undergraduate, postgraduate, engineering, medical, and diploma degrees with eligibility criteria, curriculum skills, and career outcomes.',

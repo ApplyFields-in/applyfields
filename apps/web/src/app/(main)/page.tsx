@@ -15,6 +15,8 @@ import { apiGetAsUser } from '@/lib/server-api';
 import { ClientAuthDashboardSwitch } from '@/components/dashboard/client-auth-dashboard-switch';
 import { MOCK_HOME_SUMMARY } from '@/lib/mock-data';
 
+export const metadata = { alternates: { canonical: '/' } };
+
 /** Home dashboard. Automatically presents the unauthenticated view when signed out and the personalized dashboard when signed in. */
 export default async function HomePage() {
   await connection();

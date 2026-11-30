@@ -133,6 +133,16 @@ export function DarkNavyFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/terms" className="hover:text-white transition-colors">
+                  Terms of Service
+                </Link>
+              </li>
+              <li>
+                <Link href="/refund-policy" className="hover:text-white transition-colors">
+                  Refund &amp; Cancellation
+                </Link>
+              </li>
+              <li>
                 <CookiePreferencesTrigger className="hover:text-white transition-colors text-left" />
               </li>
             </ul>
