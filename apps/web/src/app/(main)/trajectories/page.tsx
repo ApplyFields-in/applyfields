@@ -2,7 +2,8 @@ import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { TrajectoriesClient } from './trajectories-client';
 
 export const metadata = {
-  title: 'Career Trajectories & Curriculum Overlap Analyzer | ApplyFields',
+  alternates: { canonical: '/trajectories' },
+  title: 'Career Trajectories & Curriculum Overlap Analyzer',
   description:
     'Interactive preparation milestone tracker and cross-exam curriculum overlap analyzer for UPSC, SSC, State PSC, and Banking.',
 };

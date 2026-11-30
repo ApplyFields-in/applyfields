@@ -7,6 +7,7 @@ import { CollegesGridClient } from './colleges-grid-client';
 import { ActiveFilterTray, type ActiveFilterItem } from '@/components/active-filter-tray';
 
 export const metadata = {
+  alternates: { canonical: '/career/colleges' },
   title: 'Colleges & Universities Directory',
   description:
     'Explore premier universities and colleges across India with verified NIRF rankings, placement statistics, fees, and programs.',

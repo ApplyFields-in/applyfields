@@ -146,6 +146,7 @@ export async function generateMetadata({ params }: CollegeDetailPageProps) {
   }
   return {
     title: name ? `${name} - Admissions, Cutoffs & Fees` : 'College Details',
+    alternates: { canonical: `/career/colleges/${slug}` },
     description: name
       ? `Explore admissions, JoSAA cutoffs, courses, and placements at ${name}.`
       : 'Comprehensive college information.',

@@ -391,10 +391,17 @@ function RegisterForm() {
 
         <div className="space-y-2.5 pt-1">
           <Checkbox checked={agreeTerms} onChange={setAgreeTerms}>
-            I agree to the <span className="font-semibold text-teal underline">Terms of Service</span>
+            I agree to the{' '}
+            <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-teal underline">
+              Terms of Service
+            </a>
           </Checkbox>
           <Checkbox checked={agreePrivacy} onChange={setAgreePrivacy}>
-            I agree to the <span className="font-semibold text-teal underline">Privacy Policy</span> (as required
+            I agree to the{' '}
+            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold text-teal underline">
+              Privacy Policy
+            </a>{' '}
+            (as required
             under DPDP Act 2023)
           </Checkbox>
         </div>

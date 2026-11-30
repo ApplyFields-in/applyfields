@@ -56,6 +56,7 @@ export function Footer() {
               <li><a href={SERVICE_URL} className="transition hover:text-white">Services Hub</a></li>
               <li><a href={`${MAIN_WEB_URL}/privacy`} className="transition hover:text-white">Privacy Policy</a></li>
               <li><a href={`${MAIN_WEB_URL}/cookie-policy`} className="transition hover:text-white">Cookie Policy</a></li>
+              <li><a href={`${MAIN_WEB_URL}/terms`} className="transition hover:text-white">Terms of Service</a></li>
             </ul>
           </div>
         </div>

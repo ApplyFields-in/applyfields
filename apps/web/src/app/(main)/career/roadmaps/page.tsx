@@ -18,6 +18,7 @@ import { ActiveFilterTray, type ActiveFilterItem } from '@/components/active-fil
 import { ZeroResultRecovery } from '@/components/zero-result-recovery';
 
 export const metadata = {
+  alternates: { canonical: '/career/roadmaps' },
   title: 'Career Roadmaps & Milestones',
   description:
     'Step-by-step career milestones from high school through university, entrance cutoffs, skill building, and first jobs.',
