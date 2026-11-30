@@ -1,14 +1,14 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { apiGet, apiPost } from './api';
 import { flashToast } from '@applyfields/ui';
 
 export interface CitizenUser {
   id: string;
-  email: string;
+  email: string | null;
   full_name?: string;
-  phone?: string;
+  phone?: string | null;
   role?: string;
 }
 
@@ -31,43 +31,54 @@ const AuthContext = createContext<AuthContextType>({
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<CitizenUser | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const skipNextAuthEventRef = useRef(false);
+
+  const fetchAndMergeMe = useCallback(async (expectedStored: string | null) => {
+    try {
+      const res = await apiGet<{ user: CitizenUser; profile?: { full_name?: string | null } }>('/me');
+      if (res.data && res.data.user) {
+        const fullName = res.data.profile?.full_name?.trim() || res.data.user.full_name?.trim();
+        const merged: CitizenUser = {
+          ...res.data.user,
+          ...(fullName ? { full_name: fullName } : {}),
+        };
+        setUser(merged);
+        localStorage.setItem('currentUser', JSON.stringify(merged));
+      } else if (res.status === 401) {
+        // Only clear when no newer sign-in landed while /me was in flight (e.g. /sso).
+        if (localStorage.getItem('currentUser') === expectedStored) {
+          localStorage.removeItem('currentUser');
+          localStorage.removeItem('accessToken');
+          setUser(null);
+        }
+      }
+    } catch {
+      if (!localStorage.getItem('currentUser')) setUser(null);
+    }
+  }, []);
 
   const syncAuth = useCallback(async () => {
     if (typeof window === 'undefined') return;
 
-    // 1. Check shared localStorage (Cross-subdomain synchronization in dev)
+    // 1. Hydrate immediately from localStorage cache, but never return early without calling /me
     const stored = localStorage.getItem('currentUser');
     if (stored) {
       try {
-        const parsed = JSON.parse(stored);
-        if (parsed && (parsed.id || parsed.email)) {
+        const parsed = JSON.parse(stored) as CitizenUser;
+        if (parsed && (parsed.id || parsed.email || parsed.phone)) {
           setUser(parsed);
           setLoading(false);
-          return;
         }
       } catch {}
     }
 
-    // 2. Check API /me session
+    // 2. Always sync fresh user + profile.full_name from /me
     try {
-      const res = await apiGet<{ user: CitizenUser; profile?: { full_name?: string } }>('/me');
-      if (res.data && res.data.user) {
-        const u = {
-          ...res.data.user,
-          full_name: res.data.profile?.full_name || res.data.user.full_name,
-        };
-        setUser(u);
-        localStorage.setItem('currentUser', JSON.stringify(u));
-      } else if (!localStorage.getItem('currentUser')) {
-        // A sign-in that landed while /me was in flight (e.g. /sso) wins over this stale 401.
-        setUser(null);
-      }
-    } catch {
-      if (!localStorage.getItem('currentUser')) setUser(null);
+      await fetchAndMergeMe(stored);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetchAndMergeMe]);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -75,7 +86,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     function handleStorage() {
-      syncAuth();
+      if (skipNextAuthEventRef.current) {
+        skipNextAuthEventRef.current = false;
+        return;
+      }
+      void syncAuth();
     }
 
     window.addEventListener('storage', handleStorage);
@@ -101,14 +116,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   function login(u: CitizenUser, token?: string) {
+    let serialized = '';
     if (typeof window !== 'undefined') {
-      localStorage.setItem('currentUser', JSON.stringify(u));
+      serialized = JSON.stringify(u);
+      localStorage.setItem('currentUser', serialized);
       if (token) {
         localStorage.setItem('accessToken', token);
       }
+      skipNextAuthEventRef.current = true;
       window.dispatchEvent(new Event('auth-changed'));
     }
     setUser(u);
+    setLoading(false);
+    if (typeof window !== 'undefined') {
+      void fetchAndMergeMe(serialized);
+    }
   }
 
   return (

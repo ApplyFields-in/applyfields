@@ -105,7 +105,11 @@ export function PartnerAuthProvider({ children }: { children: ReactNode }) {
       // (Was '/users/me', which the API doesn't have: the stale cached user was all that kept people in.)
       const userRes = await apiGet<MeResponse>('/me');
       if (userRes.data?.user) {
-        currentUser = userRes.data.user;
+        const fullName = userRes.data.profile?.full_name?.trim();
+        currentUser = {
+          ...userRes.data.user,
+          ...(fullName ? { full_name: fullName } : {}),
+        } as UserSummary;
         localStorage.setItem('currentUser', JSON.stringify(currentUser));
       } else if (userRes.status === 401) {
         // Session really ended (refresh failed too): don't keep showing the cached account.

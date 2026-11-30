@@ -98,7 +98,11 @@ export class UsersController {
   @Get('resume')
   async getResume(@Req() req: AuthenticatedRequest) {
     const resume = await this.usersService.getResume(req.user.userId);
-    return { resume, success: true };
+    return {
+      resume,
+      builder: resume?.details?.builder ?? null,
+      success: true,
+    };
   }
 
   @Get('resume/download')

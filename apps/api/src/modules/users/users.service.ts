@@ -15,7 +15,11 @@ import type {
   CreateEducationDto,
   UpdateEducationDto,
 } from './dto/education.dto.js';
-import type { UploadResumeDto } from './dto/resume.dto.js';
+import {
+  MAX_RESUME_BUILDER_BYTES,
+  resumeBuilderSchema,
+  type UploadResumeDto,
+} from './dto/resume.dto.js';
 import type { CreateExamScoreDto, UpdateExamScoreDto } from './dto/exam-score.dto.js';
 import type {
   DeleteAccountDto,
@@ -147,6 +151,29 @@ export class UsersService {
       throw new NotFoundException('User not found');
     }
 
+    let validatedBuilder: UploadResumeDto['builder'];
+    if (dto.builder !== undefined) {
+      let serialized = '';
+      try {
+        serialized = JSON.stringify(dto.builder);
+      } catch {
+        throw new BadRequestException('Invalid resume builder payload.');
+      }
+      if (Buffer.byteLength(serialized, 'utf8') > MAX_RESUME_BUILDER_BYTES) {
+        throw new BadRequestException('Resume builder data exceeds the 100 KB limit.');
+      }
+      const parsed = resumeBuilderSchema.safeParse(dto.builder);
+      if (!parsed.success) {
+        throw new BadRequestException(
+          `Invalid resume builder data: ${parsed.error.issues.map((i) => `${i.path.join('.') || 'builder'}: ${i.message}`).join('; ')}`,
+        );
+      }
+      if (Buffer.byteLength(JSON.stringify(parsed.data), 'utf8') > MAX_RESUME_BUILDER_BYTES) {
+        throw new BadRequestException('Resume builder data exceeds the 100 KB limit.');
+      }
+      validatedBuilder = parsed.data;
+    }
+
     // Strip data:mime;base64, prefix if present
     const base64Data = dto.fileBase64.includes(';base64,')
       ? dto.fileBase64.split(';base64,')[1]
@@ -177,9 +204,9 @@ export class UsersService {
       writeFileSync(storagePath, buffer);
     }
 
-    // Extract text with OCR fallback for scanned/image PDFs
+    // Extract text with OCR fallback for scanned/image PDFs (skip when structured builder JSON is supplied)
     let extractedText = dto.text?.trim() || '';
-    if (!extractedText || extractedText.length < 30) {
+    if (!validatedBuilder && (!extractedText || extractedText.length < 30)) {
       extractedText = await extractTextFromBuffer(
         buffer,
         dto.mimeType,
@@ -187,8 +214,21 @@ export class UsersService {
       );
     }
 
-    // Parse qualifications using precision segmenter
-    const qualifications = extractEducationFromResume(extractedText);
+    // Parse qualifications from text, or map structured education from builder
+    const qualifications = validatedBuilder
+      ? validatedBuilder.education.map((e) => ({
+          level: e.level,
+          degree: e.degree,
+          stream: e.stream,
+          board_or_university: e.board_or_university,
+          institution_name: e.institution_name,
+          year_of_passing: e.year_of_passing,
+          score: e.score,
+          score_type: e.score_type,
+          status: e.status,
+          confidence: 1,
+        }))
+      : extractEducationFromResume(extractedText);
 
     // Save or replace active resume in user_documents.
     // extracted_text is not persisted — it's PII we don't need to store long-term.
@@ -201,6 +241,7 @@ export class UsersService {
       details: {
         qualifications,
         uploaded_at: new Date().toISOString(),
+        ...(validatedBuilder ? { builder: validatedBuilder } : {}),
       },
     });
 
@@ -221,9 +262,21 @@ export class UsersService {
     return {
       success: true,
       resume: userResume,
+      builder: validatedBuilder ?? null,
       qualifications,
       // Not stored: name/DOB/address only go into the profile if the citizen confirms them
-      profile: extractProfileFromResume(extractedText),
+      profile: validatedBuilder
+        ? {
+            full_name: validatedBuilder.personal.full_name.trim() || null,
+            date_of_birth: validatedBuilder.personal.date_of_birth.trim() || null,
+            gender: validatedBuilder.personal.gender || null,
+            state_code: validatedBuilder.personal.state_code.trim() || null,
+            district: validatedBuilder.personal.city.trim() || null,
+            pin_code: validatedBuilder.personal.pin_code.trim() || null,
+            skills: validatedBuilder.skills,
+            languages: validatedBuilder.languages,
+          }
+        : extractProfileFromResume(extractedText),
       text: extractedText,
     };
   }

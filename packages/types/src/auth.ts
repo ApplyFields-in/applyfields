@@ -1,3 +1,5 @@
+import type { ResumeBuilderData } from './resume.js';
+
 export type UserGender = 'male' | 'female' | 'transgender' | 'prefer_not_to_say';
 export type SocialCategory = 'GEN' | 'OBC' | 'SC' | 'ST' | 'EWS';
 export type EducationLevel = '10th' | '12th' | 'iti' | 'diploma' | 'graduate' | 'post_graduate' | 'phd';
@@ -179,6 +181,7 @@ export interface UserResumeDocument {
     extracted_text?: string;
     qualifications?: ExtractedEducationItem[];
     uploaded_at?: string;
+    builder?: ResumeBuilderData;
   };
   created_at: string;
   updated_at: string;
@@ -199,6 +202,7 @@ export interface ExtractedResumeProfile {
 export interface ResumeApiResponse {
   success: boolean;
   resume: UserResumeDocument | null;
+  builder?: ResumeBuilderData | null;
   qualifications?: ExtractedEducationItem[];
   profile?: ExtractedResumeProfile;
   text?: string;
