@@ -19,6 +19,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { apiGet } from '@/lib/api';
+import { findSkillGuideSlug } from '@/lib/skill-guides';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -111,9 +112,17 @@ export default async function CareerDetailPage({ params }: PageProps) {
                 <div className="mt-5 border-t border-line/60 pt-4">
                   <span className="text-xs font-bold uppercase tracking-wider text-teal/70">Key Focus Areas</span>
                   <div className="mt-2 flex flex-wrap gap-1.5">
-                    {career.learning_areas.map((area) => (
-                      <Badge key={area} tone="tea">{area}</Badge>
-                    ))}
+                    {career.learning_areas.map((area) => {
+                      const guideSlug = findSkillGuideSlug(area);
+                      if (guideSlug) {
+                        return (
+                          <Link key={area} href={`/career/skills/${guideSlug}`} className="hover:opacity-85 transition-opacity">
+                            <Badge tone="tea">{area} →</Badge>
+                          </Link>
+                        );
+                      }
+                      return <Badge key={area} tone="tea">{area}</Badge>;
+                    })}
                   </div>
                 </div>
               )}
@@ -291,11 +300,23 @@ export default async function CareerDetailPage({ params }: PageProps) {
               <h3 className="font-bold text-teal text-base">Key Skills & Competencies</h3>
               <p className="mt-1 text-xs text-teal/70">Abilities required to thrive in this role.</p>
               <div className="mt-4 flex flex-wrap gap-1.5">
-                {career.skills.map((sk) => (
-                  <Badge key={sk} tone="tea" className="text-xs py-1">
-                    {sk}
-                  </Badge>
-                ))}
+                {career.skills.map((sk) => {
+                  const guideSlug = findSkillGuideSlug(sk);
+                  if (guideSlug) {
+                    return (
+                      <Link key={sk} href={`/career/skills/${guideSlug}`} className="hover:opacity-85 transition-opacity">
+                        <Badge tone="tea" className="text-xs py-1">
+                          {sk} →
+                        </Badge>
+                      </Link>
+                    );
+                  }
+                  return (
+                    <Badge key={sk} tone="tea" className="text-xs py-1">
+                      {sk}
+                    </Badge>
+                  );
+                })}
               </div>
             </Card>
           )}

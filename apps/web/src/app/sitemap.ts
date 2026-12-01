@@ -7,6 +7,7 @@ import type {
   RoadmapSummary,
 } from '@applyfields/types';
 import { apiGet } from '@/lib/api';
+import { SKILL_GUIDES } from '@/lib/skill-guides';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://applyfields.com';
@@ -65,6 +66,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: 'weekly' as const,
       priority: 0.8,
+    })),
+    ...SKILL_GUIDES.map((g) => ({
+      url: `${baseUrl}/career/skills/${g.slug}`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
     })),
     {
       url: `${baseUrl}/help`,
