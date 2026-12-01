@@ -23,6 +23,7 @@ import { apiPost } from '@/lib/api';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PrintExportButton } from '@/components/print-export-button';
 import { showAppToast } from '@/components/toast-notification-provider';
+import { findSkillGuideSlug } from '@/lib/skill-guides';
 
 const KIND_BADGES: Record<string, { label: string }> = {
   education: { label: 'Degree / Academic' },
@@ -316,7 +317,7 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
                               </p>
                             )}
 
-                            {/* Associated Course or Resources */}
+                            {/* Associated Course, Study Guide or Resources */}
                             <div className="mt-3 flex flex-wrap items-center gap-3 pt-2 border-t border-[#dec9a5]/40 text-xs">
                               {step.course_slug && (
                                 <Link
@@ -326,6 +327,20 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
                                   <GraduationCap className="size-3.5" /> View Recommended Degree
                                 </Link>
                               )}
+
+                              {(() => {
+                                const guideSlug = findSkillGuideSlug(step.title);
+                                if (!guideSlug) return null;
+                                return (
+                                  <Link
+                                    href={`/career/skills/${guideSlug}`}
+                                    className="inline-flex items-center gap-1 rounded-md border border-[#0e7bf4]/30 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-[#0e7bf4] hover:bg-blue-100 transition-colors"
+                                  >
+                                    <span>Open Study Guide</span>
+                                    <ArrowRight className="size-3" />
+                                  </Link>
+                                );
+                              })()}
 
                               {step.resources && step.resources.length > 0 && (
                                 <div className="flex flex-wrap items-center gap-2">
