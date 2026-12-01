@@ -1100,6 +1100,8 @@ export interface RoadmapSummary {
   career_id: string | null;
   career_slug?: string | null;
   career_title?: string | null;
+  category_slug?: string | null;
+  category_name?: string | null;
   title: string;
   description: string | null;
   for_stage: string | null;

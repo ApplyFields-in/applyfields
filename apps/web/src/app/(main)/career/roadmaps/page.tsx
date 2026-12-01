@@ -24,7 +24,7 @@ export const metadata = {
 };
 
 interface RoadmapsPageProps {
-  searchParams: Promise<{ q?: string; career?: string; stage?: string }>;
+  searchParams: Promise<{ q?: string; career?: string; stage?: string; field?: string }>;
 }
 
 const STAGE_TABS = [
@@ -33,6 +33,56 @@ const STAGE_TABS = [
   { key: 'college', label: 'College & University' },
   { key: 'early_career', label: 'First Job & Career Launch' },
 ];
+
+const FIELD_TABS = [
+  { key: '', label: 'All Fields' },
+  { key: 'software-ai', label: 'Software & AI' },
+  { key: 'engineering', label: 'Engineering & Hardware' },
+  { key: 'design', label: 'Design' },
+  { key: 'commerce-finance', label: 'Commerce & Finance' },
+  { key: 'medical-healthcare', label: 'Medical & Healthcare' },
+  { key: 'govt-aviation', label: 'Govt & Services' },
+] as const;
+
+type FieldKey = (typeof FIELD_TABS)[number]['key'];
+
+const FIELD_LABEL_BY_KEY: Record<Exclude<FieldKey, ''>, string> = {
+  'software-ai': 'Software & AI',
+  engineering: 'Engineering & Hardware',
+  design: 'Design',
+  'commerce-finance': 'Commerce & Finance',
+  'medical-healthcare': 'Medical & Healthcare',
+  'govt-aviation': 'Govt & Services',
+};
+
+function classifyRoadmapField(r: RoadmapSummary): Exclude<FieldKey, ''> {
+  const cat = (r.category_slug || '').toLowerCase();
+  const key = `${r.career_slug || ''} ${r.slug} ${r.title}`.toLowerCase();
+
+  if (key.includes('ui-ux') || key.includes('designer')) return 'design';
+
+  if (cat === 'commerce-finance-business' || cat === 'banking-finance') return 'commerce-finance';
+  if (cat === 'medicine-healthcare' || cat === 'medical-healthcare') return 'medical-healthcare';
+  if (cat === 'civil-services' || cat === 'defense-police' || cat === 'aviation-aerospace') return 'govt-aviation';
+
+  if (
+    /chartered-accountant|company-secretary|cost-management|financial-analyst|investment-banker|business-analyst/.test(key)
+  ) {
+    return 'commerce-finance';
+  }
+  if (
+    /medical-doctor|dentist|pharmacist|nursing-officer|physiotherapist|veterinary|laboratory-technologist|public-health|biomedical-engineer/.test(key)
+  ) {
+    return 'medical-healthcare';
+  }
+  if (/civil-services|upsc|ssc|rrb|ibps|sbi|rbi|psc|defence|agniveer|police|pilot|aviation|teacher|lecturer/.test(key)) {
+    return 'govt-aviation';
+  }
+  if (/embedded-systems|electronics-communication|mechanical-engineer|civil-engineer|electrical-engineer|robotics-engineer/.test(key)) {
+    return 'engineering';
+  }
+  return 'software-ai';
+}
 
 const FALLBACK_ROADMAPS: RoadmapSummary[] = [
   {
@@ -98,6 +148,7 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
   const q = sp.q || '';
   const career = sp.career || '';
   const stage = (sp.stage || '').toLowerCase();
+  const field = (sp.field || '').toLowerCase();
 
   await connection();
 
@@ -109,23 +160,47 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
     `/career/roadmaps${queryParams.size ? `?${queryParams}` : ''}`,
   );
 
-  let list = res || [];
+  const baseList =
+    res && res.length > 0
+      ? res
+      : FALLBACK_ROADMAPS.filter((r) => {
+          if (career && r.career_slug !== career) return false;
+          if (q) {
+            const query = q.toLowerCase();
+            const mTitle = r.title.toLowerCase().includes(query);
+            const mDesc = (r.description || '').toLowerCase().includes(query);
+            const mCareer = (r.career_title || '').toLowerCase().includes(query);
+            if (!mTitle && !mDesc && !mCareer) return false;
+          }
+          return true;
+        });
 
-  // Use rich fallback roadmaps if API is offline or returns empty
-  if (list.length === 0) {
-    list = FALLBACK_ROADMAPS.filter((r) => {
-      if (stage && r.for_stage !== stage) return false;
-      if (career && r.career_slug !== career) return false;
-      if (q) {
-        const query = q.toLowerCase();
-        const mTitle = r.title.toLowerCase().includes(query);
-        const mDesc = (r.description || '').toLowerCase().includes(query);
-        const mCareer = (r.career_title || '').toLowerCase().includes(query);
-        if (!mTitle && !mDesc && !mCareer) return false;
-      }
-      return true;
-    });
+  const fieldCounts = new Map<string, number>();
+  for (const item of baseList) {
+    if (stage && (item.for_stage || '').toLowerCase() !== stage) continue;
+    const fKey = classifyRoadmapField(item);
+    fieldCounts.set(fKey, (fieldCounts.get(fKey) || 0) + 1);
   }
+  const stageTotalCount = Array.from(fieldCounts.values()).reduce((sum, n) => sum + n, 0);
+
+  const list = baseList.filter((r) => {
+    if (stage && (r.for_stage || '').toLowerCase() !== stage) return false;
+    if (field && classifyRoadmapField(r) !== field) return false;
+    return true;
+  });
+
+  const buildHref = (overrides: { q?: string; career?: string; stage?: string; field?: string }) => {
+    const p = new URLSearchParams();
+    const nextQ = overrides.q !== undefined ? overrides.q : q;
+    const nextCareer = overrides.career !== undefined ? overrides.career : career;
+    const nextStage = overrides.stage !== undefined ? overrides.stage : stage;
+    const nextField = overrides.field !== undefined ? overrides.field : field;
+    if (nextStage) p.set('stage', nextStage);
+    if (nextField) p.set('field', nextField);
+    if (nextQ) p.set('q', nextQ);
+    if (nextCareer) p.set('career', nextCareer);
+    return `/career/roadmaps${p.size ? `?${p}` : ''}`;
+  };
 
   return (
     <div>
@@ -181,15 +256,11 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
           {/* Target Stage Filter Tabs */}
           <nav aria-label="Roadmap stages" className="flex gap-2 overflow-x-auto pt-1 scrollbar-none">
             {STAGE_TABS.map((tab) => {
-              const p = new URLSearchParams();
-              if (tab.key) p.set('stage', tab.key);
-              if (q) p.set('q', q);
-              if (career) p.set('career', career);
               const isActive = stage === tab.key;
               return (
                 <Link
                   key={tab.key}
-                  href={`/career/roadmaps${p.size ? `?${p}` : ''}`}
+                  href={buildHref({ stage: tab.key })}
                   className={`min-h-9 shrink-0 rounded-md border px-3.5 text-xs font-medium transition-colors flex items-center ${
                     isActive
                       ? 'border-[#082046] bg-[#082046] text-[#ffffff]'
@@ -197,6 +268,30 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
                   }`}
                 >
                   {tab.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Field / Domain Filter Pills */}
+          <nav aria-label="Roadmap domains" className="flex flex-wrap gap-2">
+            {FIELD_TABS.map((tab) => {
+              const isActive = field === tab.key;
+              const count = tab.key ? fieldCounts.get(tab.key) || 0 : stageTotalCount;
+              return (
+                <Link
+                  key={tab.key || 'all-fields'}
+                  href={buildHref({ field: tab.key })}
+                  className={`min-h-8 shrink-0 rounded-md border px-3 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 ${
+                    isActive
+                      ? 'border-[#76562d] bg-[#76562d] text-[#ffffff]'
+                      : 'border-[#dec9a5] bg-[#ffffff]/80 text-[#243b5b] hover:bg-[#ffffff]'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span className={`text-[10px] ${isActive ? 'text-white/85' : 'text-[#76562d]'}`}>
+                    {count}
+                  </span>
                 </Link>
               );
             })}
@@ -221,6 +316,7 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
                 />
               </div>
               {stage && <input type="hidden" name="stage" value={stage} />}
+              {field && <input type="hidden" name="field" value={field} />}
               {career && <input type="hidden" name="career" value={career} />}
               <div className="flex items-center gap-2">
                 <button
@@ -229,7 +325,7 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
                 >
                   Search
                 </button>
-                {(q || stage || career) && (
+                {(q || stage || field || career) && (
                   <Link
                     href="/career/roadmaps"
                     className="inline-flex min-h-10 items-center justify-center rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-medium text-[#536780] hover:bg-[#ffffff] hover:text-[#082046] transition-colors"
@@ -246,25 +342,28 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
             const activeFilters: ActiveFilterItem[] = [];
             if (stage) {
               const tab = STAGE_TABS.find((t) => t.key === stage);
-              const p = new URLSearchParams();
-              if (q) p.set('q', q);
-              if (career) p.set('career', career);
               activeFilters.push({
                 key: 'stage',
                 label: 'Stage',
                 displayValue: tab?.label || stage.toUpperCase(),
-                removeHref: `/career/roadmaps${p.size ? `?${p}` : ''}`,
+                removeHref: buildHref({ stage: '' }),
+              });
+            }
+            if (field) {
+              const tab = FIELD_TABS.find((t) => t.key === field);
+              activeFilters.push({
+                key: 'field',
+                label: 'Field',
+                displayValue: tab?.label || field,
+                removeHref: buildHref({ field: '' }),
               });
             }
             if (q) {
-              const p = new URLSearchParams();
-              if (stage) p.set('stage', stage);
-              if (career) p.set('career', career);
               activeFilters.push({
                 key: 'q',
                 label: 'Search',
                 displayValue: `"${q}"`,
-                removeHref: `/career/roadmaps${p.size ? `?${p}` : ''}`,
+                removeHref: buildHref({ q: '' }),
               });
             }
 
@@ -277,7 +376,7 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
               title="No roadmaps found"
               query={q}
               clearFiltersHref="/career/roadmaps"
-              allStreamsHref={stage ? '/career/roadmaps' : undefined}
+              allStreamsHref={stage || field ? '/career/roadmaps' : undefined}
               entityType="roadmaps"
             />
           ) : (
@@ -291,6 +390,9 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1 rounded border border-[#dec9a5] bg-[#F4E8D1] px-2 py-0.5 text-[11px] font-bold text-[#76562d]">
                         <Compass className="size-3 text-[#76562d]" /> {r.for_stage ? r.for_stage.toUpperCase() : 'ALL STAGES'}
+                      </span>
+                      <span className="inline-flex items-center rounded border border-[#dec9a5] bg-[#ffffff] px-2 py-0.5 text-[11px] font-semibold text-[#76562d]">
+                        {FIELD_LABEL_BY_KEY[classifyRoadmapField(r)]}
                       </span>
                       {r.career_title && (
                         <span className="inline-flex items-center rounded border border-[#dec9a5] bg-[#f8f5ef] px-2 py-0.5 text-[11px] font-medium text-[#243b5b]">
