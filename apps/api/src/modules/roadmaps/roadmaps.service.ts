@@ -37,6 +37,8 @@ export class RoadmapsService {
         career_id: string | null;
         career_slug: string | null;
         career_title: string | null;
+        category_slug: string | null;
+        category_name: string | null;
         title: string;
         description: string | null;
         for_stage: string | null;
@@ -47,15 +49,17 @@ export class RoadmapsService {
     >`
       select r.id::text, r.slug, r.career_id::text,
              c.slug as career_slug, c.title as career_title,
+             cat.slug as category_slug, cat.name as category_name,
              r.title, r.description, r.for_stage, r.estimated_duration_text,
              count(s.id)::int as steps_count,
              count(case when s.is_milestone = true then 1 end)::int as milestones_count
       from roadmaps r
       left join careers c on c.id = r.career_id
+      left join career_categories cat on cat.id = c.category_id
       left join roadmap_steps s on s.roadmap_id = r.id
       where r.status = 'published'
         ${career ? Prisma.sql`and c.slug = ${career}` : Prisma.empty}
-      group by r.id, r.slug, r.career_id, c.slug, c.title, r.title, r.description, r.for_stage, r.estimated_duration_text
+      group by r.id, r.slug, r.career_id, c.slug, c.title, cat.slug, cat.name, r.title, r.description, r.for_stage, r.estimated_duration_text
       order by r.created_at asc
     `;
 
