@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Bookmark, LogIn } from 'lucide-react';
-import { buttonClass, cn, EmptyState, PageHeader } from '@applyfields/ui';
+import { cn } from '@applyfields/ui';
 import { useLanguage } from '@/lib/i18n/language-context';
 import type { OpportunityType, SavedList } from '@applyfields/types';
 import { PrintExportButton } from '@/components/print-export-button';
@@ -14,15 +14,21 @@ export function SavedPageHeader() {
   const { t } = useLanguage();
 
   return (
-    <PageHeader
-      eyebrow={t('saved_eyebrow', 'My space')}
-      title={t('saved_title', 'Saved Opportunities')}
-      description={t(
-        'saved_desc',
-        'Jobs, exams, scholarships, admissions and services you saved. We remind you before the last date and tell you when there’s an update.',
-      )}
-      icon={<Bookmark />}
-    />
+    <div className="mb-6">
+      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0e7bf4]">
+        <Bookmark className="size-4" />
+        <span>{t('saved_eyebrow', 'My space')}</span>
+      </div>
+      <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#082046] sm:text-3xl">
+        {t('saved_title', 'Saved Opportunities')}
+      </h1>
+      <p className="mt-1 max-w-2xl text-sm text-[#435775]">
+        {t(
+          'saved_desc',
+          'Jobs, exams, scholarships, admissions and services you saved. We remind you before the last date and tell you when there’s an update.',
+        )}
+      </p>
+    </div>
   );
 }
 
@@ -30,19 +36,29 @@ export function SavedLoginRequired() {
   const { t } = useLanguage();
 
   return (
-    <EmptyState
-      icon={<LogIn />}
-      title={t('saved_login_title', 'Log in to see what you saved')}
-      text={t(
-        'saved_login_desc',
-        'Save opportunities and get reminders before the last date, plus admit cards and results as they come out.',
-      )}
-      action={
-        <Link href="/login" className={buttonClass({ size: 'sm' })}>
+    <div className="rounded-2xl border border-[#c4d2e3] bg-white p-10 text-center shadow-sm">
+      <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-[#F0F4F8] text-[#082046]">
+        <LogIn className="size-6" />
+      </div>
+      <h2 className="mt-4 text-lg font-bold text-[#082046]">
+        {t('saved_login_title', 'Log in to see what you saved')}
+      </h2>
+      <p className="mx-auto mt-1.5 max-w-md text-sm text-[#435775]">
+        {t(
+          'saved_login_desc',
+          'Save opportunities and get reminders before the last date, plus admit cards and results as they come out.',
+        )}
+      </p>
+      <div className="mt-5">
+        <Link
+          href="/login"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#082046] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#061835]"
+        >
+          <LogIn className="size-4" />
           {t('nav_sign_in', 'Log in')}
         </Link>
-      }
-    />
+      </div>
+    </div>
   );
 }
 
@@ -80,13 +96,15 @@ export function SavedPageNav({
   const count = (f: Filter) => data.items.filter((i) => kindOf(i) === f).length;
   const chip = (active: boolean) =>
     cn(
-      'clay-press shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-clay',
-      active ? 'bg-teal text-cream' : 'bg-cream',
+      'shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold transition',
+      active
+        ? 'bg-[#082046] text-white shadow-sm'
+        : 'bg-[#F0F4F8] text-[#435775] hover:bg-[#e2eaf4] hover:text-[#082046]',
     );
 
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-      <nav aria-label="Filter saved items" className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1">
+    <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-[#c4d2e3] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <nav aria-label="Filter saved items" className="flex gap-1.5 overflow-x-auto scrollbar-none">
         <Link href="/saved" className={chip(!activeFilter)} aria-current={!activeFilter ? 'page' : undefined}>
           {t('apps_all_filter', 'All')} ({data.total})
         </Link>
@@ -103,10 +121,12 @@ export function SavedPageNav({
       </nav>
 
       {itemsCount > 0 && (
-        <PrintExportButton
-          label={t('saved_export_btn', 'Export Saved Report / PDF')}
-          documentTitle="My Saved Opportunities & Applications Report - ApplyFields"
-        />
+        <div className="shrink-0">
+          <PrintExportButton
+            label={t('saved_export_btn', 'Export Saved Report / PDF')}
+            documentTitle="My Saved Opportunities & Applications Report - ApplyFields"
+          />
+        </div>
       )}
     </div>
   );
@@ -116,18 +136,27 @@ export function SavedEmptyState({ hasFilter }: { hasFilter: boolean }) {
   const { t } = useLanguage();
 
   return (
-    <EmptyState
-      icon={<Bookmark />}
-      title={hasFilter ? t('saved_empty_title', 'Nothing saved here yet') : t('saved_empty_title', 'Nothing saved yet')}
-      text={t(
-        'saved_empty_desc',
-        'Tap the bookmark on any job, exam, scholarship or admission to save it and get reminders.',
-      )}
-      action={
-        <Link href="/jobs" className={buttonClass({ variant: 'secondary', size: 'sm' })}>
+    <div className="rounded-2xl border border-[#c4d2e3] bg-white p-10 text-center shadow-sm">
+      <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-[#F0F4F8] text-[#082046]">
+        <Bookmark className="size-6" />
+      </div>
+      <h2 className="mt-4 text-lg font-bold text-[#082046]">
+        {hasFilter ? t('saved_empty_title', 'Nothing saved here yet') : t('saved_empty_title', 'Nothing saved yet')}
+      </h2>
+      <p className="mx-auto mt-1.5 max-w-md text-sm text-[#435775]">
+        {t(
+          'saved_empty_desc',
+          'Tap the bookmark on any job, exam, scholarship or admission to save it and get reminders.',
+        )}
+      </p>
+      <div className="mt-5">
+        <Link
+          href="/jobs"
+          className="inline-flex items-center gap-2 rounded-xl border border-[#c4d2e3] bg-[#F8FBFF] px-4 py-2.5 text-xs font-semibold text-[#082046] transition hover:bg-[#F0F4F8]"
+        >
           {t('saved_explore_btn', 'Browse government jobs')}
         </Link>
-      }
-    />
+      </div>
+    </div>
   );
 }
