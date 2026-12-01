@@ -5,7 +5,7 @@ import { apiGetPublic } from '@/lib/server-api';
 // The page is a client component, so its title and description live here.
 export async function generateMetadata({ params }: LayoutProps<'/career/roadmaps/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
-  const roadmap = await apiGetPublic<RoadmapDetail>(`/career/roadmaps/${encodeURIComponent(slug)}`, 3600);
+  const roadmap = await apiGetPublic<RoadmapDetail>(`/career/roadmaps/${encodeURIComponent(slug)}`, 60);
   if (!roadmap) return { title: 'Career Roadmap' };
   return {
     title: `${roadmap.title} - Career Roadmap`,
