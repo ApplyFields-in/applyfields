@@ -9,7 +9,6 @@ import { CompareProvider } from '@/components/opportunity-compare/compare-contex
 import { CompareFloatingBar } from '@/components/opportunity-compare/compare-bar';
 import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav';
 import { ToastNotificationProvider } from '@/components/toast-notification-provider';
-import { CommandPalette } from '@/components/search/command-palette';
 import { ReadingThemeInitializer } from '@/components/layout/reading-theme-initializer';
 import { OpenInAppBanner } from '@/components/open-in-app-banner';
 import { WelcomeTour } from '@/components/welcome-tour';
@@ -42,7 +41,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <CompareFloatingBar />
         <MobileBottomNav />
         <ToastNotificationProvider />
-        <CommandPalette />
         <WelcomeTour />
         <OnboardingGate />
         <ReadingThemeInitializer />
