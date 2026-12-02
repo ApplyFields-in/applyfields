@@ -229,7 +229,7 @@ describe('QueryRouterService (Fast-Path Deterministic Engine & Dual-Path AI)', (
       query: 'How should I structure my 6-month study timetable for civil services?',
     });
 
-    // 'fallback' when no ANTHROPIC_API_KEY: kept out of the cache so a restored key isn't masked for 12h.
+    // 'fallback' when no GROQ_API_KEY: kept out of the cache so a restored key isn't masked for 12h.
     expect(['llm', 'rag', 'fallback']).toContain(res.mode);
     if (res.mode === 'fallback') {
       expect(res.answer).toContain('ApplyFields AI Advisor');

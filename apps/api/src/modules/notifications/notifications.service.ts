@@ -200,10 +200,7 @@ export class NotificationsService implements OnModuleDestroy {
       select: { id: true, user_id: true, type: true, title: true, body: true, link: true },
     });
 
-    // 1. Instant in-app toasts (SSE) to open browser tabs.
-    // ponytail: SSE only reaches tabs connected to this process. With several API instances, rows
-    // created by the scheduler worker show up on the next list refresh and as push, not as a toast;
-    // add Postgres LISTEN/NOTIFY or Redis pub/sub if live toasts for scheduled alerts matter.
+    // 1. Instant in-app toasts (SSE) to open browser tabs (cross-instance via Redis Pub/Sub when REDIS_URL is set).
     const now = new Date().toISOString();
     for (const c of created) {
       this.sse.sendToUser(c.user_id, 'notification', {

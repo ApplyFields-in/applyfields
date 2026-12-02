@@ -24,7 +24,6 @@ import { apiGetWithStatus, apiPost } from '@/lib/api';
 import type { MeResponse, UserSummary } from '@applyfields/types';
 import { useLanguage } from '@/lib/i18n/language-context';
 import { RESUME_MAKER_URL, SERVICE_PORTAL_URL, goToResumeMaker, goToServicePortal } from '@/lib/urls';
-import { openCommandPalette } from '@/components/search/command-palette';
 import { flashAppToast } from '@/components/toast-notification-provider';
 import { extractNameParts } from '@/lib/name-utils';
 import { BellIcon } from '@applyfields/ui';
@@ -40,6 +39,7 @@ export function FloatingCapsuleNavbar() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [searchVal, setSearchVal] = useState('');
   const menuRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const isCareer = pathname.startsWith('/career');
   const isApply =
@@ -108,7 +108,9 @@ export function FloatingCapsuleNavbar() {
   }, []);
 
   useEffect(() => {
-    syncAuth();
+    queueMicrotask(() => {
+      void syncAuth();
+    });
 
     function handleAuthEvent() {
       syncAuth();
@@ -123,12 +125,27 @@ export function FloatingCapsuleNavbar() {
     }
     document.addEventListener('mousedown', handleClickOutside);
 
+    function handleKeyDown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const input = searchInputRef.current;
+        if (input && input.offsetParent !== null) {
+          input.focus();
+          input.select();
+        } else {
+          router.push('/search');
+        }
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+
     return () => {
       window.removeEventListener('auth-changed', handleAuthEvent);
       window.removeEventListener('storage', handleAuthEvent);
+      window.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [syncAuth]);
+  }, [syncAuth, router]);
 
   async function handleLogout() {
     setUser(null);
@@ -159,9 +176,8 @@ export function FloatingCapsuleNavbar() {
 
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (searchVal.trim()) {
-      router.push(`/search?q=${encodeURIComponent(searchVal.trim())}`);
-    }
+    const trimmed = searchVal.trim();
+    router.push(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : '/search');
   }
 
   return (
@@ -265,23 +281,33 @@ export function FloatingCapsuleNavbar() {
 
         {/* Right: Search + Notifications + Saved + Settings + User Avatar / Sign In */}
         <div className="flex h-12 sm:h-14 min-w-0 max-w-full items-center justify-end gap-1 sm:gap-2 rounded-full border border-white bg-[#F0F4F8] px-2 sm:px-3.5 xl:justify-self-end shadow-[10px_14px_32px_-10px_rgba(8,32,70,0.20),-8px_-8px_24px_rgba(255,255,255,0.95)]">
-          {/* Search: always-open bar, sized so this capsule balances the left one; shrinks (down to an icon) when space is tight */}
-          <button
-            type="button"
-            onClick={openCommandPalette}
+          {/* Inline search bar inside the navbar (navigates within page to /search, no popup overlay) */}
+          <form
+            onSubmit={handleSearchSubmit}
             data-tour="search"
-            className="max-sm:hidden flex h-9 sm:h-10 min-h-[44px] w-auto max-w-[120px] sm:max-w-none sm:w-64 min-w-[44px] shrink items-center overflow-hidden rounded-full border border-[#cad7e7] bg-[#edf3f9] px-2.5 sm:px-[11px] shadow-[inset_2px_2px_4px_#d4dfec,inset_-2px_-2px_4px_#ffffff] transition-colors hover:bg-[#e2ecf7] focus-visible:ring-2 focus-visible:ring-[#0e7bf4] focus-visible:outline-none cursor-pointer"
-            title="Search everything (Ctrl + K)"
-            aria-label="Search everything (Ctrl + K)"
+            className="max-sm:hidden flex h-9 sm:h-10 min-h-[44px] w-auto max-w-[140px] sm:max-w-none sm:w-64 min-w-[44px] shrink items-center overflow-hidden rounded-full border border-[#cad7e7] bg-[#edf3f9] px-2.5 sm:px-[11px] shadow-[inset_2px_2px_4px_#d4dfec,inset_-2px_-2px_4px_#ffffff] transition-colors focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0e7bf4]"
           >
-            <Search className="size-4 shrink-0 text-[#0e7bf4]" />
-            <span className="ml-1.5 sm:ml-2 min-w-0 flex-1 truncate text-left text-xs sm:text-[13px] font-medium text-[#486284]">
-              {t('nav_explore', 'Search opportunities, exams, colleges...')}
-            </span>
+            <button
+              type="submit"
+              aria-label="Search ApplyFields"
+              title="Search ApplyFields"
+              className="shrink-0 text-[#0e7bf4] hover:text-[#082046] focus:outline-none"
+            >
+              <Search className="size-4" />
+            </button>
+            <input
+              ref={searchInputRef}
+              type="search"
+              value={searchVal}
+              onChange={(e) => setSearchVal(e.target.value)}
+              placeholder={t('nav_explore', 'Explore')}
+              aria-label={t('nav_explore', 'Search opportunities, exams, colleges...')}
+              className="ml-1.5 sm:ml-2 min-w-0 flex-1 bg-transparent text-xs sm:text-[13px] font-medium text-[#082046] placeholder:text-[#486284] outline-none"
+            />
             <kbd className="ml-1.5 hidden shrink-0 items-center rounded-md border border-[#c4d2e3] bg-white px-1.5 py-0.5 text-[10px] font-mono font-bold text-[#486284] shadow-2xs 2xl:inline-flex">
               Ctrl+K
             </kbd>
-          </button>
+          </form>
 
           {/* Notifications */}
           <Link

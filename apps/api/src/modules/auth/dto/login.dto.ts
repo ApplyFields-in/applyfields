@@ -1,4 +1,4 @@
-import { IsBoolean, IsNotEmpty, IsObject, IsOptional, IsString, Length, MaxLength } from 'class-validator';
+import { IsBoolean, IsIn, IsNotEmpty, IsObject, IsOptional, IsString, Length, MaxLength } from 'class-validator';
 
 export class LoginDto {
   @IsNotEmpty({ message: 'Email or phone number is required' })
@@ -25,7 +25,8 @@ export class LoginVerifyDto extends LoginDto {
 export class SocialLoginDto {
   @IsNotEmpty({ message: 'Provider is required' })
   @IsString()
-  provider!: 'google' | 'apple' | 'microsoft';
+  @IsIn(['google'], { message: 'Only Google sign-in is supported' })
+  provider!: 'google';
 
   /** Admin portal: sign in an existing account only, never create one. */
   @IsOptional()

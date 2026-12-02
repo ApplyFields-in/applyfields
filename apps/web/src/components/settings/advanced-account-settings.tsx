@@ -8,6 +8,7 @@ import {
   LogOut,
   ShieldCheck,
   Smartphone,
+  Terminal,
   Trash2,
   AlertTriangle,
   X,
@@ -28,6 +29,29 @@ const DELETE_REASONS: { code: string; label: string }[] = [
   { code: 'other', label: 'Something else' },
 ];
 
+function formatSessionLastActive(value: string): string {
+  if (!value || value === 'Active Now') return 'Active Now';
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return parsed.toLocaleString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
+function renderSessionDeviceIcon(device: string, isCurrent: boolean) {
+  const tone = isCurrent ? 'text-emerald-600' : 'text-[#536780]';
+  if (/android|iphone|ipad|mobile|ios|applyfields app/i.test(device)) {
+    return <Smartphone className={`size-4 ${tone}`} />;
+  }
+  if (/curl|postman|cli|api client|insomnia/i.test(device)) {
+    return <Terminal className={`size-4 ${tone}`} />;
+  }
+  return <Laptop className={`size-4 ${tone}`} />;
+}
+
 export function AdvancedAccountSettings() {
   // -------------------------------------------------------------
   // A. Active Sessions & Cyber Cafe Auto-Logout State
@@ -36,10 +60,6 @@ export function AdvancedAccountSettings() {
   const [loadingSessions, setLoadingSessions] = useState(true);
   const [loggingOutSessions, setLoggingOutSessions] = useState(false);
   const [revokingSessionId, setRevokingSessionId] = useState<string | null>(null);
-
-  useEffect(() => {
-    loadSessions();
-  }, []);
 
   const loadSessions = async () => {
     setLoadingSessions(true);
@@ -54,6 +74,25 @@ export function AdvancedAccountSettings() {
       setLoadingSessions(false);
     }
   };
+
+  useEffect(() => {
+    let active = true;
+    apiGet<UserSessionItem[]>('/me/sessions')
+      .then((data) => {
+        if (active && Array.isArray(data)) {
+          setSessions(data);
+        }
+      })
+      .catch(() => {
+        // fallback
+      })
+      .finally(() => {
+        if (active) setLoadingSessions(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleLogoutOtherSessions = async () => {
     setLoggingOutSessions(true);
@@ -217,11 +256,7 @@ export function AdvancedAccountSettings() {
               >
                 <div className="flex items-start gap-3">
                   <div className="mt-0.5 rounded-md bg-white border border-slate-200 p-1.5 text-[#082046]">
-                    {sess.isCurrent ? (
-                      <Laptop className="size-4 text-emerald-600" />
-                    ) : (
-                      <Smartphone className="size-4 text-[#536780]" />
-                    )}
+                    {renderSessionDeviceIcon(sess.device, sess.isCurrent)}
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
@@ -233,7 +268,17 @@ export function AdvancedAccountSettings() {
                       )}
                     </div>
                     <p className="text-[11px] text-[#536780] mt-0.5">
-                      {sess.location} · IP: {sess.ip} · {sess.lastActive}
+                      {[
+                        sess.location,
+                        sess.ip && sess.ip !== 'Unknown'
+                          ? sess.ip.startsWith('IP:')
+                            ? sess.ip
+                            : `IP: ${sess.ip}`
+                          : null,
+                        formatSessionLastActive(sess.lastActive),
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                     </p>
                   </div>
                 </div>

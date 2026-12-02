@@ -65,7 +65,7 @@ export class ChatbotController {
    * POST /api/v1/chatbot/query
    * Hybrid Dual-Path Query Router:
    * - Within-website queries: Fast-path deterministic SQL (<80ms, 0 LLM cost)
-   * - Open-ended queries: Claude LLM synthesis over 1-Page Notification Digest
+   * - Open-ended queries: Groq LLM synthesis over 1-Page Notification Digest
    * - Free users: Enforces 3 chats/month quota
    */
   @Post('query')

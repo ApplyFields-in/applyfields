@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ComponentType } from 'react';
 import { Bookmark, Home, LogIn, Printer, Search, User } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/language-context';
-import { openCommandPalette } from '@/components/search/command-palette';
 import { SERVICE_PORTAL_URL, goToServicePortal } from '@/lib/urls';
 
 /** Phones: Home · Search · Saved · Services portal · Sign in (Profile once signed in). Career/Apply sit in the top capsule. */
@@ -41,9 +40,9 @@ export function MobileBottomNav() {
         <Link href="/" data-tour="home" className={itemClass(isHome)} aria-current={isHome ? 'page' : undefined}>
           {inner(Home, t('nav_home', 'Home'), isHome)}
         </Link>
-        <button type="button" onClick={openCommandPalette} data-tour="search" className={itemClass(isSearch)}>
+        <Link href="/search" data-tour="search" className={itemClass(isSearch)} aria-current={isSearch ? 'page' : undefined}>
           {inner(Search, t('nav_search_short', 'Search'), isSearch)}
-        </button>
+        </Link>
         <Link href="/saved" data-tour="saved" className={itemClass(isSaved)} aria-current={isSaved ? 'page' : undefined}>
           {inner(Bookmark, t('nav_saved', 'Saved'), isSaved)}
         </Link>

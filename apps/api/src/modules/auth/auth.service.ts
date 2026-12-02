@@ -11,10 +11,18 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
-import { createHash, randomBytes, randomInt } from 'node:crypto';
+import { createHash, randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { jwtAccessSecret } from '../../common/jwt-secret.js';
-import { UsersStore } from '../users/users.store.js';
+import { claimReplayToken } from '../../common/redis.js';
+import { UsersStore, parseDeviceName } from '../users/users.store.js';
+
+export type SessionMeta = {
+  userAgent?: string;
+  ipAddress?: string;
+  previousRefreshToken?: string;
+  replaceMatchingDevice?: boolean;
+};
 import type { RegisterDto } from './dto/register.dto.js';
 import type {
   LoginDto,
@@ -321,7 +329,7 @@ export class AuthService {
   /** Step 2: password and code are checked together, so there is no half-logged-in state to store. */
   async verifyPasswordLogin(
     dto: LoginDto & { code: string },
-    meta: { userAgent?: string; ipAddress?: string } = {},
+    meta: SessionMeta = {},
   ): Promise<LoginResult> {
     const user = await this.checkPassword(dto.identifier, dto.password);
     await this.verifyOtp({ target: this.codeTarget(dto.identifier, user), purpose: 'login', code: dto.code });
@@ -351,7 +359,7 @@ export class AuthService {
    */
   async login(
     dto: LoginDto,
-    meta: { userAgent?: string; ipAddress?: string } = {},
+    meta: SessionMeta = {},
   ): Promise<LoginResult | VerificationRequired> {
     const user = await this.checkPassword(dto.identifier, dto.password);
     if (!user.email_verified_at && !user.phone_verified_at) {
@@ -413,7 +421,7 @@ export class AuthService {
     dto: SocialLoginDto,
   ): Promise<{ email: string; name?: string; picture?: string }> {
     if (dto.provider !== 'google') {
-      throw new BadRequestException(`${dto.provider} sign-in is not available yet`);
+      throw new BadRequestException('Only Google sign-in is supported');
     }
     const clientIds = (process.env.GOOGLE_CLIENT_ID ?? '').split(',').map((s) => s.trim()).filter(Boolean);
     if (clientIds.length === 0) {
@@ -447,7 +455,7 @@ export class AuthService {
 
   async socialLogin(
     dto: SocialLoginDto,
-    meta: { userAgent?: string; ipAddress?: string } = {},
+    meta: SessionMeta = {},
   ): Promise<LoginResult> {
     // Never trust an email sent by the browser: only an identity Google has verified for our client ID.
     const google = await this.verifyGoogleToken(dto);
@@ -536,7 +544,11 @@ export class AuthService {
       );
     }
 
-    const tokens = await this.issueTokens(user, meta, rawRefreshToken.startsWith('m.'));
+    const tokens = await this.issueTokens(
+      user,
+      { ...meta, replaceMatchingDevice: false },
+      rawRefreshToken.startsWith('m.'),
+    );
     return {
       accessToken: tokens.accessToken,
       newRefreshToken: tokens.refreshToken,
@@ -552,6 +564,10 @@ export class AuthService {
       }
     }
     return { success: true };
+  }
+
+  async logoutSessionById(sessionId: string, userId: string): Promise<void> {
+    await this.store.revokeSession(sessionId, userId);
   }
 
   async logoutAllForUser(userId: string): Promise<void> {
@@ -612,17 +628,20 @@ export class AuthService {
       throw new UnauthorizedException('This sign-in link expired. Please sign in.');
     }
     if (p.typ !== 'handoff' || !p.sub || !p.jti) throw new UnauthorizedException('Invalid sign-in link.');
-    const now = Date.now();
-    for (const [id, exp] of this.spentHandoffs) if (exp < now) this.spentHandoffs.delete(id);
-    if (this.spentHandoffs.has(p.jti)) throw new UnauthorizedException('This sign-in link was already used.');
-    this.spentHandoffs.set(p.jti, (p.exp ?? 0) * 1000);
-    return this.sessionFor(p.sub, meta, false);
+    const claimed = await claimReplayToken(
+      'handoff',
+      p.jti,
+      (p.exp ?? 0) * 1000,
+      this.spentHandoffs,
+    );
+    if (!claimed) throw new UnauthorizedException('This sign-in link was already used.');
+    return this.sessionFor(p.sub, { ...meta, replaceMatchingDevice: false }, false);
   }
 
   /** Session for a user another sign-in method has already proven (passkeys). Refuses inactive accounts. */
   async sessionFor(
     userId: string,
-    meta: { userAgent?: string; ipAddress?: string },
+    meta: SessionMeta,
     mfa: boolean,
   ): Promise<LoginResult> {
     const user = await this.store.findUserById(userId);
@@ -639,13 +658,16 @@ export class AuthService {
   /** `mfa` = signed in with password + code, or a verified Google account. StaffGuard requires it. */
   private async issueTokens(
     user: { id: string; email: string | null; phone: string | null },
-    meta: { userAgent?: string; ipAddress?: string },
+    meta: SessionMeta,
     mfa = false,
   ): Promise<{ accessToken: string; refreshToken: string }> {
+    const sessionId = randomUUID();
+    const deviceName = parseDeviceName(meta.userAgent);
     const payload = {
       sub: user.id,
       email: user.email,
       phone: user.phone,
+      sid: sessionId,
       ...(mfa ? { mfa: true } : {}),
     };
 
@@ -665,12 +687,32 @@ export class AuthService {
     ).toISOString();
 
     await this.store.createSession({
+      id: sessionId,
       user_id: user.id,
       refresh_token_hash,
       expires_at,
+      device_name: deviceName,
       user_agent: meta.userAgent ?? null,
       ip_address: meta.ipAddress ?? null,
     });
+
+    if (meta.previousRefreshToken) {
+      const prevSession = await this.store.findActiveSessionByTokenHash(
+        this.hashToken(meta.previousRefreshToken),
+      );
+      if (prevSession && prevSession.id !== sessionId) {
+        await this.store.revokeSession(prevSession.id);
+      }
+    }
+
+    if (meta.replaceMatchingDevice !== false) {
+      await this.store.revokeDuplicateDeviceSessions(
+        user.id,
+        deviceName,
+        meta.ipAddress,
+        sessionId,
+      );
+    }
 
     return { accessToken, refreshToken };
   }

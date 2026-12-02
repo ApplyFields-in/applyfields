@@ -24,7 +24,7 @@ import type {
   StaffRole,
 } from '@applyfields/types';
 import { StaffGuard } from '../../common/staff.guard.js';
-import { listJobs } from '../../common/job-runs.js';
+import { listJobsShared } from '../../common/job-runs.js';
 import { ZodPipe } from '../../common/zod.pipe.js';
 import { z } from 'zod';
 import { Roles } from '../../common/roles.decorator.js';
@@ -224,8 +224,8 @@ export class AdminController {
   /** GET /api/v1/admin/scheduled-tasks — the API's background jobs and their recent runs. */
   @Get('scheduled-tasks')
   @Roles('reviewer')
-  scheduledTasks() {
-    return { items: listJobs() };
+  async scheduledTasks() {
+    return { items: await listJobsShared() };
   }
 
   /** GET /api/v1/admin/analytics/chatbot — returns chatbot observability metrics */

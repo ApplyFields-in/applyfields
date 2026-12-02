@@ -338,8 +338,15 @@ export class UsersService {
     return this.store.listSessionsForUser(userId, currentSessionId);
   }
 
-  async revokeSession(id: string): Promise<{ success: boolean }> {
-    await this.store.revokeSession(id);
+  async findSessionIdByRefreshTokenHash(tokenHash: string): Promise<string | undefined> {
+    const session = await this.store.findActiveSessionByTokenHash(tokenHash);
+    return session?.id;
+  }
+
+  async revokeSession(id: string, userId?: string): Promise<{ success: boolean }> {
+    await (userId !== undefined
+      ? this.store.revokeSession(id, userId)
+      : this.store.revokeSession(id));
     return { success: true };
   }
 

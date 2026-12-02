@@ -4,7 +4,7 @@ import * as argon2 from 'argon2';
 import { createHash } from 'node:crypto';
 import * as shared from '@applyfields/types';
 import { UsersService } from './users.service.js';
-import type { UsersStore } from './users.store.js';
+import { UsersStore } from './users.store.js';
 import type { StorageService } from '../../common/storage.service.js';
 import {
   RESUME_EDUCATION_LEVELS,
@@ -434,5 +434,101 @@ describe('UsersService', () => {
       expect(mockStorageService.upload).not.toHaveBeenCalled();
       expect(mockStore.saveUserResumeDocument).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('UsersStore session management & deduplication', () => {
+  it('collapses duplicate sessions for the same device+IP, preserves currentSessionId, and revokes siblings safely', async () => {
+    const store = new UsersStore();
+    const future = new Date(Date.now() + 86_400_000).toISOString();
+
+    await store.createSession({
+      id: 'sess-win-old',
+      user_id: 'u-dedupe',
+      refresh_token_hash: 'h1',
+      expires_at: future,
+      user_agent:
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36',
+      ip_address: '10.0.0.1',
+    });
+    await store.createSession({
+      id: 'sess-win-curr',
+      user_id: 'u-dedupe',
+      refresh_token_hash: 'h2',
+      expires_at: future,
+      user_agent:
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36',
+      ip_address: '10.0.0.1',
+    });
+    await store.createSession({
+      id: 'sess-mobile',
+      user_id: 'u-dedupe',
+      refresh_token_hash: 'h3',
+      expires_at: future,
+      user_agent: 'Expo/1.0.0 Android okhttp/4.12.0',
+      ip_address: '10.0.0.2',
+    });
+
+    const visibleBefore = await store.listSessionsForUser('u-dedupe', 'sess-win-curr');
+    expect(visibleBefore).toHaveLength(2);
+    expect(visibleBefore[0]).toMatchObject({
+      id: 'sess-win-curr',
+      device: 'Chrome on Windows',
+      location: 'Web Browser',
+      ip: '10.0.0.1',
+      isCurrent: true,
+    });
+    expect(visibleBefore[1]).toMatchObject({
+      id: 'sess-mobile',
+      device: 'ApplyFields App (Android)',
+      location: 'Mobile App',
+      ip: '10.0.0.2',
+      isCurrent: false,
+    });
+
+    // Ownership guard prevents another user from revoking a session
+    await store.revokeSession('sess-mobile', 'other-user');
+    expect(await store.findActiveSessionByTokenHash('h3')).toBeTruthy();
+
+    // Revoking current device session also revokes duplicate sibling rows on same device+IP
+    await store.revokeSession('sess-win-curr', 'u-dedupe');
+    expect(await store.findActiveSessionByTokenHash('h1')).toBeFalsy();
+    expect(await store.findActiveSessionByTokenHash('h2')).toBeFalsy();
+    expect(await store.findActiveSessionByTokenHash('h3')).toBeTruthy();
+  });
+
+  it('revokeDuplicateDeviceSessions cleans up older sessions for same device+IP on login', async () => {
+    const store = new UsersStore();
+    const future = new Date(Date.now() + 86_400_000).toISOString();
+
+    await store.createSession({
+      id: 's1',
+      user_id: 'u-login',
+      refresh_token_hash: 'tok1',
+      expires_at: future,
+      user_agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/121.0.0.0 Safari/537.36',
+      ip_address: '192.168.1.5',
+    });
+    await store.createSession({
+      id: 's2',
+      user_id: 'u-login',
+      refresh_token_hash: 'tok2',
+      expires_at: future,
+      user_agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/121.0.0.0 Safari/537.36',
+      ip_address: '192.168.1.5',
+    });
+    await store.createSession({
+      id: 's3',
+      user_id: 'u-login',
+      refresh_token_hash: 'tok3',
+      expires_at: future,
+      user_agent: 'curl/8.14.1',
+      ip_address: '192.168.1.5',
+    });
+
+    await store.revokeDuplicateDeviceSessions('u-login', 'Chrome on Windows', '192.168.1.5', 's2');
+    expect(await store.findActiveSessionByTokenHash('tok1')).toBeFalsy();
+    expect(await store.findActiveSessionByTokenHash('tok2')).toBeTruthy();
+    expect(await store.findActiveSessionByTokenHash('tok3')).toBeTruthy();
   });
 });

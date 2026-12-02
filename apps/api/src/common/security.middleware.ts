@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import { clientIp, isOurServerRender } from './client-ip.js';
+import { checkFixedWindowLimit } from './redis.js';
 
 /**
  * Security headers for a JSON API (what helmet would set that matters here).
@@ -24,7 +25,6 @@ export function securityHeaders(_req: Request, res: Response, next: NextFunction
 export const RATE_LIMITS = { auth: 20, default: 600 } as const;
 const WINDOW_MS = 60_000;
 
-// ponytail: in-memory fixed window per API instance; move to Redis if Render runs >1 instance.
 const hits = new Map<string, { count: number; resetAt: number }>();
 
 export function rateLimitHit(key: string, limit: number, now = Date.now()): { ok: boolean; retryAfterS: number } {
@@ -38,14 +38,26 @@ export function rateLimitHit(key: string, limit: number, now = Date.now()): { ok
   return { ok: entry.count <= limit, retryAfterS: Math.ceil((entry.resetAt - now) / 1000) };
 }
 
+export async function rateLimitHitAsync(
+  key: string,
+  limit: number,
+  now = Date.now(),
+): Promise<{ ok: boolean; retryAfterS: number }> {
+  const hit = await checkFixedWindowLimit(key, WINDOW_MS, hits, now);
+  return { ok: hit.count <= limit, retryAfterS: hit.count <= limit ? 0 : hit.retryAfterS };
+}
+
 export function rateLimit(req: Request, res: Response, next: NextFunction) {
   // Our own server-rendered pages aren't visitors (same rule as the ThrottlerGuard in app.module).
   if (req.method === 'OPTIONS' || process.env.NODE_ENV === 'test' || isOurServerRender(req)) return next();
   // Password/code guessing targets only; refresh/logout/me stay on the general limit.
   const isAuth = /^\/api\/v1\/auth\/(register|otp|login|passkey\/login|password|social-login)/.test(req.path);
   const bucket = isAuth ? 'auth' : 'default';
-  const { ok, retryAfterS } = rateLimitHit(`${bucket}:${clientIp(req)}`, RATE_LIMITS[bucket]);
-  if (ok) return next();
-  res.setHeader('Retry-After', String(retryAfterS));
-  res.status(429).json({ statusCode: 429, message: 'Too many requests. Please wait a minute and try again.' });
+  void rateLimitHitAsync(`${bucket}:${clientIp(req)}`, RATE_LIMITS[bucket])
+    .then(({ ok, retryAfterS }) => {
+      if (ok) return next();
+      res.setHeader('Retry-After', String(retryAfterS));
+      res.status(429).json({ statusCode: 429, message: 'Too many requests. Please wait a minute and try again.' });
+    })
+    .catch(() => next());
 }
