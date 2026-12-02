@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { contentDisposition } from '../../common/content-disposition.js';
 import { existsSync } from 'node:fs';
 import {
@@ -130,20 +131,32 @@ export class UsersController {
     return this.usersService.deleteResume(req.user.userId);
   }
 
+  private async resolveCurrentSessionId(req: AuthenticatedRequest): Promise<string | undefined> {
+    if (req.user.sessionId) return req.user.sessionId;
+    const rawRefresh = req.cookies?.refresh_token;
+    if (typeof rawRefresh === 'string' && rawRefresh) {
+      const hash = createHash('sha256').update(rawRefresh).digest('hex');
+      return this.usersService.findSessionIdByRefreshTokenHash(hash);
+    }
+    return undefined;
+  }
+
   // --- Active Sessions Endpoints ---
   @Get('sessions')
   async listSessions(@Req() req: AuthenticatedRequest) {
-    return this.usersService.listSessions(req.user.userId);
+    const currentSessionId = await this.resolveCurrentSessionId(req);
+    return this.usersService.listSessions(req.user.userId, currentSessionId);
   }
 
   @Delete('sessions/:id')
-  async revokeSession(@Param('id') id: string) {
-    return this.usersService.revokeSession(id);
+  async revokeSession(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
+    return this.usersService.revokeSession(id, req.user.userId);
   }
 
   @Post('sessions/logout-others')
   async revokeOtherSessions(@Req() req: AuthenticatedRequest) {
-    return this.usersService.revokeOtherSessions(req.user.userId);
+    const currentSessionId = await this.resolveCurrentSessionId(req);
+    return this.usersService.revokeOtherSessions(req.user.userId, currentSessionId);
   }
 
   // --- Competitive Exam Scores Endpoints ---

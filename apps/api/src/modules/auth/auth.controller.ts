@@ -106,6 +106,7 @@ export class AuthController {
     const meta = {
       userAgent: req.headers['user-agent'],
       ipAddress: clientIp(req) || req.socket.remoteAddress,
+      previousRefreshToken: req.cookies?.[REFRESH_COOKIE_NAME],
     };
     const result = await this.authService.login(dto, meta);
     // Never-verified account: a code was sent; the client finishes with POST /auth/login/verify.
@@ -138,6 +139,7 @@ export class AuthController {
     const meta = {
       userAgent: req.headers['user-agent'],
       ipAddress: clientIp(req) || req.socket.remoteAddress,
+      previousRefreshToken: req.cookies?.[REFRESH_COOKIE_NAME],
     };
     const result = await this.authService.verifyPasswordLogin(dto, meta);
 
@@ -159,6 +161,7 @@ export class AuthController {
     const meta = {
       userAgent: req.headers['user-agent'],
       ipAddress: clientIp(req) || req.socket.remoteAddress,
+      previousRefreshToken: req.cookies?.[REFRESH_COOKIE_NAME],
     };
     const result = await this.authService.socialLogin(dto, meta);
 
@@ -185,7 +188,11 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const meta = { userAgent: req.headers['user-agent'], ipAddress: clientIp(req) || req.socket.remoteAddress };
+    const meta = {
+      userAgent: req.headers['user-agent'],
+      ipAddress: clientIp(req) || req.socket.remoteAddress,
+      previousRefreshToken: req.cookies?.[REFRESH_COOKIE_NAME],
+    };
     const result = await this.passkeys.verifyLogin(
       { response: dto.response as unknown as AuthenticationResponseJSON, challengeToken: dto.challengeToken },
       meta,
@@ -302,7 +309,11 @@ export class AuthController {
           secret: jwtAccessSecret(),
         });
         if (payload?.sub) {
-          await this.authService.logoutAllForUser(payload.sub);
+          if (typeof payload.sid === 'string') {
+            await this.authService.logoutSessionById(payload.sid, payload.sub);
+          } else if (!rawRefreshToken) {
+            await this.authService.logoutAllForUser(payload.sub);
+          }
         }
       } catch {}
     }

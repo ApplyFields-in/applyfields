@@ -157,7 +157,7 @@ export class PasskeysService {
 
   async verifyLogin(
     input: { response: AuthenticationResponseJSON; challengeToken: string },
-    meta: { userAgent?: string; ipAddress?: string },
+    meta: { userAgent?: string; ipAddress?: string; previousRefreshToken?: string },
   ) {
     const expectedChallenge = await this.spendChallenge(input.challengeToken, 'passkey-login');
     const passkey = input.response?.id ? await this.store.findPasskeyByCredentialId(input.response.id) : undefined;

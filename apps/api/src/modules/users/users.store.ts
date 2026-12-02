@@ -15,6 +15,45 @@ import type { PreferencesEntity, SavePreferencesInput } from './preferences.opti
 
 const STORE_FILE_PATH = join(process.cwd(), '.data', 'users-store.json');
 
+/** Turns a raw browser/app User-Agent header into a concise device label for Settings. */
+export function parseDeviceName(userAgent?: string | null): string {
+  if (!userAgent) return 'Web Browser';
+  const ua = userAgent.trim();
+  if (!ua) return 'Web Browser';
+  const lower = ua.toLowerCase();
+  if (lower.startsWith('curl/')) return 'CLI / curl';
+  if (lower.includes('expo') || lower.includes('okhttp') || lower.includes('cfnetwork')) {
+    if (lower.includes('android')) return 'ApplyFields App (Android)';
+    if (lower.includes('iphone') || lower.includes('ipad') || lower.includes('darwin') || lower.includes('cfnetwork')) {
+      return 'ApplyFields App (iOS)';
+    }
+    return 'ApplyFields Mobile App';
+  }
+
+  let browser = 'Web Browser';
+  if (lower.includes('edg/')) browser = 'Edge';
+  else if (lower.includes('opr/') || lower.includes('opera')) browser = 'Opera';
+  else if (lower.includes('chrome/') && !lower.includes('chromium')) browser = 'Chrome';
+  else if (lower.includes('firefox/')) browser = 'Firefox';
+  else if (lower.includes('safari/') && !lower.includes('chrome')) browser = 'Safari';
+
+  let os = '';
+  if (lower.includes('windows')) os = 'Windows';
+  else if (lower.includes('android')) os = 'Android';
+  else if (lower.includes('iphone')) os = 'iPhone';
+  else if (lower.includes('ipad')) os = 'iPad';
+  else if (lower.includes('mac os x') || lower.includes('macintosh')) os = 'macOS';
+  else if (lower.includes('linux')) os = 'Linux';
+
+  return os ? `${browser} on ${os}` : browser;
+}
+
+function sessionLocationLabel(deviceLabel: string): string {
+  if (deviceLabel.startsWith('ApplyFields')) return 'Mobile App';
+  if (deviceLabel.startsWith('CLI')) return 'API Client';
+  return 'Web Browser';
+}
+
 export interface UserDocumentEntity {
   id: string;
   user_id: string;
@@ -604,6 +643,7 @@ export class UsersStore implements OnModuleInit {
 
   // --- Sessions ---
   async createSession(data: {
+    id?: string;
     user_id: string;
     refresh_token_hash: string;
     expires_at: string;
@@ -611,12 +651,14 @@ export class UsersStore implements OnModuleInit {
     user_agent?: string | null;
     ip_address?: string | null;
   }): Promise<UserSessionEntity> {
+    const resolvedDevice = data.device_name || parseDeviceName(data.user_agent);
     if (this.prisma && !this.isTestEnv()) {
       const created = await this.prisma.user_sessions.create({
         data: {
+          ...(data.id ? { id: data.id } : {}),
           user_id: data.user_id,
           refresh_token_hash: data.refresh_token_hash,
-          device_name: data.device_name ?? null,
+          device_name: resolvedDevice,
           user_agent: data.user_agent ?? null,
           ip_address: data.ip_address ?? null,
           last_used_at: new Date(),
@@ -642,10 +684,10 @@ export class UsersStore implements OnModuleInit {
     }
 
     const session: UserSessionEntity = {
-      id: randomUUID(),
+      id: data.id || randomUUID(),
       user_id: data.user_id,
       refresh_token_hash: data.refresh_token_hash,
-      device_name: data.device_name ?? null,
+      device_name: resolvedDevice,
       user_agent: data.user_agent ?? null,
       ip_address: data.ip_address ?? null,
       last_used_at: new Date().toISOString(),
@@ -656,6 +698,54 @@ export class UsersStore implements OnModuleInit {
     this.sessions.set(session.id, session);
     this.saveToDisk();
     return session;
+  }
+
+  /** Revokes older active sessions from the exact same device+IP when issuing a new direct login. */
+  async revokeDuplicateDeviceSessions(
+    userId: string,
+    deviceName: string,
+    ipAddress?: string | null,
+    keepSessionId?: string,
+  ): Promise<void> {
+    if (!ipAddress) return;
+    if (this.prisma && !this.isTestEnv()) {
+      const candidates = await this.prisma.user_sessions.findMany({
+        where: {
+          user_id: userId,
+          revoked_at: null,
+          ip_address: ipAddress,
+          ...(keepSessionId ? { id: { not: keepSessionId } } : {}),
+        },
+        select: { id: true, device_name: true, user_agent: true },
+      });
+      const matchingIds = candidates
+        .filter((s) => (s.device_name || parseDeviceName(s.user_agent)) === deviceName)
+        .map((s) => s.id);
+      if (matchingIds.length > 0) {
+        await this.prisma.user_sessions.updateMany({
+          where: { id: { in: matchingIds } },
+          data: { revoked_at: new Date() },
+        });
+      }
+      return;
+    }
+
+    const now = new Date().toISOString();
+    let changed = false;
+    for (const [id, session] of this.sessions.entries()) {
+      if (
+        session.user_id === userId &&
+        !session.revoked_at &&
+        id !== keepSessionId &&
+        session.ip_address === ipAddress &&
+        (session.device_name || parseDeviceName(session.user_agent)) === deviceName
+      ) {
+        session.revoked_at = now;
+        this.sessions.set(id, session);
+        changed = true;
+      }
+    }
+    if (changed) this.saveToDisk();
   }
 
   async findActiveSessionByTokenHash(
@@ -696,19 +786,66 @@ export class UsersStore implements OnModuleInit {
     );
   }
 
-  async revokeSession(id: string): Promise<void> {
+  async revokeSession(id: string, userId?: string): Promise<void> {
     if (this.prisma && !this.isTestEnv()) {
-      await this.prisma.user_sessions.update({
-        where: { id },
-        data: { revoked_at: new Date() },
+      const target = await this.prisma.user_sessions.findFirst({
+        where: { id, ...(userId ? { user_id: userId } : {}) },
       });
+      if (!target) return;
+
+      const targetDevice = target.device_name || parseDeviceName(target.user_agent);
+      const now = new Date();
+      await this.prisma.user_sessions.updateMany({
+        where: {
+          user_id: target.user_id,
+          revoked_at: null,
+          id: target.id,
+        },
+        data: { revoked_at: now },
+      });
+
+      // Also clear any duplicate ghost sessions from that exact same device & IP
+      if (target.ip_address) {
+        const siblings = await this.prisma.user_sessions.findMany({
+          where: {
+            user_id: target.user_id,
+            revoked_at: null,
+            ip_address: target.ip_address,
+          },
+          select: { id: true, device_name: true, user_agent: true },
+        });
+        const dupIds = siblings
+          .filter((s) => (s.device_name || parseDeviceName(s.user_agent)) === targetDevice)
+          .map((s) => s.id);
+        if (dupIds.length > 0) {
+          await this.prisma.user_sessions.updateMany({
+            where: { id: { in: dupIds } },
+            data: { revoked_at: now },
+          });
+        }
+      }
       return;
     }
 
-    const session = this.sessions.get(id);
-    if (session) {
-      session.revoked_at = new Date().toISOString();
-      this.sessions.set(id, session);
+    const target = this.sessions.get(id);
+    if (target && (!userId || target.user_id === userId)) {
+      const now = new Date().toISOString();
+      const targetDevice = target.device_name || parseDeviceName(target.user_agent);
+      target.revoked_at = now;
+      this.sessions.set(id, target);
+      if (target.ip_address) {
+        for (const [sid, s] of this.sessions.entries()) {
+          if (
+            s.user_id === target.user_id &&
+            !s.revoked_at &&
+            s.ip_address === target.ip_address &&
+            (s.device_name || parseDeviceName(s.user_agent)) === targetDevice
+          ) {
+            s.revoked_at = now;
+            this.sessions.set(sid, s);
+          }
+        }
+      }
       this.saveToDisk();
     }
   }
@@ -736,50 +873,73 @@ export class UsersStore implements OnModuleInit {
     userId: string,
     currentSessionId?: string,
   ): Promise<UserSessionItem[]> {
-    if (this.prisma && !this.isTestEnv()) {
-      const now = new Date();
-      const dbSessions = await this.prisma.user_sessions.findMany({
-        where: {
-          user_id: userId,
-          revoked_at: null,
-          expires_at: { gt: now },
-        },
-        orderBy: { last_used_at: 'desc' },
-      });
-      return dbSessions.map((s, idx) => ({
-        id: s.id,
-        device: s.device_name || s.user_agent || 'Web Browser',
-        location: s.ip_address ? `IP: ${s.ip_address}` : 'Active Terminal (India)',
-        ip: s.ip_address || '127.0.0.1',
-        lastActive:
-          idx === 0
-            ? 'Active Now'
-            : s.last_used_at
-              ? s.last_used_at.toISOString()
-              : 'Recent',
-        isCurrent: currentSessionId ? s.id === currentSessionId : idx === 0,
-        createdAt: s.created_at.toISOString(),
-      }));
+    const rawRows =
+      this.prisma && !this.isTestEnv()
+        ? (
+            await this.prisma.user_sessions.findMany({
+              where: {
+                user_id: userId,
+                revoked_at: null,
+                expires_at: { gt: new Date() },
+              },
+              orderBy: { last_used_at: 'desc' },
+            })
+          ).map((s) => ({
+            id: s.id,
+            device: s.device_name || parseDeviceName(s.user_agent),
+            ip: s.ip_address || 'Unknown IP',
+            lastUsedAt: s.last_used_at ? s.last_used_at.toISOString() : s.created_at.toISOString(),
+            createdAt: s.created_at.toISOString(),
+          }))
+        : Array.from(this.sessions.values())
+            .filter(
+              (s) =>
+                s.user_id === userId &&
+                !s.revoked_at &&
+                s.expires_at > new Date().toISOString(),
+            )
+            .sort((a, b) =>
+              (b.last_used_at || b.created_at).localeCompare(
+                a.last_used_at || a.created_at,
+              ),
+            )
+            .map((s) => ({
+              id: s.id,
+              device: s.device_name || parseDeviceName(s.user_agent),
+              ip: s.ip_address || 'Unknown IP',
+              lastUsedAt: s.last_used_at || s.created_at,
+              createdAt: s.created_at,
+            }));
+
+    // Keep the current session first, then collapse historical duplicates from the same device+IP
+    const prioritized = currentSessionId
+      ? [
+          ...rawRows.filter((r) => r.id === currentSessionId),
+          ...rawRows.filter((r) => r.id !== currentSessionId),
+        ]
+      : rawRows;
+
+    const deduped: typeof rawRows = [];
+    const seen = new Set<string>();
+    for (const row of prioritized) {
+      const key = `${row.device}|${row.ip}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      deduped.push(row);
     }
 
-    const now = new Date().toISOString();
-    const active = Array.from(this.sessions.values())
-      .filter((s) => s.user_id === userId && !s.revoked_at && s.expires_at > now)
-      .sort((a, b) =>
-        (b.last_used_at || b.created_at).localeCompare(
-          a.last_used_at || a.created_at,
-        ),
-      );
-
-    return active.map((s, idx) => ({
-      id: s.id,
-      device: s.device_name || s.user_agent || 'Web Browser',
-      location: s.ip_address ? `IP: ${s.ip_address}` : 'Active Terminal (India)',
-      ip: s.ip_address || '127.0.0.1',
-      lastActive: idx === 0 ? 'Active Now' : s.last_used_at || 'Recent',
-      isCurrent: currentSessionId ? s.id === currentSessionId : idx === 0,
-      createdAt: s.created_at,
-    }));
+    return deduped.map((s, idx) => {
+      const isCurrent = currentSessionId ? s.id === currentSessionId : idx === 0;
+      return {
+        id: s.id,
+        device: s.device,
+        location: sessionLocationLabel(s.device),
+        ip: s.ip,
+        lastActive: isCurrent ? 'Active Now' : s.lastUsedAt,
+        isCurrent,
+        createdAt: s.createdAt,
+      };
+    });
   }
 
   async revokeOtherSessionsForUser(
@@ -787,11 +947,20 @@ export class UsersStore implements OnModuleInit {
     keepSessionId?: string,
   ): Promise<void> {
     if (this.prisma && !this.isTestEnv()) {
+      let safeKeepId = keepSessionId;
+      if (!safeKeepId) {
+        const newest = await this.prisma.user_sessions.findFirst({
+          where: { user_id: userId, revoked_at: null, expires_at: { gt: new Date() } },
+          orderBy: { last_used_at: 'desc' },
+          select: { id: true },
+        });
+        safeKeepId = newest?.id;
+      }
       await this.prisma.user_sessions.updateMany({
         where: {
           user_id: userId,
           revoked_at: null,
-          ...(keepSessionId ? { id: { not: keepSessionId } } : {}),
+          ...(safeKeepId ? { id: { not: safeKeepId } } : {}),
         },
         data: { revoked_at: new Date() },
       });
@@ -799,11 +968,20 @@ export class UsersStore implements OnModuleInit {
     }
 
     const now = new Date().toISOString();
+    let safeKeepId = keepSessionId;
+    if (!safeKeepId) {
+      const active = Array.from(this.sessions.values())
+        .filter((s) => s.user_id === userId && !s.revoked_at && s.expires_at > now)
+        .sort((a, b) =>
+          (b.last_used_at || b.created_at).localeCompare(a.last_used_at || a.created_at),
+        );
+      safeKeepId = active[0]?.id;
+    }
     for (const [id, session] of this.sessions.entries()) {
       if (
         session.user_id === userId &&
         !session.revoked_at &&
-        id !== keepSessionId
+        id !== safeKeepId
       ) {
         session.revoked_at = now;
         this.sessions.set(id, session);
