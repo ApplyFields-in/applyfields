@@ -8,7 +8,7 @@ export const CHATBOT_QUERY_EVENT = 'chatbot_query';
 export const CHATBOT_FREE_EVENT = 'chatbot_free_reply';
 const FEEDBACK_EVENT = 'chatbot_feedback';
 const WINDOW_DAYS = 30;
-// ponytail: flat per-call estimate for claude-haiku-5-5 (~1.5k in / 300 out). Use logged usage tokens if cost matters.
+// ponytail: flat per-call estimate for Groq LLM (~1.5k in / 300 out). Use logged usage tokens if cost matters.
 const EST_LLM_CALL_USD = 0.0003;
 
 export interface ChatbotQueryLog {

@@ -4,11 +4,15 @@ PDF bytes -> plain text (pdfplumber) -> Groq JSON -> deterministic checks -> dra
 The PDF itself is never stored; only the text and the checked JSON are kept.
 """
 
+import base64
 import datetime as dt
 import io
 import json
 import re
+import shutil
+import subprocess
 import time
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
@@ -104,17 +108,154 @@ class ExtractionError(Exception):
     """Extraction could not run (scanned PDF, no API key, Groq error). The draft stays manual."""
 
 
+def _has_enough_text(text: str) -> bool:
+    return len(re.sub(r"--- page \d+ ---|\s", "", text)) >= MIN_TEXT_CHARS
+
+
+def _find_tesseract() -> str | None:
+    configured = settings.tesseract_path.strip()
+    if configured and Path(configured).exists():
+        return configured
+    return shutil.which("tesseract")
+
+
+def _render_pdf_pages(content: bytes, max_pages: int) -> list[bytes]:
+    """Rasterize up to `max_pages` PDF pages into grayscale PNG bytes for OCR."""
+    try:
+        import pypdfium2 as pdfium
+    except ImportError:
+        return []
+    rendered: list[bytes] = []
+    doc = None
+    try:
+        doc = pdfium.PdfDocument(content)
+        count = min(len(doc), max_pages)
+        for index in range(count):
+            page = doc[index]
+            bitmap = page.render(scale=2)
+            image = bitmap.to_pil().convert("L")
+            buf = io.BytesIO()
+            image.save(buf, format="PNG", optimize=True)
+            rendered.append(buf.getvalue())
+            page.close()
+    except Exception:
+        return []
+    finally:
+        if doc is not None:
+            try:
+                doc.close()
+            except Exception:
+                pass
+    return rendered
+
+
+def _ocr_with_tesseract(pages: list[bytes]) -> str:
+    exe = _find_tesseract()
+    if not exe or not pages:
+        return ""
+    parts: list[str] = []
+    for number, png in enumerate(pages, start=1):
+        try:
+            proc = subprocess.run(
+                [exe, "stdin", "stdout", "--psm", "6"],
+                input=png,
+                capture_output=True,
+                timeout=30,
+                check=False,
+            )
+        except Exception:
+            continue
+        text = proc.stdout.decode("utf-8", errors="ignore").strip()
+        if proc.returncode == 0 and text:
+            parts.append(f"--- page {number} ---\n{text}")
+    return "\n".join(parts)
+
+
+def _ocr_with_groq_vision(pages: list[bytes]) -> str:
+    if not settings.groq_api_key or not settings.groq_vision_model or not pages:
+        return ""
+    parts: list[str] = []
+    batch_size = 2
+    for offset in range(0, len(pages), batch_size):
+        chunk = pages[offset : offset + batch_size]
+        content_blocks: list[dict[str, Any]] = [
+            {
+                "type": "text",
+                "text": (
+                    f"Transcribe all visible text, tables, dates, fees, age limits, and URLs "
+                    f"from pages {offset + 1}-{offset + len(chunk)} of this government notice. "
+                    "Keep numbers and dates exact and prefix each page with '--- page N ---'."
+                ),
+            }
+        ]
+        for idx, png in enumerate(chunk, start=offset + 1):
+            b64 = base64.b64encode(png).decode("ascii")
+            content_blocks.append({"type": "text", "text": f"Page {idx}:"})
+            content_blocks.append(
+                {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}"}}
+            )
+
+        body = {
+            "model": settings.groq_vision_model,
+            "temperature": 0,
+            "max_tokens": 2048,
+            "messages": [{"role": "user", "content": content_blocks}],
+        }
+        response: httpx.Response | None = None
+        for attempt in range(2):
+            try:
+                response = httpx.post(
+                    GROQ_URL,
+                    json=body,
+                    headers={"Authorization": f"Bearer {settings.groq_api_key}"},
+                    timeout=90.0,
+                )
+            except httpx.HTTPError:
+                response = None
+                break
+            if response.status_code == 429 and attempt == 0:
+                hint = re.search(r"try again in ([\d.]+)s", response.text)
+                wait = _int(
+                    response.headers.get("retry-after") or (hint and hint.group(1)) or 15,
+                    0,
+                    60,
+                )
+                if wait is not None:
+                    time.sleep(wait + 1)
+                    continue
+            break
+        if response is not None and response.status_code == 200:
+            try:
+                txt = response.json()["choices"][0]["message"]["content"].strip()
+            except (KeyError, IndexError, TypeError, AttributeError):
+                txt = ""
+            if txt:
+                parts.append(txt)
+    return "\n".join(parts)
+
+
 def pdf_to_text(content: bytes) -> str:
-    """Text of the PDF with page markers. Raises ExtractionError for scanned (image-only) PDFs."""
+    """Text of the PDF with page markers, using Tesseract or Groq Vision OCR for scanned PDFs."""
     parts: list[str] = []
     with pdfplumber.open(io.BytesIO(content)) as pdf:
         for number, page in enumerate(pdf.pages[:MAX_PAGES], start=1):
             parts.append(f"--- page {number} ---\n{page.extract_text() or ''}")
     text = "\n".join(parts)
-    if len(re.sub(r"--- page \d+ ---|\s", "", text)) < MIN_TEXT_CHARS:
-        # ponytail: no OCR — Render's Python runtime has no Tesseract; add a Docker image if needed
-        raise ExtractionError("Scanned PDF (no text layer) — fill the details by hand")
-    return text
+    if _has_enough_text(text):
+        return text
+
+    pages = _render_pdf_pages(content, settings.ocr_max_pages)
+    if pages:
+        tesseract_text = _ocr_with_tesseract(pages)
+        if _has_enough_text(tesseract_text):
+            return tesseract_text
+        vision_text = _ocr_with_groq_vision(pages)
+        if _has_enough_text(vision_text):
+            return vision_text
+
+    raise ExtractionError(
+        "Scanned PDF (no text layer and OCR unavailable or empty) — fill the details by hand"
+    )
 
 
 KEY_WORDS = re.compile(
@@ -155,25 +296,26 @@ def call_groq(
     """Ask Groq for the JSON. Returns (raw_json, truncated)."""
     if not settings.groq_api_key:
         raise ExtractionError("GROQ_API_KEY is not set on the ingestion service")
-    # Cost/limit guard: one capped request per document (Groq free tier: 8k tokens/minute).
+    # Cost/limit guard: keep each request under Groq's free-tier tokens-per-minute cap.
     budget = budget or settings.extract_max_chars
     truncated = len(text) > budget
-    body: dict[str, Any] = {
-        "model": settings.groq_model,
-        "temperature": 0,
-        "max_completion_tokens": 3000,
-        "response_format": {"type": "json_object"},
-        "messages": [
-            {"role": "system", "content": system},
-            {
-                "role": "user",
-                "content": f"Title on the website: {title}\n\n{pick_pages(text, budget)}",
-            },
-        ],
-    }
-    if settings.groq_model.startswith("openai/gpt-oss"):
-        body["reasoning_effort"] = "low"
+    response: httpx.Response | None = None
     for attempt in range(2):
+        body: dict[str, Any] = {
+            "model": settings.groq_model,
+            "temperature": 0,
+            "max_completion_tokens": 3000,
+            "response_format": {"type": "json_object"},
+            "messages": [
+                {"role": "system", "content": system},
+                {
+                    "role": "user",
+                    "content": f"Title on the website: {title}\n\n{pick_pages(text, budget)}",
+                },
+            ],
+        }
+        if settings.groq_model.startswith("openai/gpt-oss"):
+            body["reasoning_effort"] = "low"
         try:
             response = httpx.post(
                 GROQ_URL,
@@ -183,6 +325,10 @@ def call_groq(
             )
         except httpx.HTTPError as exc:
             raise ExtractionError(f"Groq unreachable: {exc}") from exc
+        if response.status_code == 413 and attempt == 0 and budget > 6000:
+            budget = max(6000, budget // 2)
+            truncated = len(text) > budget
+            continue
         # Free tier: tokens-per-minute cap. Wait once (max 60 s), else give up -> Re-extract later.
         hint = re.search(r"try again in ([\d.]+)s", response.text)
         wait = _int(response.headers.get("retry-after") or (hint and hint.group(1)) or 30, 0, 60)
@@ -190,8 +336,10 @@ def call_groq(
             time.sleep(wait + 1)
             continue
         break
-    if response.status_code != 200:
-        raise ExtractionError(f"Groq error {response.status_code}: {response.text[:200]}")
+    if response is None or response.status_code != 200:
+        code = response.status_code if response is not None else "unknown"
+        err_text = response.text[:200] if response is not None else ""
+        raise ExtractionError(f"Groq error {code}: {err_text}")
     try:
         content = response.json()["choices"][0]["message"]["content"]
         return json.loads(content), truncated

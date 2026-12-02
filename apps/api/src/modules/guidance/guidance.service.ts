@@ -65,7 +65,6 @@ export class GuidanceService {
   ): Promise<AskGuidanceResponse> {
     const question = dto.question.trim();
     const groqKey = (process.env.GROQ_API_KEY || process.env.GROK_API_KEY)?.trim();
-    const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
 
     // 1. Retrieve grounded internal ApplyFields sources
     const sources = await this.retrieveContext(question);
@@ -85,7 +84,7 @@ export class GuidanceService {
     let answer = '';
     let isFallback = false;
 
-    // 2. Call Groq / Grok or Anthropic API if an API key is present
+    // 2. Call Groq API if GROQ_API_KEY is present
     const systemPrompt = `You are the ApplyFields AI Career Guide, an empathetic, highly knowledgeable educational advisor for students in India.
 CRITICAL RULES:
 1. Base all guidance strictly on real, factual educational trajectories and official eligibility criteria in India. Never invent admission deadlines, examination dates, or fees.
@@ -125,36 +124,6 @@ ${JSON.stringify(sources, null, 2)}
       }
     }
 
-    if (!answer && apiKey) {
-      try {
-        const res = await fetch('https://api.anthropic.com/v1/messages', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-api-key': apiKey,
-            'anthropic-version': '2023-06-01',
-          },
-          body: JSON.stringify({
-            model: 'claude-haiku-5-5',
-            max_tokens: 1024,
-            output_config: { effort: 'low' },
-            system: systemPrompt,
-            messages: [{ role: 'user', content: question }],
-          }),
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          // content[0] can be a thinking block; take the text block.
-          answer = data.content?.find((b: { type: string }) => b.type === 'text')?.text || '';
-        } else {
-          console.warn('[GuidanceService] Anthropic API returned status:', res.status);
-        }
-      } catch (err: any) {
-        console.warn('[GuidanceService] Anthropic API call failed:', err.message);
-      }
-    }
-
     if (!answer) {
       answer = this.generateGroundedResponse(question, sources);
       isFallback = true;
@@ -183,7 +152,7 @@ ${JSON.stringify(sources, null, 2)}
   }
 
   /**
-   * High-quality grounded fallback synthesizer when ANTHROPIC_API_KEY is not configured
+   * High-quality grounded fallback synthesizer when GROQ_API_KEY is not configured
    */
   private generateGroundedResponse(
     question: string,

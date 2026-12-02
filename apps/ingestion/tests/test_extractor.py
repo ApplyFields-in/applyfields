@@ -1,12 +1,17 @@
 """Session 05 extraction checks — no network (Groq is never called here)."""
 
 import datetime as dt
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import pytest
 
+from app.config import settings
 from app.db.repository import to_plain
+from app.extract import extractor
 from app.extract.extractor import (
     ExtractionError,
+    call_groq,
     diff_fields,
     is_official,
     normalize,
@@ -154,9 +159,11 @@ def _pdf(body: bytes) -> bytes:
     )
 
 
-def test_pdf_text_and_scanned_detection() -> None:
+def test_pdf_text_and_scanned_detection(monkeypatch: pytest.MonkeyPatch) -> None:
     text = pdf_to_text(_pdf(b"Combined Graduate Level Examination 2026 " * 8))
     assert "--- page 1 ---" in text and "Combined Graduate Level" in text
+    monkeypatch.setattr(extractor, "_find_tesseract", lambda: None)
+    monkeypatch.setattr(settings, "groq_api_key", "")
     with pytest.raises(ExtractionError, match="Scanned PDF"):
         pdf_to_text(_pdf(b"x"))
 
@@ -204,3 +211,47 @@ def test_clean_title_uses_plain_hyphens() -> None:
     text = "Deputy Educational Officers / Gazetted Head Master Grade-I"
     out = normalize({**RAW, "title": "Gazetted Head Master Grade‑I"}, text, truncated=False)
     assert out["fields"]["title"] == "Gazetted Head Master Grade-I"
+
+
+def test_scanned_pdf_uses_tesseract_or_groq_vision_ocr(monkeypatch: pytest.MonkeyPatch) -> None:
+    ocr_text = (
+        "--- page 1 ---\n"
+        + ("Staff Selection Commission CGL 2026 Last Date 24-07-2026 " * 6).strip()
+    )
+    monkeypatch.setattr(extractor, "_render_pdf_pages", lambda content, max_pages: [b"png-bytes"])
+    monkeypatch.setattr(extractor, "_ocr_with_tesseract", lambda pages: ocr_text)
+    assert pdf_to_text(_pdf(b"x")) == ocr_text
+
+    # When Tesseract returns nothing, Groq Vision OCR handles scanned pages without OS Tesseract
+    monkeypatch.setattr(extractor, "_ocr_with_tesseract", lambda pages: "")
+    monkeypatch.setattr(settings, "groq_api_key", "test-groq-key")
+    with patch(
+        "app.extract.extractor.httpx.post",
+        return_value=SimpleNamespace(
+            status_code=200,
+            headers={},
+            text="",
+            json=lambda: {"choices": [{"message": {"content": ocr_text}}]},
+        ),
+    ) as mock_post:
+        assert pdf_to_text(_pdf(b"x")) == ocr_text
+        assert mock_post.call_count == 1
+        assert mock_post.call_args.kwargs["json"]["model"] == settings.groq_vision_model
+
+
+def test_call_groq_shrinks_budget_on_413(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "groq_api_key", "test-groq-key")
+    responses = [
+        SimpleNamespace(status_code=413, headers={}, text="Request too large"),
+        SimpleNamespace(
+            status_code=200,
+            headers={},
+            text="",
+            json=lambda: {"choices": [{"message": {"content": '{"title": "OK"}'}}]},
+        ),
+    ]
+    with patch("app.extract.extractor.httpx.post", side_effect=responses) as mock_post:
+        raw, truncated = call_groq("A " * 10000, "Test Notice", budget=16000)
+        assert raw == {"title": "OK"}
+        assert truncated is True
+        assert mock_post.call_count == 2

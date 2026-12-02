@@ -1,9 +1,10 @@
-import { Module } from '@nestjs/common';
+import { Module, type OnApplicationShutdown } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { clientIp, isOurServerRender } from './common/client-ip.js';
+import { closeRedisClients, RedisThrottlerStorage } from './common/redis.js';
 import { VaultService } from './common/vault.service.js';
 import { AdminModule } from './modules/admin/admin.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
@@ -37,9 +38,10 @@ import { PaymentsModule } from './modules/payments/payments.module.js';
     // Per real client IP (see common/client-ip.ts: our Next apps forward it, everyone else is req.ip).
     // Generous enough for a CSC centre or college sharing one IP; sign-in routes are tighter
     // (AUTH_THROTTLE). Our own server-rendered pages are not limited (they're cached, not visitors).
-    // ponytail: in-memory per API instance; add a Redis storage when Render runs >1 instance.
+    // Uses RedisThrottlerStorage when REDIS_URL is set, falling back to in-memory storage otherwise.
     ThrottlerModule.forRoot({
       throttlers: [{ name: 'default', ttl: 60_000, limit: 300 }],
+      storage: new RedisThrottlerStorage(),
       getTracker: (req) => clientIp(req as Parameters<typeof clientIp>[0]) ?? 'unknown',
       skipIf: (ctx) =>
         process.env.NODE_ENV === 'test' ||
@@ -79,4 +81,8 @@ import { PaymentsModule } from './modules/payments/payments.module.js';
     { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],
 })
-export class AppModule {}
+export class AppModule implements OnApplicationShutdown {
+  async onApplicationShutdown(): Promise<void> {
+    await closeRedisClients();
+  }
+}

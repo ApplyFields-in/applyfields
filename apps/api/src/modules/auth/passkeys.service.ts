@@ -16,6 +16,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { claimReplayToken } from '../../common/redis.js';
 import {
   generateAuthenticationOptions,
   generateRegistrationOptions,
@@ -77,10 +78,13 @@ export class PasskeysService {
     if (payload.typ !== kind || !payload.challenge || (sub && payload.sub !== sub)) {
       throw new BadRequestException('Invalid passkey request.');
     }
-    const now = Date.now();
-    for (const [c, exp] of this.spent) if (exp < now) this.spent.delete(c);
-    if (this.spent.has(payload.challenge)) throw new BadRequestException('This passkey request was already used.');
-    this.spent.set(payload.challenge, (payload.exp ?? 0) * 1000);
+    const claimed = await claimReplayToken(
+      'passkey',
+      payload.challenge,
+      (payload.exp ?? 0) * 1000,
+      this.spent,
+    );
+    if (!claimed) throw new BadRequestException('This passkey request was already used.');
     return payload.challenge;
   }
 

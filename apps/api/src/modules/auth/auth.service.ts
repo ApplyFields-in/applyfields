@@ -14,6 +14,7 @@ import * as argon2 from 'argon2';
 import { createHash, randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { jwtAccessSecret } from '../../common/jwt-secret.js';
+import { claimReplayToken } from '../../common/redis.js';
 import { UsersStore, parseDeviceName } from '../users/users.store.js';
 
 export type SessionMeta = {
@@ -420,7 +421,7 @@ export class AuthService {
     dto: SocialLoginDto,
   ): Promise<{ email: string; name?: string; picture?: string }> {
     if (dto.provider !== 'google') {
-      throw new BadRequestException(`${dto.provider} sign-in is not available yet`);
+      throw new BadRequestException('Only Google sign-in is supported');
     }
     const clientIds = (process.env.GOOGLE_CLIENT_ID ?? '').split(',').map((s) => s.trim()).filter(Boolean);
     if (clientIds.length === 0) {
@@ -627,10 +628,13 @@ export class AuthService {
       throw new UnauthorizedException('This sign-in link expired. Please sign in.');
     }
     if (p.typ !== 'handoff' || !p.sub || !p.jti) throw new UnauthorizedException('Invalid sign-in link.');
-    const now = Date.now();
-    for (const [id, exp] of this.spentHandoffs) if (exp < now) this.spentHandoffs.delete(id);
-    if (this.spentHandoffs.has(p.jti)) throw new UnauthorizedException('This sign-in link was already used.');
-    this.spentHandoffs.set(p.jti, (p.exp ?? 0) * 1000);
+    const claimed = await claimReplayToken(
+      'handoff',
+      p.jti,
+      (p.exp ?? 0) * 1000,
+      this.spentHandoffs,
+    );
+    if (!claimed) throw new UnauthorizedException('This sign-in link was already used.');
     return this.sessionFor(p.sub, { ...meta, replaceMatchingDevice: false }, false);
   }
 

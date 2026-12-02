@@ -12,6 +12,7 @@ import type {
   ResolveReportInput,
 } from '@applyfields/types';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { checkFixedWindowLimit } from '../../common/redis.js';
 import type { case_status, item_type, report_reason } from '../../generated/prisma/enums.js';
 
 interface RateLimitEntry {
@@ -35,23 +36,14 @@ export class ReportsService {
     return Boolean(this.prisma && process.env.NODE_ENV !== 'test');
   }
 
-  checkRateLimit(key: string, maxRequests = 5, windowMs = 15 * 60 * 1000): void {
-    const now = Date.now();
-    const entry = this.rateLimits.get(key);
-
-    if (!entry || now > entry.resetAt) {
-      this.rateLimits.set(key, { count: 1, resetAt: now + windowMs });
-      return;
-    }
-
-    if (entry.count >= maxRequests) {
-      const waitMinutes = Math.ceil((entry.resetAt - now) / 60000);
+  async checkRateLimit(key: string, maxRequests = 5, windowMs = 15 * 60 * 1000): Promise<void> {
+    const { count, retryAfterS } = await checkFixedWindowLimit(`reports:${key}`, windowMs, this.rateLimits);
+    if (count > maxRequests) {
+      const waitMinutes = Math.max(1, Math.ceil(retryAfterS / 60));
       throw new BadRequestException(
         `Too many reports submitted. Please wait ${waitMinutes} minute(s) before submitting another report.`,
       );
     }
-
-    entry.count += 1;
   }
 
   async submitReport(
@@ -60,7 +52,7 @@ export class ReportsService {
     ipAddress?: string,
   ): Promise<{ ok: true; success: boolean; id: string; message: string }> {
     const rateLimitKey = reporterId || ipAddress || 'anonymous_ip';
-    this.checkRateLimit(rateLimitKey);
+    await this.checkRateLimit(rateLimitKey);
 
     let resolvedItemId = input.item_id;
     const isUuid = (v?: string) => !!v && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);

@@ -374,9 +374,9 @@ describe('AuthService', () => {
       expect(await store.findUserByEmail('stranger@gmail.com')).toBeUndefined();
     });
 
-    it('refuses providers we cannot verify yet', async () => {
-      await expect(authService.socialLogin({ provider: 'apple', idToken: 'a.b.c' })).rejects.toThrow(
-        'not available yet',
+    it('refuses unsupported social providers', async () => {
+      await expect(authService.socialLogin({ provider: 'apple' as any, idToken: 'a.b.c' })).rejects.toThrow(
+        'Only Google sign-in is supported',
       );
     });
 
