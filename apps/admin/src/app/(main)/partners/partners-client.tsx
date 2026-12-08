@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import type {
   AdminPartnerItem,
   AdminPartnerVerifyInput,
@@ -46,6 +47,7 @@ export function PartnersClient({
   currentStatus,
   currentQuery,
 }: PartnersClientProps) {
+  const router = useRouter();
   const [items, setItems] = useState<AdminPartnerItem[]>(initialItems);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ id?: string; text: string; success: boolean } | null>(null);
@@ -201,10 +203,15 @@ export function PartnersClient({
         success: true,
       });
       if (selectedPartner?.id === partnerId) {
-        setSelectedPartner((prev) =>
-          prev ? { ...prev, verification_status, is_listed } : null,
-        );
+        if (verification_status === 'verified' || verification_status === 'rejected') {
+          handleCloseInspect();
+        } else {
+          setSelectedPartner((prev) =>
+            prev ? { ...prev, verification_status, is_listed } : null,
+          );
+        }
       }
+      router.refresh();
     } else {
       setFeedback({
         id: partnerId,

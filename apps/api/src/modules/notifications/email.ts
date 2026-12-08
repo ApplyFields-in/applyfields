@@ -7,7 +7,7 @@ export const SENDERS = {
   help: () => process.env.EMAIL_HELP_FROM ?? 'ApplyFields Help Desk <help@applyfields.com>',
   services: () => process.env.EMAIL_SERVICES_FROM ?? 'ApplyFields Services <services@applyfields.com>',
   admin: () => process.env.EMAIL_ADMIN_FROM ?? 'ApplyFields Admin <admin@applyfields.com>',
-  partners: () => process.env.EMAIL_PARTNERS_FROM ?? 'ApplyFields Partners <no-reply@applyfields.com>',
+  partners: () => process.env.EMAIL_PARTNERS_FROM ?? 'ApplyFields Partners <partners@applyfields.com>',
 };
 export type Sender = keyof typeof SENDERS;
 

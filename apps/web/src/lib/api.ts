@@ -127,7 +127,7 @@ export async function apiGetWithStatus<T>(
     };
 
     let res = await apiFetch(`${API_URL}${path}`, {
-      cache: options?.cache ?? 'default',
+      cache: options?.cache ?? (path.startsWith('/me') ? 'no-store' : 'default'),
       ...options,
       headers,
       credentials: 'include',
@@ -144,7 +144,7 @@ export async function apiGetWithStatus<T>(
           ...(refreshedToken ? { Authorization: `Bearer ${refreshedToken}` } : {}),
         };
         res = await apiFetch(`${API_URL}${path}`, {
-          cache: options?.cache ?? 'default',
+          cache: options?.cache ?? (path.startsWith('/me') ? 'no-store' : 'default'),
           ...options,
           headers: retryHeaders,
           credentials: 'include',

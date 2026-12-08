@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { apiGet, apiPost } from '@/lib/api';
+import { apiGetWithStatus } from '@/lib/api';
 import { PixelAvatar } from '@/components/pixel-avatars';
 import type {
   MeResponse,
@@ -12,17 +12,8 @@ import type {
   UserSummary,
 } from '@applyfields/types';
 import {
-  User,
-  UserCheck,
-  UserPlus,
   LogIn,
   Check,
-  Calendar,
-  Layers,
-  MapPin,
-  GraduationCap,
-  Award,
-  Sliders,
   Camera,
   Share2,
   ExternalLink,
@@ -94,23 +85,46 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [educations, setEducations] = useState<UserEducation[]>([]);
   const [isGuest, setIsGuest] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const [examScores, setExamScores] = useState<CompetitiveExamScore[]>([]);
 
   // Shareable Candidate Card Modal
   const [showCandidateCardModal, setShowCandidateCardModal] = useState(false);
 
-  // Load profile on mount
-  useEffect(() => {
-    async function loadData() {
-      setLoading(true);
-      const res = await apiGet<MeResponse>('/me');
-      if (!res || !res.user) {
-        setIsGuest(true);
-        setLoading(false);
-        return;
-      }
+  const loadData = useCallback(async (showSpinner = true) => {
+    if (showSpinner) setLoading(true);
+    setSyncError(null);
 
+    const hasLocalSession =
+      typeof window !== 'undefined' &&
+      Boolean(localStorage.getItem('currentUser') || localStorage.getItem('accessToken'));
+
+    if (hasLocalSession && typeof window !== 'undefined') {
+      try {
+        const raw = localStorage.getItem('currentUser');
+        if (raw) {
+          const parsed = JSON.parse(raw) as UserSummary;
+          setCurrentUser((prev) => prev ?? parsed);
+        }
+      } catch {
+        // ignore invalid JSON
+      }
+    }
+
+    const { data: res, status } = await apiGetWithStatus<MeResponse>('/me', undefined, {
+      cache: 'no-store',
+    });
+
+    if (res && res.user) {
+      setIsGuest(false);
       setCurrentUser(res.user);
+      if (typeof window !== 'undefined') {
+        const cachedName = res.profile?.full_name?.trim();
+        localStorage.setItem(
+          'currentUser',
+          JSON.stringify({ ...res.user, ...(cachedName ? { full_name: cachedName } : {}) }),
+        );
+      }
       if (res.profile) {
         setProfile(res.profile);
       }
@@ -118,14 +132,71 @@ export default function ProfilePage() {
         setEducations(res.education);
       }
       setLoading(false);
+      return;
     }
 
-    loadData();
+    // Only treat an explicit 401 as signed out
+    if (status === 401) {
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('currentUser');
+        localStorage.removeItem('accessToken');
+      }
+      setCurrentUser(null);
+      setIsGuest(true);
+      setLoading(false);
+      return;
+    }
+
+    // Transient cold start / timeout / 5xx while user has an active local session:
+    // keep them signed in and retry once instead of flashing "Sign In / Register"
+    if (hasLocalSession) {
+      setIsGuest(false);
+      setSyncError('Syncing your profile with the server…');
+      setLoading(false);
+      setTimeout(async () => {
+        const retry = await apiGetWithStatus<MeResponse>('/me', undefined, { cache: 'no-store' });
+        if (retry.data?.user) {
+          setSyncError(null);
+          setCurrentUser(retry.data.user);
+          if (retry.data.profile) setProfile(retry.data.profile);
+          if (retry.data.education) setEducations(retry.data.education);
+        } else if (retry.status === 401) {
+          if (typeof window !== 'undefined') {
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('accessToken');
+          }
+          setCurrentUser(null);
+          setIsGuest(true);
+        } else {
+          setSyncError('The server is taking a moment to respond. Your session is active—tap Retry.');
+        }
+      }, 1500);
+      return;
+    }
+
+    setIsGuest(true);
+    setLoading(false);
   }, []);
+
+  // Load profile on mount & sync on auth changes
+  useEffect(() => {
+    void loadData(true);
+
+    const handleAuthChanged = () => {
+      void loadData(false);
+    };
+    window.addEventListener('auth-changed', handleAuthChanged);
+    window.addEventListener('storage', handleAuthChanged);
+    return () => {
+      window.removeEventListener('auth-changed', handleAuthChanged);
+      window.removeEventListener('storage', handleAuthChanged);
+    };
+  }, [loadData]);
 
   // Section completion checks for navigation sidebar
   const sectionStatus = useMemo(() => {
     return {
+      photo: Boolean(profile?.avatar_url),
       eligibility: Boolean(
         profile?.date_of_birth &&
         profile?.category &&
@@ -140,7 +211,6 @@ export default function ProfilePage() {
       skills: (profile?.special_conditions || []).some(
         (c) => c.startsWith('skill:') || c.startsWith('cert:'),
       ),
-      photo: Boolean(profile?.avatar_url),
     };
   }, [profile, educations, examScores]);
 
@@ -211,8 +281,23 @@ export default function ProfilePage() {
     );
   }
 
+  void router;
+
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
+      {syncError && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900 flex items-center justify-between gap-3">
+          <span>{syncError}</span>
+          <button
+            type="button"
+            onClick={() => void loadData(true)}
+            className="shrink-0 rounded-lg bg-amber-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-amber-700 transition"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* Top Banner & Profile Quick Overview */}
       <div className="rounded-3xl bg-white border border-slate-200/80 p-6 md:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-center gap-5">
@@ -224,6 +309,13 @@ export default function ProfilePage() {
           >
             {profile?.avatar_url && profile.avatar_url.startsWith('pixel-') ? (
               <PixelAvatar avatarId={profile.avatar_url} size={72} />
+            ) : profile?.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={profile.avatar_url}
+                alt={profile.full_name || 'Profile avatar'}
+                className="size-full object-cover"
+              />
             ) : (
               <div className="size-full bg-gradient-to-br from-[#082046] to-[#0E7BF4] flex items-center justify-center text-white font-black text-2xl tracking-wider">
                 {initials}
@@ -306,13 +398,13 @@ export default function ProfilePage() {
 
           <div className="space-y-1">
             {[
+              { id: 'photo-avatar-section', label: 'Profile Avatar & ID', completed: sectionStatus.photo },
               { id: 'personal-section', label: 'Personal & Demographic', completed: sectionStatus.personal },
               { id: 'address-domicile-section', label: 'Address & Domicile', completed: sectionStatus.address },
               { id: 'skills-languages-section', label: 'Skills & Languages', completed: sectionStatus.skills },
               { id: 'education-section', label: 'Education Qualifications', completed: sectionStatus.education },
               { id: 'exam-scores-section', label: 'Competitive Exam Scores', completed: sectionStatus.examScores },
               { id: 'preferences-section', label: 'Preferences & Public Link', completed: sectionStatus.preferences },
-              { id: 'photo-avatar-section', label: 'Photo & Persona Avatar', completed: sectionStatus.photo },
               { id: 'eligibility-section', label: 'Eligibility Readiness', completed: sectionStatus.eligibility },
             ].map((sec) => (
               <button
@@ -338,7 +430,14 @@ export default function ProfilePage() {
 
         {/* RIGHT COLUMN: Stack of Clean Modular Section Components */}
         <div className="space-y-6">
-          {/* 1. Personal & Demographic — plus resume upload that fills the rest */}
+          {/* 1. Profile Avatar & Identification (always at the top) */}
+          <PhotoAvatarSection
+            profile={profile}
+            user={currentUser}
+            onProfileUpdate={setProfile}
+          />
+
+          {/* 2. Personal & Demographic — plus resume upload that fills the rest */}
           <PersonalSection
             profile={profile}
             user={currentUser}
@@ -353,19 +452,19 @@ export default function ProfilePage() {
             onEducationsChange={setEducations}
           />
 
-          {/* 2. Address & Domicile */}
+          {/* 3. Address & Domicile */}
           <AddressDomicileSection
             profile={profile}
             onProfileUpdate={setProfile}
           />
 
-          {/* 3. Skills & Languages / Certificates */}
+          {/* 4. Skills & Languages / Certificates */}
           <SkillsLanguagesSection
             profile={profile}
             onProfileUpdate={setProfile}
           />
 
-          {/* 4. Education Qualifications & Competitive Exam Scores */}
+          {/* 5. Education Qualifications & Competitive Exam Scores */}
           <EducationSection
             educations={educations}
             onEducationsChange={setEducations}
@@ -378,13 +477,7 @@ export default function ProfilePage() {
             onProfileUpdate={setProfile}
           />
 
-          {/* Photo & Persona Avatar */}
-          <PhotoAvatarSection
-            profile={profile}
-            onProfileUpdate={setProfile}
-          />
-
-          {/* 5. Eligibility Readiness */}
+          {/* 6. Eligibility Readiness */}
           <div id="eligibility-section">
             <EligibilityCompletenessCard profile={profile} educations={educations} />
           </div>

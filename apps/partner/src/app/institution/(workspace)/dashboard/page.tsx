@@ -59,19 +59,19 @@ export default function InstitutionDashboardPage() {
   return (
     <div className="space-y-8">
       {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-blue-500/20 bg-gradient-to-r from-blue-950/80 via-slate-900 to-indigo-950/60 p-6 sm:p-8 backdrop-blur-xl">
+      <div className="relative overflow-hidden rounded-3xl border border-blue-500/20 bg-gradient-to-r from-[#edf5ff] via-white to-[#eef3ff] p-6 sm:p-8 backdrop-blur-xl">
         <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-blue-500/20 px-3 py-1 text-xs font-bold text-blue-300">
+              <span className="rounded-full bg-blue-100/80 px-3 py-1 text-xs font-bold text-[#0e7bf4]">
                 Institutional Admissions CRM
               </span>
-              <span className="text-xs text-slate-400">Academic Session {sessionStart}–{String(sessionStart + 1).slice(2)}</span>
+              <span className="text-xs text-[#536780]">Academic Session {sessionStart}–{String(sessionStart + 1).slice(2)}</span>
             </div>
-            <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#082046] tracking-tight">
               {profile?.name || 'Your college'}
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-slate-300 max-w-2xl">
+            <p className="mt-1 text-xs sm:text-sm text-[#243b5b] max-w-2xl">
               Direct student inquiries from ApplyFields Career Mode. Respond to qualified student leads without intermediary brokers.
             </p>
           </div>
@@ -90,65 +90,65 @@ export default function InstitutionDashboardPage() {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 backdrop-blur-sm">
+        <div className="rounded-2xl border border-[#d5deea] bg-white p-5 backdrop-blur-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-400">Total Leads</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400">
+            <span className="text-xs font-semibold text-[#536780]">Total Leads</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-50 text-[#0e7bf4]">
               <Users className="h-4 w-4" />
             </span>
           </div>
-          <div className="mt-3 text-2xl font-black text-white">{totalLeads}</div>
-          <div className="mt-1 text-[11px] text-blue-400 font-semibold">{leadsToday} today</div>
+          <div className="mt-3 text-2xl font-black text-[#082046]">{totalLeads}</div>
+          <div className="mt-1 text-[11px] text-[#0e7bf4] font-semibold">{leadsToday} today</div>
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 backdrop-blur-sm">
+        <div className="rounded-2xl border border-[#d5deea] bg-white p-5 backdrop-blur-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-400">New / Uncontacted</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/10 text-amber-400">
+            <span className="text-xs font-semibold text-[#536780]">New / Uncontacted</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
               <Clock className="h-4 w-4" />
             </span>
           </div>
-          <div className="mt-3 text-2xl font-black text-amber-300">{newLeads}</div>
-          <div className="mt-1 text-[11px] text-amber-400 font-semibold">Requires officer attention</div>
+          <div className="mt-3 text-2xl font-black text-amber-800">{newLeads}</div>
+          <div className="mt-1 text-[11px] text-amber-700 font-semibold">Requires officer attention</div>
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 backdrop-blur-sm">
+        <div className="rounded-2xl border border-[#d5deea] bg-white p-5 backdrop-blur-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-400">In Counselling</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400">
+            <span className="text-xs font-semibold text-[#536780]">In Counselling</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
               <Phone className="h-4 w-4" />
             </span>
           </div>
-          <div className="mt-3 text-2xl font-black text-white">{contactedLeads}</div>
-          <div className="mt-1 text-[11px] text-slate-400">Call / WhatsApp logged</div>
+          <div className="mt-3 text-2xl font-black text-[#082046]">{contactedLeads}</div>
+          <div className="mt-1 text-[11px] text-[#536780]">Call / WhatsApp logged</div>
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 backdrop-blur-sm">
+        <div className="rounded-2xl border border-[#d5deea] bg-white p-5 backdrop-blur-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-400">Active Programs</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
+            <span className="text-xs font-semibold text-[#536780]">Active Programs</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-[#00876a]">
               <GraduationCap className="h-4 w-4" />
             </span>
           </div>
-          <div className="mt-3 text-2xl font-black text-emerald-300">
+          <div className="mt-3 text-2xl font-black text-[#00876a]">
             {profile?.courses_count ?? 0}
           </div>
-          <div className="mt-1 text-[11px] text-emerald-400 font-semibold">Listed on your profile</div>
+          <div className="mt-1 text-[11px] text-[#00876a] font-semibold">Listed on your profile</div>
         </div>
       </div>
 
       {/* Two-Column Grid: Inquiries Stream & Quick Programs */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Recent Student Inquiries */}
-        <div className="lg:col-span-2 rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div className="lg:col-span-2 rounded-2xl border border-[#d5deea] bg-white p-6">
+          <div className="flex items-center justify-between pb-4 border-b border-[#d5deea]">
             <div className="flex items-center gap-2">
-              <Users className="h-4 w-4 text-blue-400" />
-              <h2 className="text-sm font-bold text-white">Incoming Prospective Student Inquiries</h2>
+              <Users className="h-4 w-4 text-[#0e7bf4]" />
+              <h2 className="text-sm font-bold text-[#082046]">Incoming Prospective Student Inquiries</h2>
             </div>
             <Link
               href="/institution/inquiries"
-              className="text-xs font-semibold text-blue-400 hover:text-blue-300"
+              className="text-xs font-semibold text-[#0e7bf4] hover:text-[#0e7bf4]"
             >
               View All Inquiries →
             </Link>
@@ -158,29 +158,29 @@ export default function InstitutionDashboardPage() {
             {enquiries.slice(0, 4).map((enq) => (
               <div
                 key={enq.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-slate-800/80 bg-slate-950/60 hover:border-slate-700 transition"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-[#d5deea] bg-[#F7F9FC] hover:border-[#c9d6e6] transition"
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-sm text-white">{enq.name || 'Anonymous Student'}</span>
+                    <span className="font-bold text-sm text-[#082046]">{enq.name || 'Anonymous Student'}</span>
                     <span
                       className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
                         enq.status === 'new'
-                          ? 'bg-amber-500/20 text-amber-300'
+                          ? 'bg-amber-100/80 text-amber-800'
                           : enq.status === 'responded'
-                          ? 'bg-blue-500/20 text-blue-300'
-                          : 'bg-emerald-500/20 text-emerald-300'
+                          ? 'bg-blue-100/80 text-[#0e7bf4]'
+                          : 'bg-emerald-100/80 text-[#00876a]'
                       }`}
                     >
                       {enq.status}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-300 mt-1 line-clamp-1">
+                  <p className="text-xs text-[#243b5b] mt-1 line-clamp-1">
                     &quot;{enq.message}&quot;
                   </p>
-                  <div className="flex items-center gap-4 text-[11px] text-slate-400 mt-2">
-                    <span className="flex items-center gap-1 font-mono text-slate-300">
-                      <Phone className="h-3 w-3 text-emerald-400" /> {enq.phone || 'Phone not given'}
+                  <div className="flex items-center gap-4 text-[11px] text-[#536780] mt-2">
+                    <span className="flex items-center gap-1 font-mono text-[#243b5b]">
+                      <Phone className="h-3 w-3 text-[#00876a]" /> {enq.phone || 'Phone not given'}
                     </span>
                     {enq.email && <span>{enq.email}</span>}
                   </div>
@@ -192,7 +192,7 @@ export default function InstitutionDashboardPage() {
                       href={`https://wa.me/${enq.phone.replace(/[^0-9]/g, '')}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 transition"
+                      className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-[#00876a] hover:bg-emerald-100/80 transition"
                     >
                       <span>WhatsApp</span>
                     </a>
@@ -209,7 +209,7 @@ export default function InstitutionDashboardPage() {
             ))}
 
             {enquiries.length === 0 && (
-              <div className="p-8 text-center text-xs text-slate-500">
+              <div className="p-8 text-center text-xs text-[#64748b]">
                 No inquiries submitted yet. High-intent inquiries from Career Mode will appear here automatically.
               </div>
             )}
@@ -218,9 +218,9 @@ export default function InstitutionDashboardPage() {
 
         {/* Right Column: Quick Status & Accreditations */}
         <div className="space-y-6">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-4">
-            <div className="flex items-center gap-2 text-sm font-bold text-white">
-              <Award className="h-4 w-4 text-blue-400" />
+          <div className="rounded-2xl border border-[#d5deea] bg-white p-6 space-y-4">
+            <div className="flex items-center gap-2 text-sm font-bold text-[#082046]">
+              <Award className="h-4 w-4 text-[#0e7bf4]" />
               <h3>Campus Details</h3>
             </div>
             {/* Only what the college's own record says; empty = "Not added", never a guess. */}
@@ -233,10 +233,10 @@ export default function InstitutionDashboardPage() {
               ].map(([label, value], i, rows) => (
                 <div
                   key={label}
-                  className={`flex justify-between items-center gap-3 py-2 ${i < rows.length - 1 ? 'border-b border-slate-800' : ''}`}
+                  className={`flex justify-between items-center gap-3 py-2 ${i < rows.length - 1 ? 'border-b border-[#d5deea]' : ''}`}
                 >
-                  <span className="text-slate-400">{label}</span>
-                  <span className={`truncate font-bold ${value ? 'text-white' : 'text-slate-500'}`}>
+                  <span className="text-[#536780]">{label}</span>
+                  <span className={`truncate font-bold ${value ? 'text-[#082046]' : 'text-[#64748b]'}`}>
                     {value ? value.replace(/_/g, ' ') : 'Not added'}
                   </span>
                 </div>
@@ -245,18 +245,18 @@ export default function InstitutionDashboardPage() {
 
             <Link
               href="/institution/profile"
-              className="block w-full text-center rounded-xl border border-slate-800 bg-slate-850 py-2 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition"
+              className="block w-full text-center rounded-xl border border-[#d5deea] bg-[#F7F9FC] py-2 text-xs font-semibold text-[#243b5b] hover:text-[#082046] hover:bg-[#F7F9FC] transition"
             >
               Edit Campus Profile &amp; Cutoffs →
             </Link>
           </div>
 
-          <div className="rounded-2xl border border-slate-800 bg-gradient-to-br from-blue-950/40 to-slate-900 p-6 text-xs text-slate-300 space-y-3">
-            <div className="flex items-center gap-2 font-bold text-white">
-              <ShieldCheck className="h-4 w-4 text-blue-400" />
+          <div className="rounded-2xl border border-[#d5deea] bg-gradient-to-br from-[#edf5ff] to-white p-6 text-xs text-[#243b5b] space-y-3">
+            <div className="flex items-center gap-2 font-bold text-[#082046]">
+              <ShieldCheck className="h-4 w-4 text-[#0e7bf4]" />
               <span>ApplyFields Verification Guarantee</span>
             </div>
-            <p className="leading-relaxed text-slate-400 text-[11px]">
+            <p className="leading-relaxed text-[#536780] text-[11px]">
               Enquiries come from students viewing your college on ApplyFields. Reply quickly: students usually ask several colleges at once.
             </p>
           </div>

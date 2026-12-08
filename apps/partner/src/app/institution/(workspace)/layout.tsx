@@ -107,38 +107,38 @@ export default function InstitutionWorkspaceLayout({
   const MAIN_WEB_URL = process.env.NEXT_PUBLIC_MAIN_WEB_URL || (process.env.NODE_ENV === 'production' ? 'https://applyfields.com' : 'http://localhost:3000');
 
   return (
-    <div className="flex min-h-screen bg-slate-950 text-slate-100">
+    <div className="flex min-h-screen bg-[#F0F4F8] text-[#082046]">
       {/* Sidebar Desktop */}
-      <aside className="hidden lg:flex lg:w-72 lg:flex-col lg:border-r lg:border-slate-800 lg:bg-slate-900/80 lg:backdrop-blur-xl">
+      <aside className="hidden lg:flex lg:w-72 lg:flex-col lg:border-r lg:border-[#d5deea] lg:bg-white lg:backdrop-blur-xl">
         {/* Brand Header */}
-        <div className="border-b border-slate-800 p-5">
+        <div className="border-b border-[#d5deea] p-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 text-white font-black shadow-lg shadow-blue-500/20">
-              <Building2 className="size-5 text-white" />
+              <Building2 className="size-5 text-[#082046]" />
             </div>
             <div className="overflow-hidden">
               <div className="flex items-center gap-1.5">
-                <span className="font-bold text-sm text-white tracking-tight">ApplyFields</span>
-                <span className="rounded bg-blue-500/20 px-1.5 py-0.2 text-[10px] font-bold uppercase text-blue-300">
+                <span className="font-bold text-sm text-[#082046] tracking-tight">ApplyFields</span>
+                <span className="rounded bg-blue-100/80 px-1.5 py-0.2 text-[10px] font-bold uppercase text-[#0e7bf4]">
                   INSTITUTION
                 </span>
               </div>
-              <p className="truncate text-xs font-medium text-slate-300 mt-0.5">{collegeName}</p>
+              <p className="truncate text-xs font-medium text-[#243b5b] mt-0.5">{collegeName}</p>
             </div>
           </div>
 
-          <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400">
+          <div className="mt-3 flex items-center justify-between text-[11px] text-[#536780]">
             {ownership ? (
-              <span className="rounded bg-slate-800 px-2 py-0.5 font-mono uppercase text-blue-300">
+              <span className="rounded bg-[#F7F9FC] px-2 py-0.5 font-mono uppercase text-[#0e7bf4]">
                 {ownership}
               </span>
             ) : <span />}
             {partner?.verification_status === 'verified' ? (
-              <span className="flex items-center gap-1 text-emerald-400 font-semibold">
+              <span className="flex items-center gap-1 text-[#00876a] font-semibold">
                 <CheckCircle2 className="h-3 w-3" /> Verified Desk
               </span>
             ) : (
-              <span className="flex items-center gap-1 text-amber-400 font-semibold">
+              <span className="flex items-center gap-1 text-amber-700 font-semibold">
                 <Clock className="h-3 w-3" /> Under Review
               </span>
             )}
@@ -157,13 +157,13 @@ export default function InstitutionWorkspaceLayout({
                 className={`group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition ${
                   isActive
                     ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
-                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                    : 'text-[#536780] hover:bg-[#F7F9FC] hover:text-[#082046]'
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <Icon
                     className={`h-4 w-4 ${
-                      isActive ? 'text-white' : 'text-slate-400 group-hover:text-blue-400'
+                      isActive ? 'text-white' : 'text-[#536780] group-hover:text-[#0e7bf4]'
                     }`}
                   />
                   <span>{item.name}</span>
@@ -173,7 +173,7 @@ export default function InstitutionWorkspaceLayout({
                     className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
                       isActive
                         ? 'bg-blue-800 text-white'
-                        : 'bg-slate-800 text-slate-400'
+                        : 'bg-[#F7F9FC] text-[#536780]'
                     }`}
                   >
                     {item.badge}
@@ -185,11 +185,11 @@ export default function InstitutionWorkspaceLayout({
         </nav>
 
         {/* Footer info & Logout */}
-        <div className="border-t border-slate-800 p-4">
-          <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-3 text-xs mb-3">
-            <div className="text-[11px] font-semibold text-slate-400">Admissions Officer</div>
-            <div className="text-white font-medium truncate mt-0.5">{officerName}</div>
-            <div className="text-[10px] text-blue-400 font-mono mt-0.5 truncate">
+        <div className="border-t border-[#d5deea] p-4">
+          <div className="rounded-xl border border-[#d5deea] bg-[#F7F9FC] p-3 text-xs mb-3">
+            <div className="text-[11px] font-semibold text-[#536780]">Admissions Officer</div>
+            <div className="text-[#082046] font-medium truncate mt-0.5">{officerName}</div>
+            <div className="text-[10px] text-[#0e7bf4] font-mono mt-0.5 truncate">
               {instProfile?.contact_email || user?.email || 'admissions@college.ac.in'}
             </div>
           </div>
@@ -197,7 +197,7 @@ export default function InstitutionWorkspaceLayout({
           <button
             type="button"
             onClick={() => logout().then(() => router.push('/login'))}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-800 bg-slate-850 py-2.5 text-xs font-semibold text-slate-400 hover:bg-rose-500/10 hover:border-rose-500/30 hover:text-rose-300 transition"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#d5deea] bg-[#F7F9FC] py-2.5 text-xs font-semibold text-[#536780] hover:bg-rose-50 hover:border-rose-500/30 hover:text-rose-700 transition"
           >
             <LogOut className="h-3.5 w-3.5" /> Sign Out of Desk
           </button>
@@ -207,34 +207,34 @@ export default function InstitutionWorkspaceLayout({
       {/* Main Content Column */}
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-800 bg-slate-900/90 px-4 sm:px-6 lg:px-8 backdrop-blur-md">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#d5deea] bg-white px-4 sm:px-6 lg:px-8 backdrop-blur-md">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+              className="rounded-lg p-2 text-[#536780] hover:bg-[#F7F9FC] hover:text-[#082046] lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="hidden sm:block">
-              <h1 className="text-sm font-bold text-white tracking-tight">{collegeName}</h1>
-              <p className="text-[11px] text-slate-400">
+              <h1 className="text-sm font-bold text-[#082046] tracking-tight">{collegeName}</h1>
+              <p className="text-[11px] text-[#536780]">
                 Official Admissions Desk ·{' '}
-                <span className="font-mono text-blue-400">NIRF Ranked Institution</span>
+                <span className="font-mono text-[#0e7bf4]">NIRF Ranked Institution</span>
               </p>
             </div>
           </div>
 
           {/* Controls: Admissions Toggle & Public Directory Link */}
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1 rounded-2xl border border-slate-800 bg-slate-950 p-1">
+            <div className="flex items-center gap-1 rounded-2xl border border-[#d5deea] bg-[#F0F4F8] p-1">
               <button
                 type="button"
                 onClick={() => toggleAdmissions(true)}
                 className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                   admissionsActive
                     ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-[#536780] hover:text-[#082046]'
                 }`}
               >
                 <span className="h-2 w-2 rounded-full bg-blue-300 animate-pulse" />
@@ -245,8 +245,8 @@ export default function InstitutionWorkspaceLayout({
                 onClick={() => toggleAdmissions(false)}
                 className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                   !admissionsActive
-                    ? 'bg-slate-700 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#e6edf6] text-[#082046] shadow-sm'
+                    : 'text-[#536780] hover:text-[#082046]'
                 }`}
               >
                 Closed
@@ -257,11 +257,11 @@ export default function InstitutionWorkspaceLayout({
               href={`${MAIN_WEB_URL}/career/colleges/${collegeSlug}`}
               target="_blank"
               rel="noreferrer"
-              className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-800/80 px-3.5 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-700 hover:text-white transition"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-[#d5deea] bg-[#eef3f9] px-3.5 py-1.5 text-xs font-semibold text-[#243b5b] hover:bg-[#e6edf6] hover:text-[#082046] transition"
             >
-              <Compass className="h-3.5 w-3.5 text-blue-400" />
+              <Compass className="h-3.5 w-3.5 text-[#0e7bf4]" />
               <span>Public College Profile</span>
-              <ExternalLink className="h-3 w-3 text-slate-500" />
+              <ExternalLink className="h-3 w-3 text-[#64748b]" />
             </a>}
           </div>
         </header>
@@ -276,16 +276,16 @@ export default function InstitutionWorkspaceLayout({
         {mobileMenuOpen && (
           <div className="fixed inset-0 z-50 flex lg:hidden">
             <div
-              className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm"
+              className="fixed inset-0 bg-[#F0F4F8]/90 backdrop-blur-sm"
               onClick={() => setMobileMenuOpen(false)}
             />
-            <div className="relative flex w-full max-w-xs flex-1 flex-col bg-slate-900 border-r border-slate-800 p-5">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-800">
-                <div className="font-bold text-white text-sm">ApplyFields Institution</div>
+            <div className="relative flex w-full max-w-xs flex-1 flex-col bg-white border-r border-[#d5deea] p-5">
+              <div className="flex items-center justify-between pb-4 border-b border-[#d5deea]">
+                <div className="font-bold text-[#082046] text-sm">ApplyFields Institution</div>
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                  className="rounded-lg p-1.5 text-[#536780] hover:bg-[#F7F9FC] hover:text-[#082046]"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -303,7 +303,7 @@ export default function InstitutionWorkspaceLayout({
                       className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold ${
                         isActive
                           ? 'bg-blue-600 text-white font-bold'
-                          : 'text-slate-300 hover:bg-slate-800'
+                          : 'text-[#243b5b] hover:bg-[#F7F9FC]'
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -311,7 +311,7 @@ export default function InstitutionWorkspaceLayout({
                         <span>{item.name}</span>
                       </div>
                       {item.badge && (
-                        <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
+                        <span className="rounded bg-[#F7F9FC] px-1.5 py-0.5 text-[10px] text-[#536780]">
                           {item.badge}
                         </span>
                       )}
@@ -324,7 +324,7 @@ export default function InstitutionWorkspaceLayout({
         )}
 
         {/* Main Body */}
-        <main className="flex-1 overflow-y-auto bg-slate-950 p-4 sm:p-6 lg:p-8 flex flex-col justify-between">
+        <main className="flex-1 overflow-y-auto bg-[#F0F4F8] p-4 sm:p-6 lg:p-8 flex flex-col justify-between">
           <div className="flex-1">
             <ReviewGate
               banner="Your desk is read-only and students don't see anything from it yet. Editing and student enquiries open as soon as staff approve your college."
@@ -335,7 +335,7 @@ export default function InstitutionWorkspaceLayout({
               {children}
             </ReviewGate>
           </div>
-          <footer className="mt-12 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+          <footer className="mt-12 pt-6 border-t border-[#d5deea] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#64748b]">
             <span>ApplyFields Institutional Admissions Desk · Direct College Channel</span>
           </footer>
         </main>

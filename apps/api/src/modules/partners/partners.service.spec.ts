@@ -786,7 +786,7 @@ describe('Partner decision notices', () => {
     await vi.waitFor(() => expect(notifyAccount).toHaveBeenCalled());
     const [users, n, key] = notifyAccount.mock.calls[0];
     expect(users).toEqual(['owner', 'staff']);
-    expect(n.title).toBe('Your centre is approved on ApplyFields');
+    expect(n.title).toBe('Your service & centre are approved on ApplyFields');
     expect(n.link).toMatch(/\/dashboard$/);
     expect(key).toMatch(/^partner_status:p1:verified:\d+$/);
   });

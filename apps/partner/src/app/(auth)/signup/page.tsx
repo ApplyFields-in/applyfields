@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { flashToast } from '@applyfields/ui';
@@ -26,6 +27,7 @@ function SignupForm() {
   const [fullName, setFullName] = useState('');
   const [contact, setContact] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [target, setTarget] = useState<string | null>(null); // set once the code is sent
   const [code, setCode] = useState('');
@@ -115,9 +117,18 @@ function SignupForm() {
         </p>
 
         {error && (
-          <p role="alert" className="mt-4 rounded-xl bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800">
-            {error}
-          </p>
+          <div role="alert" className="mt-4 rounded-xl bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800">
+            <p>{error}</p>
+            {/already exists/i.test(error) && (
+              <p className="mt-1.5 text-xs text-rose-700">
+                Already have an ApplyFields Citizen / Services account with this email or phone?{' '}
+                <Link href="/login" className="font-semibold underline hover:text-rose-900">
+                  Sign in here
+                </Link>{' '}
+                to add your partner centre, or register with a separate partner email ID.
+              </p>
+            )}
+          </div>
         )}
 
         {!target ? (
@@ -145,15 +156,25 @@ function SignupForm() {
               <label htmlFor="password" className={label}>
                 Password
               </label>
-              <input
-                id="password"
-                type="password"
-                className={`${input} mt-1`}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 8 characters"
-                autoComplete="new-password"
-              />
+              <div className="relative mt-1">
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  className={`${input} pr-10`}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="At least 8 characters"
+                  autoComplete="new-password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[#536780] hover:bg-slate-100 hover:text-[#082046]"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
             <label className="flex items-start gap-2.5 text-xs text-[#435775]">
               <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-4" />

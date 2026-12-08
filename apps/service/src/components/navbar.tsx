@@ -231,6 +231,14 @@ export function Navbar() {
                         )}
                       </div>
                       <Link
+                        href="/profile"
+                        onClick={() => setShowUserMenu(false)}
+                        className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-xs font-bold text-[#082046] hover:bg-[#F0F4F8]"
+                      >
+                        <User className="h-3.5 w-3.5 text-[#0e7bf4]" />
+                        <span>My Profile</span>
+                      </Link>
+                      <Link
                         href="/my-bookings"
                         onClick={() => setShowUserMenu(false)}
                         className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-xs font-bold text-[#082046] hover:bg-[#F0F4F8]"
@@ -239,13 +247,13 @@ export function Navbar() {
                         <span>{t('myBookings')} &amp; Slips</span>
                       </Link>
                       <a
-                        href={`${MAIN_WEB_URL}/account`}
+                        href={`${MAIN_WEB_URL}/profile`}
                         target="_blank"
                         rel="noreferrer"
-                        className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-xs font-bold text-[#082046] hover:bg-[#F0F4F8]"
+                        className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-xs font-semibold text-[#526987] hover:bg-[#F0F4F8] hover:text-[#082046]"
                       >
-                        <User className="h-3.5 w-3.5 text-[#0e7bf4]" />
-                        <span>Citizen Profile</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 text-[#0e7bf4]" />
+                        <span>Full Portal Profile</span>
                       </a>
                       <button
                         type="button"

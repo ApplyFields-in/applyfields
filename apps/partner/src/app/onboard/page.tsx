@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { apiGet, getMyPartner, registerPartner, uploadPartnerFile } from '@/lib/api';
 import { canUseDashboard, partnerHome, usePartnerAuth } from '@/lib/auth-context';
+import { INDIA_DISTRICTS, INDIAN_STATES } from '@/lib/india-districts';
+import { DistrictInput } from '@/components/district-input';
 import type { GovServiceList, PartnerRegistrationInput, PartnerType } from '@applyfields/types';
 import {
   AlertCircle,
@@ -103,22 +105,7 @@ const SHOP_SERVICES = [
 /** One ticked service; key = catalog id, or the name for shop work. Price in rupees as typed. */
 type PickedService = { name: string; service_id?: string; price: string };
 
-const STATES = [
-  { code: 'TS', name: 'Telangana' },
-  { code: 'AP', name: 'Andhra Pradesh' },
-  { code: 'KA', name: 'Karnataka' },
-  { code: 'MH', name: 'Maharashtra' },
-  { code: 'TN', name: 'Tamil Nadu' },
-  { code: 'DL', name: 'Delhi NCR' },
-  { code: 'UP', name: 'Uttar Pradesh' },
-  { code: 'WB', name: 'West Bengal' },
-  { code: 'GJ', name: 'Gujarat' },
-  { code: 'RJ', name: 'Rajasthan' },
-  { code: 'KL', name: 'Kerala' },
-  { code: 'MP', name: 'Madhya Pradesh' },
-  { code: 'BR', name: 'Bihar' },
-  { code: 'OR', name: 'Odisha' },
-];
+// Full list of Indian states and UTs imported from @/lib/india-districts
 
 export default function OnboardWizardPage() {
   const router = useRouter();
@@ -789,10 +776,17 @@ export default function OnboardWizardPage() {
                   </label>
                   <select
                     value={stateCode}
-                    onChange={(e) => setStateCode(e.target.value)}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setStateCode(next);
+                      const valid = (INDIA_DISTRICTS[next] ?? []).some(
+                        (d) => d.toLowerCase() === district.trim().toLowerCase(),
+                      );
+                      if (!valid) setDistrict('');
+                    }}
                     className="mt-1 block w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-sm text-[#082046] focus:border-[#0e7bf4] focus:outline-none focus:ring-1 focus:ring-[#0e7bf4]/20"
                   >
-                    {STATES.map((st) => (
+                    {INDIAN_STATES.map((st) => (
                       <option key={st.code} value={st.code}>
                         {st.name} ({st.code})
                       </option>
@@ -804,11 +798,11 @@ export default function OnboardWizardPage() {
                   <label className="block text-xs font-semibold text-[#243b5b]">
                     District *
                   </label>
-                  <input
-                    type="text"
+                  <DistrictInput
+                    stateCode={stateCode}
                     value={district}
-                    onChange={(e) => setDistrict(e.target.value)}
-                    placeholder="e.g. Hyderabad"
+                    onChange={setDistrict}
+                    required
                     className="mt-1 block w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-sm text-[#082046] placeholder-[#8a9bb3] focus:border-[#0e7bf4] focus:outline-none focus:ring-1 focus:ring-[#0e7bf4]/20"
                   />
                 </div>

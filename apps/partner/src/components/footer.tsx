@@ -26,8 +26,8 @@ export function Footer() {
             <p className="leading-relaxed">
               The operator desk for MeeSeva centres, CSC kiosks, xerox and typing shops, consultants and colleges.
             </p>
-            <a href="mailto:support@applyfields.com" className="inline-block font-semibold text-white hover:underline">
-              support@applyfields.com
+            <a href="mailto:partners@applyfields.com" className="inline-block font-semibold text-white hover:underline">
+              partners@applyfields.com
             </a>
           </div>
 
