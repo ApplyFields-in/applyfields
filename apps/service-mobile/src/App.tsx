@@ -1,3 +1,4 @@
+import * as Notifications from 'expo-notifications';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState, type ComponentType, type Ref } from 'react';
 import {
@@ -12,26 +13,74 @@ import {
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { SplitIntro } from './split-intro';
-import { WebView, type WebViewNavigation } from 'react-native-webview';
+import { registerForPush, unregisterPush } from './lib/push';
+import { WebView, type WebViewMessageEvent, type WebViewNavigation } from 'react-native-webview';
 import type { WebViewProps } from 'react-native-webview/lib/WebView';
 import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 
 type WebViewHandle = {
   goBack: () => void;
   reload: () => void;
+  injectJavaScript?: (script: string) => void;
 };
 
 const NativeWebView = WebView as unknown as ComponentType<WebViewProps & { ref?: Ref<WebViewHandle> }>;
 
-const SERVICE_URL = process.env.EXPO_PUBLIC_SERVICE_URL || 'https://applyfields-4alm.vercel.app';
+const SERVICE_URL = (process.env.EXPO_PUBLIC_SERVICE_URL || 'https://applyfields-4alm.vercel.app').replace(/\/$/, '');
 
 const EXTERNAL_SCHEMES = ['tel:', 'mailto:', 'sms:', 'upi:', 'whatsapp:', 'intent:', 'geo:'];
 
+/** Bridges the WebView localStorage auth token into native so push notifications register once signed in. */
+const AUTH_BRIDGE_SCRIPT = `
+(function() {
+  function syncAuth() {
+    try {
+      var token = window.localStorage.getItem('accessToken') || '';
+      window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'af_auth', token: token }));
+    } catch (e) {}
+  }
+  syncAuth();
+  if (!window.__afAuthPatched) {
+    window.__afAuthPatched = true;
+    var origSet = window.localStorage.setItem;
+    var origRemove = window.localStorage.removeItem;
+    window.localStorage.setItem = function(k) {
+      origSet.apply(this, arguments);
+      if (k === 'accessToken') syncAuth();
+    };
+    window.localStorage.removeItem = function(k) {
+      origRemove.apply(this, arguments);
+      if (k === 'accessToken') syncAuth();
+    };
+  }
+})();
+true;
+`;
+
 function ServiceWebShell() {
   const webViewRef = useRef<WebViewHandle>(null);
+  const lastAuthTokenRef = useRef<string | null>(null);
+  const handledNotifRef = useRef<string | null>(null);
   const [canGoBack, setCanGoBack] = useState(false);
   const [loading, setLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+
+  const lastResponse = Notifications.useLastNotificationResponse();
+
+  useEffect(() => {
+    if (!lastResponse) return;
+    const id = lastResponse.notification.request.identifier;
+    if (handledNotifRef.current === id) return;
+    handledNotifRef.current = id;
+
+    const rawLink = (lastResponse.notification.request.content.data as { link?: unknown } | undefined)?.link;
+    if (typeof rawLink === 'string' && rawLink.trim()) {
+      const targetUrl = rawLink.startsWith('http')
+        ? rawLink
+        : `${SERVICE_URL}${rawLink.startsWith('/') ? rawLink : `/${rawLink}`}`;
+      webViewRef.current?.injectJavaScript?.(`window.location.assign(${JSON.stringify(targetUrl)}); true;`);
+    }
+  }, [lastResponse]);
 
   useEffect(() => {
     if (Platform.OS !== 'android') return;
@@ -56,6 +105,25 @@ function ServiceWebShell() {
       return false;
     }
     return true;
+  };
+
+  const handleWebViewMessage = (event: WebViewMessageEvent) => {
+    try {
+      const msg = JSON.parse(event.nativeEvent.data) as { type?: string; token?: string };
+      if (msg.type === 'af_auth') {
+        const token = (msg.token || '').trim();
+        if (token) {
+          lastAuthTokenRef.current = token;
+          void registerForPush(token);
+        } else if (lastAuthTokenRef.current) {
+          const prev = lastAuthTokenRef.current;
+          lastAuthTokenRef.current = null;
+          void unregisterPush(prev);
+        }
+      }
+    } catch {
+      // Ignore unrelated WebView messages
+    }
   };
 
   const retryLoad = () => {
@@ -89,11 +157,14 @@ function ServiceWebShell() {
           allowsBackForwardNavigationGestures
           pullToRefreshEnabled
           setSupportMultipleWindows={false}
+          injectedJavaScript={AUTH_BRIDGE_SCRIPT}
+          onMessage={handleWebViewMessage}
           onNavigationStateChange={handleNavigationChange}
           onShouldStartLoadWithRequest={handleShouldStartLoad}
           onLoadStart={() => setLoading(true)}
           onLoadEnd={() => {
             setLoading(false);
+            webViewRef.current?.injectJavaScript?.(AUTH_BRIDGE_SCRIPT);
           }}
           onError={() => {
             setLoading(false);
