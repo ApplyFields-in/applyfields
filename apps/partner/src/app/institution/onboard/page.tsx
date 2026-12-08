@@ -25,6 +25,8 @@ import {
 import type { InstitutionSummary } from '@applyfields/types';
 import { flashToast } from '@applyfields/ui';
 import { usePartnerAuth } from '@/lib/auth-context';
+import { INDIA_DISTRICTS, INDIAN_STATES } from '@/lib/india-districts';
+import { DistrictInput } from '@/components/district-input';
 import { Spinner } from '@applyfields/ui';
 import { SuccessCheck } from '@applyfields/ui';
 
@@ -354,26 +356,48 @@ export default function InstitutionOnboardPage() {
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#243b5b]">City / District</label>
+                      <label className="block text-xs font-semibold text-[#243b5b]">State</label>
+                      <select
+                        value={stateCode}
+                        onChange={(e) => {
+                          const next = e.target.value;
+                          setStateCode(next);
+                          const valid = (INDIA_DISTRICTS[next] ?? []).some(
+                            (d) => d.toLowerCase() === district.trim().toLowerCase(),
+                          );
+                          if (!valid) setDistrict('');
+                        }}
+                        className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-white px-3.5 py-2.5 text-xs text-[#082046] focus:border-[#0e7bf4] focus:outline-none"
+                      >
+                        {INDIAN_STATES.map((st) => (
+                          <option key={st.code} value={st.code}>
+                            {st.name} ({st.code})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#243b5b]">District</label>
+                      <DistrictInput
+                        stateCode={stateCode}
+                        value={district}
+                        onChange={(val) => {
+                          setDistrict(val);
+                          if (!city.trim()) setCity(val);
+                        }}
+                        className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-white px-3.5 py-2.5 text-xs text-[#082046] placeholder-[#8a9bb3] focus:border-[#0e7bf4] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#243b5b]">City / Town</label>
                       <input
                         type="text"
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
                         placeholder="e.g. Warangal"
-                        className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-xs text-[#082046] focus:border-[#0e7bf4] focus:outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-[#243b5b]">State (2-Letter Code)</label>
-                      <input
-                        type="text"
-                        value={stateCode}
-                        onChange={(e) => setStateCode(e.target.value.toUpperCase())}
-                        maxLength={2}
-                        placeholder="TS / AP / KA / MH"
-                        className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-xs text-[#082046] font-mono focus:border-[#0e7bf4] focus:outline-none"
+                        className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-white px-3.5 py-2.5 text-xs text-[#082046] focus:border-[#0e7bf4] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -484,8 +508,44 @@ export default function InstitutionOnboardPage() {
                 />
               </div>
 
-              {/* City + PIN: submit needs both, so they're asked here (city comes pre-filled from step 1) */}
+              {/* State + District + City + PIN */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="inst-state" className="block text-xs font-semibold text-[#243b5b]">
+                    Campus State
+                  </label>
+                  <select
+                    id="inst-state"
+                    value={stateCode}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setStateCode(next);
+                      const valid = (INDIA_DISTRICTS[next] ?? []).some(
+                        (d) => d.toLowerCase() === district.trim().toLowerCase(),
+                      );
+                      if (!valid) setDistrict('');
+                    }}
+                    className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-xs text-[#082046] focus:border-[#0e7bf4] focus:outline-none"
+                  >
+                    {INDIAN_STATES.map((st) => (
+                      <option key={st.code} value={st.code}>
+                        {st.name} ({st.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="inst-district" className="block text-xs font-semibold text-[#243b5b]">
+                    Campus District
+                  </label>
+                  <DistrictInput
+                    id="inst-district"
+                    stateCode={stateCode}
+                    value={district}
+                    onChange={setDistrict}
+                    className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-xs text-[#082046] placeholder-[#8a9bb3] focus:border-[#0e7bf4] focus:outline-none"
+                  />
+                </div>
                 <div>
                   <label htmlFor="inst-city" className="block text-xs font-semibold text-[#243b5b]">
                     Campus City

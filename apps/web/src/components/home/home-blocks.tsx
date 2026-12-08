@@ -115,25 +115,83 @@ export function StatsRow({ stats }: { stats: HomeStat[] }) {
   const { t } = useLanguage();
   const byKey = new Map<HomeStat['key'], HomeStat>(stats.map((stat) => [stat.key, stat] as const));
   const tiles = [
-    { label: t('stat_jobs'), href: '/jobs', icon: BriefcaseBusiness, stat: byKey.get('open_jobs'), hint: t('stat_jobs_hint') },
-    { label: t('stat_exams'), href: '/exams', icon: ClipboardList, stat: byKey.get('exams_this_month'), hint: t('stat_exams_hint') },
-    { label: t('stat_scholarships'), href: '/scholarships', icon: Award, stat: byKey.get('scholarships_open'), hint: t('stat_scholarships_hint') },
-    { label: t('stat_admissions'), href: '/admissions', icon: School, stat: undefined, hint: t('stat_admissions_hint') },
-    { label: t('stat_services'), href: '/services', icon: Landmark, stat: undefined, hint: t('stat_services_hint') },
-    { label: t('stat_careers'), href: '/career', icon: Compass, stat: undefined, hint: t('stat_careers_hint') },
+    {
+      label: t('stat_jobs'),
+      href: '/jobs',
+      icon: BriefcaseBusiness,
+      stat: byKey.get('open_jobs'),
+      hint: t('stat_jobs_hint'),
+      accent: 'bg-blue-50 text-[#0e7bf4] border-blue-200/70',
+    },
+    {
+      label: t('stat_exams'),
+      href: '/exams',
+      icon: ClipboardList,
+      stat: byKey.get('exams_this_month'),
+      hint: t('stat_exams_hint'),
+      accent: 'bg-indigo-50 text-indigo-600 border-indigo-200/70',
+    },
+    {
+      label: t('stat_scholarships'),
+      href: '/scholarships',
+      icon: Award,
+      stat: byKey.get('scholarships_open'),
+      hint: t('stat_scholarships_hint'),
+      accent: 'bg-amber-50 text-amber-600 border-amber-200/70',
+    },
+    {
+      label: t('stat_admissions'),
+      href: '/admissions',
+      icon: School,
+      stat: undefined,
+      hint: t('stat_admissions_hint'),
+      accent: 'bg-emerald-50 text-emerald-600 border-emerald-200/70',
+    },
+    {
+      label: t('stat_services'),
+      href: '/services',
+      icon: Landmark,
+      stat: undefined,
+      hint: t('stat_services_hint'),
+      accent: 'bg-cyan-50 text-cyan-600 border-cyan-200/70',
+    },
+    {
+      label: t('stat_careers'),
+      href: '/career',
+      icon: Compass,
+      stat: undefined,
+      hint: t('stat_careers_hint'),
+      accent: 'bg-violet-50 text-violet-600 border-violet-200/70',
+    },
   ];
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-      {tiles.map(({ label, href, icon: Icon, stat, hint }) => (
-        <Link key={label} href={href} className="clay-lift flex min-h-[118px] flex-col justify-between rounded-2xl bg-canvas p-4 shadow-clay">
-          <Icon className="size-5 text-sea" aria-hidden="true" />
-          <span>
-            <span className="block text-sm font-semibold text-teal">{label}</span>
-            <span className="mt-0.5 block text-xs text-[#536780]">
-              {/* "Exams open now: 1" — reads right for any count ("1 exams open now" did not). */}
-              {stat ? <>{stat.label}: <strong className="font-semibold text-teal">{stat.value.toLocaleString('en-IN')}</strong></> : hint}
+    <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 xl:grid-cols-6">
+      {tiles.map(({ label, href, icon: Icon, stat, hint, accent }) => (
+        <Link
+          key={label}
+          href={href}
+          className="group clay-lift flex min-h-[132px] flex-col justify-between rounded-2xl border border-[#d5e1ef] bg-white p-4 shadow-xs transition-all hover:border-[#0e7bf4]/50 hover:shadow-md"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <span className={cn('grid size-9 place-items-center rounded-xl border', accent)}>
+              <Icon className="size-4.5" aria-hidden="true" />
             </span>
-          </span>
+            {stat ? (
+              <span className="inline-flex items-center rounded-full bg-[#e0edfb] px-2 py-0.5 text-[11px] font-extrabold text-[#082046] tabular-nums">
+                {stat.value.toLocaleString('en-IN')} live
+              </span>
+            ) : (
+              <ArrowRight className="size-4 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-[#0e7bf4]" aria-hidden="true" />
+            )}
+          </div>
+          <div className="pt-3">
+            <span className="block text-sm font-extrabold text-[#082046] group-hover:text-[#0e7bf4] transition-colors">
+              {label}
+            </span>
+            <span className="mt-0.5 block text-[11px] font-medium text-[#536780] line-clamp-1">
+              {stat?.hint || hint}
+            </span>
+          </div>
         </Link>
       ))}
     </div>

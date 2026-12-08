@@ -105,9 +105,9 @@ export default function InstitutionInquiriesPage() {
   });
 
   const kanbanColumns: Array<{ id: InstitutionEnquiryStatus; label: string; tone: string }> = [
-    { id: 'new', label: '1. New Enquiries', tone: 'border-amber-500/30 bg-amber-500/5' },
-    { id: 'responded', label: '2. In Progress / Responded', tone: 'border-blue-500/30 bg-blue-500/5' },
-    { id: 'closed', label: '3. Enrolled / Closed', tone: 'border-emerald-500/30 bg-emerald-500/5' },
+    { id: 'new', label: '1. New Enquiries', tone: 'border-amber-500/30 bg-amber-50/70' },
+    { id: 'responded', label: '2. In Progress / Responded', tone: 'border-blue-500/30 bg-blue-50/70' },
+    { id: 'closed', label: '3. Enrolled / Closed', tone: 'border-emerald-500/30 bg-emerald-50/70' },
   ];
 
   return (
@@ -115,24 +115,24 @@ export default function InstitutionInquiriesPage() {
       {/* Header & Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-[#082046] tracking-tight">
             Admissions Enquiries Desk
           </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[#536780] mt-0.5">
             Real-time pipeline of prospective students requesting fee details, counselling, and cutoff info.
           </p>
         </div>
 
         {/* View Switcher */}
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <div className="inline-flex rounded-xl bg-slate-900 border border-slate-800 p-1">
+          <div className="inline-flex rounded-xl bg-white border border-[#d5deea] p-1">
             <button
               type="button"
               onClick={() => setViewMode('kanban')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
                 viewMode === 'kanban'
                   ? 'bg-blue-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-[#536780] hover:text-[#082046]'
               }`}
             >
               <Kanban className="h-3.5 w-3.5" />
@@ -144,7 +144,7 @@ export default function InstitutionInquiriesPage() {
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
                 viewMode === 'table'
                   ? 'bg-blue-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-[#536780] hover:text-[#082046]'
               }`}
             >
               <List className="h-3.5 w-3.5" />
@@ -157,13 +157,13 @@ export default function InstitutionInquiriesPage() {
       {/* Filter & Search Bar */}
       <div className="flex flex-col sm:flex-row items-center gap-3">
         <div className="relative flex-1 w-full">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#536780]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by student name, phone, course, or query keywords..."
-            className="w-full rounded-xl border border-slate-800 bg-slate-900/90 pl-10 pr-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="w-full rounded-xl border border-[#d5deea] bg-white pl-10 pr-4 py-2.5 text-xs text-[#082046] placeholder-[#8a9bb3] focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
           />
         </div>
 
@@ -180,8 +180,8 @@ export default function InstitutionInquiriesPage() {
               onClick={() => setStatusFilter(tab.id)}
               className={`whitespace-nowrap px-3 py-2 text-xs font-semibold rounded-xl border transition ${
                 statusFilter === tab.id
-                  ? 'border-blue-500/50 bg-blue-500/20 text-blue-300'
-                  : 'border-slate-850 bg-slate-900/60 text-slate-400 hover:text-white hover:border-slate-700'
+                  ? 'border-blue-500/50 bg-blue-100/80 text-[#0e7bf4]'
+                  : 'border-[#d5deea] bg-white text-[#536780] hover:text-[#082046] hover:border-[#c9d6e6]'
               }`}
             >
               {tab.label}
@@ -191,13 +191,13 @@ export default function InstitutionInquiriesPage() {
       </div>
 
       {loadError && !loading && (
-        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-200">{loadError}</div>
+        <div className="rounded-2xl border border-amber-500/40 bg-amber-50 p-4 text-xs text-amber-900">{loadError}</div>
       )}
 
       {/* Loading State */}
       {loading && (
-        <div className="flex items-center justify-center py-24 text-slate-400 gap-2">
-          <Spinner size={20} className="text-blue-400" />
+        <div className="flex items-center justify-center py-24 text-[#536780] gap-2">
+          <Spinner size={20} className="text-[#0e7bf4]" />
           <span className="text-xs">Loading inquiries from ApplyFields database...</span>
         </div>
       )}
@@ -213,11 +213,11 @@ export default function InstitutionInquiriesPage() {
                 className={`rounded-2xl border ${col.tone} p-4 flex flex-col min-h-[460px]`}
               >
                 {/* Column Header */}
-                <div className="flex items-center justify-between pb-3 border-b border-slate-800/80 mb-3">
+                <div className="flex items-center justify-between pb-3 border-b border-[#d5deea] mb-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-200">{col.label}</span>
+                    <span className="text-xs font-bold text-[#082046]">{col.label}</span>
                   </div>
-                  <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-mono font-bold text-slate-300">
+                  <span className="rounded-full bg-[#F7F9FC] px-2 py-0.5 text-[11px] font-mono font-bold text-[#243b5b]">
                     {colItems.length}
                   </span>
                 </div>
@@ -228,14 +228,14 @@ export default function InstitutionInquiriesPage() {
                     <div
                       key={enq.id}
                       onClick={() => handleOpenEnquiry(enq)}
-                      className="group cursor-pointer rounded-xl border border-slate-800 bg-slate-900/90 p-4 transition hover:border-blue-500/50 hover:bg-slate-850 shadow-md space-y-3"
+                      className="group cursor-pointer rounded-xl border border-[#d5deea] bg-white p-4 transition hover:border-blue-500/50 hover:bg-[#F7F9FC] shadow-md space-y-3"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <h4 className="text-xs font-bold text-white group-hover:text-blue-300 transition">
+                          <h4 className="text-xs font-bold text-[#082046] group-hover:text-[#0e7bf4] transition">
                             {enq.name || 'Prospective Candidate'}
                           </h4>
-                          <p className="text-[10px] text-slate-400">
+                          <p className="text-[10px] text-[#536780]">
                             {new Date(enq.created_at).toLocaleDateString('en-IN', {
                               day: 'numeric',
                               month: 'short',
@@ -244,30 +244,30 @@ export default function InstitutionInquiriesPage() {
                             })}
                           </p>
                         </div>
-                        <span className="rounded bg-blue-500/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-blue-400 border border-blue-500/20">
+                        <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#0e7bf4] border border-blue-500/20">
                           {enq.course_name ? enq.course_name.split(' ')[0] : 'General'}
                         </span>
                       </div>
 
                       {enq.course_name && (
-                        <div className="text-[11px] font-medium text-blue-300/90 truncate">
+                        <div className="text-[11px] font-medium text-[#0e7bf4] truncate">
                           Program: {enq.course_name}
                         </div>
                       )}
 
-                      <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed bg-slate-950/40 p-2 rounded-lg border border-slate-850">
+                      <p className="text-xs text-[#243b5b] line-clamp-2 leading-relaxed bg-[#F7F9FC] p-2 rounded-lg border border-[#d5deea]">
                         &quot;{enq.message}&quot;
                       </p>
 
                       {enq.response && (
-                        <div className="text-[10px] text-emerald-400/90 bg-emerald-500/10 p-2 rounded-lg border border-emerald-500/20 line-clamp-2">
+                        <div className="text-[10px] text-[#00876a] bg-emerald-50 p-2 rounded-lg border border-emerald-500/20 line-clamp-2">
                           Admissions Officer: {enq.response}
                         </div>
                       )}
 
-                      <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-800/60">
-                        <span className="font-mono text-slate-400 flex items-center gap-1">
-                          <Phone className="h-3 w-3 text-emerald-400" />
+                      <div className="flex items-center justify-between text-[11px] pt-1 border-t border-[#d5deea]">
+                        <span className="font-mono text-[#536780] flex items-center gap-1">
+                          <Phone className="h-3 w-3 text-[#00876a]" />
                           {enq.phone || 'N/A'}
                         </span>
                         {enq.phone && (
@@ -276,7 +276,7 @@ export default function InstitutionInquiriesPage() {
                             onClick={(e) => e.stopPropagation()}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-emerald-400 font-bold hover:underline"
+                            className="text-[#00876a] font-bold hover:underline"
                           >
                             WhatsApp →
                           </a>
@@ -286,7 +286,7 @@ export default function InstitutionInquiriesPage() {
                   ))}
 
                   {colItems.length === 0 && (
-                    <div className="text-center py-12 text-[11px] text-slate-600">
+                    <div className="text-center py-12 text-[11px] text-[#64748b]">
                       No leads in this stage
                     </div>
                   )}
@@ -299,10 +299,10 @@ export default function InstitutionInquiriesPage() {
 
       {/* VIEW: TABLE */}
       {!loading && viewMode === 'table' && (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/90 overflow-hidden shadow-xl">
+        <div className="rounded-2xl border border-[#d5deea] bg-white overflow-hidden shadow-xl">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-950/80 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800">
+              <thead className="bg-[#F0F4F8]/90 text-[11px] font-bold uppercase tracking-wider text-[#536780] border-b border-[#d5deea]">
                 <tr>
                   <th className="p-4">Student Name</th>
                   <th className="p-4">Phone / WhatsApp</th>
@@ -312,31 +312,31 @@ export default function InstitutionInquiriesPage() {
                   <th className="p-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-[#e2e8f0]">
                 {filteredEnquiries.map((enq) => (
-                  <tr key={enq.id} className="hover:bg-slate-850/60 transition">
+                  <tr key={enq.id} className="hover:bg-[#eef3f9] transition">
                     <td className="p-4">
-                      <div className="font-bold text-white">{enq.name || 'Anonymous Student'}</div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="font-bold text-[#082046]">{enq.name || 'Anonymous Student'}</div>
+                      <div className="text-[11px] text-[#64748b]">
                         {new Date(enq.created_at).toLocaleString()}
                       </div>
                     </td>
-                    <td className="p-4 font-mono text-slate-300">
+                    <td className="p-4 font-mono text-[#243b5b]">
                       <div>{enq.phone || 'N/A'}</div>
-                      {enq.email && <div className="text-[11px] text-slate-500">{enq.email}</div>}
+                      {enq.email && <div className="text-[11px] text-[#64748b]">{enq.email}</div>}
                     </td>
-                    <td className="p-4 text-blue-400 font-medium">
+                    <td className="p-4 text-[#0e7bf4] font-medium">
                       {enq.course_name || 'General Admission Enquiry'}
                     </td>
-                    <td className="p-4 max-w-xs truncate text-slate-300">{enq.message}</td>
+                    <td className="p-4 max-w-xs truncate text-[#243b5b]">{enq.message}</td>
                     <td className="p-4">
                       <span
                         className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
                           enq.status === 'new'
-                            ? 'bg-amber-500/20 text-amber-300'
+                            ? 'bg-amber-100/80 text-amber-800'
                             : enq.status === 'responded'
-                            ? 'bg-blue-500/20 text-blue-300'
-                            : 'bg-emerald-500/20 text-emerald-300'
+                            ? 'bg-blue-100/80 text-[#0e7bf4]'
+                            : 'bg-emerald-100/80 text-[#00876a]'
                         }`}
                       >
                         {enq.status}
@@ -349,7 +349,7 @@ export default function InstitutionInquiriesPage() {
                             href={`https://wa.me/${enq.phone.replace(/[^0-9]/g, '')}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/20 transition"
+                            className="rounded-lg border border-emerald-500/30 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-[#00876a] hover:bg-emerald-100/80 transition"
                           >
                             WhatsApp
                           </a>
@@ -373,38 +373,38 @@ export default function InstitutionInquiriesPage() {
 
       {/* INQUIRY DETAIL & RESPONSE DRAWER MODAL */}
       {selectedEnquiry && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-          <div className="relative w-full max-w-xl rounded-3xl border border-slate-800 bg-slate-900 p-6 sm:p-8 shadow-2xl space-y-6">
-            <div className="flex items-start justify-between pb-4 border-b border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#F0F4F8]/90 backdrop-blur-sm">
+          <div className="relative w-full max-w-xl rounded-3xl border border-[#d5deea] bg-white p-6 sm:p-8 shadow-2xl space-y-6">
+            <div className="flex items-start justify-between pb-4 border-b border-[#d5deea]">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-lg font-bold text-white">{selectedEnquiry.name || 'Prospective Candidate'}</h3>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 uppercase">
+                  <h3 className="text-lg font-bold text-[#082046]">{selectedEnquiry.name || 'Prospective Candidate'}</h3>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100/80 text-[#0e7bf4] uppercase">
                     {selectedEnquiry.status}
                   </span>
                 </div>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-[#536780] mt-0.5">
                   Inquiry submitted on {new Date(selectedEnquiry.created_at).toLocaleString()}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedEnquiry(null)}
-                className="p-1 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="p-1 rounded-lg text-[#536780] hover:bg-[#F7F9FC] hover:text-[#082046]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             {/* Student Message */}
-            <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4 space-y-2">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="rounded-xl border border-[#d5deea] bg-[#F7F9FC] p-4 space-y-2">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#536780]">
                 Student Query &amp; Program:
               </div>
-              <div className="text-xs font-semibold text-blue-300">
+              <div className="text-xs font-semibold text-[#0e7bf4]">
                 {selectedEnquiry.course_name || 'General Admission Guidance'}
               </div>
-              <p className="text-xs text-slate-200 leading-relaxed italic">
+              <p className="text-xs text-[#082046] leading-relaxed italic">
                 &quot;{selectedEnquiry.message}&quot;
               </p>
             </div>
@@ -415,9 +415,9 @@ export default function InstitutionInquiriesPage() {
                 <>
                   <a
                     href={`tel:${selectedEnquiry.phone}`}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-bold text-white hover:bg-slate-750 transition"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#c9d6e6] bg-[#F7F9FC] px-4 py-2 text-xs font-bold text-[#082046] hover:bg-[#e6edf6] transition"
                   >
-                    <Phone className="h-3.5 w-3.5 text-emerald-400" />
+                    <Phone className="h-3.5 w-3.5 text-[#00876a]" />
                     Call {selectedEnquiry.phone}
                   </a>
                   <a
@@ -437,11 +437,11 @@ export default function InstitutionInquiriesPage() {
             {/* Response Form */}
             <form onSubmit={handleSaveResponse} className="space-y-4 pt-2">
               <div>
-                <label className="block text-xs font-semibold text-slate-300">Update Lead CRM Status</label>
+                <label className="block text-xs font-semibold text-[#243b5b]">Update Lead CRM Status</label>
                 <select
                   value={targetStatus}
                   onChange={(e) => setTargetStatus(e.target.value as InstitutionEnquiryStatus)}
-                  className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs text-white focus:border-blue-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-[#F7F9FC] px-4 py-2.5 text-xs text-[#082046] focus:border-blue-500 focus:outline-none"
                 >
                   <option value="new">New (Uncontacted)</option>
                   <option value="responded">In Progress / Responded</option>
@@ -450,7 +450,7 @@ export default function InstitutionInquiriesPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300">
+                <label className="block text-xs font-semibold text-[#243b5b]">
                   Officer Response / Internal Notes
                 </label>
                 <textarea
@@ -458,7 +458,7 @@ export default function InstitutionInquiriesPage() {
                   onChange={(e) => setResponseNotes(e.target.value)}
                   rows={3}
                   placeholder="Record counselling notes or official reply sent to student..."
-                  className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-[#F7F9FC] px-4 py-2.5 text-xs text-[#082046] placeholder-[#8a9bb3] focus:border-blue-500 focus:outline-none"
                 />
               </div>
 
@@ -471,7 +471,7 @@ export default function InstitutionInquiriesPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedEnquiry(null)}
-                  className="rounded-xl border border-slate-800 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-300 hover:text-white"
+                  className="rounded-xl border border-[#d5deea] bg-[#F7F9FC] px-4 py-2 text-xs font-semibold text-[#243b5b] hover:text-[#082046]"
                 >
                   Cancel
                 </button>

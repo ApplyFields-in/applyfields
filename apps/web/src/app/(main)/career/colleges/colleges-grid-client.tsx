@@ -64,7 +64,16 @@ export function CollegesGridClient({
   state,
   stream = '',
 }: CollegesGridClientProps) {
-  const [viewLayout, setViewLayout] = useState<'grid' | 'list'>('grid');
+  const [viewLayout, setViewLayout] = useState<'grid' | 'list'>('list');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('applyfields_colleges_view');
+      if (saved === 'grid' || saved === 'list') {
+        setViewLayout(saved);
+      }
+    }
+  }, []);
 
   // Helper to build page URL preserving search and filter parameters
   const buildPageUrl = (targetPage: number) => {
@@ -116,25 +125,8 @@ export function CollegesGridClient({
             Page <strong>{page}</strong> of <strong>{totalPages}</strong>
           </div>
 
-          {/* Grid vs List View Mode Toggle - Rectangular rounded-md */}
+          {/* List vs Grid View Mode Toggle - Rectangular rounded-md (List preferred default) */}
           <div className="flex items-center gap-1 rounded-md bg-[#ffffff] border border-[#dec9a5] p-1 shadow-sm">
-            <button
-              type="button"
-              onClick={() => {
-                setViewLayout('grid');
-                if (typeof window !== 'undefined') localStorage.setItem('applyfields_colleges_view', 'grid');
-              }}
-              aria-label="Grid View"
-              className={cn(
-                'flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-semibold transition-all',
-                viewLayout === 'grid'
-                  ? 'border border-[#dec9a5] bg-[#F4E8D1] text-[#082046] font-bold'
-                  : 'text-[#536780] hover:text-[#082046] hover:bg-[#f8f5ef]',
-              )}
-            >
-              <LayoutGrid className="size-3.5" />
-              <span>Grid View</span>
-            </button>
             <button
               type="button"
               onClick={() => {
@@ -151,6 +143,23 @@ export function CollegesGridClient({
             >
               <List className="size-3.5" />
               <span>List View</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setViewLayout('grid');
+                if (typeof window !== 'undefined') localStorage.setItem('applyfields_colleges_view', 'grid');
+              }}
+              aria-label="Grid View"
+              className={cn(
+                'flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-semibold transition-all',
+                viewLayout === 'grid'
+                  ? 'border border-[#dec9a5] bg-[#F4E8D1] text-[#082046] font-bold'
+                  : 'text-[#536780] hover:text-[#082046] hover:bg-[#f8f5ef]',
+              )}
+            >
+              <LayoutGrid className="size-3.5" />
+              <span>Grid View</span>
             </button>
           </div>
         </div>

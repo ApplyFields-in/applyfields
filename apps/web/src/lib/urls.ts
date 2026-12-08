@@ -25,8 +25,7 @@ export const ADMIN_PORTAL_URL =
   (isProd ? 'https://applyfields-admin.vercel.app' : 'http://localhost:3001');
 
 export const RESUME_MAKER_URL =
-  process.env.NEXT_PUBLIC_RESUME_MAKER_URL ||
-  (isProd ? 'https://resumemaker.applyfields.com' : 'http://localhost:3004');
+  process.env.NEXT_PUBLIC_RESUME_MAKER_URL || '/resume';
 
 export type PortalClickEvent = {
   preventDefault(): void;
@@ -51,6 +50,12 @@ export async function goToPortal(
   if (typeof window === 'undefined') return;
   const normalizedBase = targetUrl.replace(/\/$/, '');
   const plainTarget = nextPath ? `${normalizedBase}${nextPath}` : normalizedBase;
+  // Same-origin route (e.g. integrated /resume) doesn't need cross-origin SSO handoff.
+  if (normalizedBase.startsWith('/')) {
+    e?.preventDefault();
+    window.location.assign(plainTarget);
+    return;
+  }
   if (!localStorage.getItem('currentUser')) {
     if (!e) window.location.assign(plainTarget);
     return;

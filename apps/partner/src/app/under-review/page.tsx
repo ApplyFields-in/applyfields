@@ -226,7 +226,7 @@ export default function UnderReviewPage() {
               <span className="text-[#243b5b]">Have questions about verification?</span>
             </div>
             <a
-              href="mailto:support@applyfields.com?subject=Centre%20verification%20status"
+              href="mailto:partners@applyfields.com?subject=Centre%20verification%20status"
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00876a] hover:text-[#006b54]"
             >
               Email Partner Support <ExternalLink className="h-3.5 w-3.5" />

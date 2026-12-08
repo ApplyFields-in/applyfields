@@ -7,11 +7,11 @@ export const API_URL = typeof window === 'undefined' ? BACKEND_API_URL : '/api/v
 
 export const MAIN_WEB_URL =
   process.env.NEXT_PUBLIC_MAIN_WEB_URL ||
-  (process.env.NODE_ENV === 'production' ? 'https://applyfields.com' : 'http://localhost:3000');
+  (process.env.NODE_ENV === 'production' ? 'https://applyfields-web-two.vercel.app' : 'http://localhost:3000');
 
 export const SERVICE_PORTAL_URL =
   process.env.NEXT_PUBLIC_SERVICE_PORTAL_URL ||
-  (process.env.NODE_ENV === 'production' ? 'https://service.applyfields.com' : 'http://localhost:3003');
+  (process.env.NODE_ENV === 'production' ? 'https://applyfields-4alm.vercel.app' : 'http://localhost:3003');
 
 export interface ApiResponse<T> {
   data: T | null;

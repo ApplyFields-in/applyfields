@@ -39,6 +39,7 @@ import { buildAuthorizationLetter } from './authorization-letter.js';
 import { StorageService } from '../../common/storage.service.js';
 import { VaultService } from '../../common/vault.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { renderEmail, sendWithResend, SENDERS } from '../notifications/email.js';
 import {
   COLLEGE_PARTNER_TYPES,
   PARTNER_DOCUMENT_KINDS,
@@ -393,7 +394,15 @@ export class PartnersService {
    * Tell the partner's owner + staff that staff approved or rejected them: in-app, web push, phone push
    * and email. Never blocks or fails the review.
    */
-  private notifyDecision(p: { id: string; type: string; business_name: string; verification_status: string; verification_note: string | null; updated_at: Date }): void {
+  private notifyDecision(p: {
+    id: string;
+    type: string;
+    business_name: string;
+    email?: string | null;
+    verification_status: string;
+    verification_note: string | null;
+    updated_at: Date;
+  }): void {
     if (!this.notifications || !['verified', 'rejected'].includes(p.verification_status)) return;
     const college = (COLLEGE_PARTNER_TYPES as readonly string[]).includes(p.type);
     const base = (process.env.PARTNER_URL ?? 'https://applyfields.vercel.app').replace(/\/$/, '');
@@ -401,10 +410,12 @@ export class PartnersService {
     const n = approved
       ? {
           type: 'system' as const,
-          title: college ? 'Your college desk is approved' : 'Your centre is approved on ApplyFields',
+          title: college
+            ? 'Your college desk & services are approved'
+            : 'Your service & centre are approved on ApplyFields',
           body: college
-            ? `${p.business_name} is verified. Sign in to update your courses, fees and admission dates, and reply to student enquiries.`
-            : `${p.business_name} is now live in the ApplyFields services portal. Citizens can find you, see your prices and book a slot. Add a price to any service that doesn't have one yet.`,
+            ? `${p.business_name} has been verified and approved. Sign in to manage your courses, fees, and student admission enquiries.`
+            : `${p.business_name} and your service desk have been approved and are now live in the ApplyFields Services Hub. Citizens can discover your centre, see your prices, and book a slot.`,
           link: `${base}${college ? '/institution/dashboard' : '/dashboard'}`,
         }
       : {
@@ -414,10 +425,43 @@ export class PartnersService {
           link: `${base}${college ? '/institution/under-review' : '/under-review'}`,
         };
     void (async () => {
-      const members = await this.prisma.partner_members.findMany({ where: { partner_id: p.id }, select: { user_id: true } });
+      const members = await this.prisma.partner_members.findMany({
+        where: { partner_id: p.id },
+        include: { users: { select: { email: true, email_verified_at: true } } },
+      });
       // One per decision: a later re-approval after a rejection is a new message.
       const key = `partner_status:${p.id}:${p.verification_status}:${p.updated_at.getTime()}`;
-      await this.notifications!.notifyAccount(members.map((m) => m.user_id), n, key);
+      await this.notifications!.notifyAccount(
+        members.map((m) => m.user_id),
+        n,
+        key,
+      );
+
+      // Also deliver directly to the registered partner/centre email if not already covered by a verified member email.
+      const businessEmail = p.email?.trim();
+      if (businessEmail && process.env.RESEND_API_KEY) {
+        const covered = members.some(
+          (m) =>
+            m.users?.email?.toLowerCase() === businessEmail.toLowerCase() &&
+            Boolean(m.users?.email_verified_at),
+        );
+        if (!covered) {
+          await sendWithResend(
+            businessEmail,
+            renderEmail({
+              title: n.title,
+              body: n.body,
+              url: n.link,
+              unsubscribeUrl: `${base}/settings`,
+              preferencesUrl: `${base}/settings`,
+              sender: 'partners',
+            }),
+            `${key}:partner_email`,
+            undefined,
+            SENDERS.partners(),
+          );
+        }
+      }
     })().catch((err: Error) => this.logger.warn(`Partner decision notice failed (${p.id}): ${err.message}`));
   }
 

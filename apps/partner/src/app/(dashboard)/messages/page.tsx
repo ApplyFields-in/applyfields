@@ -345,15 +345,15 @@ export default function PartnerMessagesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="rounded-lg bg-emerald-500/10 px-2 py-0.5 text-[11px] font-bold text-emerald-400">
+            <span className="rounded-lg bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-[#00876a]">
               Live Real-Time
             </span>
-            <span className="text-xs text-slate-400">Session 21 Operational Suite</span>
+            <span className="text-xs text-[#536780]">Session 21 Operational Suite</span>
           </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight mt-1">
+          <h1 className="text-2xl font-bold text-[#082046] tracking-tight mt-1">
             Citizen ↔ Partner Communication Desk
           </h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#536780]">
             Real-time messaging, clarification requests, and document exchange with booked citizens.
           </p>
         </div>
@@ -362,21 +362,21 @@ export default function PartnerMessagesPage() {
           <button
             type="button"
             onClick={() => setSoundEnabled(!soundEnabled)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 hover:border-slate-700"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#d5deea] bg-white px-3 py-2 text-xs font-semibold text-[#243b5b] hover:border-[#c9d6e6]"
           >
             {soundEnabled ? (
               <>
-                <Volume2 className="h-3.5 w-3.5 text-emerald-400" /> Chime On
+                <Volume2 className="h-3.5 w-3.5 text-[#00876a]" /> Chime On
               </>
             ) : (
               <>
-                <VolumeX className="h-3.5 w-3.5 text-slate-500" /> Chime Muted
+                <VolumeX className="h-3.5 w-3.5 text-[#64748b]" /> Chime Muted
               </>
             )}
           </button>
           <Link
             href="/bookings"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-400 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-300"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-400 px-3.5 py-2 text-xs font-bold text-[#082046] hover:bg-cyan-300"
           >
             Open Execution Desk <ChevronRight className="h-3.5 w-3.5" />
           </Link>
@@ -384,27 +384,27 @@ export default function PartnerMessagesPage() {
       </div>
 
       {/* Main 2-Pane Chat Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[600px] rounded-3xl border border-slate-800 bg-slate-900/60 overflow-hidden shadow-2xl backdrop-blur-md">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[600px] rounded-3xl border border-[#d5deea] bg-white overflow-hidden shadow-2xl backdrop-blur-md">
         {/* Left Col: Threads List (4 cols) */}
-        <div className="lg:col-span-4 border-r border-slate-800/80 flex flex-col bg-slate-950/40">
+        <div className="lg:col-span-4 border-r border-[#d5deea] flex flex-col bg-[#F7F9FC]">
           {/* Search box */}
-          <div className="p-4 border-b border-slate-800">
+          <div className="p-4 border-b border-[#d5deea]">
             <div className="relative">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#64748b]" />
               <input
                 type="text"
                 placeholder="Search citizen or token #..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-xl border border-slate-800 bg-slate-900 pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-[#d5deea] bg-white pl-9 pr-3 py-2 text-xs text-[#082046] placeholder-[#8a9bb3] focus:border-cyan-400 focus:outline-none"
               />
             </div>
           </div>
 
           {/* Conversation list */}
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-800/60">
+          <div className="flex-1 overflow-y-auto divide-y divide-[#e2e8f0]">
             {filteredThreads.length === 0 && (
-              <p className="p-4 text-xs text-slate-400">
+              <p className="p-4 text-xs text-[#536780]">
                 No conversations yet. When a citizen books your centre, their chat appears here.
               </p>
             )}
@@ -417,33 +417,33 @@ export default function PartnerMessagesPage() {
                   onClick={() => setActiveToken(thread.token)}
                   className={`w-full text-left p-4 transition-all flex items-start justify-between gap-3 ${
                     isActive
-                      ? 'bg-slate-800/70 border-l-4 border-cyan-400'
-                      : 'hover:bg-slate-900/50'
+                      ? 'bg-[#eef3f9] border-l-4 border-cyan-400'
+                      : 'hover:bg-[#eef3f9]'
                   }`}
                 >
                   <div className="space-y-1 overflow-hidden">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-xs text-white truncate">
+                      <span className="font-bold text-xs text-[#082046] truncate">
                         {thread.citizenName}
                       </span>
-                      <span className="font-mono text-[10px] text-cyan-400 font-semibold shrink-0">
+                      <span className="font-mono text-[10px] text-[#0e7bf4] font-semibold shrink-0">
                         #{thread.token}
                       </span>
                     </div>
 
-                    <div className="text-[11px] text-slate-400 truncate">
+                    <div className="text-[11px] text-[#536780] truncate">
                       {thread.serviceTitle}
                     </div>
 
-                    <div className="text-[11px] text-slate-500 truncate italic">
+                    <div className="text-[11px] text-[#64748b] truncate italic">
                       &ldquo;{thread.lastMessage}&rdquo;
                     </div>
                   </div>
 
                   <div className="flex flex-col items-end gap-1.5 shrink-0">
-                    <span className="text-[10px] text-slate-500">{thread.lastTimestamp}</span>
+                    <span className="text-[10px] text-[#64748b]">{thread.lastTimestamp}</span>
                     {thread.unreadCount > 0 && (
-                      <span className="h-5 min-w-[20px] px-1.5 rounded-full bg-cyan-400 text-slate-950 text-[10px] font-black flex items-center justify-center">
+                      <span className="h-5 min-w-[20px] px-1.5 rounded-full bg-cyan-400 text-[#082046] text-[10px] font-black flex items-center justify-center">
                         {thread.unreadCount}
                       </span>
                     )}
@@ -455,26 +455,26 @@ export default function PartnerMessagesPage() {
         </div>
 
         {/* Right Col: Active Conversation Thread (8 cols) */}
-        <div className="lg:col-span-8 flex flex-col bg-slate-950/20">
+        <div className="lg:col-span-8 flex flex-col bg-[#F7F9FC]">
           {activeThread ? (
             <>
               {/* Chat Header */}
-              <div className="p-4 border-b border-slate-800 bg-slate-900/80 flex items-center justify-between">
+              <div className="p-4 border-b border-[#d5deea] bg-white flex items-center justify-between">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
-                    <h2 className="font-bold text-sm text-white">{activeThread.citizenName}</h2>
-                    <span className="font-mono text-xs font-bold text-cyan-400">
+                    <h2 className="font-bold text-sm text-[#082046]">{activeThread.citizenName}</h2>
+                    <span className="font-mono text-xs font-bold text-[#0e7bf4]">
                       #{activeThread.token}
                     </span>
-                    <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
+                    <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-[#00876a]">
                       Confirmed Slot
                     </span>
                   </div>
-                  <div className="text-[11px] text-slate-400 flex items-center gap-2">
+                  <div className="text-[11px] text-[#536780] flex items-center gap-2">
                     <span>{activeThread.serviceTitle}</span>
                     <span>•</span>
-                    <span className="text-slate-300 font-mono flex items-center gap-1">
-                      <Clock className="h-3 w-3 text-cyan-400" /> {activeThread.slotTime} ({activeThread.slotDate})
+                    <span className="text-[#243b5b] font-mono flex items-center gap-1">
+                      <Clock className="h-3 w-3 text-[#0e7bf4]" /> {activeThread.slotTime} ({activeThread.slotDate})
                     </span>
                   </div>
                 </div>
@@ -482,15 +482,15 @@ export default function PartnerMessagesPage() {
                 <div className="flex items-center gap-2">
                   <a
                     href={`tel:${activeThread.citizenPhone}`}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#d5deea] bg-white px-3 py-1.5 text-xs font-semibold text-[#243b5b] hover:text-[#082046]"
                   >
-                    <Phone className="h-3.5 w-3.5 text-emerald-400" /> Call
+                    <Phone className="h-3.5 w-3.5 text-[#00876a]" /> Call
                   </a>
                   <a
                     href={`https://wa.me/${activeThread.citizenPhone.replace(/\D/g, '')}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/30 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-100/80 border border-emerald-500/30 px-3 py-1.5 text-xs font-semibold text-[#00876a] hover:bg-emerald-500/30"
                   >
                     <MessageSquare className="h-3.5 w-3.5" /> WhatsApp
                   </a>
@@ -500,17 +500,17 @@ export default function PartnerMessagesPage() {
               {needsStart && (
                 <form
                   onSubmit={handleStartWork}
-                  className="flex flex-wrap items-center gap-3 border-b border-slate-800 bg-cyan-950/30 px-4 py-3"
+                  className="flex flex-wrap items-center gap-3 border-b border-[#d5deea] bg-sky-50 px-4 py-3"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold text-white">Start code</p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-sm font-bold text-[#082046]">Start code</p>
+                    <p className="text-[11px] text-[#536780]">
                       {suggestedCode && typedCode === null
                         ? 'Filled from the citizen’s message.'
                         : 'Ask the citizen for the 4 digits in their ApplyFields booking.'}
                     </p>
                     {startCodeError && (
-                      <p role="alert" className="mt-1 text-xs font-semibold text-rose-400">
+                      <p role="alert" className="mt-1 text-xs font-semibold text-rose-600">
                         {startCodeError}
                       </p>
                     )}
@@ -526,12 +526,12 @@ export default function PartnerMessagesPage() {
                     }}
                     aria-label="Start code"
                     placeholder="••••"
-                    className="w-28 rounded-xl border border-slate-700 bg-slate-950 py-2 text-center font-mono text-2xl font-black tracking-[0.4em] text-white outline-none focus:border-emerald-400"
+                    className="w-28 rounded-xl border border-[#c9d6e6] bg-[#F0F4F8] py-2 text-center font-mono text-2xl font-black tracking-[0.4em] text-[#082046] outline-none focus:border-emerald-400"
                   />
                   <button
                     type="submit"
                     disabled={startingWork}
-                    className="rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
+                    className="rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-400 disabled:opacity-60"
                   >
                     {startingWork ? 'Checking…' : 'Start work'}
                   </button>
@@ -539,7 +539,7 @@ export default function PartnerMessagesPage() {
               )}
 
               {shareError && (
-                <p role="alert" className="border-b border-slate-800 bg-rose-950/40 px-4 py-2 text-xs font-semibold text-rose-300">
+                <p role="alert" className="border-b border-[#d5deea] bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-700">
                   {shareError}
                 </p>
               )}
@@ -550,7 +550,7 @@ export default function PartnerMessagesPage() {
                   if (msg.senderType === 'system') {
                     return (
                       <div key={msg.id} className="flex justify-center">
-                        <span className="rounded-full bg-slate-800/80 border border-slate-700/60 px-3.5 py-1 text-[11px] text-slate-400">
+                        <span className="rounded-full bg-[#eef3f9] border border-[#c9d6e6] px-3.5 py-1 text-[11px] text-[#536780]">
                           {msg.text}
                         </span>
                       </div>
@@ -563,8 +563,8 @@ export default function PartnerMessagesPage() {
                       key={msg.id}
                       className={`flex flex-col ${isPartner ? 'items-end' : 'items-start'}`}
                     >
-                      <div className="flex items-center gap-1.5 text-[10px] text-slate-500 mb-1 px-1">
-                        <span className="font-semibold text-slate-400">{msg.senderName}</span>
+                      <div className="flex items-center gap-1.5 text-[10px] text-[#64748b] mb-1 px-1">
+                        <span className="font-semibold text-[#536780]">{msg.senderName}</span>
                         <span>•</span>
                         <span>{msg.timestamp}</span>
                       </div>
@@ -572,8 +572,8 @@ export default function PartnerMessagesPage() {
                       <div
                         className={`rounded-2xl px-4 py-3 text-xs max-w-md space-y-2 shadow-sm ${
                           isPartner
-                            ? 'bg-cyan-500 text-slate-950 font-medium rounded-tr-sm'
-                            : 'bg-slate-800 text-slate-200 rounded-tl-sm border border-slate-700/60'
+                            ? 'bg-cyan-500 text-white font-medium rounded-tr-sm'
+                            : 'bg-[#F7F9FC] text-[#082046] rounded-tl-sm border border-[#c9d6e6]'
                         }`}
                       >
                         <p className="leading-relaxed">{msg.text}</p>
@@ -588,7 +588,7 @@ export default function PartnerMessagesPage() {
                                   type="button"
                                   onClick={() => void openSharedAttachment(att.shareId!)}
                                   disabled={openingShare === att.shareId}
-                                  className="flex w-full items-center justify-between gap-2 rounded-xl border border-cyan-500/40 bg-slate-900 px-2.5 py-1.5 text-left text-[11px] text-cyan-200 hover:bg-slate-800 disabled:opacity-60"
+                                  className="flex w-full items-center justify-between gap-2 rounded-xl border border-cyan-500/40 bg-white px-2.5 py-1.5 text-left text-[11px] text-sky-900 hover:bg-[#F7F9FC] disabled:opacity-60"
                                   title="Open the document the citizen shared"
                                 >
                                   <span className="flex min-w-0 items-center gap-1.5 font-semibold">
@@ -601,7 +601,7 @@ export default function PartnerMessagesPage() {
                                 <div
                                   key={idx}
                                   className={`flex items-center justify-between rounded-xl px-2.5 py-1.5 text-[11px] ${
-                                    isPartner ? 'bg-cyan-600/30 text-slate-900' : 'bg-slate-900 text-slate-300 border border-slate-700'
+                                    isPartner ? 'bg-sky-100 text-[#082046]' : 'bg-white text-[#243b5b] border border-[#c9d6e6]'
                                   }`}
                                 >
                                   <span className="font-medium truncate max-w-[180px]">{att.name}</span>
@@ -614,8 +614,8 @@ export default function PartnerMessagesPage() {
                       </div>
 
                       {isPartner && (
-                        <div className="text-[10px] text-slate-500 flex items-center gap-1 mt-0.5 px-1">
-                          <CheckCheck className="h-3 w-3 text-cyan-400" /> Delivered
+                        <div className="text-[10px] text-[#64748b] flex items-center gap-1 mt-0.5 px-1">
+                          <CheckCheck className="h-3 w-3 text-[#0e7bf4]" /> Delivered
                         </div>
                       )}
                     </div>
@@ -625,8 +625,8 @@ export default function PartnerMessagesPage() {
               </div>
 
               {/* Quick-Reply Presets Bar */}
-              <div className="px-4 py-2 bg-slate-900/60 border-t border-slate-800/80 overflow-x-auto whitespace-nowrap space-x-2">
-                <span className="text-[10px] font-bold uppercase text-slate-500 inline-flex items-center gap-1">
+              <div className="px-4 py-2 bg-white border-t border-[#d5deea] overflow-x-auto whitespace-nowrap space-x-2">
+                <span className="text-[10px] font-bold uppercase text-[#64748b] inline-flex items-center gap-1">
                   Quick Replies:
                 </span>
                 {QUICK_PRESETS.map((preset, idx) => (
@@ -634,7 +634,7 @@ export default function PartnerMessagesPage() {
                     key={idx}
                     type="button"
                     onClick={() => handleSendMessage(preset)}
-                    className="inline-block rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1 text-[11px] text-slate-300 hover:border-cyan-400 hover:text-white transition"
+                    className="inline-block rounded-lg border border-[#d5deea] bg-[#F0F4F8] px-2.5 py-1 text-[11px] text-[#243b5b] hover:border-cyan-400 hover:text-[#082046] transition"
                   >
                     {preset.slice(0, 36)}...
                   </button>
@@ -642,7 +642,7 @@ export default function PartnerMessagesPage() {
               </div>
 
               {/* Chat Input Bar */}
-              <div className="p-4 border-t border-slate-800 bg-slate-900/80 flex items-center gap-3">
+              <div className="p-4 border-t border-[#d5deea] bg-white flex items-center gap-3">
                 <input
                   type="text"
                   placeholder="Type a message or instruction to citizen (Enter to send)..."
@@ -654,20 +654,20 @@ export default function PartnerMessagesPage() {
                       handleSendMessage();
                     }
                   }}
-                  className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
+                  className="flex-1 rounded-xl border border-[#c9d6e6] bg-[#F0F4F8] px-4 py-2.5 text-xs text-[#082046] placeholder-[#8a9bb3] focus:border-cyan-400 focus:outline-none"
                 />
 
                 <button
                   type="button"
                   onClick={() => handleSendMessage()}
-                  className="inline-flex items-center justify-center rounded-xl bg-cyan-400 h-10 w-10 text-slate-950 hover:bg-cyan-300 transition shrink-0"
+                  className="inline-flex items-center justify-center rounded-xl bg-cyan-400 h-10 w-10 text-[#082046] hover:bg-cyan-300 transition shrink-0"
                 >
                   <Send className="h-4 w-4" />
                 </button>
               </div>
             </>
           ) : (
-            <div className="flex-1 flex items-center justify-center text-slate-500 text-xs">
+            <div className="flex-1 flex items-center justify-center text-[#64748b] text-xs">
               Select a conversation to start messaging.
             </div>
           )}

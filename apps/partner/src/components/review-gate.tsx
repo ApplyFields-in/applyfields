@@ -44,17 +44,17 @@ export function ReviewGate({
 
   return (
     <>
-      <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200">
-        <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+      <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-50 p-4 text-xs text-amber-900">
+        <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
         <p>
-          <strong className="text-amber-300">Under review.</strong> {banner}
+          <strong className="text-amber-800">Under review.</strong> {banner}
         </p>
       </div>
       {locked.includes(pathname) ? (
-        <div className="mx-auto mt-10 max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center">
-          <Lock className="mx-auto h-8 w-8 text-slate-500" />
-          <p className="mt-3 text-sm font-semibold text-white">Opens after approval</p>
-          <p className="mt-1 text-xs text-slate-400">{lockedText}</p>
+        <div className="mx-auto mt-10 max-w-md rounded-2xl border border-[#d5deea] bg-white p-8 text-center">
+          <Lock className="mx-auto h-8 w-8 text-[#64748b]" />
+          <p className="mt-3 text-sm font-semibold text-[#082046]">Opens after approval</p>
+          <p className="mt-1 text-xs text-[#536780]">{lockedText}</p>
         </div>
       ) : readOnly ? (
         // Native: a disabled fieldset disables every input and button inside it.

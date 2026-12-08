@@ -194,6 +194,23 @@ const POPULAR_OPPORTUNITIES = [
   { slug: 'ibps-po-2026', label: 'IBPS Probationary Officer (CRP XIV)' },
 ];
 
+/** Map an opportunity readiness requirement label to its exact Document Vault slot code. */
+function docCodeForRequirement(name: string): string {
+  const n = (name || '').toLowerCase();
+  if (/photo|passport[\s-]*(size|pic|picture|photo)|photograph/.test(n)) return 'photo';
+  if (/signature|sign\b/.test(n)) return 'signature';
+  if (/10th|tenth|matric|class\s*x\b|sslc|9th/.test(n)) return 'tenth_marksheet';
+  if (/12th|twelfth|inter|intermediate|higher\s*secondary|\+2/.test(n)) return 'intermediate_certificate';
+  if (/degree|graduat|bachelor|b\.tech|b\.sc|b\.a|b\.com/.test(n)) return 'degree_certificate';
+  if (/transcript|grade\s*sheet|marks\s*memo/.test(n)) return 'transcripts';
+  if (/caste|category|obc|ews|sc\/st|reservation/.test(n)) return 'caste_certificate';
+  if (/aadhaar|uidai/.test(n)) return 'aadhaar';
+  if (/pan\b/.test(n)) return 'pan_card';
+  if (/identity|\bid\b|voter|driving|passport/.test(n)) return 'identity_proof';
+  if (/resume|curriculum|\bcv\b/.test(n)) return 'resume';
+  return 'other';
+}
+
 export default function DocumentsPage() {
   const router = useRouter();
   const { t } = useLanguage();
@@ -738,7 +755,7 @@ export default function DocumentsPage() {
                     isAuthenticated ? (
                       <button
                         type="button"
-                        onClick={() => openUploadModal('tenth_marksheet')}
+                        onClick={() => openUploadModal(docCodeForRequirement(item.name))}
                         className="ml-2 shrink-0 rounded-lg bg-amber-600 px-2 py-1 text-[11px] font-bold text-white hover:bg-amber-700"
                       >
                         {t('doc_btn_upload', 'Upload')}

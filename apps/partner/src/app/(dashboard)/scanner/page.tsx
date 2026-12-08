@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function ScannerPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-xs text-slate-400">Loading Scanner Workstation...</div>}>
+    <Suspense fallback={<div className="p-8 text-xs text-[#536780]">Loading Scanner Workstation...</div>}>
       <ScannerClient />
     </Suspense>
   );
