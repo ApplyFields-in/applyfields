@@ -240,24 +240,24 @@ export default function SchedulePage() {
     <div className="max-w-6xl mx-auto space-y-8 pb-16">
       {/* Toast Banner */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-2xl border border-emerald-500/40 bg-white px-5 py-3 text-sm font-semibold text-[#00876a] shadow-2xl shadow-emerald-500/20 backdrop-blur-md animate-in fade-in slide-in-from-bottom-2">
-          <SuccessCheck key={toastMessage} size={20} className="text-[#00876a] shrink-0" />
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-2xl border border-zinc-300 bg-white px-5 py-3 text-sm font-semibold text-zinc-900 shadow-xs shadow-none backdrop-blur-md animate-in fade-in slide-in-from-bottom-2">
+          <SuccessCheck key={toastMessage} size={20} className="text-zinc-900 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Header & Emergency Pause Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#d5deea] pb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-200 pb-6">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-50 px-3 py-1 text-xs font-semibold text-[#00876a] mb-2">
+          <div className="inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-[#F5F5F5] px-3 py-1 text-xs font-semibold text-zinc-900 mb-2">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>Partner Capacity &amp; Operating Engine</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[#082046] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 tracking-tight">
             Operating Hours & Slot Scheduling
           </h1>
-          <p className="text-xs sm:text-sm text-[#536780] mt-1">
-            Configure weekly working shifts, citizen arrival windows, and appointment limits on <span className="text-[#00876a] font-mono">service.applyfields.com</span>.
+          <p className="text-xs sm:text-sm text-zinc-500 mt-1">
+            Configure weekly working shifts, citizen arrival windows, and appointment limits on <span className="text-zinc-900 font-mono">service.applyfields.com</span>.
           </p>
         </div>
 
@@ -282,7 +282,7 @@ export default function SchedulePage() {
             type="button"
             onClick={handleSaveSchedule}
             disabled={isSaving}
-            className="inline-flex items-center gap-2 rounded-2xl bg-emerald-500 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-400 active:scale-95 shadow-md shadow-emerald-500/20"
+            className="inline-flex items-center gap-2 rounded-2xl bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-zinc-800 active:scale-95 shadow-xs shadow-none"
           >
             <Save className="h-4 w-4" />
             <span>{isSaving ? 'Saving...' : 'Save Schedule'}</span>
@@ -315,14 +315,14 @@ export default function SchedulePage() {
       {/* Top 3 Quick Setting Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {/* Slot Interval */}
-        <div className="rounded-2xl border border-[#d5deea] bg-white p-5 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-xs text-[#536780] font-semibold">
-            <span className="flex items-center gap-1.5 text-[#243b5b]">
-              <Clock className="h-4 w-4 text-[#00876a]" /> Slot Duration
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5 backdrop-blur-sm">
+          <div className="flex items-center justify-between text-xs text-zinc-500 font-semibold">
+            <span className="flex items-center gap-1.5 text-zinc-700">
+              <Clock className="h-4 w-4 text-zinc-900" /> Slot Duration
             </span>
-            <span className="font-mono text-[#00876a] font-bold">{slotDuration} Mins</span>
+            <span className="font-mono text-zinc-900 font-bold">{slotDuration} Mins</span>
           </div>
-          <p className="text-[11px] text-[#536780] mt-1">Arrival window per citizen booking</p>
+          <p className="text-[11px] text-zinc-500 mt-1">Arrival window per citizen booking</p>
           <div className="grid grid-cols-4 gap-1.5 mt-3">
             {[15, 30, 45, 60].map((mins) => (
               <button
@@ -331,8 +331,8 @@ export default function SchedulePage() {
                 onClick={() => setSlotDuration(mins)}
                 className={`rounded-xl py-1.5 text-xs font-bold transition ${
                   slotDuration === mins
-                    ? 'bg-emerald-500 text-white shadow-sm'
-                    : 'bg-[#eef3f9] text-[#243b5b] hover:bg-[#e6edf6]'
+                    ? 'bg-zinc-900 text-white shadow-sm'
+                    : 'bg-[#F5F5F5] text-zinc-700 hover:bg-[#EAEAEA]'
                 }`}
               >
                 {mins}m
@@ -342,27 +342,27 @@ export default function SchedulePage() {
         </div>
 
         {/* Max Concurrent Visitors */}
-        <div className="rounded-2xl border border-[#d5deea] bg-white p-5 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-xs text-[#536780] font-semibold">
-            <span className="flex items-center gap-1.5 text-[#243b5b]">
-              <Users className="h-4 w-4 text-[#00876a]" /> Max Concurrency
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5 backdrop-blur-sm">
+          <div className="flex items-center justify-between text-xs text-zinc-500 font-semibold">
+            <span className="flex items-center gap-1.5 text-zinc-700">
+              <Users className="h-4 w-4 text-zinc-900" /> Max Concurrency
             </span>
-            <span className="font-mono text-[#00876a] font-bold">{maxConcurrent} Citizens</span>
+            <span className="font-mono text-zinc-900 font-bold">{maxConcurrent} Citizens</span>
           </div>
-          <p className="text-[11px] text-[#536780] mt-1">Simultaneous candidates per slot</p>
-          <div className="flex items-center justify-between mt-3 bg-[#F0F4F8]/90 rounded-xl px-3 py-1.5 border border-[#d5deea]">
+          <p className="text-[11px] text-zinc-500 mt-1">Simultaneous candidates per slot</p>
+          <div className="flex items-center justify-between mt-3 bg-[#F7F7F7] rounded-xl px-3 py-1.5 border border-zinc-200">
             <button
               type="button"
               onClick={() => setMaxConcurrent(Math.max(1, maxConcurrent - 1))}
-              className="h-7 w-7 rounded-lg bg-[#F7F9FC] text-[#082046] hover:bg-[#e6edf6] font-bold"
+              className="h-7 w-7 rounded-lg bg-[#F5F5F5] text-zinc-900 hover:bg-[#EAEAEA] font-bold"
             >
               -
             </button>
-            <span className="text-sm font-bold text-[#082046]">{maxConcurrent} per window</span>
+            <span className="text-sm font-bold text-zinc-900">{maxConcurrent} per window</span>
             <button
               type="button"
               onClick={() => setMaxConcurrent(Math.min(10, maxConcurrent + 1))}
-              className="h-7 w-7 rounded-lg bg-[#F7F9FC] text-[#082046] hover:bg-[#e6edf6] font-bold"
+              className="h-7 w-7 rounded-lg bg-[#F5F5F5] text-zinc-900 hover:bg-[#EAEAEA] font-bold"
             >
               +
             </button>
@@ -370,20 +370,20 @@ export default function SchedulePage() {
         </div>
 
         {/* Capacity Summary */}
-        <div className="rounded-2xl border border-[#d5deea] bg-white p-5 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-xs text-[#536780] font-semibold">
-            <span className="flex items-center gap-1.5 text-[#243b5b]">
-              <ShieldCheck className="h-4 w-4 text-[#0e7bf4]" /> Center Capacity
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5 backdrop-blur-sm">
+          <div className="flex items-center justify-between text-xs text-zinc-500 font-semibold">
+            <span className="flex items-center gap-1.5 text-zinc-700">
+              <ShieldCheck className="h-4 w-4 text-zinc-900" /> Center Capacity
             </span>
-            <span className="font-mono text-[#0e7bf4] font-bold">{totalOpenDays} Days/Wk</span>
+            <span className="font-mono text-zinc-900 font-bold">{totalOpenDays} Days/Wk</span>
           </div>
-          <p className="text-[11px] text-[#536780] mt-1">Automatic slot generation</p>
+          <p className="text-[11px] text-zinc-500 mt-1">Automatic slot generation</p>
           <div className="mt-2.5 space-y-1 text-xs">
-            <div className="flex justify-between text-[#243b5b] font-medium">
+            <div className="flex justify-between text-zinc-700 font-medium">
               <span>Slots per shift:</span>
-              <span className="font-mono text-[#082046] font-bold">~{estimatedSlotsPerDay} slots</span>
+              <span className="font-mono text-zinc-900 font-bold">~{estimatedSlotsPerDay} slots</span>
             </div>
-            <div className="flex justify-between text-[#00876a] font-bold">
+            <div className="flex justify-between text-zinc-900 font-bold">
               <span>Daily Max Capacity:</span>
               <span className="font-mono">~{estimatedCapacityPerDay} Citizens</span>
             </div>
@@ -392,23 +392,23 @@ export default function SchedulePage() {
       </div>
 
       {/* Weekly Shift Matrix Editor */}
-      <div className="rounded-3xl border border-[#d5deea] bg-white p-6 sm:p-8 backdrop-blur-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#d5deea] pb-4">
+      <div className="rounded-3xl border border-zinc-200 bg-white p-6 sm:p-8 backdrop-blur-sm space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200 pb-4">
           <div>
-            <h2 className="text-lg font-bold text-[#082046] flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-[#00876a]" />
+            <h2 className="text-lg font-bold text-zinc-900 flex items-center gap-2">
+              <Calendar className="h-5 w-5 text-zinc-900" />
               Weekly Operating Schedule (Mon – Sun)
             </h2>
-            <p className="text-xs text-[#536780] mt-0.5">
+            <p className="text-xs text-zinc-500 mt-0.5">
               Specify your opening hours, closing hours, and optional lunch break for each day.
             </p>
           </div>
           <button
             type="button"
             onClick={handleCopyMondayToWeekdays}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#c9d6e6] bg-[#eef3f9] px-3.5 py-2 text-xs font-semibold text-[#082046] hover:bg-[#e6edf6] transition"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-[#F5F5F5] px-3.5 py-2 text-xs font-semibold text-zinc-900 hover:bg-[#EAEAEA] transition"
           >
-            <RotateCcw className="h-3.5 w-3.5 text-[#00876a]" />
+            <RotateCcw className="h-3.5 w-3.5 text-zinc-900" />
             <span>Copy Mon hours to Tue–Fri</span>
           </button>
         </div>
@@ -420,8 +420,8 @@ export default function SchedulePage() {
               key={day.dayOfWeek}
               className={`rounded-2xl border p-4 transition-all ${
                 day.isOpen
-                  ? 'border-[#d5deea] bg-[#F7F9FC]'
-                  : 'border-[#d5deea] bg-[#F7F9FC] opacity-70'
+                  ? 'border-zinc-200 bg-[#F5F5F5]'
+                  : 'border-zinc-200 bg-[#F5F5F5] opacity-70'
               }`}
             >
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -431,7 +431,7 @@ export default function SchedulePage() {
                     type="button"
                     onClick={() => handleDayToggle(idx)}
                     className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                      day.isOpen ? 'bg-emerald-500' : 'bg-[#e6edf6]'
+                      day.isOpen ? 'bg-zinc-900' : 'bg-[#EAEAEA]'
                     }`}
                   >
                     <span
@@ -440,7 +440,7 @@ export default function SchedulePage() {
                       }`}
                     />
                   </button>
-                  <span className={`text-sm font-bold ${day.isOpen ? 'text-[#082046]' : 'text-[#64748b]'}`}>
+                  <span className={`text-sm font-bold ${day.isOpen ? 'text-zinc-900' : 'text-zinc-400'}`}>
                     {day.dayName}
                   </span>
                 </div>
@@ -450,31 +450,31 @@ export default function SchedulePage() {
                   <div className="flex flex-wrap items-center gap-4 text-xs">
                     {/* Shift Times */}
                     <div className="flex items-center gap-2">
-                      <span className="text-[#536780] font-medium">Shift:</span>
+                      <span className="text-zinc-500 font-medium">Shift:</span>
                       <input
                         type="time"
                         value={day.openTime}
                         onChange={(e) => handleDayFieldChange(idx, 'openTime', e.target.value)}
-                        className="rounded-xl border border-[#c9d6e6] bg-white px-2.5 py-1.5 font-mono text-[#082046] text-xs outline-none focus:border-emerald-500"
+                        className="rounded-xl border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-zinc-900 text-xs outline-none focus:border-zinc-300"
                       />
-                      <span className="text-[#64748b]">to</span>
+                      <span className="text-zinc-400">to</span>
                       <input
                         type="time"
                         value={day.closeTime}
                         onChange={(e) => handleDayFieldChange(idx, 'closeTime', e.target.value)}
-                        className="rounded-xl border border-[#c9d6e6] bg-white px-2.5 py-1.5 font-mono text-[#082046] text-xs outline-none focus:border-emerald-500"
+                        className="rounded-xl border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-zinc-900 text-xs outline-none focus:border-zinc-300"
                       />
                     </div>
 
                     {/* Break Toggle & Times */}
-                    <div className="flex items-center gap-2 border-l border-[#d5deea] pl-4">
+                    <div className="flex items-center gap-2 border-l border-zinc-200 pl-4">
                       <button
                         type="button"
                         onClick={() => handleDayFieldChange(idx, 'hasBreak', !day.hasBreak)}
                         className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 font-semibold text-[11px] transition ${
                           day.hasBreak
                             ? 'bg-teal-500/20 text-teal-300'
-                            : 'bg-[#F7F9FC] text-[#536780] hover:text-[#082046]'
+                            : 'bg-[#F5F5F5] text-zinc-500 hover:text-zinc-900'
                         }`}
                       >
                         <Coffee className="h-3 w-3" />
@@ -487,21 +487,21 @@ export default function SchedulePage() {
                             type="time"
                             value={day.breakStart}
                             onChange={(e) => handleDayFieldChange(idx, 'breakStart', e.target.value)}
-                            className="rounded-xl border border-[#c9d6e6] bg-white px-2 py-1 font-mono text-[#082046] text-xs outline-none focus:border-teal-500"
+                            className="rounded-xl border border-zinc-200 bg-white px-2 py-1 font-mono text-zinc-900 text-xs outline-none focus:border-teal-500"
                           />
-                          <span className="text-[#64748b]">–</span>
+                          <span className="text-zinc-400">–</span>
                           <input
                             type="time"
                             value={day.breakEnd}
                             onChange={(e) => handleDayFieldChange(idx, 'breakEnd', e.target.value)}
-                            className="rounded-xl border border-[#c9d6e6] bg-white px-2 py-1 font-mono text-[#082046] text-xs outline-none focus:border-teal-500"
+                            className="rounded-xl border border-zinc-200 bg-white px-2 py-1 font-mono text-zinc-900 text-xs outline-none focus:border-teal-500"
                           />
                         </div>
                       )}
                     </div>
                   </div>
                 ) : (
-                  <div className="text-xs text-[#64748b] font-semibold italic">
+                  <div className="text-xs text-zinc-400 font-semibold italic">
                     Closed all day — no booking slots will be generated.
                   </div>
                 )}
@@ -512,14 +512,14 @@ export default function SchedulePage() {
       </div>
 
       {/* Holiday Overrides & Blackouts Section */}
-      <div className="rounded-3xl border border-[#d5deea] bg-white p-6 sm:p-8 backdrop-blur-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#d5deea] pb-4">
+      <div className="rounded-3xl border border-zinc-200 bg-white p-6 sm:p-8 backdrop-blur-sm space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200 pb-4">
           <div>
-            <h2 className="text-lg font-bold text-[#082046] flex items-center gap-2">
+            <h2 className="text-lg font-bold text-zinc-900 flex items-center gap-2">
               <CalendarX2 className="h-5 w-5 text-amber-700" />
               Holiday Blackouts & Special Closures
             </h2>
-            <p className="text-xs text-[#536780] mt-0.5">
+            <p className="text-xs text-zinc-500 mt-0.5">
               Block booking slots on national holidays, festivals, or scheduled store renovations.
             </p>
           </div>
@@ -534,7 +534,7 @@ export default function SchedulePage() {
         </div>
 
         {holidayOverrides.length === 0 ? (
-          <div className="p-8 text-center text-xs text-[#536780] border border-dashed border-[#d5deea] rounded-2xl">
+          <div className="p-8 text-center text-xs text-zinc-500 border border-dashed border-zinc-200 rounded-2xl">
             No holiday blackout dates set. Regular weekly shifts apply every week.
           </div>
         ) : (
@@ -542,7 +542,7 @@ export default function SchedulePage() {
             {holidayOverrides.map((hol) => (
               <div
                 key={hol.id}
-                className="flex items-center justify-between rounded-2xl border border-[#d5deea] bg-[#F0F4F8] p-4"
+                className="flex items-center justify-between rounded-2xl border border-zinc-200 bg-[#F7F7F7] p-4"
               >
                 <div>
                   <div className="flex items-center gap-2">
@@ -551,12 +551,12 @@ export default function SchedulePage() {
                       Closed
                     </span>
                   </div>
-                  <p className="text-xs font-medium text-[#082046] mt-1">{hol.reason}</p>
+                  <p className="text-xs font-medium text-zinc-900 mt-1">{hol.reason}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleRemoveOverride(hol.id)}
-                  className="rounded-lg p-2 text-[#64748b] hover:text-rose-600 transition"
+                  className="rounded-lg p-2 text-zinc-400 hover:text-rose-600 transition"
                   title="Remove holiday override"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -569,15 +569,15 @@ export default function SchedulePage() {
 
       {/* Confirmation Modal for Emergency Toggle */}
       {showConfirmEmergency && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#F0F4F8]/90 p-4 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-md rounded-3xl border border-[#d5deea] bg-white p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#F7F7F7] p-4 backdrop-blur-sm animate-in fade-in">
+          <div className="w-full max-w-md rounded-3xl border border-zinc-200 bg-white p-6 shadow-xs space-y-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100/80 text-amber-700">
               <AlertTriangle className="h-6 w-6" />
             </div>
-            <h3 className="text-lg font-bold text-[#082046]">
+            <h3 className="text-lg font-bold text-zinc-900">
               {isEmergencyPaused ? 'Resume Bookings Today?' : 'Pause All Bookings Today?'}
             </h3>
-            <p className="text-xs text-[#243b5b] leading-relaxed">
+            <p className="text-xs text-zinc-700 leading-relaxed">
               {isEmergencyPaused
                 ? 'Your center will immediately re-appear as Online on the citizen booking directory and accept remaining slots for today.'
                 : 'This will instantly prevent citizens from reserving any new time slots for today. Existing confirmed appointments remain visible in your Bookings queue.'}
@@ -586,7 +586,7 @@ export default function SchedulePage() {
               <button
                 type="button"
                 onClick={() => setShowConfirmEmergency(false)}
-                className="rounded-xl border border-[#c9d6e6] bg-[#F7F9FC] px-4 py-2 text-xs font-semibold text-[#243b5b] hover:bg-[#e6edf6]"
+                className="rounded-xl border border-zinc-200 bg-[#F5F5F5] px-4 py-2 text-xs font-semibold text-zinc-700 hover:bg-[#EAEAEA]"
               >
                 Cancel
               </button>
@@ -604,17 +604,17 @@ export default function SchedulePage() {
 
       {/* Modal: Add Holiday Override */}
       {showAddOverrideModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#F0F4F8]/90 p-4 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-md rounded-3xl border border-[#d5deea] bg-white p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[#d5deea] pb-3">
-              <h3 className="text-base font-bold text-[#082046] flex items-center gap-2">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#F7F7F7] p-4 backdrop-blur-sm animate-in fade-in">
+          <div className="w-full max-w-md rounded-3xl border border-zinc-200 bg-white p-6 shadow-xs space-y-4">
+            <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
+              <h3 className="text-base font-bold text-zinc-900 flex items-center gap-2">
                 <CalendarX2 className="h-4 w-4 text-amber-700" />
                 Add Holiday Blackout
               </h3>
               <button
                 type="button"
                 onClick={() => setShowAddOverrideModal(false)}
-                className="text-[#536780] hover:text-[#082046] text-xs"
+                className="text-zinc-500 hover:text-zinc-900 text-xs"
               >
                 <X className="size-4" />
               </button>
@@ -622,32 +622,32 @@ export default function SchedulePage() {
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block text-[#536780] font-semibold mb-1">Blackout Date</label>
+                <label className="block text-zinc-500 font-semibold mb-1">Blackout Date</label>
                 <input
                   type="date"
                   value={newOverrideDate}
                   onChange={(e) => setNewOverrideDate(e.target.value)}
-                  className="w-full rounded-xl border border-[#c9d6e6] bg-[#F0F4F8] px-3 py-2 text-[#082046] outline-none focus:border-amber-400 font-mono text-xs"
+                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] px-3 py-2 text-zinc-900 outline-none focus:border-amber-400 font-mono text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-[#536780] font-semibold mb-1">Reason / Festival Name</label>
+                <label className="block text-zinc-500 font-semibold mb-1">Reason / Festival Name</label>
                 <input
                   type="text"
                   placeholder="e.g. Diwali, Sankranti, Shop Renovation..."
                   value={newOverrideReason}
                   onChange={(e) => setNewOverrideReason(e.target.value)}
-                  className="w-full rounded-xl border border-[#c9d6e6] bg-[#F0F4F8] px-3 py-2 text-[#082046] outline-none focus:border-amber-400 text-xs"
+                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] px-3 py-2 text-zinc-900 outline-none focus:border-amber-400 text-xs"
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#d5deea]">
+            <div className="flex justify-end gap-2 pt-2 border-t border-zinc-200">
               <button
                 type="button"
                 onClick={() => setShowAddOverrideModal(false)}
-                className="rounded-xl border border-[#c9d6e6] bg-[#F7F9FC] px-4 py-2 text-xs font-semibold text-[#243b5b] hover:bg-[#e6edf6]"
+                className="rounded-xl border border-zinc-200 bg-[#F5F5F5] px-4 py-2 text-xs font-semibold text-zinc-700 hover:bg-[#EAEAEA]"
               >
                 Cancel
               </button>

@@ -90,27 +90,27 @@ export function CounterClient() {
   }
 
   const input =
-    'w-full rounded-xl border border-[#c9d6e6] bg-[#eef3f9] px-3 py-2 text-xs font-bold text-[#082046] placeholder-[#8a9bb3] focus:border-emerald-500 focus:outline-none';
+    'w-full rounded-xl border border-zinc-200 bg-[#F5F5F5] px-3 py-2 text-xs font-bold text-zinc-900 placeholder-zinc-400 focus:border-zinc-300 focus:outline-none';
 
   return (
-    <div className="mx-auto max-w-[1300px] px-4 py-8 sm:px-6 lg:px-8 space-y-6 text-[#082046]">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#d5deea] pb-5">
+    <div className="mx-auto max-w-[1300px] px-4 py-8 sm:px-6 lg:px-8 space-y-6 text-zinc-900">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-200 pb-5">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-[#082046] sm:text-3xl">Walk-in counter</h1>
-          <p className="text-xs sm:text-sm font-medium text-[#536780] mt-0.5">
+          <h1 className="text-2xl font-black tracking-tight text-zinc-900 sm:text-3xl">Walk-in counter</h1>
+          <p className="text-xs sm:text-sm font-medium text-zinc-500 mt-0.5">
             Register citizens who come in person. Each walk-in is saved to your Bookings and counts in Earnings once completed.
           </p>
         </div>
         <Link
           href="/scanner"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#F7F9FC] border border-[#c9d6e6] px-4 py-2.5 text-xs font-bold text-[#082046] hover:bg-[#e6edf6] transition"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#F5F5F5] border border-zinc-200 px-4 py-2.5 text-xs font-bold text-zinc-900 hover:bg-[#EAEAEA] transition"
         >
-          <Camera className="size-4 text-[#00876a]" /> Open document scanner
+          <Camera className="size-4 text-zinc-900" /> Open document scanner
         </Link>
       </div>
 
       {saved && (
-        <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-500/40 bg-emerald-50 px-4 py-3 text-xs font-semibold text-[#00876a]">
+        <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-zinc-300 bg-[#F5F5F5] px-4 py-3 text-xs font-semibold text-zinc-900">
           <span>
             Saved <span className="font-mono">{token(saved.id)}</span> · ₹{((saved.final_paise ?? 0) / 100).toFixed(2)}. Complete it from Bookings when the work is done.
           </span>
@@ -120,16 +120,16 @@ export function CounterClient() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7">
-          <section className="rounded-2xl border border-[#d5deea] bg-white p-5 space-y-4">
-            <h2 className="flex items-center gap-2 text-sm font-bold text-[#082046]">
-              <User className="size-4 text-[#00876a]" /> 1. Citizen
+          <section className="rounded-2xl border border-zinc-200 bg-white p-5 space-y-4">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-zinc-900">
+              <User className="size-4 text-zinc-900" /> 1. Citizen
             </h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label className="text-xs font-bold text-[#243b5b]">
+              <label className="text-xs font-bold text-zinc-700">
                 Full name <span className="text-rose-600">*</span>
                 <input value={citizenName} onChange={(e) => setCitizenName(e.target.value)} className={`${input} mt-1`} />
               </label>
-              <label className="text-xs font-bold text-[#243b5b]">
+              <label className="text-xs font-bold text-zinc-700">
                 Mobile (optional)
                 <input
                   type="tel"
@@ -143,14 +143,14 @@ export function CounterClient() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-[#d5deea] bg-white p-5 space-y-3">
-            <h2 className="flex items-center gap-2 text-sm font-bold text-[#082046]">
-              <Layers className="size-4 text-[#00876a]" /> 2. Service (your rate card)
+          <section className="rounded-2xl border border-zinc-200 bg-white p-5 space-y-3">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-zinc-900">
+              <Layers className="size-4 text-zinc-900" /> 2. Service (your rate card)
             </h2>
             {loadError && <p className="text-xs text-amber-800">{loadError}</p>}
             {services && services.length === 0 && (
-              <p className="text-xs text-[#536780]">
-                Your rate card is empty. <Link href="/services" className="font-bold text-[#00876a] underline">Add services</Link> or use Other.
+              <p className="text-xs text-zinc-500">
+                Your rate card is empty. <Link href="/services" className="font-bold text-zinc-900 underline">Add services</Link> or use Other.
               </p>
             )}
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 max-h-72 overflow-y-auto pr-1">
@@ -163,11 +163,11 @@ export function CounterClient() {
                     aria-pressed={selected}
                     onClick={() => pickService(s.id)}
                     className={`flex items-center justify-between gap-2 rounded-xl border p-3 text-left text-xs transition ${
-                      selected ? 'border-emerald-500 bg-emerald-50' : 'border-[#d5deea] bg-[#eef3f9] hover:border-[#c9d6e6]'
+                      selected ? 'border-zinc-300 bg-[#F5F5F5]' : 'border-zinc-200 bg-[#F5F5F5] hover:border-zinc-200'
                     }`}
                   >
-                    <span className="font-bold text-[#082046] line-clamp-2">{s.name}</span>
-                    <span className="shrink-0 font-mono text-[#00876a]">
+                    <span className="font-bold text-zinc-900 line-clamp-2">{s.name}</span>
+                    <span className="shrink-0 font-mono text-zinc-900">
                       {selected ? <Check className="size-3.5" /> : s.charge_paise != null ? `₹${s.charge_paise / 100}` : s.charge_text ?? ''}
                     </span>
                   </button>
@@ -187,11 +187,11 @@ export function CounterClient() {
         </div>
 
         <div className="space-y-6 lg:col-span-5">
-          <section className="rounded-2xl border border-[#d5deea] bg-white p-5 space-y-4">
-            <h2 className="flex items-center gap-2 text-sm font-bold text-[#082046]">
-              <Receipt className="size-4 text-[#00876a]" /> 3. Payment
+          <section className="rounded-2xl border border-zinc-200 bg-white p-5 space-y-4">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-zinc-900">
+              <Receipt className="size-4 text-zinc-900" /> 3. Payment
             </h2>
-            <label className="block text-xs font-bold text-[#243b5b]">
+            <label className="block text-xs font-bold text-zinc-700">
               Amount collected (₹) — your charge plus any government fee <span className="text-rose-600">*</span>
               <input
                 type="number"
@@ -211,7 +211,7 @@ export function CounterClient() {
                   aria-pressed={paymentMode === m}
                   onClick={() => setPaymentMode(m)}
                   className={`flex items-center justify-center gap-2 rounded-xl py-2 text-xs font-bold border transition ${
-                    paymentMode === m ? 'bg-emerald-100/80 text-[#00876a] border-emerald-500/40' : 'bg-[#F7F9FC] text-[#536780] border-[#c9d6e6]'
+                    paymentMode === m ? 'bg-[#EAEAEA] text-zinc-900 border-zinc-300' : 'bg-[#F5F5F5] text-zinc-500 border-zinc-200'
                   }`}
                 >
                   {m === 'cash' ? <CreditCard className="size-3.5" /> : <QrCode className="size-3.5" />}
@@ -229,7 +229,7 @@ export function CounterClient() {
               type="button"
               disabled={saving}
               onClick={() => void save(true)}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-400 transition disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-zinc-800 transition disabled:opacity-60"
             >
               <Camera className="size-4" /> {saving ? 'Saving…' : 'Save & open scanner'}
             </button>
@@ -237,32 +237,32 @@ export function CounterClient() {
               type="button"
               disabled={saving}
               onClick={() => void save(false)}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#c9d6e6] bg-[#F7F9FC] px-4 py-2 text-xs font-bold text-[#082046] hover:bg-[#e6edf6] transition disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-[#F5F5F5] px-4 py-2 text-xs font-bold text-zinc-900 hover:bg-[#EAEAEA] transition disabled:opacity-60"
             >
-              <ArrowRight className="size-4 text-[#00876a]" /> Save walk-in
+              <ArrowRight className="size-4 text-zinc-900" /> Save walk-in
             </button>
           </section>
 
-          <section className="rounded-2xl border border-[#d5deea] bg-white p-5 space-y-3">
-            <div className="flex items-center justify-between border-b border-[#d5deea] pb-2">
-              <span className="text-xs font-bold text-[#243b5b]">Today&apos;s walk-ins</span>
-              <span className="text-[10px] text-[#64748b]">
+          <section className="rounded-2xl border border-zinc-200 bg-white p-5 space-y-3">
+            <div className="flex items-center justify-between border-b border-zinc-200 pb-2">
+              <span className="text-xs font-bold text-zinc-700">Today&apos;s walk-ins</span>
+              <span className="text-[10px] text-zinc-400">
                 {today.length} · ₹{(today.reduce((s, b) => s + (b.final_paise ?? 0), 0) / 100).toFixed(0)} collected
               </span>
             </div>
-            {today.length === 0 && <p className="text-xs text-[#64748b]">No walk-ins yet today.</p>}
+            {today.length === 0 && <p className="text-xs text-zinc-400">No walk-ins yet today.</p>}
             <ul className="space-y-2 max-h-64 overflow-y-auto pr-1">
               {today.map((b) => (
-                <li key={b.id} className="flex items-center justify-between rounded-xl border border-[#d5deea] bg-[#eef3f9] p-2.5 text-xs">
+                <li key={b.id} className="flex items-center justify-between rounded-xl border border-zinc-200 bg-[#F5F5F5] p-2.5 text-xs">
                   <div className="min-w-0">
                     <p className="truncate">
-                      <span className="font-mono font-bold text-[#00876a]">{token(b.id)}</span> · {noteField(b.user_note, 'Applicant')}
+                      <span className="font-mono font-bold text-zinc-900">{token(b.id)}</span> · {noteField(b.user_note, 'Applicant')}
                     </p>
-                    <p className="truncate text-[10px] text-[#536780]">{b.service_name ?? noteField(b.user_note, 'Service')}</p>
+                    <p className="truncate text-[10px] text-zinc-500">{b.service_name ?? noteField(b.user_note, 'Service')}</p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <span className="block font-mono font-bold text-[#00876a]">₹{((b.final_paise ?? 0) / 100).toFixed(0)}</span>
-                    <span className="text-[9px] font-bold uppercase text-[#536780]">{b.status.replace('_', ' ')}</span>
+                    <span className="block font-mono font-bold text-zinc-900">₹{((b.final_paise ?? 0) / 100).toFixed(0)}</span>
+                    <span className="text-[9px] font-bold uppercase text-zinc-500">{b.status.replace('_', ' ')}</span>
                   </div>
                 </li>
               ))}

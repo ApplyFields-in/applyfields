@@ -2,7 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { listDirectoryPartners, MAIN_WEB_URL } from '@/lib/api';
+import { listDirectoryPartners, listMyAddresses, MAIN_WEB_URL } from '@/lib/api';
+import { useAuth } from '@/lib/auth-context';
+import type { SavedAddress } from '@applyfields/types';
+import { LocationPicker } from '@/components/location-picker';
 import {
   MapPin,
   Clock,
@@ -100,8 +103,27 @@ export default function ServicesHomePage() {
   const [focusedCenter, setFocusedCenter] = useState<VerifiedCenter | null>(null);
   const [activeLocation, setActiveLocation] = useState<string>('Enable Location');
   const [showAllAnyway, setShowAllAnyway] = useState<boolean>(false);
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+  const [showLocationPicker, setShowLocationPicker] = useState<boolean>(false);
 
+  const { isLoggedIn } = useAuth();
   const { addItem } = useCart();
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      queueMicrotask(() => setSavedAddresses([]));
+      return;
+    }
+    void listMyAddresses().then((r) => {
+      if (r.data) setSavedAddresses(r.data);
+    });
+    const onAddressesChange = (e: Event) => {
+      const next = (e as CustomEvent<SavedAddress[]>).detail;
+      if (Array.isArray(next)) setSavedAddresses(next);
+    };
+    window.addEventListener('applyfields:addresses-change', onAddressesChange);
+    return () => window.removeEventListener('applyfields:addresses-change', onAddressesChange);
+  }, [isLoggedIn]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -255,7 +277,7 @@ export default function ServicesHomePage() {
       !loc.startsWith('gps:');
 
     let matchesActiveLocation = true;
-    if (isSpecificLocation) {
+    if (isSpecificLocation && !userLocation) {
       const tokens = loc.split(/[\s,/-]+/).filter((t) => t.length > 2);
       matchesActiveLocation = tokens.some(
         (token) =>
@@ -390,6 +412,18 @@ export default function ServicesHomePage() {
                         : 'Enable Location to View Nearby Centers'}
                   </span>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setShowLocationPicker(true)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#d5deea] px-4 py-2 text-xs font-bold text-[#082046] hover:border-[#0e7bf4] hover:text-[#0e7bf4] transition"
+                >
+                  <MapPin className="h-3.5 w-3.5 text-[#0e7bf4]" />
+                  <span>
+                    {savedAddresses.length > 0
+                      ? `Saved Addresses (${savedAddresses.length})`
+                      : 'Pick Area / Saved Address'}
+                  </span>
+                </button>
                 <Link
                   href="/my-bookings"
                   className="inline-flex items-center gap-1.5 rounded-full bg-white/80 border border-[#d5deea] px-4 py-2 text-xs font-bold text-[#435775] hover:border-[#0e7bf4] hover:text-[#082046] transition"
@@ -398,6 +432,63 @@ export default function ServicesHomePage() {
                   <span>My Bookings</span>
                 </Link>
               </div>
+
+              {isLoggedIn && (
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                  {savedAddresses.length > 0 ? (
+                    <>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#526987]">
+                        Saved:
+                      </span>
+                      {savedAddresses.map((addr) => {
+                        const isSelected = activeLocation === addr.area;
+                        return (
+                          <button
+                            key={addr.id}
+                            type="button"
+                            onClick={() => {
+                              const coords = { lat: addr.lat, lng: addr.lng };
+                              setUserLocation(coords);
+                              setShowAllAnyway(false);
+                              setActiveLocation(addr.area);
+                              localStorage.setItem('applyfields_service_location', addr.area);
+                              localStorage.setItem('applyfields_service_coords', JSON.stringify(coords));
+                              window.dispatchEvent(
+                                new CustomEvent('applyfields:location-change', {
+                                  detail: { location: addr.area, coords },
+                                }),
+                              );
+                            }}
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                              isSelected
+                                ? 'border-[#0e7bf4] bg-[#e0edfb] text-[#082046]'
+                                : 'border-[#d5deea] bg-white text-[#435775] hover:border-[#0e7bf4] hover:text-[#082046]'
+                            }`}
+                          >
+                            <MapPin className="h-3 w-3 text-[#0e7bf4]" />
+                            <span className="font-bold">{addr.label}</span>
+                            <span className="text-[#64748b] truncate max-w-[140px]">· {addr.area}</span>
+                          </button>
+                        );
+                      })}
+                      <Link
+                        href="/profile"
+                        className="text-[11px] font-bold text-[#0e7bf4] hover:underline px-1.5"
+                      >
+                        Manage
+                      </Link>
+                    </>
+                  ) : (
+                    <Link
+                      href="/profile"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#526987] hover:text-[#0e7bf4] transition"
+                    >
+                      <MapPin className="h-3 w-3 text-[#0e7bf4]" />
+                      <span>Add a saved address in your Profile for one-tap center discovery →</span>
+                    </Link>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Category Filter Pills */}
@@ -748,6 +839,12 @@ export default function ServicesHomePage() {
           </div>
         )}
       </section>
+      {showLocationPicker && (
+        <LocationPicker
+          onClose={() => setShowLocationPicker(false)}
+          onPicked={(label) => setActiveLocation(label)}
+        />
+      )}
     </div>
   );
 }

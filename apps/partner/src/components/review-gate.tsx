@@ -44,17 +44,17 @@ export function ReviewGate({
 
   return (
     <>
-      <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-50 p-4 text-xs text-amber-900">
-        <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+      <div className="mb-6 flex items-start gap-3 rounded-xl border border-zinc-200 bg-[#F7F7F7] p-4 text-xs text-zinc-700">
+        <Clock className="mt-0.5 h-4 w-4 shrink-0 text-zinc-600" />
         <p>
-          <strong className="text-amber-800">Under review.</strong> {banner}
+          <strong className="text-zinc-900">Under review.</strong> {banner}
         </p>
       </div>
       {locked.includes(pathname) ? (
-        <div className="mx-auto mt-10 max-w-md rounded-2xl border border-[#d5deea] bg-white p-8 text-center">
-          <Lock className="mx-auto h-8 w-8 text-[#64748b]" />
-          <p className="mt-3 text-sm font-semibold text-[#082046]">Opens after approval</p>
-          <p className="mt-1 text-xs text-[#536780]">{lockedText}</p>
+        <div className="mx-auto mt-10 max-w-md rounded-2xl border border-zinc-200 bg-[#F7F7F7] p-8 text-center">
+          <Lock className="mx-auto h-7 w-7 text-zinc-500" />
+          <p className="mt-3 text-sm font-semibold text-zinc-900">Opens after approval</p>
+          <p className="mt-1 text-xs text-zinc-500">{lockedText}</p>
         </div>
       ) : readOnly ? (
         // Native: a disabled fieldset disables every input and button inside it.

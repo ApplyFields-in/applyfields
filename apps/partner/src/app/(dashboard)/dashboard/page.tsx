@@ -5,29 +5,34 @@ import Link from 'next/link';
 import { usePartnerAuth } from '@/lib/auth-context';
 import { listPartnerBookings } from '@/lib/api';
 import {
-  AlertCircle,
   ArrowRight,
-  Award,
-  Building2,
   Calendar,
-  CheckCircle2,
+  ChevronRight,
   Clock,
-  Compass,
   FileCheck2,
   Layers,
   MapPin,
   MessageSquare,
-  Phone,
-  Power,
-  ShieldCheck,
-  TrendingUp,
-  Users,
+  Plus,
+  Settings,
 } from 'lucide-react';
+
+interface QueueItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  timeLabel: string;
+  tag: string;
+  feeRupees: number;
+  status: string;
+}
 
 export default function PartnerDashboardPage() {
   const { partner, user } = usePartnerAuth();
   const [todayCount, setTodayCount] = useState<number>(0);
   const [totalRevenue, setTotalRevenue] = useState<number>(0);
+  const [queueItems, setQueueItems] = useState<QueueItem[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadStats() {
@@ -43,7 +48,20 @@ export default function PartnerDashboardPage() {
           );
           setTodayCount(todays.length);
 
-          // This month's completed work only (accepted/in-progress jobs aren't earned yet).
+          const mapped: QueueItem[] = items.slice(0, 8).map((b) => ({
+            id: b.id,
+            title: b.service_name || 'Service request',
+            subtitle: b.user_note?.match(/(?:Name|Applicant):\s*([^;]+)/i)?.[1]?.trim() || 'Citizen',
+            timeLabel: b.appointment_at
+              ? new Date(b.appointment_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+              : 'Walk-in',
+            tag: b.status.replace('_', ' '),
+            feeRupees: Math.round((b.final_paise ?? b.quoted_paise ?? 0) / 100),
+            status: b.status,
+          }));
+          setQueueItems(mapped);
+          if (mapped.length > 0) setSelectedId((prev) => prev ?? mapped[0].id);
+
           const monthIso = todayIso.slice(0, 7);
           const rev = items.reduce((acc, b) => {
             if (b.status === 'completed' && b.completed_at?.slice(0, 7) === monthIso) {
@@ -60,257 +78,251 @@ export default function PartnerDashboardPage() {
   }, []);
 
   const businessName = partner?.business_name || 'Your centre';
-  const ownerName = partner?.owner_name || user?.email?.split('@')[0] || 'Center Operator';
-  const category = partner?.type || 'meeseva';
   const isAvailable = partner?.is_available ?? true;
   const isVerified = partner?.verification_status === 'verified';
   const stateCode = partner?.state_code || '';
-  // Only the centre's own details; gaps say so instead of showing an invented address.
   const district = partner?.district || '';
   const city = partner?.city || '';
   const pincode = partner?.pincode || '';
-  const phone = partner?.phone || user?.phone || 'Not added yet';
+  const phone = partner?.phone || user?.phone || 'Not added';
   const address = partner?.address || 'Address not added yet';
   const lat = partner?.latitude ?? null;
   const lng = partner?.longitude ?? null;
 
+  const selectedItem = queueItems.find((item) => item.id === selectedId) ?? null;
+
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-[#d5deea] bg-gradient-to-r from-white via-white to-[#eaf8f3] p-6 sm:p-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-50 px-3 py-1 text-xs font-semibold text-[#00876a]">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>Operator Command Workspace</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#082046] tracking-tight">
-              Welcome back, {ownerName}!
-            </h1>
-            <p className="text-xs sm:text-sm text-[#243b5b] max-w-2xl leading-relaxed">
-              Your center <span className="font-semibold text-[#00876a]">{businessName}</span> is{' '}
-              {isAvailable ? (
-                <span className="font-semibold text-[#00876a]">Online & ready for bookings</span>
-              ) : (
-                <span className="font-semibold text-rose-700">currently Offline</span>
-              )}
-              . Citizens reserving slots on <span className="font-mono text-[#00876a]">service.applyfields.com</span> arrive with pre-filled forms.
-            </p>
-          </div>
+    <div className="mx-auto max-w-6xl space-y-6">
+      {/* Minimalist Page Title Row (mirrors "Today  5" in reference) */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">
+            Today
+          </h1>
+          <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-md border border-zinc-200 bg-[#F5F5F5] px-2 text-sm font-semibold text-zinc-800 tabular-nums">
+            {todayCount}
+          </span>
+        </div>
 
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-            <Link
-              href="/schedule"
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-400 transition shadow-md shadow-emerald-500/20"
-            >
-              <Calendar className="h-4 w-4" /> Set Operating Hours
-            </Link>
-            <Link
-              href="/services"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#c9d6e6] bg-[#eef3f9] px-4 py-2.5 text-xs font-semibold text-[#082046] hover:bg-[#e6edf6] transition"
-            >
-              <Layers className="h-4 w-4" /> Rate Card
-            </Link>
-          </div>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/services"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-50 transition"
+          >
+            <Layers className="h-3.5 w-3.5 text-zinc-500" />
+            Rate Card
+          </Link>
+          <Link
+            href="/schedule"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition"
+          >
+            <Calendar className="h-3.5 w-3.5" />
+            Set Hours
+          </Link>
         </div>
       </div>
 
-      {/* 4 Metric KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {/* KPI 1 */}
-        <div className="rounded-2xl border border-[#d5deea] bg-white p-5 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-xs text-[#536780] font-medium">
-            <span>Today&apos;s Bookings</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-[#00876a]">
-              <FileCheck2 className="h-4 w-4" />
-            </div>
-          </div>
-          <div className="mt-3 text-3xl font-black text-[#082046]">{todayCount}</div>
-          <div className="mt-1 text-[11px] text-[#536780]">
-            {todayCount > 0 ? `${todayCount} citizen appointments queued` : 'Awaiting citizen appointments today'}
-          </div>
+      {/* Flat Monochrome 4-Stat Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 rounded-xl border border-zinc-200 bg-white">
+        <div className="p-4">
+          <p className="text-[11px] font-medium text-zinc-500">Today&apos;s Bookings</p>
+          <p className="mt-1.5 text-2xl font-bold text-zinc-900 tabular-nums">{todayCount}</p>
         </div>
-
-        {/* KPI 2 */}
-        <div className="rounded-2xl border border-[#d5deea] bg-white p-5 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-xs text-[#536780] font-medium">
-            <span>Earned This Month</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500/10 text-[#00876a]">
-              <TrendingUp className="h-4 w-4" />
-            </div>
-          </div>
-          <div className="mt-3 text-3xl font-black text-[#082046]">
-            ₹{totalRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-          </div>
-          <div className="mt-1 text-[11px] text-[#536780]">Completed bookings this month</div>
+        <div className="p-4">
+          <p className="text-[11px] font-medium text-zinc-500">Earned This Month</p>
+          <p className="mt-1.5 text-2xl font-bold text-zinc-900 tabular-nums">
+            ₹{totalRevenue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+          </p>
         </div>
-
-        {/* KPI 3 */}
-        <div className="rounded-2xl border border-[#d5deea] bg-white p-5 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-xs text-[#536780] font-medium">
-            <span>Center Availability</span>
-            <div
-              className={`flex h-8 w-8 items-center justify-center rounded-lg ${
-                isAvailable ? 'bg-emerald-50 text-[#00876a]' : 'bg-rose-50 text-rose-600'
-              }`}
-            >
-              <Power className="h-4 w-4" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-center gap-2 text-2xl font-black text-[#082046]">
-            <span
-              className={`h-3 w-3 rounded-full ${
-                isAvailable ? 'bg-emerald-400 animate-pulse' : 'bg-rose-400'
-              }`}
-            />
+        <div className="p-4">
+          <p className="text-[11px] font-medium text-zinc-500">Desk Status</p>
+          <p className="mt-1.5 flex items-center gap-2 text-base font-semibold text-zinc-900">
+            <span className={`h-2 w-2 rounded-full ${isAvailable ? 'bg-zinc-900' : 'bg-zinc-300'}`} />
             {isAvailable ? 'Online' : 'Offline'}
-          </div>
-          <div className="mt-1 text-[11px] text-[#536780]">Toggle anytime in top header</div>
+          </p>
         </div>
-
-        {/* KPI 4 */}
-        <div className="rounded-2xl border border-[#d5deea] bg-white p-5 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-xs text-[#536780] font-medium">
-            <span>Customer Rating</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
-              <Award className="h-4 w-4" />
-            </div>
-          </div>
-          <div className="mt-3 text-3xl font-black text-amber-800">
-            {partner?.rating_avg && partner.rating_avg > 0 ? `${partner.rating_avg.toFixed(1)} / 5.0` : 'No ratings yet'}
-          </div>
-          <div className="mt-1 text-[11px] text-[#536780]">
-            {partner?.verification_status === 'verified' ? 'Verified Partner Badge active' : 'Badge shows once verified'}
-          </div>
+        <div className="p-4">
+          <p className="text-[11px] font-medium text-zinc-500">Customer Rating</p>
+          <p className="mt-1.5 text-base font-semibold text-zinc-900">
+            {partner?.rating_avg && partner.rating_avg > 0
+              ? `${partner.rating_avg.toFixed(1)} / 5.0`
+              : 'No ratings yet'}
+          </p>
         </div>
       </div>
 
-      {/* Main Grid: Details & Features */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Left Column (2 Cols): Center Details & Next Sessions Preview */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Location & GPS Discovery Card */}
-          <div className="rounded-2xl border border-[#d5deea] bg-white p-6">
-            <div className="flex items-center justify-between border-b border-[#d5deea] pb-4">
-              <div>
-                <h2 className="text-base font-bold text-[#082046] flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-[#00876a]" />
-                  Center Location & GPS Coordinates
-                </h2>
-                <p className="text-xs text-[#536780] mt-0.5">
-                  Used by the citizen discovery engine on <span className="font-mono text-[#00876a]">service.applyfields.com</span>
-                </p>
-              </div>
-              <Link
-                href="/settings"
-                className="text-xs font-semibold text-[#00876a] hover:text-[#00876a]"
-              >
-                Edit Location →
-              </Link>
-            </div>
+      {/* Main 2-Pane Split: Clean Queue List + Right Inspector Panel */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.45fr_1fr] items-start">
+        {/* Left List Pane */}
+        <div className="space-y-3">
+          <Link
+            href="/counter"
+            className="flex items-center gap-2.5 rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-600 hover:bg-[#F7F7F7] hover:text-zinc-900 transition"
+          >
+            <Plus className="h-4 w-4 text-zinc-400" />
+            <span>New Walk-In Counter Entry</span>
+          </Link>
 
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-              <div className="rounded-xl border border-[#d5deea] bg-[#F0F4F8] p-4">
-                <span className="text-[#64748b] uppercase tracking-wider text-[10px] font-bold">
-                  Physical Address
-                </span>
-                <p className="mt-1 font-medium text-[#082046] leading-relaxed">{address}</p>
-                <p className="text-[#536780] mt-0.5">
-                  {[city, district, stateCode].filter(Boolean).join(', ')}{pincode ? ` - ${pincode}` : ''}
+          <div className="divide-y divide-zinc-200 border-t border-b border-zinc-200">
+            {queueItems.length > 0 ? (
+              queueItems.map((item) => {
+                const isSelected = item.id === selectedId;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setSelectedId(item.id)}
+                    className={`w-full flex items-center justify-between gap-3 px-3 py-3.5 text-left transition ${
+                      isSelected ? 'bg-[#F5F5F5]' : 'bg-white hover:bg-[#FAFAFA]'
+                    }`}
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className={`h-3.5 w-3.5 shrink-0 rounded border ${
+                            item.status === 'completed'
+                              ? 'border-zinc-900 bg-zinc-900'
+                              : 'border-zinc-300 bg-white'
+                          }`}
+                        />
+                        <span className="truncate text-sm font-medium text-zinc-900">
+                          {item.title}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3 pl-6 text-[11px] text-zinc-500">
+                        <span>{item.subtitle}</span>
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="h-3 w-3 text-zinc-400" />
+                          {item.timeLabel}
+                        </span>
+                        <span className="rounded bg-[#EFEFEF] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-zinc-700">
+                          {item.tag}
+                        </span>
+                      </div>
+                    </div>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-zinc-400" />
+                  </button>
+                );
+              })
+            ) : (
+              <div className="py-10 text-center space-y-2">
+                <FileCheck2 className="mx-auto h-6 w-6 text-zinc-300" />
+                <p className="text-sm font-medium text-zinc-700">No bookings queued yet</p>
+                <p className="text-xs text-zinc-500">
+                  Booked slots and walk-in jobs will appear here in a clean list.
                 </p>
+                <div className="pt-2">
+                  <Link
+                    href="/bookings"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+                  >
+                    Open Bookings Desk <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
               </div>
-
-              <div className="rounded-xl border border-[#d5deea] bg-[#F0F4F8] p-4">
-                <span className="text-[#64748b] uppercase tracking-wider text-[10px] font-bold">
-                  GPS Pinpoint Coordinates
-                </span>
-                {lat != null && lng != null ? (
-                  <>
-                    <div className="mt-2 space-y-1 font-mono text-xs">
-                      <div className="text-[#00876a]">LAT: {lat}</div>
-                      <div className="text-[#00876a]">LNG: {lng}</div>
-                    </div>
-                    <div className="mt-2 flex items-center gap-1.5 text-[11px] text-[#00876a] font-semibold">
-                      <CheckCircle2 className="h-3 w-3" /> Citizens nearby can find you
-                    </div>
-                  </>
-                ) : (
-                  <p className="mt-2 text-[11px] text-amber-800">
-                    No location pinned yet. Set it in Settings so nearby citizens can find you.
-                  </p>
-                )}
-              </div>
-            </div>
+            )}
           </div>
-
         </div>
 
-        {/* Right Column (1 Col): Verification & Contact Card */}
-        <div className="space-y-6">
-          {/* KYC Status Card */}
-          <div className="rounded-2xl border border-[#d5deea] bg-white p-6">
-            <h2 className="text-base font-bold text-[#082046] flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[#00876a]" />
-              KYC & Compliance Status
-            </h2>
+        {/* Right Inspector Panel (mirrors "Task:" card in reference) */}
+        <div className="rounded-2xl border border-zinc-200 bg-[#F7F7F7] p-5 space-y-5">
+          {selectedItem ? (
+            <>
+              <div>
+                <h2 className="text-base font-bold text-zinc-900">Booking:</h2>
+                <div className="mt-3 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-900">
+                  {selectedItem.title}
+                </div>
+                <div className="mt-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-600">
+                  Applicant: <strong className="text-zinc-900">{selectedItem.subtitle}</strong>
+                </div>
+              </div>
 
-            <div className="mt-4 space-y-3 text-xs">
-              <div className="flex items-center justify-between rounded-xl border border-[#d5deea] bg-[#F0F4F8] p-3">
-                <span className="text-[#536780]">Verification:</span>
-                {isVerified ? (
-                  <span className="rounded-full bg-emerald-100/80 px-2.5 py-0.5 font-bold text-[#00876a] text-[11px]">
-                    Verified Center
+              <div className="space-y-2.5 text-xs border-t border-zinc-200 pt-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-zinc-500">Slot</span>
+                  <span className="font-medium text-zinc-900">{selectedItem.timeLabel}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-zinc-500">Status</span>
+                  <span className="rounded bg-white border border-zinc-200 px-2 py-0.5 text-[11px] font-semibold uppercase text-zinc-800">
+                    {selectedItem.tag}
                   </span>
-                ) : (
-                  <span className="rounded-full bg-amber-100/80 px-2.5 py-0.5 font-bold text-amber-700 text-[11px]">
-                    Under Review
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-zinc-500">Fee</span>
+                  <span className="font-mono font-semibold text-zinc-900">₹{selectedItem.feeRupees}</span>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div>
+              <h2 className="text-base font-bold text-zinc-900">Centre:</h2>
+              <p className="mt-1 text-xs text-zinc-500">{businessName}</p>
+            </div>
+          )}
+
+          {/* Centre Details & KYC Summary */}
+          <div className="space-y-2.5 border-t border-zinc-200 pt-4 text-xs">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+              Centre Details
+            </p>
+            <div className="flex items-start justify-between gap-3">
+              <span className="text-zinc-500 shrink-0 flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5" /> Address
+              </span>
+              <span className="text-right font-medium text-zinc-800">
+                {address}
+                {(city || district || stateCode || pincode) && (
+                  <span className="block text-[11px] text-zinc-500">
+                    {[city, district, stateCode].filter(Boolean).join(', ')}
+                    {pincode ? ` - ${pincode}` : ''}
                   </span>
                 )}
-              </div>
-
-              <div className="flex items-center justify-between rounded-xl border border-[#d5deea] bg-[#F0F4F8] p-3">
-                <span className="text-[#536780]">Storefront Listing:</span>
-                <span className="text-[#082046] font-semibold">
-                  {partner?.is_listed ? 'Public on service.applyfields.com' : 'Internal Preview Only'}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between rounded-xl border border-[#d5deea] bg-[#F0F4F8] p-3">
-                <span className="text-[#536780]">Center Classification:</span>
-                <span className="font-bold text-[#00876a] uppercase">
-                  {category.replace('_', ' ')}
-                </span>
-              </div>
+              </span>
             </div>
-
-            <div className="mt-5 border-t border-[#d5deea] pt-4">
-              <Link
-                href="/settings"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F7F9FC] py-2.5 text-xs font-semibold text-[#082046] hover:bg-[#e6edf6] transition"
-              >
-                View Documents & Settings <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+            <div className="flex items-center justify-between">
+              <span className="text-zinc-500">GPS Pin</span>
+              <span className="font-mono text-[11px] text-zinc-800">
+                {lat != null && lng != null ? `${lat.toFixed(4)}, ${lng.toFixed(4)}` : 'Not set'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-zinc-500">Phone</span>
+              <span className="font-mono text-[11px] text-zinc-800">{phone}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-zinc-500">KYC Status</span>
+              <span className="rounded bg-white border border-zinc-200 px-2 py-0.5 text-[11px] font-semibold text-zinc-800">
+                {isVerified ? 'Verified' : 'Under Review'}
+              </span>
             </div>
           </div>
 
-          {/* Quick Help Card */}
-          <div className="rounded-2xl border border-[#d5deea] bg-white p-6">
-            <h2 className="text-sm font-bold text-[#082046] flex items-center gap-2">
-              <Phone className="h-4 w-4 text-[#00876a]" />
-              Partner Support
-            </h2>
-            <p className="mt-2 text-xs text-[#536780] leading-relaxed">
-              Need assistance with equipment, software configuration, or slot scheduling? Email the partner desk and we will get back to you.
-            </p>
-            <div className="mt-4 flex flex-col gap-2">
-              <a
-                href="mailto:partners@applyfields.com?subject=Partner%20desk%20help"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-50 border border-emerald-500/30 py-2.5 text-xs font-semibold text-[#00876a] hover:bg-emerald-100 transition"
-              >
-                <MessageSquare className="h-3.5 w-3.5" /> Email partners@applyfields.com
-              </a>
-            </div>
+          {/* Bottom Inspector Actions (mirrors Delete / Save buttons in reference) */}
+          <div className="flex items-center gap-2.5 pt-2 border-t border-zinc-200">
+            <Link
+              href="/settings"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 transition"
+            >
+              <Settings className="h-3.5 w-3.5" />
+              Settings
+            </Link>
+            <Link
+              href="/bookings"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-zinc-900 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition"
+            >
+              Open Bookings
+            </Link>
           </div>
+
+          <a
+            href="mailto:partners@applyfields.com?subject=Partner%20desk%20help"
+            className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-zinc-500 hover:text-zinc-900 transition"
+          >
+            <MessageSquare className="h-3 w-3" />
+            Support: partners@applyfields.com
+          </a>
         </div>
       </div>
     </div>

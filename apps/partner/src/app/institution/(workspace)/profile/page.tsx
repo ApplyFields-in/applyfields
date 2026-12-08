@@ -81,81 +81,81 @@ export default function InstitutionProfilePage() {
   return (
     <div className="max-w-4xl space-y-6">
       <div>
-        <h1 className="text-xl sm:text-2xl font-extrabold text-[#082046] tracking-tight">
+        <h1 className="text-xl sm:text-2xl font-extrabold text-zinc-900 tracking-tight">
           Campus Profile &amp; Accreditations Manager
         </h1>
-        <p className="text-xs text-[#536780] mt-1">
+        <p className="text-xs text-zinc-500 mt-1">
           Information managed here is verified and directly presented to millions of students browsing Career Mode on ApplyFields.
         </p>
       </div>
 
       {toast && (
-        <div className="rounded-xl bg-emerald-100/80 border border-emerald-500/30 px-4 py-2.5 text-xs font-bold text-[#00876a]">
+        <div className="rounded-xl bg-[#EAEAEA] border border-zinc-300 px-4 py-2.5 text-xs font-bold text-zinc-900">
           {toast}
         </div>
       )}
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Core College Information */}
-        <div className="rounded-2xl border border-[#d5deea] bg-white p-6 space-y-4">
-          <h2 className="text-sm font-bold text-[#082046] flex items-center gap-2">
-            <Building2 className="h-4 w-4 text-[#0e7bf4]" />
+        <div className="rounded-2xl border border-zinc-200 bg-white p-6 space-y-4">
+          <h2 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
+            <Building2 className="h-4 w-4 text-zinc-900" />
             General Institutional Information
           </h2>
 
           <div>
-            <label className="block text-xs font-semibold text-[#243b5b]">
+            <label className="block text-xs font-semibold text-zinc-700">
               Institution Registered Name
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-[#F7F9FC] px-4 py-2 text-xs text-[#082046] focus:border-blue-500 focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-zinc-200 bg-[#F5F5F5] px-4 py-2 text-xs text-zinc-900 focus:border-zinc-300 focus:outline-none"
               required
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#243b5b]">Official Website</label>
+              <label className="block text-xs font-semibold text-zinc-700">Official Website</label>
               <input
                 type="url"
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
                 placeholder="https://..."
-                className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-[#F7F9FC] px-4 py-2 text-xs text-[#082046] focus:border-blue-500 focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-zinc-200 bg-[#F5F5F5] px-4 py-2 text-xs text-zinc-900 focus:border-zinc-300 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#243b5b]">Admissions Email</label>
+              <label className="block text-xs font-semibold text-zinc-700">Admissions Email</label>
               <input
                 type="email"
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-[#F7F9FC] px-4 py-2 text-xs text-[#082046] focus:border-blue-500 focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-zinc-200 bg-[#F5F5F5] px-4 py-2 text-xs text-zinc-900 focus:border-zinc-300 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#243b5b]">Admissions Helpline</label>
+              <label className="block text-xs font-semibold text-zinc-700">Admissions Helpline</label>
               <input
                 type="text"
                 value={contactPhone}
                 onChange={(e) => setContactPhone(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-[#F7F9FC] px-4 py-2 text-xs text-[#082046] focus:border-blue-500 focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-zinc-200 bg-[#F5F5F5] px-4 py-2 text-xs text-zinc-900 focus:border-zinc-300 focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#243b5b]">
+            <label className="block text-xs font-semibold text-zinc-700">
               Campus Profile Description &amp; Highlights
             </label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={4}
-              className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-[#F7F9FC] p-4 text-xs text-[#082046] leading-relaxed focus:border-blue-500 focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-zinc-200 bg-[#F5F5F5] p-4 text-xs text-zinc-900 leading-relaxed focus:border-zinc-300 focus:outline-none"
             />
           </div>
         </div>
@@ -164,7 +164,7 @@ export default function InstitutionProfilePage() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-7 py-3 text-sm font-bold text-white hover:bg-blue-500 shadow-xl shadow-blue-500/20 transition disabled:opacity-40"
+            className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-7 py-3 text-sm font-bold text-white hover:bg-zinc-800 shadow-xs shadow-none transition disabled:opacity-40"
           >
             {saving ? (
               <>
