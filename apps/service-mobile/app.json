@@ -13,6 +13,7 @@
     },
     "android": {
       "package": "in.applyfields.service",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#ffffff",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
