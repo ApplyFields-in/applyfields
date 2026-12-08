@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { usePartnerAuth } from '@/lib/auth-context';
@@ -101,13 +102,24 @@ export default function PartnerDashboardLayout({
   const renderSidebarContent = (onNavigate?: () => void) => (
     <div className="flex h-full flex-col justify-between bg-[#F5F5F5] p-4 text-zinc-900">
       <div className="space-y-4">
-        {/* Minimalist Menu Header */}
-        <div className="flex items-center justify-between px-1">
-          <div className="min-w-0">
-            <span className="text-base font-bold tracking-tight text-zinc-900">Menu</span>
-            <p className="truncate text-[11px] font-medium text-zinc-500">{centerName}</p>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-zinc-600">
+        {/* ApplyFields Brand + Menu Header */}
+        <div className="flex items-center justify-between gap-2 px-1 pb-2 border-b border-zinc-200">
+          <Link href="/dashboard" onClick={onNavigate} className="flex items-center gap-2 min-w-0">
+            <Image
+              src="/logo-mark.png"
+              alt="ApplyFields"
+              width={26}
+              height={26}
+              className="size-6.5 shrink-0 object-contain"
+            />
+            <div className="min-w-0 leading-tight">
+              <span className="block text-sm font-bold tracking-tight text-zinc-900">
+                ApplyFields
+              </span>
+              <p className="truncate text-[11px] font-medium text-zinc-500">{centerName}</p>
+            </div>
+          </Link>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-zinc-600">
             <span className={`size-1.5 rounded-full ${isVerified ? 'bg-zinc-900' : 'bg-zinc-400'}`} />
             {isVerified ? 'Verified' : 'Pending'}
           </span>
@@ -240,7 +252,11 @@ export default function PartnerDashboardLayout({
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="hidden sm:flex items-center gap-2 text-xs">
+            <Link href="/dashboard" className="flex items-center gap-2 lg:hidden">
+              <Image src="/logo-mark.png" alt="ApplyFields" width={22} height={22} className="size-5.5 object-contain" />
+              <span className="text-xs font-bold text-zinc-900 truncate max-w-[140px]">{centerName}</span>
+            </Link>
+            <div className="hidden lg:flex items-center gap-2 text-xs">
               <span className="font-semibold text-zinc-900">{centerName}</span>
               <span className="text-zinc-300">·</span>
               <span className="text-zinc-500">
