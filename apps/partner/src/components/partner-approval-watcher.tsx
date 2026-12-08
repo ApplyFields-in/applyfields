@@ -1,16 +1,22 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import type { NotificationList } from '@applyfields/types';
 import { apiGet, apiPost } from '@/lib/api';
 import { partnerHome, usePartnerAuth } from '@/lib/auth-context';
 import { ApprovalCelebrationModal } from './approval-celebration-modal';
 
 const STORAGE_KEY_PREFIX = 'af_partner_approval_seen_';
+const PUBLIC_OR_AUTH_PREFIXES = ['/login', '/signup', '/sso', '/onboard', '/institution/onboard'];
 
 function isCollegeType(type?: string | null): boolean {
   return type === 'college' || type === 'university' || type === 'edtech_institution';
+}
+
+function isProtectedPartnerRoute(pathname: string | null): boolean {
+  if (!pathname || pathname === '/') return false;
+  return !PUBLIC_OR_AUTH_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
 /**
@@ -18,9 +24,12 @@ function isCollegeType(type?: string | null): boolean {
  * 1) Live notification SSE events (/api/v1/notifications/stream)
  * 2) Unread approval notifications fetched on session load
  * 3) Gentle status polling while a partner application is still pending
+ *
+ * Only active when signed into a partner/institution route (never on /login, /signup, /sso, or /).
  */
 export function PartnerApprovalWatcher() {
   const router = useRouter();
+  const pathname = usePathname();
   const { partner, status, refreshSession } = usePartnerAuth();
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -29,10 +38,15 @@ export function PartnerApprovalWatcher() {
 
   const prevStatusRef = useRef<string | null>(null);
 
+  const partnerId = partner?.id ?? null;
+  const verificationStatus = partner?.verification_status ?? null;
+  const activeRoute = isProtectedPartnerRoute(pathname);
+  const eligibleSession = Boolean(partnerId) && (status === 'pending_verification' || status === 'verified');
+
   const markSeen = useCallback(
-    (partnerId: string, notifId: string | null) => {
+    (id: string, notifId: string | null) => {
       if (typeof window !== 'undefined') {
-        localStorage.setItem(`${STORAGE_KEY_PREFIX}${partnerId}`, '1');
+        localStorage.setItem(`${STORAGE_KEY_PREFIX}${id}`, '1');
       }
       if (notifId) {
         void apiPost(`/notifications/${notifId}/read`, {});
@@ -41,29 +55,40 @@ export function PartnerApprovalWatcher() {
     [],
   );
 
+  // Never leave the modal visible on public/auth routes or after logout
+  useEffect(() => {
+    if (!activeRoute || !eligibleSession) {
+      queueMicrotask(() => {
+        setModalOpen(false);
+      });
+    }
+  }, [activeRoute, eligibleSession]);
+
   // Detect live pending -> verified status transition
   useEffect(() => {
-    if (!partner || (status !== 'pending_verification' && status !== 'verified')) {
+    if (!activeRoute || !eligibleSession || !verificationStatus) {
       prevStatusRef.current = null;
       return;
     }
 
     const prev = prevStatusRef.current;
-    prevStatusRef.current = partner.verification_status;
+    prevStatusRef.current = verificationStatus;
 
-    if (prev === 'pending' && partner.verification_status === 'verified') {
-      setModalMessage(null);
-      setModalOpen(true);
+    if (prev === 'pending' && verificationStatus === 'verified') {
+      queueMicrotask(() => {
+        setModalMessage(null);
+        setModalOpen(true);
+      });
     }
-  }, [partner, status]);
+  }, [activeRoute, eligibleSession, verificationStatus]);
 
-  // Check unread approval notification when authenticated & verified
+  // Check unread approval notification when authenticated & verified on a workspace route
   useEffect(() => {
-    if (!partner || status !== 'verified' || partner.verification_status !== 'verified') {
+    if (!activeRoute || !partnerId || status !== 'verified' || verificationStatus !== 'verified') {
       return;
     }
 
-    const seenKey = `${STORAGE_KEY_PREFIX}${partner.id}`;
+    const seenKey = `${STORAGE_KEY_PREFIX}${partnerId}`;
     if (typeof window !== 'undefined' && localStorage.getItem(seenKey)) {
       return;
     }
@@ -73,7 +98,10 @@ export function PartnerApprovalWatcher() {
       const res = await apiGet<NotificationList>('/notifications');
       if (cancelled || !res.data?.items) return;
       const match = res.data.items.find(
-        (n) => !n.read && /approved/i.test(n.title) && /partner|centre|college|desk|service/i.test(`${n.title} ${n.body ?? ''}`),
+        (n) =>
+          !n.read &&
+          /approved/i.test(n.title) &&
+          /partner|centre|college|desk|service/i.test(`${n.title} ${n.body ?? ''}`),
       );
       if (match) {
         setUnreadNotifId(match.id);
@@ -85,22 +113,22 @@ export function PartnerApprovalWatcher() {
     return () => {
       cancelled = true;
     };
-  }, [partner, status]);
+  }, [activeRoute, partnerId, status, verificationStatus]);
 
   // Poll /partners/me while pending so an open browser tab promotes as soon as Admin approves
   useEffect(() => {
-    if (!partner || status !== 'pending_verification' || partner.verification_status !== 'pending') {
+    if (!activeRoute || !partnerId || status !== 'pending_verification' || verificationStatus !== 'pending') {
       return;
     }
     const timer = setInterval(() => {
       void refreshSession();
     }, 12000);
     return () => clearInterval(timer);
-  }, [partner, refreshSession, status]);
+  }, [activeRoute, partnerId, refreshSession, status, verificationStatus]);
 
   // Real-time SSE notification listener for instant popup without waiting for the poll interval
   useEffect(() => {
-    if (!partner || (status !== 'pending_verification' && status !== 'verified')) return;
+    if (!activeRoute || !partnerId || !eligibleSession) return;
     if (typeof window === 'undefined' || typeof EventSource === 'undefined') return;
 
     const es = new EventSource('/api/v1/notifications/stream', { withCredentials: true });
@@ -133,9 +161,9 @@ export function PartnerApprovalWatcher() {
       es.removeEventListener('notification', onNotification as EventListener);
       es.close();
     };
-  }, [partner, refreshSession, status]);
+  }, [activeRoute, eligibleSession, partnerId, refreshSession]);
 
-  if (!partner) return null;
+  if (!activeRoute || !eligibleSession || !partner) return null;
 
   const handleDismiss = () => {
     markSeen(partner.id, unreadNotifId);
