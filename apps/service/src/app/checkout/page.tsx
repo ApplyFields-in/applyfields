@@ -22,7 +22,8 @@ import { useCart } from '@/lib/cart-context';
 import { useAuth } from '@/lib/auth-context';
 import { DynamicIntakeForm, type CombinedIntakePayload } from '@/components/intake/DynamicIntakeForm';
 import { SlotPicker, type TimeSlot } from '@/components/slot-picker';
-import { createBooking, shareBookingDocuments } from '@/lib/api';
+import { createBooking, listMyAddresses, shareBookingDocuments } from '@/lib/api';
+import type { SavedAddress } from '@applyfields/types';
 import { counterFeePaise } from '@applyfields/types/src/fees';
 import { ShareLockerDocuments } from '@/components/share-locker-documents';
 import { trackServiceEvent } from '@/lib/analytics/tracker';
@@ -46,10 +47,22 @@ export default function CheckoutPage() {
 
   const [candidateName, setCandidateName] = useState(user?.full_name || '');
   const [candidatePhone, setCandidatePhone] = useState(user?.phone || '');
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState<string>('');
   const [intakePayload, setIntakePayload] = useState<CombinedIntakePayload>({});
   const [sharedDocIds, setSharedDocIds] = useState<string[]>([]);
   const [paymentMode, setPaymentMode] = useState<'counter' | 'online'>('counter');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    void listMyAddresses().then((r) => {
+      if (r.data && r.data.length > 0) {
+        setSavedAddresses(r.data);
+        setSelectedAddressId((prev) => prev || r.data![0].id);
+      }
+    });
+  }, [user]);
 
   useEffect(() => {
     if (partner?.id) {
@@ -121,12 +134,17 @@ export default function CheckoutPage() {
           ? firstService.serviceId
           : undefined;
 
+        const chosenAddr = savedAddresses.find((a) => a.id === selectedAddressId);
+        const addrText = chosenAddr
+          ? `; Address (${chosenAddr.label}): ${[chosenAddr.area, chosenAddr.district, chosenAddr.state, chosenAddr.pincode].filter(Boolean).join(', ')}`
+          : '';
+
         const bookingRes = await createBooking({
           partner_id: partner.id,
           partner_service_id: serviceUuid,
           appointment_at: appointmentAt,
           contact_phone: cleanPhone,
-          user_note: `Applicant: ${candidateName.trim()}; Contact: ${cleanPhone}; Services: ${items.map((it) => `${it.quantity}x ${it.title}`).join(', ')}; Intake: ${JSON.stringify(intakePayload)}`,
+          user_note: `Applicant: ${candidateName.trim()}; Contact: ${cleanPhone}${addrText}; Services: ${items.map((it) => `${it.quantity}x ${it.title}`).join(', ')}; Intake: ${JSON.stringify(intakePayload)}`,
         });
 
         if (bookingRes.data?.id) {
@@ -237,6 +255,48 @@ export default function CheckoutPage() {
                 />
               </div>
             </div>
+
+            {user && (
+              <div className="pt-2 border-t border-[#e3eaf3] space-y-2 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-[#526987] flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5 text-[#0e7bf4]" />
+                    Saved Address (optional reference for desk)
+                  </span>
+                  <Link href="/profile" className="text-[11px] font-bold text-[#0e7bf4] hover:underline">
+                    Manage Addresses →
+                  </Link>
+                </div>
+                {savedAddresses.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {savedAddresses.map((addr) => {
+                      const active = selectedAddressId === addr.id;
+                      return (
+                        <button
+                          key={addr.id}
+                          type="button"
+                          onClick={() => setSelectedAddressId(active ? '' : addr.id)}
+                          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-left transition ${
+                            active
+                              ? 'border-[#0e7bf4] bg-[#e0edfb] text-[#082046]'
+                              : 'border-[#d5deea] bg-[#F8FAFC] text-[#526987] hover:border-[#0e7bf4] hover:text-[#082046]'
+                          }`}
+                        >
+                          <span className="font-bold">{addr.label}</span>
+                          <span className="truncate max-w-[180px]">
+                            · {[addr.area, addr.pincode].filter(Boolean).join(', ')}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-[#526987]">
+                    No saved addresses yet. Add one in your Profile to attach it in one click.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Step 2: Dynamic Service Requirement Intake */}

@@ -135,13 +135,19 @@ export function LocationPicker({ onClose, onPicked }: { onClose: () => void; onP
     setSaving(true);
     const r = await saveMyAddress({ label, ...current });
     setSaving(false);
-    if (r.data) setAddresses(r.data);
+    if (r.data) {
+      setAddresses(r.data);
+      window.dispatchEvent(new CustomEvent('applyfields:addresses-change', { detail: r.data }));
+    }
     else setError(r.error || 'Could not save this address.');
   }
 
   async function remove(id: string) {
     const r = await deleteMyAddress(id);
-    if (r.data) setAddresses(r.data);
+    if (r.data) {
+      setAddresses(r.data);
+      window.dispatchEvent(new CustomEvent('applyfields:addresses-change', { detail: r.data }));
+    }
   }
 
   const alreadySaved =
@@ -234,7 +240,16 @@ export function LocationPicker({ onClose, onPicked }: { onClose: () => void; onP
         <div className="mt-6 border-t border-dashed border-[#d5deea] pt-5">
           {isLoggedIn ? (
             <>
-              <h3 className="text-sm font-bold text-[#082046]">Your saved addresses</h3>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-[#082046]">Your saved addresses</h3>
+                <Link
+                  href="/profile"
+                  onClick={onClose}
+                  className="text-xs font-bold text-[#0e7bf4] hover:underline"
+                >
+                  Manage in Profile →
+                </Link>
+              </div>
               {addresses.length === 0 ? (
                 <p className="mt-1 text-sm text-[#526987]">None yet. Pick a place, then save it here for next time.</p>
               ) : (

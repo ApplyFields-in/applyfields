@@ -440,24 +440,24 @@ export default function ServicesPage() {
     <div className="max-w-6xl mx-auto flex flex-col gap-8 pb-16">
       {/* Toast Notice */}
       {toastMsg && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-2xl border border-emerald-300 bg-white px-5 py-3 text-sm font-semibold text-[#00876a] shadow-2xl shadow-teal-500/20 backdrop-blur-md animate-in fade-in slide-in-from-bottom-2">
-          <SuccessCheck key={toastMsg} size={20} className="text-[#00876a] shrink-0" />
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-2xl border border-emerald-300 bg-white px-5 py-3 text-sm font-semibold text-zinc-900 shadow-xs shadow-teal-500/20 backdrop-blur-md animate-in fade-in slide-in-from-bottom-2">
+          <SuccessCheck key={toastMsg} size={20} className="text-zinc-900 shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {/* Header & Save Action Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#d5deea] pb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-200 pb-6">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-3 py-1 text-xs font-semibold text-[#00876a] mb-2">
+          <div className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-3 py-1 text-xs font-semibold text-zinc-900 mb-2">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>Center Rate Card &amp; Service Menu</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[#082046] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 tracking-tight">
             Services & Rate Card Catalog
           </h1>
-          <p className="text-xs sm:text-sm text-[#536780] mt-1">
-            Configure your offerings, turnaround badges, and convenience fees reflected on <span className="text-[#00876a] font-mono">service.applyfields.com</span>.
+          <p className="text-xs sm:text-sm text-zinc-500 mt-1">
+            Configure your offerings, turnaround badges, and convenience fees reflected on <span className="text-zinc-900 font-mono">service.applyfields.com</span>.
           </p>
         </div>
 
@@ -475,7 +475,7 @@ export default function ServicesPage() {
             type="button"
             onClick={handleSaveRateCard}
             disabled={isSaving}
-            className="inline-flex items-center gap-2 rounded-2xl bg-teal-400 px-5 py-2.5 text-xs font-bold text-[#082046] hover:bg-teal-300 transition active:scale-95 shadow-md shadow-teal-500/20"
+            className="inline-flex items-center gap-2 rounded-2xl bg-teal-400 px-5 py-2.5 text-xs font-bold text-zinc-900 hover:bg-teal-300 transition active:scale-95 shadow-xs shadow-teal-500/20"
           >
             <Save className="h-4 w-4" />
             <span>{isSaving ? 'Syncing...' : 'Save Rate Card'}</span>
@@ -485,18 +485,18 @@ export default function ServicesPage() {
 
       {/* 1-Click Indian Digital Center Presets Section — shown last: the centre's own rate card
           comes first (on phones it sat below 17 template cards). */}
-      <div className="order-last rounded-3xl border border-[#d5deea] bg-white p-6 sm:p-8 backdrop-blur-sm space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#d5deea] pb-4">
+      <div className="order-last rounded-3xl border border-zinc-200 bg-white p-6 sm:p-8 backdrop-blur-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200 pb-4">
           <div>
-            <h2 className="text-lg font-bold text-[#082046] flex items-center gap-2">
-              <Layers className="h-5 w-5 text-[#00876a]" />
+            <h2 className="text-lg font-bold text-zinc-900 flex items-center gap-2">
+              <Layers className="h-5 w-5 text-zinc-900" />
               1-Click Indian Kiosk Templates
             </h2>
-            <p className="text-xs text-[#536780] mt-0.5">
+            <p className="text-xs text-zinc-500 mt-0.5">
               Click &quot;+ Add to Catalog&quot; to quickly add standard Xerox, Aadhaar, PAN, MeeSeva, or Exam filing services.
             </p>
           </div>
-          <span className="text-xs font-mono text-[#536780]">
+          <span className="text-xs font-mono text-zinc-500">
             {PRECONFIGURED_PRESETS.length} Standard Templates
           </span>
         </div>
@@ -508,34 +508,34 @@ export default function ServicesPage() {
             return (
               <div
                 key={preset.id}
-                className="flex flex-col justify-between rounded-2xl border border-[#d5deea] bg-[#F7F9FC] p-4 transition hover:border-[#c9d6e6]"
+                className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-[#F5F5F5] p-4 transition hover:border-zinc-200"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="rounded-md bg-[#F7F9FC] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-300">
+                    <span className="rounded-md bg-[#F5F5F5] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-300">
                       {preset.categoryLabel}
                     </span>
-                    <span className="font-mono text-sm font-black text-[#082046]">₹{preset.price}</span>
+                    <span className="font-mono text-sm font-black text-zinc-900">₹{preset.price}</span>
                   </div>
-                  <h3 className="text-xs font-bold text-[#082046] leading-snug">{preset.title}</h3>
-                  <p className="text-[11px] text-[#536780] mt-1 line-clamp-2 leading-relaxed">
+                  <h3 className="text-xs font-bold text-zinc-900 leading-snug">{preset.title}</h3>
+                  <p className="text-[11px] text-zinc-500 mt-1 line-clamp-2 leading-relaxed">
                     {preset.description}
                   </p>
-                  <div className="flex items-center gap-1.5 text-[10px] text-[#536780] mt-2 font-medium">
-                    <Clock className="h-3 w-3 text-[#00876a]" /> {preset.turnaround}
+                  <div className="flex items-center gap-1.5 text-[10px] text-zinc-500 mt-2 font-medium">
+                    <Clock className="h-3 w-3 text-zinc-900" /> {preset.turnaround}
                   </div>
                 </div>
 
-                <div className="mt-3 pt-3 border-t border-[#d5deea]">
+                <div className="mt-3 pt-3 border-t border-zinc-200">
                   {isAdded ? (
-                    <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-teal-500/10 py-1.5 text-xs font-semibold text-[#00876a]">
+                    <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-teal-500/10 py-1.5 text-xs font-semibold text-zinc-900">
                       <Check className="h-3.5 w-3.5" /> In Your Catalog
                     </span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => handleAddPreset(preset)}
-                      className="inline-flex w-full items-center justify-center gap-1 rounded-xl bg-[#F7F9FC] py-1.5 text-xs font-bold text-[#082046] hover:bg-teal-500 hover:text-[#082046] transition"
+                      className="inline-flex w-full items-center justify-center gap-1 rounded-xl bg-[#F5F5F5] py-1.5 text-xs font-bold text-zinc-900 hover:bg-teal-500 hover:text-zinc-900 transition"
                     >
                       <Plus className="h-3.5 w-3.5" /> Add to Rate Card
                     </button>
@@ -548,27 +548,27 @@ export default function ServicesPage() {
       </div>
 
       {/* Your Active Catalog Manager */}
-      <div className="rounded-3xl border border-[#d5deea] bg-white p-6 sm:p-8 backdrop-blur-sm space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#d5deea] pb-4">
+      <div className="rounded-3xl border border-zinc-200 bg-white p-6 sm:p-8 backdrop-blur-sm space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-200 pb-4">
           <div>
-            <h2 className="text-lg font-bold text-[#082046] flex items-center gap-2">
-              <Layers className="h-5 w-5 text-[#00876a]" />
+            <h2 className="text-lg font-bold text-zinc-900 flex items-center gap-2">
+              <Layers className="h-5 w-5 text-zinc-900" />
               Your Active Rate Card ({activeServices.length} Services Listed)
             </h2>
-            <p className="text-xs text-[#536780] mt-0.5">
+            <p className="text-xs text-zinc-500 mt-0.5">
               Edit pricing directly or use the toggle to pause specific services if materials/toner run out.
             </p>
           </div>
 
           {/* Search Box */}
           <div className="relative w-full md:w-64">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#64748b]" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
             <input
               type="text"
               placeholder="Search services..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-xl border border-[#d5deea] bg-[#F0F4F8] pl-9 pr-3 py-2 text-xs text-[#082046] placeholder:text-[#64748b] outline-none focus:border-teal-400"
+              className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] pl-9 pr-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-teal-400"
             />
           </div>
         </div>
@@ -590,8 +590,8 @@ export default function ServicesPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`rounded-xl px-3.5 py-1.5 font-bold transition ${
                 activeTab === tab.id
-                  ? 'bg-teal-500 text-[#082046] shadow-sm'
-                  : 'bg-[#F7F9FC] text-[#243b5b] hover:bg-[#e6edf6]'
+                  ? 'bg-teal-500 text-zinc-900 shadow-sm'
+                  : 'bg-[#F5F5F5] text-zinc-700 hover:bg-[#EAEAEA]'
               }`}
             >
               {tab.label}
@@ -601,7 +601,7 @@ export default function ServicesPage() {
 
         {/* Active Services Grid */}
         {filteredServices.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#d5deea] p-8 text-center text-xs text-[#536780]">
+          <div className="rounded-2xl border border-dashed border-zinc-200 p-8 text-center text-xs text-zinc-500">
             No services found matching this filter. Use the 1-click templates above or create a custom service.
           </div>
         ) : (
@@ -611,14 +611,14 @@ export default function ServicesPage() {
                 key={service.id}
                 className={`flex flex-col justify-between rounded-2xl border p-5 transition-all ${
                   service.isActive
-                    ? 'border-[#d5deea] bg-[#F0F4F8]/90 hover:border-[#c9d6e6]'
-                    : 'border-[#d5deea] bg-[#F7F9FC] opacity-70'
+                    ? 'border-zinc-200 bg-[#F7F7F7] hover:border-zinc-200'
+                    : 'border-zinc-200 bg-[#F5F5F5] opacity-70'
                 }`}
               >
                 <div>
                   {/* Top Bar: Category Pill & Active Switch */}
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-md bg-[#F7F9FC] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-300">
+                    <span className="rounded-md bg-[#F5F5F5] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-300">
                       {service.categoryLabel}
                     </span>
 
@@ -626,7 +626,7 @@ export default function ServicesPage() {
                     <div className="flex items-center gap-2">
                       <span
                         className={`text-[11px] font-bold ${
-                          service.isActive ? 'text-[#00876a]' : 'text-rose-600'
+                          service.isActive ? 'text-zinc-900' : 'text-rose-600'
                         }`}
                       >
                         {service.isActive ? 'Active' : 'Paused'}
@@ -635,7 +635,7 @@ export default function ServicesPage() {
                         type="button"
                         onClick={() => handleToggleActive(service.id)}
                         className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                          service.isActive ? 'bg-teal-500' : 'bg-[#e6edf6]'
+                          service.isActive ? 'bg-teal-500' : 'bg-[#EAEAEA]'
                         }`}
                         title="Toggle service availability"
                       >
@@ -649,8 +649,8 @@ export default function ServicesPage() {
                   </div>
 
                   {/* Title & Description */}
-                  <h3 className="mt-2.5 text-sm font-bold text-[#082046]">{service.title}</h3>
-                  <p className="mt-1 text-xs text-[#536780] leading-relaxed">{service.description}</p>
+                  <h3 className="mt-2.5 text-sm font-bold text-zinc-900">{service.title}</h3>
+                  <p className="mt-1 text-xs text-zinc-500 leading-relaxed">{service.description}</p>
 
                   {/* Required Documents Tags */}
                   {service.requiredDocs.length > 0 && (
@@ -658,7 +658,7 @@ export default function ServicesPage() {
                       {service.requiredDocs.map((doc, i) => (
                         <span
                           key={i}
-                          className="rounded-md bg-white border border-[#d5deea] px-2 py-0.5 text-[10px] text-[#243b5b]"
+                          className="rounded-md bg-white border border-zinc-200 px-2 py-0.5 text-[10px] text-zinc-700"
                         >
                           {doc}
                         </span>
@@ -668,10 +668,10 @@ export default function ServicesPage() {
                 </div>
 
                 {/* Bottom Row: Editable Fee, Turnaround, Delete Button */}
-                <div className="mt-4 pt-3 border-t border-[#d5deea] flex items-center justify-between gap-3 text-xs">
+                <div className="mt-4 pt-3 border-t border-zinc-200 flex items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2">
-                    <span className="text-[#536780] font-semibold">Fee:</span>
-                    <div className="flex items-center rounded-lg border border-[#c9d6e6] bg-white px-2 py-1 font-mono font-bold text-teal-300 text-xs">
+                    <span className="text-zinc-500 font-semibold">Fee:</span>
+                    <div className="flex items-center rounded-lg border border-zinc-200 bg-white px-2 py-1 font-mono font-bold text-teal-300 text-xs">
                       <span>₹</span>
                       <input
                         type="number"
@@ -679,22 +679,22 @@ export default function ServicesPage() {
                         value={service.price ?? ''}
                         placeholder="Set"
                         onChange={(e) => handlePriceChange(service.id, parseInt(e.target.value) || 0)}
-                        className="w-14 bg-transparent outline-none pl-1 text-[#082046] font-mono"
+                        className="w-14 bg-transparent outline-none pl-1 text-zinc-900 font-mono"
                       />
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3">
                     {service.turnaround && (
-                      <span className="text-[11px] text-[#536780] flex items-center gap-1">
-                        <Clock className="h-3 w-3 text-[#00876a]" /> {service.turnaround}
+                      <span className="text-[11px] text-zinc-500 flex items-center gap-1">
+                        <Clock className="h-3 w-3 text-zinc-900" /> {service.turnaround}
                       </span>
                     )}
 
                     <button
                       type="button"
                       onClick={() => handleRemoveService(service.id)}
-                      className="text-[#64748b] hover:text-rose-600 transition p-1"
+                      className="text-zinc-400 hover:text-rose-600 transition p-1"
                       title="Remove from rate card"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -709,17 +709,17 @@ export default function ServicesPage() {
 
       {/* Modal: Custom Service Creator */}
       {showCustomModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#F0F4F8]/90 p-4 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-lg rounded-3xl border border-[#d5deea] bg-white p-6 sm:p-7 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[#d5deea] pb-3">
-              <h3 className="text-base font-bold text-[#082046] flex items-center gap-2">
-                <Plus className="h-4 w-4 text-[#00876a]" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#F7F7F7] p-4 backdrop-blur-sm animate-in fade-in">
+          <div className="w-full max-w-lg rounded-3xl border border-zinc-200 bg-white p-6 sm:p-7 shadow-xs space-y-4">
+            <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
+              <h3 className="text-base font-bold text-zinc-900 flex items-center gap-2">
+                <Plus className="h-4 w-4 text-zinc-900" />
                 Add Custom Service to Catalog
               </h3>
               <button
                 type="button"
                 onClick={() => setShowCustomModal(false)}
-                className="text-[#536780] hover:text-[#082046] text-xs"
+                className="text-zinc-500 hover:text-zinc-900 text-xs"
               >
                 <X className="size-4" />
               </button>
@@ -728,24 +728,24 @@ export default function ServicesPage() {
             <div className="space-y-3.5 text-xs">
               {/* Title */}
               <div>
-                <label className="block text-[#243b5b] font-semibold mb-1">Service Title *</label>
+                <label className="block text-zinc-700 font-semibold mb-1">Service Title *</label>
                 <input
                   type="text"
                   placeholder="e.g. Police Clearance Certificate Application"
                   value={customTitle}
                   onChange={(e) => setCustomTitle(e.target.value)}
-                  className="w-full rounded-xl border border-[#c9d6e6] bg-[#F0F4F8] px-3 py-2 text-[#082046] outline-none focus:border-teal-400 text-xs"
+                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] px-3 py-2 text-zinc-900 outline-none focus:border-teal-400 text-xs"
                 />
               </div>
 
               {/* Category & Fee Row */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[#243b5b] font-semibold mb-1">Category</label>
+                  <label className="block text-zinc-700 font-semibold mb-1">Category</label>
                   <select
                     value={customCategory}
                     onChange={(e) => setCustomCategory(e.target.value as any)}
-                    className="w-full rounded-xl border border-[#c9d6e6] bg-[#F0F4F8] px-3 py-2 text-[#082046] outline-none focus:border-teal-400 text-xs"
+                    className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] px-3 py-2 text-zinc-900 outline-none focus:border-teal-400 text-xs"
                   >
                     <option value="xerox">Xerox & Print Desk</option>
                     <option value="aadhaar">Aadhaar Services</option>
@@ -757,24 +757,24 @@ export default function ServicesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[#243b5b] font-semibold mb-1">Fee (₹ INR) *</label>
+                  <label className="block text-zinc-700 font-semibold mb-1">Fee (₹ INR) *</label>
                   <input
                     type="number"
                     min="1"
                     value={customPrice}
                     onChange={(e) => setCustomPrice(parseInt(e.target.value) || 0)}
-                    className="w-full rounded-xl border border-[#c9d6e6] bg-[#F0F4F8] px-3 py-2 text-[#082046] outline-none focus:border-teal-400 font-mono text-xs"
+                    className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] px-3 py-2 text-zinc-900 outline-none focus:border-teal-400 font-mono text-xs"
                   />
                 </div>
               </div>
 
               {/* Turnaround Time */}
               <div>
-                <label className="block text-[#243b5b] font-semibold mb-1">Turnaround Time</label>
+                <label className="block text-zinc-700 font-semibold mb-1">Turnaround Time</label>
                 <select
                   value={customTurnaround}
                   onChange={(e) => setCustomTurnaround(e.target.value)}
-                  className="w-full rounded-xl border border-[#c9d6e6] bg-[#F0F4F8] px-3 py-2 text-[#082046] outline-none focus:border-teal-400 text-xs"
+                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] px-3 py-2 text-zinc-900 outline-none focus:border-teal-400 text-xs"
                 >
                   <option value="Instant (10-15m)">Instant (10-15 mins)</option>
                   <option value="1-2 Hours">1-2 Hours</option>
@@ -786,19 +786,19 @@ export default function ServicesPage() {
 
               {/* Description */}
               <div>
-                <label className="block text-[#243b5b] font-semibold mb-1">Description</label>
+                <label className="block text-zinc-700 font-semibold mb-1">Description</label>
                 <textarea
                   rows={2}
                   placeholder="Details of what is included in this service..."
                   value={customDescription}
                   onChange={(e) => setCustomDescription(e.target.value)}
-                  className="w-full rounded-xl border border-[#c9d6e6] bg-[#F0F4F8] px-3 py-2 text-[#082046] outline-none focus:border-teal-400 text-xs"
+                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] px-3 py-2 text-zinc-900 outline-none focus:border-teal-400 text-xs"
                 />
               </div>
 
               {/* Required Documents Tags */}
               <div>
-                <label className="block text-[#243b5b] font-semibold mb-1">
+                <label className="block text-zinc-700 font-semibold mb-1">
                   Required Documents Checklist
                 </label>
                 <div className="flex gap-2">
@@ -808,12 +808,12 @@ export default function ServicesPage() {
                     value={customDocTag}
                     onChange={(e) => setCustomDocTag(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddDocTag())}
-                    className="flex-1 rounded-xl border border-[#c9d6e6] bg-[#F0F4F8] px-3 py-1.5 text-[#082046] outline-none focus:border-teal-400 text-xs"
+                    className="flex-1 rounded-xl border border-zinc-200 bg-[#F7F7F7] px-3 py-1.5 text-zinc-900 outline-none focus:border-teal-400 text-xs"
                   />
                   <button
                     type="button"
                     onClick={handleAddDocTag}
-                    className="rounded-xl bg-[#F7F9FC] px-3 py-1.5 font-bold text-[#082046] hover:bg-[#e6edf6] text-xs"
+                    className="rounded-xl bg-[#F5F5F5] px-3 py-1.5 font-bold text-zinc-900 hover:bg-[#EAEAEA] text-xs"
                   >
                     Add
                   </button>
@@ -828,7 +828,7 @@ export default function ServicesPage() {
                       <button
                         type="button"
                         onClick={() => setCustomDocs(customDocs.filter((_, i) => i !== idx))}
-                        className="text-[#00876a] hover:text-rose-600 ml-0.5"
+                        className="text-zinc-900 hover:text-rose-600 ml-0.5"
                       >
                         <X className="size-4" />
                       </button>
@@ -838,18 +838,18 @@ export default function ServicesPage() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#d5deea]">
+            <div className="flex justify-end gap-2 pt-2 border-t border-zinc-200">
               <button
                 type="button"
                 onClick={() => setShowCustomModal(false)}
-                className="rounded-xl border border-[#c9d6e6] bg-[#F7F9FC] px-4 py-2 text-xs font-semibold text-[#243b5b] hover:bg-[#e6edf6]"
+                className="rounded-xl border border-zinc-200 bg-[#F5F5F5] px-4 py-2 text-xs font-semibold text-zinc-700 hover:bg-[#EAEAEA]"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleCreateCustomService}
-                className="rounded-xl bg-teal-400 px-5 py-2 text-xs font-bold text-[#082046] hover:bg-teal-300"
+                className="rounded-xl bg-teal-400 px-5 py-2 text-xs font-bold text-zinc-900 hover:bg-teal-300"
               >
                 Create Service
               </button>
