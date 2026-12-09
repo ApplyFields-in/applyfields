@@ -664,8 +664,9 @@ export class OpportunitiesService {
         kind: true,
         title: true,
         date: true,
+        url: true,
         published_at: true,
-        opportunities: { select: { slug: true, title: true } },
+        opportunities: { select: { slug: true, title: true, status: true } },
         gov_services: { select: { name: true } },
       },
       orderBy: [
@@ -674,14 +675,20 @@ export class OpportunitiesService {
       ],
       take,
     });
-    return rows.map((u) => ({
-      id: u.id,
-      kind: u.kind,
-      title: u.title,
-      organization: u.opportunities?.title ?? u.gov_services?.name ?? '',
-      date: isoDate(u.date ?? u.published_at ?? todayIst()),
-      opportunity_slug: u.opportunities?.slug ?? null,
-    }));
+    return rows.map((u) => {
+      // A scraped result/amendment is stored on its own archived row (DB: every update belongs to
+      // an item); only a live opportunity is worth naming and linking.
+      const opp = u.opportunities?.status === 'published' ? u.opportunities : null;
+      return {
+        id: u.id,
+        kind: u.kind,
+        title: u.title,
+        organization: opp?.title ?? u.gov_services?.name ?? '',
+        date: isoDate(u.date ?? u.published_at ?? todayIst()),
+        opportunity_slug: opp?.slug ?? null,
+        url: u.url,
+      };
+    });
   }
 
   /**

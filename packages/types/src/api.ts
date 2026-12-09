@@ -111,6 +111,8 @@ export interface UpdateItem {
   organization: string;
   date: string; // YYYY-MM-DD
   opportunity_slug: string | null;
+  /** The official notice (PDF/page), when known. */
+  url?: string | null;
 }
 
 export interface UpdateList {

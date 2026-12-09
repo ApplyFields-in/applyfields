@@ -115,6 +115,10 @@ export function UpdatesClient({ updates }: { updates: UpdateItem[] }) {
                     ? 'bg-blue-100 text-blue-800 border-blue-200'
                     : 'bg-amber-100 text-amber-800 border-amber-200';
 
+            // No per-update page exists: open the official notice, else the live recruitment.
+            const href = u.url ?? (u.opportunity_slug ? `/opportunities/${u.opportunity_slug}` : null);
+            const external = Boolean(u.url);
+
             return (
               <div
                 key={u.id}
@@ -131,9 +135,13 @@ export function UpdatesClient({ updates }: { updates: UpdateItem[] }) {
                   </div>
 
                   <h2 className="text-base font-bold text-[#082046] hover:text-[#0e7bf4]">
-                    <Link href={`/updates/${u.id}`}>
-                      {u.title}
-                    </Link>
+                    {href ? (
+                      <a href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                        {u.title}
+                      </a>
+                    ) : (
+                      u.title
+                    )}
                   </h2>
 
                   <div className="flex items-center gap-3 text-xs text-[#536780]">
@@ -152,14 +160,17 @@ export function UpdatesClient({ updates }: { updates: UpdateItem[] }) {
                   </div>
                 </div>
 
-                <div className="shrink-0">
-                  <Link
-                    href={`/updates/${u.id}`}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#082046] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#061835]"
-                  >
-                    View Notice <ExternalLink className="size-3" />
-                  </Link>
-                </div>
+                {href && (
+                  <div className="shrink-0">
+                    <a
+                      href={href}
+                      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#082046] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#061835]"
+                    >
+                      View Notice <ExternalLink className="size-3" />
+                    </a>
+                  </div>
+                )}
               </div>
             );
           })
