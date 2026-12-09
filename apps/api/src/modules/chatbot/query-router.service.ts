@@ -14,6 +14,14 @@ export function oppPath(type: string, slug: string): string {
   return `/${OPP_SECTION[type] ?? 'jobs'}/${slug}`;
 }
 
+/**
+ * Assisted filing lives on the separate services portal (pick a nearby centre, then a service);
+ * a relative /service/... link opened the citizen site's 404. Same SERVICE_URL as booking emails.
+ */
+export function servicePortalUrl(): string {
+  return `${(process.env.SERVICE_URL ?? 'https://service.applyfields.com').replace(/\/$/, '')}/`;
+}
+
 const logger = new Logger('QueryRouterService');
 
 /** Free chats per calendar month (IST). The API still calls it `daily_limit` so installed apps keep working. */
@@ -477,7 +485,7 @@ export class QueryRouterService {
     actions.push({
       label: '🏪 Book Assisted Center Filing',
       action: 'book_service',
-      url: `/service/checkout?service=application-filing&ref=${opp.slug}`,
+      url: servicePortalUrl(),
     });
 
     // Assisted CSC/MeeSeva Booking Intent
@@ -490,7 +498,7 @@ export class QueryRouterService {
           {
             label: '🏪 Book Assisted CSC / MeeSeva Filing (₹50)',
             action: 'book_service',
-            url: `/service/checkout?service=application-filing&opportunity=${opp.slug}`,
+            url: servicePortalUrl(),
             item_slug: opp.slug,
             item_type: 'service',
           },
@@ -828,9 +836,8 @@ ApplyFields partners with certified CSC and MeeSeva kiosks across India to provi
         {
           label: '🏪 Book Assisted Center Filing',
           action: 'book_service',
-          url: '/service/checkout?service=application-filing',
+          url: servicePortalUrl(),
         },
-        { label: 'Find Nearby CSC Centers', action: 'navigate', url: '/service/centers' },
       ],
       related_queries: ['What documents are required to apply?', 'How to apply online?'],
     };
