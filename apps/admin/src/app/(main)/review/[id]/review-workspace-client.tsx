@@ -331,7 +331,7 @@ function Blank({ text = 'Not found' }: { text?: string }) {
 function Url({ href }: { href: string | null }) {
   if (!href) return null;
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="break-all text-[#0e7bf4] hover:underline">
+    <a href={href} target="_blank" rel="noreferrer" className="break-all text-[#18181b] hover:underline">
       {href}
     </a>
   );
@@ -345,7 +345,7 @@ function RawData({ raw }: { raw: ReviewDetail['raw'] }) {
   const json = raw.extraction == null ? null : JSON.stringify(raw.extraction, null, 2);
   return (
     <div className="flex min-h-[60vh] flex-1 flex-col gap-3 overflow-y-auto text-xs">
-      <a href={raw.document_url} target="_blank" rel="noopener noreferrer" className="truncate font-mono text-[11px] text-[#0e7bf4] hover:underline">
+      <a href={raw.document_url} target="_blank" rel="noopener noreferrer" className="truncate font-mono text-[11px] text-[#18181b] hover:underline">
         {raw.document_url}
       </a>
       {raw.error && <p className="rounded-lg bg-amber-50 p-2 text-amber-900">{raw.error}</p>}

@@ -129,7 +129,7 @@ export default async function ChatbotAnalyticsPage() {
             </div>
           </div>
           <div className="mt-3">
-            <div className="text-2xl font-black text-[#082046]">
+            <div className="text-2xl font-black text-[#18181b]">
               {metrics.total_queries.toLocaleString('en-IN')}
             </div>
             <div className="mt-1 flex items-center gap-1.5 text-xs text-emerald-600 font-semibold">
@@ -205,7 +205,7 @@ export default async function ChatbotAnalyticsPage() {
       <Card className="p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
-            <h2 className="text-base font-bold text-[#082046]">
+            <h2 className="text-base font-bold text-[#18181b]">
               Query Resolution Breakdown & Cost Prevention
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -239,7 +239,7 @@ export default async function ChatbotAnalyticsPage() {
             <div className="flex items-start gap-2 rounded-xl bg-slate-50 p-3">
               <span className="size-3 rounded-full bg-emerald-500 mt-0.5 shrink-0" />
               <div>
-                <span className="font-bold text-[#082046] block">
+                <span className="font-bold text-[#18181b] block">
                   Deterministic Fast-Path ({metrics.fast_path_count})
                 </span>
                 <span className="text-slate-500 text-[11px]">
@@ -251,7 +251,7 @@ export default async function ChatbotAnalyticsPage() {
             <div className="flex items-start gap-2 rounded-xl bg-slate-50 p-3">
               <span className="size-3 rounded-full bg-amber-400 mt-0.5 shrink-0" />
               <div>
-                <span className="font-bold text-[#082046] block">
+                <span className="font-bold text-[#18181b] block">
                   Semantic Cache Hits ({metrics.cache_hits})
                 </span>
                 <span className="text-slate-500 text-[11px]">
@@ -263,7 +263,7 @@ export default async function ChatbotAnalyticsPage() {
             <div className="flex items-start gap-2 rounded-xl bg-slate-50 p-3">
               <span className="size-3 rounded-full bg-blue-600 mt-0.5 shrink-0" />
               <div>
-                <span className="font-bold text-[#082046] block">
+                <span className="font-bold text-[#18181b] block">
                   Groq LLM RAG ({metrics.llm_count})
                 </span>
                 <span className="text-slate-500 text-[11px]">
@@ -281,7 +281,7 @@ export default async function ChatbotAnalyticsPage() {
           <div>
             <div className="flex items-center gap-2">
               <HelpCircle className="size-4 text-amber-500" />
-              <h2 className="text-base font-bold text-[#082046]">
+              <h2 className="text-base font-bold text-[#18181b]">
                 Top Unanswered Questions from Circulars
               </h2>
             </div>
@@ -309,7 +309,7 @@ export default async function ChatbotAnalyticsPage() {
               {metrics.top_unanswered_questions.map((item, idx) => (
                 <tr key={idx} className="hover:bg-slate-50/60 transition">
                   <td className="py-3 px-3">
-                    <span className="font-bold text-[#082046] block max-w-md">
+                    <span className="font-bold text-[#18181b] block max-w-md">
                       “{item.query}”
                     </span>
                   </td>
@@ -317,7 +317,7 @@ export default async function ChatbotAnalyticsPage() {
                     {item.opportunity_slug ? (
                       <Link
                         href={`/opportunities?q=${encodeURIComponent(item.opportunity_slug)}`}
-                        className="font-mono text-[11px] text-[#0e7bf4] hover:underline"
+                        className="font-mono text-[11px] text-[#18181b] hover:underline"
                       >
                         {item.opportunity_slug}
                       </Link>
@@ -341,7 +341,7 @@ export default async function ChatbotAnalyticsPage() {
                   <td className="py-3 px-3 text-right">
                     <Link
                       href={`/updates/new?opportunity_slug=${encodeURIComponent(item.opportunity_slug || '')}&diff=${encodeURIComponent(item.query)}`}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-[#082046] hover:bg-slate-50 hover:text-[#0e7bf4] transition"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-[#18181b] hover:bg-slate-50 hover:text-[#18181b] transition"
                     >
                       <Plus className="size-3" />
                       <span>Issue Corrigendum</span>

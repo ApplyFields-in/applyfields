@@ -206,8 +206,8 @@ export function ReportsClient({
                     </div>
 
                     {report.details ? (
-                      <p className="text-xs text-[#082046] font-medium leading-relaxed bg-[#F0F4F8]/70 p-2.5 rounded-xl border border-line/60">
-                        "{report.details}"
+                      <p className="text-xs text-[#18181b] font-medium leading-relaxed bg-[#F5F5F5]/70 p-2.5 rounded-xl border border-line/60">
+                        &ldquo;{report.details}&rdquo;
                       </p>
                     ) : (
                       <p className="text-xs text-teal/60 italic">No additional details provided.</p>
@@ -353,39 +353,39 @@ export function ReportsClient({
             <div className="flex items-center justify-between border-b border-line pb-3">
               <div className="flex items-center gap-2">
                 <Flag className="size-4 text-rose-600" />
-                <h3 className="text-sm font-bold text-[#082046]">
+                <h3 className="text-sm font-bold text-[#18181b]">
                   Moderate Report #{selectedReport.id.slice(0, 8)}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedReport(null)}
-                className="rounded-full p-1 text-[#536780] hover:bg-[#F0F4F8]"
+                className="rounded-full p-1 text-[#71717a] hover:bg-[#F5F5F5]"
               >
                 <X className="size-4" />
               </button>
             </div>
 
-            <div className="text-xs space-y-2 bg-[#F0F4F8] p-3 rounded-2xl border border-line/60">
+            <div className="text-xs space-y-2 bg-[#F5F5F5] p-3 rounded-2xl border border-line/60">
               <div className="flex justify-between">
-                <span className="text-[#536780]">Type:</span>
-                <span className="font-bold text-[#082046] uppercase font-mono">{selectedReport.item_type}</span>
+                <span className="text-[#71717a]">Type:</span>
+                <span className="font-bold text-[#18181b] uppercase font-mono">{selectedReport.item_type}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#536780]">Reason:</span>
+                <span className="text-[#71717a]">Reason:</span>
                 <span className="font-bold text-rose-700">{selectedReport.reason}</span>
               </div>
               {selectedReport.details && (
                 <div>
-                  <span className="text-[#536780] block mb-0.5">Report details:</span>
-                  <p className="font-medium text-[#082046] italic">"{selectedReport.details}"</p>
+                  <span className="text-[#71717a] block mb-0.5">Report details:</span>
+                  <p className="font-medium text-[#18181b] italic">&ldquo;{selectedReport.details}&rdquo;</p>
                 </div>
               )}
             </div>
 
             <form onSubmit={handleResolve} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#082046] mb-1.5">
+                <label className="block text-xs font-bold text-[#18181b] mb-1.5">
                   Resolution Status
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -417,7 +417,7 @@ export function ReportsClient({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#082046] mb-1.5">
+                <label className="block text-xs font-bold text-[#18181b] mb-1.5">
                   Content Moderation Action
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -427,8 +427,8 @@ export function ReportsClient({
                     className={cn(
                       'rounded-xl border py-2 text-xs font-semibold transition-all',
                       resolutionAction === 'dismiss'
-                        ? 'border-[#0e7bf4] bg-[#0e7bf4] text-white shadow-sm'
-                        : 'border-line text-[#536780] hover:bg-canvas',
+                        ? 'border-[#18181b] bg-[#18181b] text-white shadow-sm'
+                        : 'border-line text-[#71717a] hover:bg-canvas',
                     )}
                   >
                     No Action
@@ -461,7 +461,7 @@ export function ReportsClient({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#082046] mb-1">
+                <label className="block text-xs font-bold text-[#18181b] mb-1">
                   Resolution Note (Internal)
                 </label>
                 <textarea
@@ -470,7 +470,7 @@ export function ReportsClient({
                   value={resolutionNote}
                   onChange={(e) => setResolutionNote(e.target.value)}
                   placeholder="Explain resolution rationale or corrective steps taken..."
-                  className="w-full rounded-2xl border border-line bg-canvas p-3 text-xs text-[#082046] focus:border-teal focus:outline-none"
+                  className="w-full rounded-2xl border border-line bg-canvas p-3 text-xs text-[#18181b] focus:border-teal focus:outline-none"
                 />
               </div>
 

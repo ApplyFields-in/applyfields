@@ -29,9 +29,9 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 }
 
 const input =
-  'h-11 w-full rounded-xl border border-[#c9d6e6] bg-white px-3.5 text-sm text-[#082046] placeholder:text-[#8a9bb3] transition focus:border-[#0e7bf4] focus:outline-none focus:ring-4 focus:ring-[#0e7bf4]/15';
+  'h-11 w-full rounded-xl border border-[#e4e4e7] bg-white px-3.5 text-sm text-[#18181b] placeholder:text-[#a1a1aa] transition focus:border-[#18181b] focus:outline-none focus:ring-4 focus:ring-[#18181b]/15';
 const primary =
-  'flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0e7bf4] px-4 text-sm font-bold text-white transition hover:bg-[#0c6fdc] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0e7bf4]/30 disabled:opacity-50';
+  'flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#18181b] px-4 text-sm font-bold text-white transition hover:bg-[#27272a] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#18181b]/30 disabled:opacity-50';
 
 /** The navy side: a stack of official notices, the top one stamped. What staff do here, drawn. */
 function CheckedNotices() {
@@ -42,8 +42,8 @@ function CheckedNotices() {
       <div className={`${sheet} translate-x-2 translate-y-1.5 rotate-[3deg] opacity-70`} />
       <div className={`${sheet} flex flex-col gap-3 p-6`}>
         <div className="h-2.5 w-1/3 rounded-full bg-[#e0edfb]" />
-        <div className="h-3.5 w-4/5 rounded-full bg-[#082046]" />
-        <div className="h-3.5 w-3/5 rounded-full bg-[#082046]" />
+        <div className="h-3.5 w-4/5 rounded-full bg-[#18181b]" />
+        <div className="h-3.5 w-3/5 rounded-full bg-[#18181b]" />
         <div className="mt-2 space-y-2">
           {[100, 92, 96, 70, 88, 60].map((w, i) => (
             <div key={i} className="h-2 rounded-full bg-[#dfe7f1]" style={{ width: `${w}%` }} />
@@ -54,7 +54,7 @@ function CheckedNotices() {
           <div className="h-6 w-12 rounded-md bg-[#e0edfb]" />
         </div>
         {/* The stamp */}
-        <div className="stamp-in absolute -right-6 bottom-10 grid size-28 -rotate-12 place-items-center rounded-full border-[5px] border-[#0e7bf4] bg-white/85 text-[#0e7bf4] shadow-[0_0_0_4px_rgba(14,123,244,0.15)]">
+        <div className="stamp-in absolute -right-6 bottom-10 grid size-28 -rotate-12 place-items-center rounded-full border-[5px] border-[#18181b] bg-white/85 text-[#18181b] shadow-[0_0_0_4px_rgba(14,123,244,0.15)]">
           <div className="flex flex-col items-center leading-none">
             <ShieldCheck className="mb-1 size-7" strokeWidth={2.4} />
             <span className="text-[15px] font-black tracking-tight">Verified</span>
@@ -145,13 +145,13 @@ function StaffLoginForm() {
   const step = sentTo ? 2 : 1;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#F0F4F8] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
+    <div className="flex min-h-dvh flex-col bg-[#F5F5F5] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
       <main className="flex flex-1 flex-col px-4 py-6 sm:px-10 lg:px-14 lg:py-8">
         <Logo subtitle="Staff portal" />
 
         <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center py-10">
-          <h1 className="text-4xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[#082046] sm:text-5xl">Staff sign-in</h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-[#435775]">Your role decides which desk opens after you sign in.</p>
+          <h1 className="text-4xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[#18181b] sm:text-5xl">Staff sign-in</h1>
+          <p className="mt-3 text-[15px] leading-relaxed text-[#52525b]">Your role decides which desk opens after you sign in.</p>
 
           <div className="mt-8 rounded-3xl border border-[#d5deea] bg-white p-6 shadow-[0_1px_2px_rgba(8,32,70,0.04),0_12px_32px_-16px_rgba(8,32,70,0.18)] sm:p-8">
             <div role="tablist" aria-label="Sign-in method" className="flex gap-6 border-b border-[#e3eaf3]">
@@ -169,8 +169,8 @@ function StaffLoginForm() {
                   aria-selected={method === id}
                   onClick={() => switchMethod(id)}
                   className={cn(
-                    '-mb-px inline-flex items-center gap-1.5 border-b-2 pb-2.5 text-sm font-bold transition focus-visible:outline-none focus-visible:text-[#0e7bf4]',
-                    method === id ? 'border-[#0e7bf4] text-[#082046]' : 'border-transparent text-[#8a9bb3] hover:text-[#435775]',
+                    '-mb-px inline-flex items-center gap-1.5 border-b-2 pb-2.5 text-sm font-bold transition focus-visible:outline-none focus-visible:text-[#18181b]',
+                    method === id ? 'border-[#18181b] text-[#18181b]' : 'border-transparent text-[#a1a1aa] hover:text-[#52525b]',
                   )}
                 >
                   {Icon ? <Icon className="size-4" /> : <span className="text-[13px] font-black">G</span>}
@@ -187,12 +187,12 @@ function StaffLoginForm() {
                     <span
                       className={cn(
                         'grid size-6 place-items-center rounded-full text-xs',
-                        step > i + 1 ? 'bg-[#00a884] text-white' : step === i + 1 ? 'bg-[#082046] text-white' : 'bg-[#eef3f9] text-[#8a9bb3]',
+                        step > i + 1 ? 'bg-[#00a884] text-white' : step === i + 1 ? 'bg-[#18181b] text-white' : 'bg-[#f4f4f5] text-[#a1a1aa]',
                       )}
                     >
                       {i + 1}
                     </span>
-                    <span className={step >= i + 1 ? 'text-[#082046]' : 'text-[#8a9bb3]'}>{s}</span>
+                    <span className={step >= i + 1 ? 'text-[#18181b]' : 'text-[#a1a1aa]'}>{s}</span>
                   </li>
                 ))}
               </ol>
@@ -208,16 +208,16 @@ function StaffLoginForm() {
             <div className="mt-5">
               {method === 'google' ? (
                 <div className="space-y-4">
-                  <p className="text-sm text-[#435775]">Use the Google account your staff role was granted to.</p>
+                  <p className="text-sm text-[#52525b]">Use the Google account your staff role was granted to.</p>
                   {GOOGLE_CLIENT_ID ? (
                     <GoogleButton clientId={GOOGLE_CLIENT_ID} theme="outline" text="signin_with" onCredential={(c) => void signInWithGoogle(c)} />
                   ) : (
-                    <p className="rounded-xl border border-[#d5deea] bg-[#F7F9FC] p-3 text-[13px] text-[#435775]">
+                    <p className="rounded-xl border border-[#d5deea] bg-[#F7F9FC] p-3 text-[13px] text-[#52525b]">
                       Google sign-in isn&apos;t set up. Set <code className="font-semibold">NEXT_PUBLIC_GOOGLE_CLIENT_ID</code> here and{' '}
                       <code className="font-semibold">GOOGLE_CLIENT_ID</code> on the API.
                     </p>
                   )}
-                  {loading && <Loader2 className="mx-auto size-5 animate-spin text-[#0e7bf4]" />}
+                  {loading && <Loader2 className="mx-auto size-5 animate-spin text-[#18181b]" />}
                 </div>
               ) : !sentTo ? (
                 <form
@@ -261,7 +261,7 @@ function StaffLoginForm() {
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-1.5 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-[#8a9bb3] hover:text-[#082046] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e7bf4]/40"
+                        className="absolute right-1.5 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-[#a1a1aa] hover:text-[#18181b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181b]/40"
                       >
                         {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                       </button>
@@ -280,9 +280,9 @@ function StaffLoginForm() {
                   }}
                   className="space-y-4"
                 >
-                  <p className="text-sm text-[#435775]">
+                  <p className="text-sm text-[#52525b]">
                     Enter the 6-digit code sent by {isPhone ? 'SMS' : 'email'} to{' '}
-                    <span className="font-semibold text-[#082046]">{sentTo}</span>. It expires in 10 minutes.
+                    <span className="font-semibold text-[#18181b]">{sentTo}</span>. It expires in 10 minutes.
                   </p>
                   <label htmlFor="code" className="sr-only">
                     Verification code
@@ -306,7 +306,7 @@ function StaffLoginForm() {
                     <button
                       type="button"
                       onClick={() => setSentTo(null)}
-                      className="inline-flex items-center gap-1 text-[#536780] hover:text-[#082046]"
+                      className="inline-flex items-center gap-1 text-[#71717a] hover:text-[#18181b]"
                     >
                       <ChevronLeft className="size-4" /> Change details
                     </button>
@@ -314,7 +314,7 @@ function StaffLoginForm() {
                       type="button"
                       onClick={() => void sendCode()}
                       disabled={loading}
-                      className="text-[#0e7bf4] hover:text-[#0c6fdc] disabled:opacity-50"
+                      className="text-[#18181b] hover:text-[#27272a] disabled:opacity-50"
                     >
                       Send a new code
                     </button>
@@ -326,7 +326,7 @@ function StaffLoginForm() {
         </div>
       </main>
 
-      <aside className="relative hidden overflow-hidden bg-[#082046] text-white lg:order-last lg:m-4 lg:flex lg:flex-col lg:items-center lg:justify-center lg:rounded-[2.5rem] lg:p-12">
+      <aside className="relative hidden overflow-hidden bg-[#18181b] text-white lg:order-last lg:m-4 lg:flex lg:flex-col lg:items-center lg:justify-center lg:rounded-[2.5rem] lg:p-12">
         <CheckedNotices />
         <p className="mt-14 max-w-sm text-center text-lg font-bold leading-snug">
           Nothing reaches citizens until someone on this team has checked it.
@@ -345,7 +345,7 @@ function StaffLoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-[#F0F4F8]" />}>
+    <Suspense fallback={<div className="min-h-dvh bg-[#F5F5F5]" />}>
       <StaffLoginForm />
     </Suspense>
   );

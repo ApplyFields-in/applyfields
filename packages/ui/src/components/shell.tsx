@@ -49,22 +49,32 @@ export type NavGroup = { label?: string; items: NavItem[] };
 export function Sidebar({
   groups,
   subtitle,
+  search,
   footer,
 }: {
   groups: NavGroup[];
   subtitle?: string;
+  /** optional control above the links (e.g. a filter box) */
+  search?: ReactNode;
   footer?: ReactNode;
 }) {
   return (
-    <div className="flex h-full flex-col bg-teal text-cream">
-      <div className="px-5 pb-4 pt-6">
-        <Logo subtitle={subtitle} inverse />
+    <div className="flex h-full flex-col border-r border-zinc-200 bg-[#F5F5F5] text-zinc-900">
+      <div className="mx-4 flex items-center gap-2 border-b border-zinc-200 pb-3 pt-5">
+        <Link href="/" className="flex min-w-0 items-center gap-2" aria-label="ApplyFields home">
+          <img src="/logo-mark.png" alt="ApplyFields" className="size-6.5 shrink-0 object-contain" />
+          <span className="min-w-0 leading-tight">
+            <span className="block text-sm font-bold tracking-tight text-zinc-900">ApplyFields</span>
+            {subtitle && <span className="block truncate text-[11px] font-medium text-zinc-500">{subtitle}</span>}
+          </span>
+        </Link>
       </div>
-      <nav aria-label="Main" className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
+      {search && <div className="px-4 pt-3">{search}</div>}
+      <nav aria-label="Main" className="flex-1 space-y-5 overflow-y-auto px-4 pb-4 pt-4">
         {groups.map((group, i) => (
           <div key={group.label ?? i}>
             {group.label && (
-              <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-wider text-cream/70">{group.label}</p>
+              <p className="mb-1 px-2.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400">{group.label}</p>
             )}
             <ul className="space-y-0.5">
               {group.items.map((item) => (
@@ -76,7 +86,7 @@ export function Sidebar({
           </div>
         ))}
       </nav>
-      {footer && <div className="border-t border-cream/15 p-3">{footer}</div>}
+      {footer && <div className="border-t border-zinc-200 p-3">{footer}</div>}
     </div>
   );
 }
@@ -96,12 +106,12 @@ export function Shell({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh">
+    <div className="flex min-h-dvh bg-white text-zinc-900">
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 lg:block">{sidebar}</aside>
       <div className="flex min-w-0 flex-1 flex-col">
         {/* solid background on purpose: backdrop-blur would trap the phone menu (position: fixed) inside the header */}
-        <header className="sticky top-0 z-30 border-b border-line bg-canvas">
-          <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white">
+          <div className="flex h-14 items-center gap-3 px-4 sm:px-6 lg:px-8">
             <div className="lg:hidden">
               <MobileDrawer>{sidebar}</MobileDrawer>
             </div>
