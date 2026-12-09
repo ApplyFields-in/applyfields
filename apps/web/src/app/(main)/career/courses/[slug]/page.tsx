@@ -206,7 +206,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
           slug: match.slug,
           name: match.name,
           short_name: match.short_name,
-          level: match.level as any,
+          level: match.level as CourseDetail['level'],
           stream: c.accreditation?.nirf_category || 'Higher Education',
           duration_months: match.level === 'pg' ? 24 : 48,
           min_qualification: match.level === 'pg' ? 'graduate' : '12th',

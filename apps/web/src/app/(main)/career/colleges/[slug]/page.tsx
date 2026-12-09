@@ -23,6 +23,7 @@ import { ShareModal } from '@/components/share/share-modal';
 import { QuickSummaryModal } from '@/components/summary/quick-summary-modal';
 import { StickyMobileActionBar } from '@/components/layout/sticky-mobile-action-bar';
 import { parseAdmissions } from '@/lib/parse-admissions';
+import type { TopCollegeRaw } from '@/lib/top-50-colleges-data';
 
 /** Scraped admissions text, shown structured: program cards with eligibility, exams and a dates table. */
 function AdmissionsDetails({ text }: { text: string }) {
@@ -185,8 +186,8 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
   const { getSimilarColleges } = await import('@/lib/top-50-colleges-data');
   const similarColleges: InstitutionSummary[] = getSimilarColleges(slug, 3);
 
-  const accreditation: any = college.accreditation || {};
-  const placementStats: any = college.placement_stats || {};
+  const accreditation = (college.accreditation || {}) as Partial<TopCollegeRaw['accreditation']>;
+  const placementStats = (college.placement_stats || {}) as Partial<TopCollegeRaw['placement_stats']>;
 
   const rankDisplay =
     accreditation.nirf_rank_text ||
