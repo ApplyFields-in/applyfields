@@ -1,8 +1,10 @@
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from app.downloader import DownloadedPDF
 from app.extract.extractor import ExtractionError
-from app.pipeline import process_pdf_notice
+from app.pipeline import process_pdf_notice, update_kind_for
 
 PDF = DownloadedPDF(
     url="https://example.com/notice.pdf",
@@ -13,7 +15,7 @@ PDF = DownloadedPDF(
 RESULT = {"fields": {}, "field_status": {}, "confidence": 0.9}
 
 
-def _run(**patches):
+def _run(title="Test Notification", **patches):
     connection = MagicMock()
     engine = MagicMock()
     engine.begin.return_value.__enter__.return_value = connection
@@ -27,6 +29,7 @@ def _run(**patches):
         "save_scraped_document": MagicMock(return_value="document-test-id"),
         "create_draft_for_document": MagicMock(return_value="opportunity-test-id"),
         "save_extraction": MagicMock(),
+        "file_draft_as_update": MagicMock(return_value=True),
     }
     mocks = {**defaults, **patches}
     with patch.multiple("app.pipeline", **mocks):
@@ -37,7 +40,7 @@ def _run(**patches):
             organization_id="org-test",
             category="central_govt",
             url="https://example.com/notice.pdf",
-            title="Test Notification",
+            title=title,
         )
     return result, mocks, connection
 
@@ -95,3 +98,52 @@ def test_duplicate_pdf_skips_extraction() -> None:
     m["pdf_to_text"].assert_not_called()
     m["extract"].assert_not_called()
     m["save_scraped_document"].assert_not_called()
+
+
+# Real titles from the live data (2026-12-09) that were wrongly published as jobs.
+@pytest.mark.parametrize(
+    ("title", "kind"),
+    [
+        ("Advt No.ISRO:ICRB:02(EMC-CEPO):2026 - Results of the interviews", "result"),
+        ("First Provisional Merit list of Maharashtra Circle, sports quota", "result"),
+        ("Pending Results Declaration: Sports Quota Recruitment, Karnataka", "result"),
+        ("Last Date Extended: Group-A and Group-B Posts, Dept of Space", "extension"),
+        ("Extension of time for receipt of applications, Medical Officer", "extension"),
+        ("Amendment: SCT PC (Civil) and SCT PC (APSP) Posts, AP Police", "other"),
+        ("Corrigendum for vacancies of Skilled Artisan (Ordinary Grade)", "other"),
+        ("SSC CGL 2026 Tier-I Answer Key", "answer_key"),
+        ("Admit Card for Junior Engineer Examination 2026", "admit_card"),
+    ],
+)
+def test_update_titles_are_classified(title: str, kind: str) -> None:
+    assert update_kind_for(title) == kind
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Forest Section Officer, A.P. Forest Subordinate Service",
+        "Notice of Combined Higher Secondary (10+2) Level Examination, 2026",
+        "Recruitment of AAO (Generalists/ Specialists/ Assistant Engineers) 2025",
+        "Paid Internship for Engineering Students, VRDE Ahilyanagar",
+    ],
+)
+def test_openings_stay_jobs(title: str) -> None:
+    assert update_kind_for(title) is None
+
+
+def test_result_notice_is_filed_as_draft_announcement() -> None:
+    result, m, connection = _run(title="Declaration of Results - Sports Quota Recruitment")
+
+    assert result["status"] == "update_draft"
+    assert result["update_kind"] == "result"
+    kwargs = m["file_draft_as_update"].call_args.kwargs
+    assert kwargs["opportunity_id"] == "opportunity-test-id"
+    assert kwargs["kind"] == "result"
+    assert kwargs["url"] == PDF.url
+
+
+def test_opening_is_not_filed_as_announcement() -> None:
+    result, m, _ = _run()
+    assert result["status"] == "draft_created"
+    m["file_draft_as_update"].assert_not_called()
