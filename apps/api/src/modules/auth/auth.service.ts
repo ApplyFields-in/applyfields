@@ -21,7 +21,6 @@ export type SessionMeta = {
   userAgent?: string;
   ipAddress?: string;
   previousRefreshToken?: string;
-  replaceMatchingDevice?: boolean;
 };
 import type { RegisterDto } from './dto/register.dto.js';
 import type {
@@ -46,7 +45,8 @@ type LoginResult = { user: UserSummary; accessToken: string; refreshToken: strin
 export type VerificationRequired = { verificationRequired: true; channel: 'email' | 'sms'; sentTo: string };
 
 /** Refresh sessions slide: every refresh starts a new window, so an active user stays signed in until they sign out. */
-export const SESSION_DAYS = 180;
+/** Sliding: every refresh starts a fresh window, so anyone who visits within a year stays signed in until they log out. */
+export const SESSION_DAYS = 365;
 
 const ARGON2_OPTIONS = {
   type: argon2.argon2id,
@@ -534,8 +534,8 @@ export class AuthService {
       throw new UnauthorizedException('Invalid or expired refresh token');
     }
 
-    // Token rotation: revoke old session
-    await this.store.revokeSession(session.id);
+    // Token rotation: end only this session (other portals in the same browser keep theirs)
+    await this.store.endSession(session.id);
 
     const user = await this.store.findUserById(session.user_id);
     if (!user || user.status !== 'active') {
@@ -546,7 +546,7 @@ export class AuthService {
 
     const tokens = await this.issueTokens(
       user,
-      { ...meta, replaceMatchingDevice: false },
+      meta,
       rawRefreshToken.startsWith('m.'),
     );
     return {
@@ -560,7 +560,7 @@ export class AuthService {
       const tokenHash = this.hashToken(rawRefreshToken);
       const session = await this.store.findActiveSessionByTokenHash(tokenHash);
       if (session) {
-        await this.store.revokeSession(session.id);
+        await this.store.endSession(session.id);
       }
     }
     return { success: true };
@@ -635,7 +635,7 @@ export class AuthService {
       this.spentHandoffs,
     );
     if (!claimed) throw new UnauthorizedException('This sign-in link was already used.');
-    return this.sessionFor(p.sub, { ...meta, replaceMatchingDevice: false }, false);
+    return this.sessionFor(p.sub, meta, false);
   }
 
   /** Session for a user another sign-in method has already proven (passkeys). Refuses inactive accounts. */
@@ -678,7 +678,7 @@ export class AuthService {
       expiresIn: accessTtl as any,
     });
 
-    // Refresh token: 30 days random crypto token, stored only as a hash in user_sessions
+    // Refresh token: random, SESSION_DAYS long, stored only as a hash in user_sessions
     // The "m." prefix carries mfa through refresh; only the hash is stored, so it can't be forged.
     const refreshToken = (mfa ? 'm.' : '') + randomBytes(40).toString('hex');
     const refresh_token_hash = this.hashToken(refreshToken);
@@ -701,17 +701,8 @@ export class AuthService {
         this.hashToken(meta.previousRefreshToken),
       );
       if (prevSession && prevSession.id !== sessionId) {
-        await this.store.revokeSession(prevSession.id);
+        await this.store.endSession(prevSession.id);
       }
-    }
-
-    if (meta.replaceMatchingDevice !== false) {
-      await this.store.revokeDuplicateDeviceSessions(
-        user.id,
-        deviceName,
-        meta.ipAddress,
-        sessionId,
-      );
     }
 
     return { accessToken, refreshToken };

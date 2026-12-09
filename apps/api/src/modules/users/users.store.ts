@@ -700,52 +700,24 @@ export class UsersStore implements OnModuleInit {
     return session;
   }
 
-  /** Revokes older active sessions from the exact same device+IP when issuing a new direct login. */
-  async revokeDuplicateDeviceSessions(
-    userId: string,
-    deviceName: string,
-    ipAddress?: string | null,
-    keepSessionId?: string,
-  ): Promise<void> {
-    if (!ipAddress) return;
+  /**
+   * Ends exactly this session: refresh rotation, signing in again, logout. Web, services and partner
+   * each hold their own session in the same browser, so same-device siblings are left alone; only
+   * "sign out this device" in Settings (revokeSession) clears those.
+   */
+  async endSession(id: string): Promise<void> {
     if (this.prisma && !this.isTestEnv()) {
-      const candidates = await this.prisma.user_sessions.findMany({
-        where: {
-          user_id: userId,
-          revoked_at: null,
-          ip_address: ipAddress,
-          ...(keepSessionId ? { id: { not: keepSessionId } } : {}),
-        },
-        select: { id: true, device_name: true, user_agent: true },
+      await this.prisma.user_sessions.updateMany({
+        where: { id, revoked_at: null },
+        data: { revoked_at: new Date() },
       });
-      const matchingIds = candidates
-        .filter((s) => (s.device_name || parseDeviceName(s.user_agent)) === deviceName)
-        .map((s) => s.id);
-      if (matchingIds.length > 0) {
-        await this.prisma.user_sessions.updateMany({
-          where: { id: { in: matchingIds } },
-          data: { revoked_at: new Date() },
-        });
-      }
       return;
     }
-
-    const now = new Date().toISOString();
-    let changed = false;
-    for (const [id, session] of this.sessions.entries()) {
-      if (
-        session.user_id === userId &&
-        !session.revoked_at &&
-        id !== keepSessionId &&
-        session.ip_address === ipAddress &&
-        (session.device_name || parseDeviceName(session.user_agent)) === deviceName
-      ) {
-        session.revoked_at = now;
-        this.sessions.set(id, session);
-        changed = true;
-      }
+    const session = this.sessions.get(id);
+    if (session && !session.revoked_at) {
+      session.revoked_at = new Date().toISOString();
+      this.saveToDisk();
     }
-    if (changed) this.saveToDisk();
   }
 
   async findActiveSessionByTokenHash(

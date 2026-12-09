@@ -497,38 +497,15 @@ describe('UsersStore session management & deduplication', () => {
     expect(await store.findActiveSessionByTokenHash('h3')).toBeTruthy();
   });
 
-  it('revokeDuplicateDeviceSessions cleans up older sessions for same device+IP on login', async () => {
+  it('endSession ends only that session, not other portals on the same device+IP', async () => {
     const store = new UsersStore();
     const future = new Date(Date.now() + 86_400_000).toISOString();
+    const chrome = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/121.0.0.0 Safari/537.36';
+    await store.createSession({ id: 's1', user_id: 'u', refresh_token_hash: 'tok1', expires_at: future, user_agent: chrome, ip_address: '192.168.1.5' });
+    await store.createSession({ id: 's2', user_id: 'u', refresh_token_hash: 'tok2', expires_at: future, user_agent: chrome, ip_address: '192.168.1.5' });
 
-    await store.createSession({
-      id: 's1',
-      user_id: 'u-login',
-      refresh_token_hash: 'tok1',
-      expires_at: future,
-      user_agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/121.0.0.0 Safari/537.36',
-      ip_address: '192.168.1.5',
-    });
-    await store.createSession({
-      id: 's2',
-      user_id: 'u-login',
-      refresh_token_hash: 'tok2',
-      expires_at: future,
-      user_agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/121.0.0.0 Safari/537.36',
-      ip_address: '192.168.1.5',
-    });
-    await store.createSession({
-      id: 's3',
-      user_id: 'u-login',
-      refresh_token_hash: 'tok3',
-      expires_at: future,
-      user_agent: 'curl/8.14.1',
-      ip_address: '192.168.1.5',
-    });
-
-    await store.revokeDuplicateDeviceSessions('u-login', 'Chrome on Windows', '192.168.1.5', 's2');
+    await store.endSession('s1');
     expect(await store.findActiveSessionByTokenHash('tok1')).toBeFalsy();
     expect(await store.findActiveSessionByTokenHash('tok2')).toBeTruthy();
-    expect(await store.findActiveSessionByTokenHash('tok3')).toBeTruthy();
   });
 });

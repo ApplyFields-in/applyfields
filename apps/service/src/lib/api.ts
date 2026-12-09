@@ -58,7 +58,8 @@ async function send(url: string, init: () => RequestInit): Promise<Response> {
 
 export async function apiGet<T>(path: string): Promise<ApiResponse<T>> {
   try {
-    const res = await send(`${API_URL}${path.startsWith('/') ? path : `/${path}`}`, () => ({
+    const url = `${API_URL}${path.startsWith('/') ? path : `/${path}`}`;
+    let res = await send(url, () => ({
       method: 'GET',
       cache: 'no-store',
       credentials: 'include',
@@ -67,6 +68,16 @@ export async function apiGet<T>(path: string): Promise<ApiResponse<T>> {
         ...getAuthHeader(),
       },
       signal: AbortSignal.timeout(20000),}));
+    // Session over but a dead token still sent: public pages (centre directory) load signed-out.
+    if (res.status === 401 && typeof window !== 'undefined' && !path.startsWith('/me')) {
+      res = await fetch(url, {
+        method: 'GET',
+        cache: 'no-store',
+        credentials: 'omit',
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(20000),
+      });
+    }
 
     if (!res.ok) {
       let errText = `Request failed (${res.status})`;
