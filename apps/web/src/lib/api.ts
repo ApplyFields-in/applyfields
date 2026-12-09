@@ -151,6 +151,19 @@ export async function apiGetWithStatus<T>(
           signal: options?.signal ?? AbortSignal.timeout(20000),
         });
       }
+      // Session is over but a dead token (localStorage or the httpOnly cookie, which outlives the
+      // 7-day JWT) is still sent, so even public lists 401. Ask once as a signed-out visitor.
+      // ponytail: costs 3 calls per GET until the user signs in again; clear the session on a
+      // failed refresh if that ever shows up in load times.
+      if (res.status === 401 && !path.startsWith('/me')) {
+        res = await apiFetch(`${API_URL}${path}`, {
+          cache: options?.cache ?? 'default',
+          ...options,
+          headers: { 'Accept-Language': locale, ...((options?.headers as Record<string, string>) || {}) },
+          credentials: 'omit',
+          signal: options?.signal ?? AbortSignal.timeout(20000),
+        });
+      }
     }
 
     return { data: res.ok ? ((await res.json()) as T) : null, status: res.status };
