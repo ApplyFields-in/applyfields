@@ -4,9 +4,11 @@ import { Suspense, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { flashToast } from '@applyfields/ui';
+import { flashToast, Turnstile } from '@applyfields/ui';
 import { apiPost } from '@/lib/api';
 import { usePartnerAuth } from '@/lib/auth-context';
+
+const TURNSTILE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 const input =
   'block w-full rounded-xl border border-[#c9d6e6] bg-white px-3.5 py-2.5 text-sm text-[#082046] placeholder:text-[#8a9bb3] transition focus:border-[#0e7bf4] focus:outline-none focus:ring-4 focus:ring-[#0e7bf4]/15';
@@ -33,6 +35,14 @@ function SignupForm() {
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // Turnstile token: single-use, so clear it and reset the widget after every request that used one.
+  const [captcha, setCaptcha] = useState('');
+  const [captchaReset, setCaptchaReset] = useState(0);
+  const captchaMissing = Boolean(TURNSTILE_KEY?.trim()) && !captcha;
+  const captchaUsed = () => {
+    setCaptcha('');
+    setCaptchaReset((n) => n + 1);
+  };
 
   const contactValue = () => {
     const v = contact.trim();
@@ -55,8 +65,10 @@ function SignupForm() {
       fullName: fullName.trim(),
       ...c,
       password,
+      captchaToken: captcha || undefined,
     });
     setLoading(false);
+    captchaUsed();
     if (res.error || !res.data) return setError(res.error || 'Could not create the account. Try again.');
     setTarget(res.data.target);
     if (res.data.devOtp) setCode(res.data.devOtp);
@@ -93,7 +105,12 @@ function SignupForm() {
     if (!target) return;
     setError(null);
     const purpose = target.includes('@') ? 'verify_email' : 'verify_phone';
-    const res = await apiPost<{ devOtp?: string }>('/auth/otp/send', { target, purpose });
+    const res = await apiPost<{ devOtp?: string }>('/auth/otp/send', {
+      target,
+      purpose,
+      captchaToken: captcha || undefined,
+    });
+    captchaUsed();
     if (res.error) setError(res.error);
     else {
       flashToast('A new code was sent.');
@@ -180,7 +197,8 @@ function SignupForm() {
               <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-4" />
               <span>I accept the ApplyFields Partner Terms and Privacy Policy.</span>
             </label>
-            <button type="submit" disabled={loading} className={primary}>
+            <Turnstile siteKey={TURNSTILE_KEY} onToken={setCaptcha} resetKey={captchaReset} />
+            <button type="submit" disabled={loading || captchaMissing} className={primary}>
               {loading ? 'Creating account…' : 'Create account'}
             </button>
           </form>
@@ -206,9 +224,15 @@ function SignupForm() {
             <button type="submit" disabled={loading} className={primary}>
               {loading ? 'Checking…' : 'Confirm and continue'}
             </button>
-            <button type="button" onClick={() => void resend()} className="w-full text-xs font-semibold text-[#0e7bf4] hover:underline">
+            <button
+              type="button"
+              onClick={() => void resend()}
+              disabled={captchaMissing}
+              className="w-full text-xs font-semibold text-[#0e7bf4] hover:underline disabled:opacity-50"
+            >
               Send a new code
             </button>
+            <Turnstile siteKey={TURNSTILE_KEY} onToken={setCaptcha} resetKey={captchaReset} />
           </form>
         )}
 

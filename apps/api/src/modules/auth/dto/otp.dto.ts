@@ -1,4 +1,4 @@
-import { IsIn, IsNotEmpty, IsString, Length } from 'class-validator';
+import { IsIn, IsNotEmpty, IsOptional, IsString, Length, MaxLength } from 'class-validator';
 
 const PUBLIC_PURPOSES = ['verify_email', 'verify_phone', 'reset_password'];
 
@@ -12,6 +12,12 @@ export class SendOtpDto {
   // API itself (first sign-in of an unverified account, staff 2-step) and never on request.
   @IsIn(PUBLIC_PURPOSES, { message: 'Purpose must be verify_email, verify_phone, or reset_password' })
   purpose!: 'verify_email' | 'verify_phone' | 'login' | 'reset_password';
+
+  /** Cloudflare Turnstile token; required once TURNSTILE_SECRET_KEY is set. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(4096)
+  captchaToken?: string;
 }
 
 export class VerifyOtpDto {

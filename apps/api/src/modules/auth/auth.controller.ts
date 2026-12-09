@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -15,6 +16,7 @@ import { JwtService } from '@nestjs/jwt';
 import type { Request, Response } from 'express';
 import { jwtAccessSecret } from '../../common/jwt-secret.js';
 import { clientIp } from '../../common/client-ip.js';
+import { captchaPassed } from '../../common/turnstile.js';
 import type { AuthenticationResponseJSON, RegistrationResponseJSON } from '@simplewebauthn/server';
 import { AuthService, SESSION_DAYS } from './auth.service.js';
 import { PasskeysService } from './passkeys.service.js';
@@ -65,6 +67,10 @@ const forApp = (req: Request, refreshToken: string) =>
  * Brute-forcing a password or a 6-digit code needs far more; normal people never hit it.
  */
 const AUTH_THROTTLE = { default: { limit: 10, ttl: 60_000 } };
+// Endpoints that send a code: 20 an hour per caller IP (generous for shared mobile-carrier IPs;
+// Turnstile + the 5-per-15-min per-number cap do the rest).
+const CODE_THROTTLE = { default: { limit: 20, ttl: 60 * 60_000 } };
+const CAPTCHA_FAILED = 'Please complete the security check and try again.';
 
 @Controller('auth')
 export class AuthController {
@@ -74,17 +80,19 @@ export class AuthController {
     private readonly passkeys: PasskeysService,
   ) {}
 
-  @Throttle(AUTH_THROTTLE)
+  @Throttle(CODE_THROTTLE)
   @Post('register')
-  async register(@Body() dto: RegisterDto, @Req() req: Request) {
+  async register(@Body() { captchaToken, ...dto }: RegisterDto, @Req() req: Request) {
     const ip = clientIp(req) || req.socket.remoteAddress;
+    if (!(await captchaPassed(captchaToken, ip))) throw new BadRequestException(CAPTCHA_FAILED);
     return this.authService.register(dto, ip);
   }
 
-  @Throttle(AUTH_THROTTLE)
+  @Throttle(CODE_THROTTLE)
   @Post('otp/send')
   @HttpCode(HttpStatus.OK)
-  async sendOtp(@Body() dto: SendOtpDto) {
+  async sendOtp(@Body() { captchaToken, ...dto }: SendOtpDto, @Req() req: Request) {
+    if (!(await captchaPassed(captchaToken, clientIp(req)))) throw new BadRequestException(CAPTCHA_FAILED);
     return this.authService.requestOtp(dto);
   }
 

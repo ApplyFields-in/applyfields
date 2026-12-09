@@ -15,6 +15,12 @@ export class RegisterDto {
   @MaxLength(100, { message: 'Name must be at most 100 characters' })
   fullName?: string;
 
+  /** Cloudflare Turnstile token; required once TURNSTILE_SECRET_KEY is set. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(4096)
+  captchaToken?: string;
+
   @IsOptional()
   @IsEmail({}, { message: 'Invalid email address' })
   email?: string;
