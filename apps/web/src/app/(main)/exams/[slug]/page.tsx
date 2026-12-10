@@ -15,7 +15,7 @@ export async function generateMetadata({
 
   if (!item) {
     return {
-      title: 'Exam Not Found — ApplyFields',
+      title: 'Exam Not Found',
       description: 'The requested examination could not be found.',
     };
   }

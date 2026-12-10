@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
+import { useInternalPathname } from '@/lib/site-context';
 import {
   ArrowRight,
   BadgeCheck,
@@ -193,7 +194,7 @@ function renderMarkdown(content: string) {
 }
 
 export function FloatingAiAssistant() {
-  const pathname = usePathname();
+  const pathname = useInternalPathname();
   const router = useRouter();
   const { openPip } = usePipApply();
   const [feedbackMap, setFeedbackMap] = useState<Record<string, 'helpful' | 'unhelpful'>>({});

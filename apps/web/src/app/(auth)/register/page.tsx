@@ -1,5 +1,6 @@
 'use client';
 
+import { safeNextPath } from '@/lib/sites';
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -54,7 +55,8 @@ function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawRedirect = searchParams.get('redirect') || searchParams.get('target') || searchParams.get('next');
-  const redirectTarget = rawRedirect && rawRedirect !== '/me' ? rawRedirect : '/';
+  // Paths on this site only: never another origin (open redirect). /sso/out hands the session to apply./career.
+  const redirectTarget = rawRedirect !== '/me' ? safeNextPath(rawRedirect) : '/';
 
   const [step, setStep] = useState<'form' | 'verify'>('form');
   const [fullName, setFullName] = useState('');

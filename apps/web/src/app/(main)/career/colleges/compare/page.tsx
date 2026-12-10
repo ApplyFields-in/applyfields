@@ -125,14 +125,11 @@ export default function CollegeComparePage() {
 
           {/* Clean Title Typography - NO badge/icon beside title */}
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-[#76562d]">
-              Decision Support
-            </p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl">
-              Side-by-Side College Comparison
+            <h1 className="text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl">
+              Compare Colleges
             </h1>
             <p className="mt-1 text-sm text-[#435775]">
-              Directly compare rankings, fee structures, placement packages, recruiters, and admission processes across premier Indian institutions.
+              Rankings, fees, placements, recruiters and admissions, side by side.
             </p>
           </div>
         </div>

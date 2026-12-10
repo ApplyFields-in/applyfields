@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import type { CareerSummary, UserCareerProfile } from '@applyfields/types';
-import { Badge, buttonClass, Card, cn, PageHeader } from '@applyfields/ui';
+import { cn } from '@applyfields/ui';
+import { useSite } from '@/lib/site-context';
+import { siteHref } from '@/lib/sites';
 import {
   ArrowRight,
   BookOpen,
@@ -13,7 +15,6 @@ import {
   Lightbulb,
   Save,
   Target,
-  UserCheck,
 } from 'lucide-react';
 import Link from 'next/link';
 import { apiGet, apiPost } from '@/lib/api';
@@ -71,6 +72,8 @@ const DIRECTIONS = [
 ];
 
 export default function CareerProfilePage() {
+  const site = useSite();
+  const href = (internal: string) => siteHref(site, internal);
   const [stage, setStage] = useState(EDUCATION_STAGES[4]);
   const [selectedInterests, setSelectedInterests] = useState<string[]>([
     'Software Development',
@@ -157,34 +160,38 @@ export default function CareerProfilePage() {
   };
 
   return (
-    <div className="space-y-8 pb-12">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <PageHeader
-          eyebrow="Personalized Guidance"
-          title="Student Career Profile"
-          description="Tell us about your education, interests, and aspirations to unlock tailored career roadmaps, suggested learning resources, and opportunity alerts."
-          icon={<UserCheck />}
-        />
-        <div className="shrink-0">
-          <Link
-            href="/career"
-            className={buttonClass({ variant: 'secondary', size: 'md', className: 'gap-2' })}
-          >
-            <Compass className="size-4" /> Explore All Careers
-          </Link>
+    <div>
+      <section className="border-y border-[#e5d0aa] bg-[#F4E8D1]">
+        <div className="mx-auto max-w-[1360px] px-4 pt-8 pb-6 sm:pt-10 sm:pb-7 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl">Your Career Profile</h1>
+              <p className="mt-1 max-w-2xl text-sm text-[#435775]">
+                Tell us where you study, what you like and where you want to go. We use it to suggest careers and roadmaps.
+              </p>
+            </div>
+            <Link
+              href={href('/career')}
+              className="inline-flex min-h-9 shrink-0 items-center gap-2 self-start rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] shadow-sm transition-colors hover:bg-[#ffffff]"
+            >
+              <Compass className="size-4 text-[#76562d]" aria-hidden="true" /> Explore careers
+            </Link>
+          </div>
         </div>
-      </div>
+      </section>
 
+      <div className="bg-[#F2F1ED]">
+      <div className="mx-auto max-w-[1360px] px-4 py-6 pb-12 sm:px-6 lg:px-8">
       <div className="grid gap-8 lg:grid-cols-3">
         {/* Left 2 Cols: Form */}
         <div className="space-y-6 lg:col-span-2">
           {/* Education Stage */}
-          <Card className="p-6">
-            <div className="flex items-center gap-2 text-teal">
+          <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6">
+            <div className="flex items-center gap-2 text-[#082046]">
               <GraduationCap className="size-5" />
               <h2 className="text-lg font-bold">1. Current Education Stage</h2>
             </div>
-            <p className="mt-1 text-xs text-teal/70">
+            <p className="mt-1 text-xs text-[#536780]">
               Select where you currently stand in your academic journey.
             </p>
 
@@ -195,26 +202,26 @@ export default function CareerProfilePage() {
                   type="button"
                   onClick={() => setStage(s)}
                   className={cn(
-                    'flex items-center justify-between rounded-xl border p-3 text-left text-xs font-semibold transition-all',
+                    'flex items-center justify-between rounded-md border p-3 text-left text-xs font-semibold transition-all',
                     stage === s
-                      ? 'border-teal bg-teal/10 text-teal shadow-clay'
-                      : 'border-line/60 bg-cream/30 text-teal/80 hover:border-teal/30 hover:bg-cream',
+                      ? 'border-[#082046] bg-[#F4E8D1] text-[#082046]'
+                      : 'border-[#ebdcc0] bg-[#f8f5ef] text-[#334a69] hover:border-[#dec9a5] hover:bg-[#f8f5ef]',
                   )}
                 >
                   <span>{s}</span>
-                  {stage === s && <Check className="size-4 text-teal shrink-0" />}
+                  {stage === s && <Check className="size-4 text-[#082046] shrink-0" />}
                 </button>
               ))}
             </div>
-          </Card>
+          </div>
 
           {/* Interests */}
-          <Card className="p-6">
-            <div className="flex items-center gap-2 text-teal">
+          <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6">
+            <div className="flex items-center gap-2 text-[#082046]">
               <Lightbulb className="size-5" />
               <h2 className="text-lg font-bold">2. Fields of Interest</h2>
             </div>
-            <p className="mt-1 text-xs text-teal/70">
+            <p className="mt-1 text-xs text-[#536780]">
               Pick areas you are genuinely enthusiastic to explore or work in.
             </p>
 
@@ -229,8 +236,8 @@ export default function CareerProfilePage() {
                     className={cn(
                       'clay-press rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors',
                       active
-                        ? 'bg-teal text-cream shadow-clay'
-                        : 'bg-cream text-teal/80 hover:bg-tea border border-line/40',
+                        ? 'bg-[#082046] text-[#ffffff]'
+                        : 'bg-[#f8f5ef] text-[#334a69] hover:bg-[#F4E8D1] border border-[#ebdcc0]',
                     )}
                   >
                     {item}
@@ -238,15 +245,15 @@ export default function CareerProfilePage() {
                 );
               })}
             </div>
-          </Card>
+          </div>
 
           {/* Skills */}
-          <Card className="p-6">
-            <div className="flex items-center gap-2 text-teal">
+          <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6">
+            <div className="flex items-center gap-2 text-[#082046]">
               <Layers className="size-5" />
               <h2 className="text-lg font-bold">3. Core Skills & Strengths</h2>
             </div>
-            <p className="mt-1 text-xs text-teal/70">
+            <p className="mt-1 text-xs text-[#536780]">
               What are your key problem-solving or domain aptitudes?
             </p>
 
@@ -261,8 +268,8 @@ export default function CareerProfilePage() {
                     className={cn(
                       'clay-press rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors',
                       active
-                        ? 'bg-teal text-cream shadow-clay'
-                        : 'bg-cream text-teal/80 hover:bg-tea border border-line/40',
+                        ? 'bg-[#082046] text-[#ffffff]'
+                        : 'bg-[#f8f5ef] text-[#334a69] hover:bg-[#F4E8D1] border border-[#ebdcc0]',
                     )}
                   >
                     {item}
@@ -270,15 +277,15 @@ export default function CareerProfilePage() {
                 );
               })}
             </div>
-          </Card>
+          </div>
 
           {/* Preferred Direction */}
-          <Card className="p-6">
-            <div className="flex items-center gap-2 text-teal">
+          <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6">
+            <div className="flex items-center gap-2 text-[#082046]">
               <Target className="size-5" />
               <h2 className="text-lg font-bold">4. Preferred Career Trajectory</h2>
             </div>
-            <p className="mt-1 text-xs text-teal/70">
+            <p className="mt-1 text-xs text-[#536780]">
               Choose the work culture and environment that aligns with your lifestyle goals.
             </p>
 
@@ -289,18 +296,18 @@ export default function CareerProfilePage() {
                   type="button"
                   onClick={() => setPreferredDirection(dir.id)}
                   className={cn(
-                    'flex w-full items-start justify-between rounded-xl border p-3.5 text-left transition-all',
+                    'flex w-full items-start justify-between rounded-md border p-3.5 text-left transition-all',
                     preferredDirection === dir.id
-                      ? 'border-teal bg-teal/10 shadow-clay'
-                      : 'border-line/60 bg-cream/30 hover:border-teal/30 hover:bg-cream',
+                      ? 'border-[#082046] bg-[#F4E8D1]'
+                      : 'border-[#ebdcc0] bg-[#f8f5ef] hover:border-[#dec9a5] hover:bg-[#f8f5ef]',
                   )}
                 >
                   <div>
-                    <h3 className="text-xs font-bold text-teal">{dir.label}</h3>
-                    <p className="mt-0.5 text-xs text-teal/70">{dir.desc}</p>
+                    <h3 className="text-xs font-bold text-[#082046]">{dir.label}</h3>
+                    <p className="mt-0.5 text-xs text-[#536780]">{dir.desc}</p>
                   </div>
                   {preferredDirection === dir.id && (
-                    <Check className="size-4 text-teal shrink-0 mt-0.5" />
+                    <Check className="size-4 text-[#082046] shrink-0 mt-0.5" />
                   )}
                 </button>
               ))}
@@ -308,7 +315,7 @@ export default function CareerProfilePage() {
 
             {/* Aspirations / Goal text */}
             <div className="mt-5">
-              <label htmlFor="goal" className="block text-xs font-bold text-teal">
+              <label htmlFor="goal" className="block text-xs font-bold text-[#082046]">
                 Specific Aspiration or Target Role
               </label>
               <input
@@ -317,22 +324,22 @@ export default function CareerProfilePage() {
                 value={goal}
                 onChange={(e) => setGoal(e.target.value)}
                 placeholder="e.g. Become an IAS Officer or Staff Engineer at a global tech firm"
-                className="mt-1.5 w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm text-teal placeholder:text-teal/40 focus:border-teal focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#dec9a5] bg-[#ffffff] px-3.5 py-2.5 text-sm text-[#082046] placeholder:text-[#536780]/70 focus:border-[#082046] focus:outline-none"
               />
             </div>
-          </Card>
+          </div>
 
           {/* Save Action */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-teal/10 p-4 border border-teal/20">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#F4E8D1] p-4 border border-[#ebdcc0]">
             <div>
-              <p className="text-xs font-bold text-teal">Ready to update your guidance recommendations?</p>
-              <p className="text-xs text-teal/70">
+              <p className="text-xs font-bold text-[#082046]">Ready to update your guidance recommendations?</p>
+              <p className="text-xs text-[#536780]">
                 Saved preferences immediately shape your career suggestions and opportunity feed.
               </p>
             </div>
             <div className="flex items-center gap-2">
               {savedSuccess && (
-                <span className="text-xs font-bold text-teal flex items-center gap-1">
+                <span className="text-xs font-bold text-[#082046] flex items-center gap-1">
                   <Check className="size-3.5" /> Saved!
                 </span>
               )}
@@ -340,7 +347,7 @@ export default function CareerProfilePage() {
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className={buttonClass({ variant: 'primary', size: 'md', className: 'gap-2 shadow-clay' })}
+                className={'inline-flex min-h-10 items-center gap-2 rounded-md bg-[#082046] px-4 text-sm font-semibold text-[#ffffff] hover:bg-[#0c2e63] disabled:opacity-50'}
               >
                 {saving ? (
                   <>
@@ -358,26 +365,26 @@ export default function CareerProfilePage() {
 
         {/* Right Col: Live Matched Careers */}
         <div className="space-y-6">
-          <Card className="p-6 sticky top-24">
+          <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6 sticky top-24">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-teal">
+              <div className="flex items-center gap-2 text-[#082046]">
                 <h3 className="text-base font-bold">Recommended For You</h3>
               </div>
-              <Badge tone="teal" className="text-[10px]">
+              <span className="rounded bg-[#082046] px-1.5 py-0.5 text-[10px] font-semibold text-[#ffffff]">
                 {recommendations.length} Matches
-              </Badge>
+              </span>
             </div>
 
-            <p className="mt-2 text-xs text-teal/70">
+            <p className="mt-2 text-xs text-[#536780]">
               Careers matched dynamically with your interests and strengths:
             </p>
 
             {loading ? (
               <div className="mt-8 flex justify-center py-6">
-                <Spinner size={24} className="text-teal/60" />
+                <Spinner size={24} className="text-[#536780]" />
               </div>
             ) : recommendations.length === 0 ? (
-              <p className="mt-6 text-center text-xs text-teal/60 py-6">
+              <p className="mt-6 text-center text-xs text-[#536780] py-6">
                 No matching careers found yet. Try selecting more interests.
               </p>
             ) : (
@@ -386,25 +393,25 @@ export default function CareerProfilePage() {
                   <Link
                     key={rec.id}
                     href={`/career/${rec.slug}`}
-                    className="group block rounded-xl border border-line/60 bg-canvas p-3.5 transition-all hover:border-teal/40 hover:bg-cream/60 hover:shadow-clay"
+                    className="group block rounded-xl border border-[#ebdcc0] bg-[#ffffff] p-3.5 transition-all hover:border-[#76562d] hover:bg-[#f8f5ef] hover:"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <h4 className="text-xs font-bold text-teal group-hover:underline">
+                      <h4 className="text-xs font-bold text-[#082046] group-hover:underline">
                         {rec.title}
                       </h4>
-                      <Badge tone="tea" className="text-[10px]">
+                      <span className="rounded border border-[#dec9a5] bg-[#F4E8D1] px-1.5 py-0.5 text-[10px] font-semibold text-[#76562d]">
                         {rec.category_name}
-                      </Badge>
+                      </span>
                     </div>
-                    <p className="mt-1 line-clamp-2 text-[11px] text-teal/75">
+                    <p className="mt-1 line-clamp-2 text-[11px] text-[#536780]">
                       {rec.summary}
                     </p>
-                    <div className="mt-2.5 flex items-center justify-between text-[11px] text-teal/70">
+                    <div className="mt-2.5 flex items-center justify-between text-[11px] text-[#536780]">
                       <span className="flex items-center gap-1 font-medium">
-                        <BookOpen className="size-3 text-teal/60" />
+                        <BookOpen className="size-3 text-[#536780]" />
                         {rec.resources_count} Learning resources
                       </span>
-                      <span className="flex items-center gap-0.5 text-teal font-semibold group-hover:translate-x-0.5 transition-transform">
+                      <span className="flex items-center gap-0.5 text-[#082046] font-semibold group-hover:translate-x-0.5 transition-transform">
                         Explore <ArrowRight className="size-3" />
                       </span>
                     </div>
@@ -413,16 +420,18 @@ export default function CareerProfilePage() {
               </div>
             )}
 
-            <div className="mt-6 border-t border-line/60 pt-4">
+            <div className="mt-6 border-t border-[#ebdcc0] pt-4">
               <Link
                 href="/career"
-                className="flex items-center justify-center gap-1.5 text-xs font-bold text-teal hover:underline"
+                className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#082046] hover:underline"
               >
                 Browse all career paths <ArrowRight className="size-3.5" />
               </Link>
             </div>
-          </Card>
+          </div>
         </div>
+      </div>
+      </div>
       </div>
     </div>
   );

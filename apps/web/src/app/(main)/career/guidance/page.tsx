@@ -2,10 +2,12 @@
 
 import { useState } from 'react';
 import type { AskGuidanceResponse, GuidanceSource } from '@applyfields/types';
-import { buttonClass, Card, cn, PageHeader } from '@applyfields/ui';
-import { Bot, ExternalLink, GraduationCap, Lightbulb, Send, User } from 'lucide-react';
+import { cn } from '@applyfields/ui';
+import { Bot, ExternalLink, GraduationCap, Send, User } from 'lucide-react';
 import Link from 'next/link';
 import { apiPost } from '@/lib/api';
+import { useSite } from '@/lib/site-context';
+import { siteHref } from '@/lib/sites';
 import { Spinner } from '@applyfields/ui';
 
 const STARTER_PROMPTS = [
@@ -16,6 +18,8 @@ const STARTER_PROMPTS = [
 ];
 
 export default function CareerGuidancePage() {
+  const site = useSite();
+  const href = (internal: string) => siteHref(site, internal);
   const [messages, setMessages] = useState<
     Array<{
       id: string;
@@ -27,7 +31,7 @@ export default function CareerGuidancePage() {
     {
       id: 'welcome',
       role: 'assistant',
-      content: `Hello! I am your ApplyFields AI Career Advisor.\n\nI can help you navigate streams, explore degrees, compare colleges, or map out step-by-step career milestones - all grounded strictly in verified educational data.\n\nAsk me anything or tap one of the suggested prompts below to get started!`,
+      content: `Hi! Ask me about choosing a stream, courses, colleges or the steps to a career.\n\nMy answers use ApplyFields data, and I link to the pages they come from. Type a question below, or tap one of the examples.`,
       sources: [],
     },
   ]);
@@ -81,37 +85,30 @@ export default function CareerGuidancePage() {
   };
 
   return (
-    <div className="space-y-6 pb-16">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <PageHeader
-          eyebrow="Educational Mentorship"
-          title="AI Career Guidance"
-          description="Personalized degree pathways, competitive exam milestones, and college admission eligibility evaluated by AI against verified ApplyFields data."
-          icon={<Bot />}
-        />
-        <div className="shrink-0 flex items-center gap-2">
-          <Link
-            href="/career/roadmaps"
-            className={buttonClass({ variant: 'secondary', size: 'md', className: 'gap-2' })}
-          >
-            <GraduationCap className="size-4" /> Career Roadmaps
-          </Link>
+    <div>
+      <section className="border-y border-[#e5d0aa] bg-[#F4E8D1]">
+        <div className="mx-auto max-w-[1360px] px-4 pt-8 pb-6 sm:pt-10 sm:pb-7 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl">Career Guidance</h1>
+              <p className="mt-1 max-w-2xl text-sm text-[#435775]">
+                Ask about courses, entrance exams, colleges or career paths. Answers come from ApplyFields data and link to the pages they are based on.
+              </p>
+            </div>
+            <Link
+              href={href('/career/roadmaps')}
+              className="inline-flex min-h-9 shrink-0 items-center gap-2 self-start rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] shadow-sm transition-colors hover:bg-[#ffffff]"
+            >
+              <GraduationCap className="size-4 text-[#76562d]" aria-hidden="true" /> Career roadmaps
+            </Link>
+          </div>
         </div>
-      </div>
+      </section>
 
-      {/* Status Bar */}
-      <div className="rounded-2xl border border-teal/20 bg-teal/10 p-3.5 text-xs text-teal/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Bot className="size-4 text-teal shrink-0" />
-          <span>
-            <strong>Grounded Advisor Engine:</strong> Answers are evaluated against official government notifications, verified university criteria, and curriculum roadmaps.
-          </span>
-        </div>
-      </div>
-
+      <div className="bg-[#F2F1ED]">
+        <div className="mx-auto max-w-[1360px] px-4 py-6 pb-16 sm:px-6 lg:px-8">
       {/* Chat workspace: open to everyone (the API has no paywall; ApplyFields Plus is the only paid plan) */}
-      <Card className="min-h-[500px] flex flex-col justify-between p-4 sm:p-6 space-y-4">
+      <div className="flex min-h-[500px] flex-col justify-between space-y-4 rounded-md border border-[#dec9a5] bg-[#ffffff] p-4 sm:p-6">
           <div className="space-y-4 overflow-y-auto max-h-[600px] pr-1">
             {messages.map((msg) => (
               <div
@@ -122,17 +119,17 @@ export default function CareerGuidancePage() {
                 )}
               >
                 {msg.role === 'assistant' && (
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-teal text-cream shadow-sm mt-1">
+                  <div className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-full border border-[#dec9a5] bg-[#F4E8D1] text-[#76562d]">
                     <Bot className="size-4" />
                   </div>
                 )}
 
                 <div
                   className={cn(
-                    'rounded-2xl p-4 text-xs sm:text-sm leading-relaxed max-w-[85%] sm:max-w-[75%]',
+                    'rounded-md p-4 text-sm leading-relaxed max-w-[85%] sm:max-w-[75%]',
                     msg.role === 'user'
-                      ? 'bg-teal text-cream font-medium shadow-sm'
-                      : 'bg-canvas border border-line text-teal',
+                      ? 'bg-[#082046] text-[#ffffff]'
+                      : 'border border-[#ebdcc0] bg-[#f8f5ef] text-[#082046]',
                   )}
                 >
                   {/* Message Body rendering */}
@@ -146,7 +143,7 @@ export default function CareerGuidancePage() {
                               <Link
                                 key={cIdx}
                                 href={linkMatch[2]}
-                                className="font-bold underline text-celadon hover:opacity-80"
+                                className="font-semibold text-[#0e7bf4] underline hover:opacity-80"
                               >
                                 {linkMatch[1]}
                               </Link>
@@ -160,16 +157,14 @@ export default function CareerGuidancePage() {
 
                   {/* Sources list if present */}
                   {msg.sources && msg.sources.length > 0 && (
-                    <div className="mt-4 border-t border-line/60 pt-3 text-xs space-y-1.5">
-                      <span className="font-bold text-[11px] text-teal/70 uppercase tracking-wider block">
-                        Grounded Sources & Pathways:
-                      </span>
+                    <div className="mt-4 space-y-1.5 border-t border-[#ebdcc0] pt-3 text-xs">
+                      <span className="block font-semibold text-[#76562d]">Sources</span>
                       <div className="flex flex-wrap gap-1.5">
                         {msg.sources.map((src, sIdx) => (
                           <Link
                             key={sIdx}
                             href={src.url}
-                            className="inline-flex items-center gap-1 rounded-full bg-cream px-2.5 py-1 text-[11px] font-semibold text-teal border border-line/60 hover:border-teal/40"
+                            className="inline-flex items-center gap-1 rounded border border-[#dec9a5] bg-[#ffffff] px-2 py-1 text-xs text-[#082046] hover:border-[#76562d]"
                           >
                             <span>{src.title}</span>
                             <ExternalLink className="size-2.5 opacity-60" />
@@ -181,7 +176,7 @@ export default function CareerGuidancePage() {
                 </div>
 
                 {msg.role === 'user' && (
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-cream text-teal border border-line shadow-sm mt-1">
+                  <div className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-full border border-[#dec9a5] bg-[#ffffff] text-[#082046]">
                     <User className="size-4" />
                   </div>
                 )}
@@ -189,31 +184,29 @@ export default function CareerGuidancePage() {
             ))}
 
             {loading && (
-              <div className="flex gap-3 items-center text-xs text-teal/70 animate-pulse">
-                <div className="flex size-8 items-center justify-center rounded-full bg-teal text-cream">
+              <div className="flex animate-pulse items-center gap-3 text-xs text-[#536780]">
+                <div className="flex size-8 items-center justify-center rounded-full border border-[#dec9a5] bg-[#F4E8D1] text-[#76562d]">
                   <Bot className="size-4" />
                 </div>
                 <span className="flex items-center gap-1.5 font-semibold">
-                  <Spinner size={14} /> Evaluating verified pathways and cutoffs...
+                  <Spinner size={14} /> Looking this up…
                 </span>
               </div>
             )}
           </div>
 
           {/* Input & Starter Prompts */}
-          <div className="pt-4 border-t border-line space-y-3">
+          <div className="space-y-3 border-t border-[#ebdcc0] pt-4">
             {/* Starter Prompt Chips */}
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-bold text-teal/70 flex items-center gap-1">
-                <Lightbulb className="size-3" /> Try asking:
-              </span>
+              <span className="text-xs font-semibold text-[#76562d]">Try asking:</span>
               {STARTER_PROMPTS.map((prompt, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => handleSend(prompt)}
                   disabled={loading}
-                  className="rounded-full bg-cream/70 px-3 py-1 text-[11px] font-semibold text-teal hover:bg-tea border border-line/40 transition-colors text-left"
+                  className="rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3 py-1.5 text-left text-xs text-[#243b5b] transition-colors hover:bg-[#ffffff]"
                 >
                   {prompt}
                 </button>
@@ -232,18 +225,14 @@ export default function CareerGuidancePage() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask anything about career options, eligibility, college cutoffs, or roadmaps..."
-                className="h-11 w-full rounded-2xl border border-line bg-canvas px-4 text-xs font-medium text-teal placeholder:text-teal/40 focus:border-teal focus:outline-none"
+                placeholder="Ask about careers, eligibility, college cutoffs or roadmaps…"
+                className="h-11 w-full rounded-md border border-[#dec9a5] bg-[#ffffff] px-4 text-sm text-[#082046] placeholder:text-[#536780]/70 focus:border-[#082046] focus:outline-none"
                 disabled={loading}
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
-                className={buttonClass({
-                  variant: 'primary',
-                  size: 'md',
-                  className: 'shrink-0 gap-1.5 shadow-clay',
-                })}
+                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-md bg-[#082046] px-4 text-sm font-semibold text-[#ffffff] hover:bg-[#0c2e63] disabled:opacity-50"
               >
                 {loading ? (
                   <Spinner size={16} />
@@ -256,7 +245,9 @@ export default function CareerGuidancePage() {
               </button>
             </form>
           </div>
-        </Card>
+        </div>
+        </div>
+      </div>
     </div>
   );
 }

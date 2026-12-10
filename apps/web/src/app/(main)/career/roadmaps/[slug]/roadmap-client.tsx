@@ -217,27 +217,19 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
       {/* Main Content Body - Soft Neutral Parchment Background */}
       <div className="bg-[#F2F1ED] min-h-screen">
         <div className="mx-auto max-w-[1360px] space-y-8 px-4 py-6 pb-24 sm:px-6 lg:px-8">
-          {/* Quick link to Curriculum Overlap Analyzer for exams & trajectories */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-xl border border-[#dec9a5] bg-[#ffffff] p-4 shadow-xs">
-            <div className="flex items-center gap-3">
-              <div className="grid size-9 place-items-center rounded-lg bg-[#082046] text-[#ffffff] shrink-0">
-                <Compass className="size-4" />
-              </div>
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#082046]">
-                  Curriculum Overlap & Syllabus Trajectory Engine
-                </h3>
-                <p className="text-[11px] text-[#536780]">
-                  Analyze syllabus overlap across UPSC, State PSC, SSC CGL, and Banking to file multiple exams with zero duplicate effort.
-                </p>
-              </div>
+          {/* Link to the syllabus overlap tool (/trajectories) */}
+          <div className="flex flex-col items-start justify-between gap-3 rounded-md border border-[#dec9a5] bg-[#ffffff] p-4 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="text-sm font-semibold text-[#082046]">Preparing for more than one exam?</h2>
+              <p className="mt-0.5 text-xs text-[#536780]">
+                See which UPSC, State PSC, SSC and banking syllabus topics overlap, so you study them once.
+              </p>
             </div>
             <Link
               href="/trajectories"
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#082046] px-3.5 py-1.5 text-xs font-bold text-[#ffffff] hover:bg-[#133363] transition shrink-0 shadow-xs"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 py-1.5 text-xs font-semibold text-[#082046] transition-colors hover:bg-[#F4E8D1]"
             >
-              <span>Explore Overlap Analyzer</span>
-              <ArrowRight className="size-3.5" />
+              Compare syllabuses <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           </div>
 
@@ -380,16 +372,14 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
             const nextStep = steps.find((s) => s.user_status !== 'done') || steps[0];
             if (!nextStep) return null;
             return (
-              <div className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 w-auto sm:min-w-[460px] max-w-xl">
+              <div className="fixed bottom-20 inset-x-4 sm:bottom-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 w-auto sm:min-w-[460px] max-w-xl">
                 <div className="flex items-center justify-between gap-3 rounded-md border border-[#dec9a5] bg-[#082046] px-4 py-3 text-[#ffffff] shadow-xl">
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="grid size-7 shrink-0 place-items-center rounded-md bg-[#F4E8D1] text-[#082046] text-xs font-bold shadow-xs">
                       {nextStep.sort_order}
                     </span>
                     <div className="min-w-0">
-                      <span className="text-[10px] uppercase font-bold tracking-wider text-[#dec9a5] block">
-                        Next Step in Roadmap
-                      </span>
+                      <span className="block text-[11px] text-[#dec9a5]">Your next step</span>
                       <p className="text-xs font-bold text-[#ffffff] truncate">
                         {nextStep.title}
                       </p>
@@ -404,7 +394,7 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
                     }}
                     className="shrink-0 rounded-md bg-[#F4E8D1] px-3.5 py-1.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors flex items-center gap-1.5 shadow-sm"
                   >
-                    <span>Jump to Step</span>
+                    <span>Go to step</span>
                     <ArrowRight className="size-3.5" />
                   </button>
                 </div>

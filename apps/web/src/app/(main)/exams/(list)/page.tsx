@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { GraduationCap } from 'lucide-react';
 import { OpportunityListPage } from '@/components/opportunity';
 
 export const metadata: Metadata = {
@@ -31,7 +30,6 @@ export default async function Page({
       type="exam"
       title="Exams"
       description="Entrance, competitive and recruitment exams — dates, eligibility, admit cards, answer keys and results."
-      icon={<GraduationCap />}
       basePath="/exams"
       categories={[
         'JEE',

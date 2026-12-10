@@ -15,7 +15,7 @@ export async function generateMetadata({
 
   if (!item) {
     return {
-      title: 'Admission Not Found — ApplyFields',
+      title: 'Admission Not Found',
       description: 'The requested admission notification could not be found.',
     };
   }

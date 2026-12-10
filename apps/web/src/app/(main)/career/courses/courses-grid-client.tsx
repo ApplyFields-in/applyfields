@@ -148,12 +148,17 @@ export function CoursesGridClient({ courses, q, level }: CoursesGridClientProps)
 
                 <div className="flex items-center justify-between lg:justify-end gap-4 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-[#dec9a5]/40">
                   <div className="flex items-center gap-3 text-xs text-[#536780] font-medium">
-                    <span className="flex items-center gap-1">
-                      <Building className="size-3.5 text-[#76562d]" /> {c.colleges_count || 0} Colleges
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Briefcase className="size-3.5 text-[#76562d]" /> {c.careers_count || 0} Careers
-                    </span>
+                    {/* Counts only when there is something to count; "0 Colleges" reads as broken */}
+                    {!!c.colleges_count && (
+                      <span className="flex items-center gap-1">
+                        <Building className="size-3.5 text-[#76562d]" /> {c.colleges_count.toLocaleString('en-IN')} {c.colleges_count === 1 ? 'college' : 'colleges'}
+                      </span>
+                    )}
+                    {!!c.careers_count && (
+                      <span className="flex items-center gap-1">
+                        <Briefcase className="size-3.5 text-[#76562d]" /> {c.careers_count} {c.careers_count === 1 ? 'career' : 'careers'}
+                      </span>
+                    )}
                   </div>
 
                   <Link
@@ -232,12 +237,17 @@ export function CoursesGridClient({ courses, q, level }: CoursesGridClientProps)
 
                 <div className="mt-5 flex items-center justify-between border-t border-[#dec9a5]/40 pt-4">
                   <div className="flex items-center gap-3 text-xs text-[#536780] font-medium">
-                    <span className="flex items-center gap-1">
-                      <Building className="size-3.5 text-[#76562d]" /> {c.colleges_count || 0} Colleges
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Briefcase className="size-3.5 text-[#76562d]" /> {c.careers_count || 0} Careers
-                    </span>
+                    {/* Counts only when there is something to count; "0 Colleges" reads as broken */}
+                    {!!c.colleges_count && (
+                      <span className="flex items-center gap-1">
+                        <Building className="size-3.5 text-[#76562d]" /> {c.colleges_count.toLocaleString('en-IN')} {c.colleges_count === 1 ? 'college' : 'colleges'}
+                      </span>
+                    )}
+                    {!!c.careers_count && (
+                      <span className="flex items-center gap-1">
+                        <Briefcase className="size-3.5 text-[#76562d]" /> {c.careers_count} {c.careers_count === 1 ? 'career' : 'careers'}
+                      </span>
+                    )}
                   </div>
 
                   <Link

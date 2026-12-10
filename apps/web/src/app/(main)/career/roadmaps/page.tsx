@@ -1,3 +1,4 @@
+import { canonicalUrl } from '@/lib/sites';
 import type { RoadmapSummary } from '@applyfields/types';
 import {
   ArrowRight,
@@ -14,7 +15,7 @@ import { ActiveFilterTray, type ActiveFilterItem } from '@/components/active-fil
 import { ZeroResultRecovery } from '@/components/zero-result-recovery';
 
 export const metadata = {
-  alternates: { canonical: '/career/roadmaps' },
+  alternates: { canonical: canonicalUrl('/career/roadmaps') },
   title: 'Career Roadmaps & Milestones',
   description:
     'Step-by-step career milestones from high school through university, entrance cutoffs, skill building, and first jobs.',
@@ -207,14 +208,11 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
           {/* Header Title Area */}
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-[#76562d]">
-                Milestone Tracking &amp; Trajectories
-              </p>
-              <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl">
+              <h1 className="text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl">
                 Career Roadmaps
               </h1>
               <p className="mt-1 text-sm text-[#435775]">
-                Actionable, stage-by-stage trajectories with milestone checklists, recommended degrees, entrance exam cutoffs, and project benchmarks.
+                Step-by-step plans from school to your first job, with the exams, courses and skills for each step.
               </p>
             </div>
             <div className="shrink-0 flex items-center gap-2">
@@ -253,6 +251,7 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
             {FIELD_TABS.map((tab) => {
               const isActive = field === tab.key;
               const count = tab.key ? fieldCounts.get(tab.key) || 0 : stageTotalCount;
+              if (!count && !isActive) return null; // empty fields only lead to an empty page
               return (
                 <Link
                   key={tab.key || 'all-fields'}

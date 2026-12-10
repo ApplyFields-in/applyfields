@@ -1,3 +1,4 @@
+import { canonicalUrl } from '@/lib/sites';
 import type { Metadata } from 'next';
 import type { RoadmapDetail } from '@applyfields/types';
 import { apiGetPublic } from '@/lib/server-api';
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }: LayoutProps<'/career/roadmaps
     description:
       roadmap.description ||
       `Step-by-step roadmap for ${roadmap.career_title || roadmap.title}: what to study, which exams to take and the skills to build.`,
-    alternates: { canonical: `/career/roadmaps/${slug}` },
+    alternates: { canonical: canonicalUrl(`/career/roadmaps/${slug}`) },
   };
 }
 

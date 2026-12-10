@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Briefcase } from 'lucide-react';
 import { OpportunityListPage } from '@/components/opportunity';
 
 export const metadata: Metadata = {
@@ -31,7 +30,6 @@ export default async function Page({
       type="govt_job"
       title="Government jobs"
       description="Central, state, district, PSU, railways, banking, defence and police jobs — with eligibility explained simply."
-      icon={<Briefcase />}
       basePath="/jobs"
       categories={[
         'Central',

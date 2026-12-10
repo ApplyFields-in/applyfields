@@ -15,7 +15,7 @@ export async function generateMetadata({
 
   if (!item) {
     return {
-      title: 'Scholarship Not Found — ApplyFields',
+      title: 'Scholarship Not Found',
       description: 'The requested scholarship could not be found.',
     };
   }

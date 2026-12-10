@@ -1,3 +1,4 @@
+import { canonicalUrl } from '@/lib/sites';
 import type { CourseSummary } from '@applyfields/types';
 import { Building2, Search } from 'lucide-react';
 import Link from 'next/link';
@@ -7,7 +8,7 @@ import { CoursesGridClient } from './courses-grid-client';
 import { ActiveFilterTray, type ActiveFilterItem } from '@/components/active-filter-tray';
 
 export const metadata = {
-  alternates: { canonical: '/career/courses' },
+  alternates: { canonical: canonicalUrl('/career/courses') },
   title: 'Courses & Degrees Directory',
   description:
     'Explore undergraduate, postgraduate, engineering, medical, and diploma degrees with eligibility criteria, curriculum skills, and career outcomes.',
@@ -211,14 +212,11 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
           {/* Header Title Area */}
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-[#76562d]">
-                Academic Qualifications &amp; Curricula
-              </p>
-              <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl">
-                Courses &amp; Degrees Explorer
+              <h1 className="text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl">
+                Courses &amp; Degrees
               </h1>
               <p className="mt-1 text-sm text-[#435775]">
-                Explore verified undergraduate, postgraduate, medical, engineering, and diploma degrees with eligibility cutoffs, curriculum skills, and career pathways.
+                Undergraduate, postgraduate, medical, engineering and diploma courses: who can join, what you study and where it leads.
               </p>
             </div>
             <div className="shrink-0 flex items-center gap-2">

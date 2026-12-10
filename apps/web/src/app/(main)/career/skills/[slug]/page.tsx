@@ -1,3 +1,4 @@
+import { canonicalUrl } from '@/lib/sites';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { SKILL_GUIDES, getSkillGuide } from '@/lib/skill-guides';
@@ -20,7 +21,7 @@ export async function generateMetadata({
   return {
     title: `${guide.name} — Topics, Examples & Career Guide | ApplyFields`,
     description: guide.short_description,
-    alternates: { canonical: `/career/skills/${guide.slug}` },
+    alternates: { canonical: canonicalUrl(`/career/skills/${guide.slug}`) },
   };
 }
 
