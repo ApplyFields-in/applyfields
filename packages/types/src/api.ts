@@ -735,6 +735,26 @@ export interface SaveResult {
   reminder_enabled: boolean;
 }
 
+/** GET /reminders — a reminder the user set for a time they picked (Set reminder button). */
+export interface UserReminder {
+  id: string;
+  /** The opportunity it is for. */
+  slug: string;
+  type: OpportunityType;
+  title: string;
+  application_end: string | null;
+  remind_at: string;
+  note: string | null;
+  status: 'pending' | 'sent' | 'cancelled' | 'failed';
+}
+
+/** POST /reminders (slug required) · PATCH /reminders/:id (edit or snooze; back to pending). */
+export interface ReminderInput {
+  slug?: string;
+  remind_at: string;
+  note?: string | null;
+}
+
 /** GET|PUT|DELETE /saved/opportunity/:slug/open-reminder — "remind me when applications open" (Plus only). */
 export interface OpenReminderStatus {
   /** The user has an active ApplyFields Plus subscription. */

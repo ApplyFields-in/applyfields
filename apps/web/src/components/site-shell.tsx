@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { type ReactNode } from 'react';
 import { FloatingCapsuleNavbar } from '@/components/layout/floating-capsule-navbar';
+import { ModuleNav } from '@/components/layout/module-nav';
 import { DarkNavyFooter } from '@/components/layout/dark-navy-footer';
 import { CookieConsentBanner } from '@/components/cookie-banner';
 import { CompareProvider } from '@/components/opportunity-compare/compare-context';
@@ -24,6 +25,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <CompareProvider>
       <div className="min-h-screen bg-[#F0F4F8] flex flex-col justify-between text-[#082046]">
         <FloatingCapsuleNavbar />
+        <ModuleNav />
         <main id="main" className="flex-1 w-full animate-rise pt-2 sm:pt-4 pb-24 sm:pb-0">
           <div className="px-4">
             <OpenInAppBanner pathname={pathname} />

@@ -1,9 +1,8 @@
 import type { CourseSummary } from '@applyfields/types';
-import { BookOpen, Briefcase, Building2, Route, Search } from 'lucide-react';
+import { Building2, Search } from 'lucide-react';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { apiGet } from '@/lib/api';
-import { CareerCollegesHoverMenu } from '@/components/career-colleges-hover-menu';
 import { CoursesGridClient } from './courses-grid-client';
 import { ActiveFilterTray, type ActiveFilterItem } from '@/components/active-filter-tray';
 
@@ -232,28 +231,6 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
             </div>
           </div>
 
-          {/* Navigation Resources Links - Rectangular */}
-          <nav aria-label="Career resources" className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/career"
-              className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-medium text-[#082046] hover:bg-[#ffffff]"
-            >
-              <Briefcase className="size-4 text-[#0e7bf4]" /> Career Mode
-            </Link>
-            <Link
-              href="/career/roadmaps"
-              className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-medium text-[#082046] hover:bg-[#ffffff]"
-            >
-              <Route className="size-4 text-[#0e7bf4]" /> Roadmaps
-            </Link>
-            <Link
-              href="/career/courses"
-              className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#082046] bg-[#082046] px-3.5 text-xs font-semibold text-[#ffffff]"
-            >
-              <BookOpen className="size-4 text-[#ffffff]" /> Courses
-            </Link>
-            <CareerCollegesHoverMenu />
-          </nav>
 
           {/* Degree Level Filter Tabs - Rectangular rounded-md matching Career Mode */}
           <nav aria-label="Course levels" className="flex gap-2 overflow-x-auto pt-1 scrollbar-none">

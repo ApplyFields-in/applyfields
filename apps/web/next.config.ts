@@ -6,6 +6,24 @@ const BACKEND_BASE = RAW_API_URL.replace(/\/api\/v1\/?$/, '').replace(/\/$/, '')
 
 const nextConfig: NextConfig = {
   transpilePackages: ['@applyfields/ui', '@applyfields/types'],
+  // apply.applyfields.com / career.applyfields.com are short entry addresses for the two modules of this one
+  // app: they 301 to the real pages, so login, push permission and Google ranking stay on applyfields.com.
+  // Needs both subdomains added to this Vercel project (DNS: CNAME → cname.vercel-dns.com).
+  async redirects() {
+    const to = (host: string, from: string, dest: string) => ({
+      source: from,
+      has: [{ type: 'host' as const, value: host }],
+      destination: `https://applyfields.com${dest}`,
+      permanent: true,
+    });
+    return [
+      to('apply.applyfields.com', '/', '/apply'),
+      to('apply.applyfields.com', '/:path+', '/:path+'), // /jobs, /exams… already live at the top level
+      to('career.applyfields.com', '/', '/career'),
+      to('career.applyfields.com', '/career/:path*', '/career/:path*'),
+      to('career.applyfields.com', '/:path+', '/career/:path+'),
+    ];
+  },
   async rewrites() {
     return [
       {

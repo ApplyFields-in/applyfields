@@ -1,9 +1,10 @@
-import type { OpportunityType, SavedList } from '@applyfields/types';
+import type { OpportunityType, SavedList, UserReminder } from '@applyfields/types';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { ApiOffline } from '@/components/opportunity';
 import { HorizontalOpportunityCard } from '@/components/opportunity/horizontal-opportunity-card';
+import { RemindersList } from '@/components/reminders-list';
 import { ReminderToggle, SaveButton } from '@/components/save-button';
 import { apiGetAsUser } from '@/lib/server-api';
 import {
@@ -27,7 +28,8 @@ const FILTERS: { key: Filter; label: string }[] = [
 /** Everything the user saved — data from GET /api/v1/saved; ?type= filters. */
 export default async function Page({ searchParams }: PageProps<'/saved'>) {
   await connection();
-  const { type } = await searchParams;
+  const { type, tab } = await searchParams;
+  const showReminders = tab === 'reminders';
   const filter = FILTERS.some((f) => f.key === type) ? (type as Filter) : null;
 
   if (!(await cookies()).has('accessToken')) {
@@ -39,8 +41,11 @@ export default async function Page({ searchParams }: PageProps<'/saved'>) {
     );
   }
 
-  const data = await apiGetAsUser<SavedList>('/saved');
-  if (data === null) {
+  const [data, reminders] = await Promise.all([
+    apiGetAsUser<SavedList>('/saved'),
+    showReminders ? apiGetAsUser<UserReminder[]>('/reminders') : null,
+  ]);
+  if (data === null || (showReminders && reminders === null)) {
     return (
       <>
         <SavedPageHeader />
@@ -59,10 +64,13 @@ export default async function Page({ searchParams }: PageProps<'/saved'>) {
         filters={FILTERS}
         activeFilter={filter}
         data={data}
-        itemsCount={items.length}
+        itemsCount={showReminders ? 0 : items.length}
+        remindersActive={showReminders}
       />
 
-      {items.length === 0 ? (
+      {showReminders ? (
+        <RemindersList initial={reminders ?? []} />
+      ) : items.length === 0 ? (
         <SavedEmptyState hasFilter={Boolean(filter)} />
       ) : (
         /* Same row list as the Apply page */

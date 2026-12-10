@@ -1,19 +1,15 @@
 import type { RoadmapSummary } from '@applyfields/types';
 import {
   ArrowRight,
-  BookOpen,
-  Briefcase,
   Building2,
   Clock,
   Compass,
   Milestone,
-  Route,
   Search,
 } from 'lucide-react';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { apiGet } from '@/lib/api';
-import { CareerCollegesHoverMenu } from '@/components/career-colleges-hover-menu';
 import { ActiveFilterTray, type ActiveFilterItem } from '@/components/active-filter-tray';
 import { ZeroResultRecovery } from '@/components/zero-result-recovery';
 
@@ -231,28 +227,6 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
             </div>
           </div>
 
-          {/* Navigation Resources Links - Rectangular */}
-          <nav aria-label="Career resources" className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/career"
-              className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-medium text-[#082046] hover:bg-[#ffffff]"
-            >
-              <Briefcase className="size-4 text-[#0e7bf4]" /> Career Mode
-            </Link>
-            <Link
-              href="/career/roadmaps"
-              className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#082046] bg-[#082046] px-3.5 text-xs font-semibold text-[#ffffff]"
-            >
-              <Route className="size-4 text-[#ffffff]" /> Roadmaps
-            </Link>
-            <Link
-              href="/career/courses"
-              className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-medium text-[#082046] hover:bg-[#ffffff]"
-            >
-              <BookOpen className="size-4 text-[#0e7bf4]" /> Courses
-            </Link>
-            <CareerCollegesHoverMenu />
-          </nav>
 
           {/* Target Stage Filter Tabs */}
           <nav aria-label="Roadmap stages" className="flex gap-2 overflow-x-auto pt-1 scrollbar-none">
