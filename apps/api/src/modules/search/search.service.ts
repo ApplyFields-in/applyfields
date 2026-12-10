@@ -72,7 +72,11 @@ export class SearchService {
       >`
         select display_term, category, related_terms
         from search_terms
-        where term ilike ${`${norm}%`} or similarity(term, ${norm}) > 0.2
+        -- 'general' = raw text people typed (record_search_term). Never shown to others: anyone
+        -- could otherwise plant spam or links in everyone's suggestions. Titles, organisations
+        -- and curated terms carry a real category.
+        where category <> 'general'
+          and (term ilike ${`${norm}%`} or similarity(term, ${norm}) > 0.2)
         order by (term ilike ${`${norm}%`}) desc, search_count desc
         limit ${f.limit}
       `;
