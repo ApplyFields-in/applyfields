@@ -1,3 +1,4 @@
+import { Throttle } from '@nestjs/throttler';
 import { Controller, Get, Post, Query } from '@nestjs/common';
 import type { SearchResponse, SearchSuggestResponse } from '@applyfields/types';
 import { ZodPipe } from '../../common/zod.pipe.js';
@@ -10,6 +11,8 @@ import {
 } from './search.service.js';
 import { TypesenseService } from './typesense.service.js';
 
+// Same catalogue cap as opportunities/colleges: plenty for people, slow for a bulk copy.
+@Throttle({ default: { limit: 120, ttl: 60_000 } })
 @Controller('search')
 export class SearchController {
   constructor(

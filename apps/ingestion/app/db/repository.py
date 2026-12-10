@@ -25,6 +25,22 @@ def get_active_source(source_key: str) -> dict[str, Any] | None:
         return dict(row) if row else None
 
 
+def list_due_source_keys() -> list[str]:
+    """Active sources whose interval has passed (same rule as the API's scraper scheduler)."""
+    query = text(
+        """
+        SELECT key FROM scrape_sources
+        WHERE is_active = TRUE
+          AND (last_run_at IS NULL
+               OR last_run_at <= now() - make_interval(hours => COALESCE(interval_hours, 6)))
+        ORDER BY last_run_at NULLS FIRST
+        """
+    )
+
+    with get_engine().connect() as connection:
+        return list(connection.execute(query).scalars())
+
+
 def start_scrape_run(source_id: str) -> str:
     """Create a run record and return its UUID."""
     query = text(

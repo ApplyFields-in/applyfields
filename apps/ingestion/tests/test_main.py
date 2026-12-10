@@ -514,3 +514,13 @@ def test_scrape_downloads_cdsco_jsp_links() -> None:
     assert response.json()["skipped_non_pdf"] == 0
     resolve_mock.assert_called_once_with(link)
     assert process_mock.call_args.kwargs["url"] == "https://www.cdsco.gov.in/opencms/resources/notice.pdf"
+
+def test_due_sources_needs_token_and_lists_keys() -> None:
+    assert client.get("/sources/due").status_code == 401
+    with (
+        patch("app.main.settings.internal_service_token", "test-token"),
+        patch("app.main.list_due_source_keys", return_value=["ssc", "sarkariresult"]),
+    ):
+        response = client.get("/sources/due", headers={"X-Internal-Token": "test-token"})
+    assert response.status_code == 200
+    assert response.json() == {"keys": ["ssc", "sarkariresult"]}

@@ -1,3 +1,4 @@
+import { Throttle } from '@nestjs/throttler';
 import {
   Body,
   Controller,
@@ -25,6 +26,8 @@ import {
   type UserCareerProfileDto,
 } from './career.service.js';
 
+// Same catalogue cap as opportunities/colleges: plenty for people, slow for a bulk copy.
+@Throttle({ default: { limit: 120, ttl: 60_000 } })
 @Controller('career')
 export class CareerController {
   constructor(
