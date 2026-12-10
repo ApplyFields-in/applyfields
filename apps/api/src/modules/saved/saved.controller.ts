@@ -30,7 +30,7 @@ export class SavedController {
     const [plus, row] = await Promise.all([
       this.notifications.isUserSubscribed(req.user.userId),
       this.prisma.reminders.findFirst({
-        where: { user_id: req.user.userId, item_type: 'opportunity', item_id: opp.id, status: 'pending' },
+        where: { user_id: req.user.userId, item_type: 'opportunity', item_id: opp.id, status: 'pending', kind: 'opens' },
         select: { id: true },
       }),
     ]);
@@ -47,7 +47,7 @@ export class SavedController {
     if (!opp.application_start || opp.application_start <= todayIst()) {
       throw new BadRequestException('Applications are already open (or the opening date is not announced yet).');
     }
-    const key = { user_id: userId, item_type: 'opportunity' as const, item_id: opp.id, status: 'pending' as const };
+    const key = { user_id: userId, item_type: 'opportunity' as const, item_id: opp.id, status: 'pending' as const, kind: 'opens' };
     const existing = await this.prisma.reminders.findFirst({ where: key, select: { id: true } });
     if (!existing) {
       await this.prisma.reminders.create({
@@ -61,7 +61,7 @@ export class SavedController {
   async clearOpenReminder(@Req() req: AuthenticatedRequest, @Param('slug') slug: string): Promise<OpenReminderStatus> {
     const opp = await this.opportunityForReminder(slug);
     await this.prisma.reminders.updateMany({
-      where: { user_id: req.user.userId, item_type: 'opportunity', item_id: opp.id, status: 'pending' },
+      where: { user_id: req.user.userId, item_type: 'opportunity', item_id: opp.id, status: 'pending', kind: 'opens' },
       data: { status: 'cancelled', updated_at: new Date() },
     });
     const plus = await this.notifications.isUserSubscribed(req.user.userId);

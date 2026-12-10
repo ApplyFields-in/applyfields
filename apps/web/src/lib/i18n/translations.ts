@@ -539,6 +539,7 @@ export const translations = {
     saved_empty_desc: 'Explore jobs, entrance exams, scholarships and public services to save what matters to you.',
     saved_explore_btn: 'Explore opportunities',
     saved_export_btn: 'Export Saved Report / PDF',
+    saved_my_reminders: 'My reminders',
 
     // Notifications
     notif_title: 'Notifications',
@@ -1120,6 +1121,7 @@ export const translations = {
     saved_empty_desc: 'మీకు ముఖ్యమైన ఉద్యోగాలు, ప్రవేశ పరీక్షలు, స్కాలర్‌షిప్‌లను బ్రౌజ్ చేసి సేవ్ చేయండి.',
     saved_explore_btn: 'అవకాశాలను చూడండి',
     saved_export_btn: 'నివేదికను డౌన్‌లోడ్ చేయండి / PDF',
+    saved_my_reminders: 'నా రిమైండర్లు',
 
     // Notifications
     notif_title: 'నోటిఫికేషన్లు',
@@ -1702,6 +1704,7 @@ export const translations = {
     saved_empty_desc: 'जो अवसर आपके लिए महत्वपूर्ण हैं उन्हें सहेजने के लिए एक्सप्लोर करें।',
     saved_explore_btn: 'अवसर खोजें',
     saved_export_btn: 'सहेजी गई रिपोर्ट / पीडीएफ निर्यात करें',
+    saved_my_reminders: 'मेरे रिमाइंडर',
 
     // Notifications
     notif_title: 'सूचनाएं',

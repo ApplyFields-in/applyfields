@@ -27,6 +27,7 @@ import { RESUME_MAKER_URL, SERVICE_PORTAL_URL, goToResumeMaker, goToServicePorta
 import { flashAppToast } from '@/components/toast-notification-provider';
 import { extractNameParts } from '@/lib/name-utils';
 import { BellIcon } from '@applyfields/ui';
+import { moduleOf } from '@/components/layout/module-nav';
 
 export function FloatingCapsuleNavbar() {
   const pathname = usePathname();
@@ -41,14 +42,8 @@ export function FloatingCapsuleNavbar() {
   const menuRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const isCareer = pathname.startsWith('/career');
-  const isApply =
-    pathname.startsWith('/apply') ||
-    pathname.startsWith('/jobs') ||
-    pathname.startsWith('/exams') ||
-    pathname.startsWith('/scholarships') ||
-    pathname.startsWith('/admissions') ||
-    pathname.startsWith('/services');
+  const isCareer = moduleOf(pathname) === 'Career';
+  const isApply = moduleOf(pathname) === 'Apply';
   const isHome = pathname === '/';
   const isCommunity = pathname.startsWith('/community');
   const isDocuments = pathname.startsWith('/documents');

@@ -2,9 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { BookOpen, Briefcase, Route } from 'lucide-react';
 import { apiGet } from '@/lib/api';
-import { CareerCollegesHoverMenu } from '@/components/career-colleges-hover-menu';
 import type { CareerCategory, CareerDetail, CareerSummary } from '@applyfields/types';
 import { useLanguage } from '@/lib/i18n/language-context';
 
@@ -105,12 +103,6 @@ export function CareerClient({ initial }: { initial: CareerInitial }) {
               <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl">{t('career_page_title')}</h1>
               <p className="mt-1 text-sm text-[#435775]">{t('career_page_subtitle')}</p>
             </div>
-            <nav aria-label="Career resources" className="flex flex-wrap items-center gap-2">
-              <Link href="/career" className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#082046] bg-[#082046] px-3.5 text-xs font-semibold text-[#ffffff]"><Briefcase className="size-4 text-amber-300" /> {t('career_nav_mode')}</Link>
-              <Link href="/career/roadmaps" className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-medium text-[#082046] hover:bg-[#ffffff]"><Route className="size-4 text-[#0e7bf4]" /> {t('career_nav_roadmaps')}</Link>
-              <Link href="/career/courses" className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-medium text-[#082046] hover:bg-[#ffffff]"><BookOpen className="size-4 text-[#0e7bf4]" /> {t('career_nav_courses')}</Link>
-              <CareerCollegesHoverMenu />
-            </nav>
             {categories.length > 0 && (
               <nav aria-label="Career categories" className="flex gap-2 overflow-x-auto pt-1 scrollbar-none">
                 {categories.map((category) => (

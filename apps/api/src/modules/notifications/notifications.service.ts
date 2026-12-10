@@ -84,6 +84,8 @@ export interface NewNotification {
   push?: boolean;
   /** Muted under this switch instead of its type (the daily messages). */
   mute_key?: MutableNotificationType;
+  /** The user asked for this one (their own reminder): sent even if the type is muted. */
+  always?: boolean;
 }
 
 /** One notification for one user (each user may get a different payload). */
@@ -180,7 +182,9 @@ export class NotificationsService implements OnModuleDestroy {
     const active = new Set(users.map((u) => u.id));
     const prefBy = new Map(prefs.map((p) => [p.user_id, p]));
     const targets = items.filter(
-      (i) => active.has(i.userId) && wantsType(prefBy.get(i.userId)?.muted_types ?? [], i.n.mute_key ?? i.n.type),
+      (i) =>
+        active.has(i.userId) &&
+        (i.n.always || wantsType(prefBy.get(i.userId)?.muted_types ?? [], i.n.mute_key ?? i.n.type)),
     );
     if (targets.length === 0) return 0;
 
@@ -508,7 +512,7 @@ export class NotificationsService implements OnModuleDestroy {
    */
   async runOpenReminders(today = todayIst()): Promise<number> {
     const pending = await this.prisma.reminders.findMany({
-      where: { status: 'pending', item_type: 'opportunity' },
+      where: { status: 'pending', item_type: 'opportunity', kind: 'opens' },
       select: { user_id: true, item_id: true },
     });
     if (pending.length === 0) return 0;
@@ -546,7 +550,7 @@ export class NotificationsService implements OnModuleDestroy {
         );
       }
       const now = new Date();
-      const where = { item_type: 'opportunity' as const, item_id: o.id, status: 'pending' as const };
+      const where = { item_type: 'opportunity' as const, item_id: o.id, status: 'pending' as const, kind: 'opens' };
       await this.prisma.reminders.updateMany({ where: { ...where, user_id: { in: send } }, data: { status: 'sent', sent_at: now, updated_at: now } });
       await this.prisma.reminders.updateMany({
         where: { ...where, user_id: { in: users.filter((u) => !plus.has(u)) } },
@@ -554,6 +558,58 @@ export class NotificationsService implements OnModuleDestroy {
       });
     }
     return created;
+  }
+
+  /**
+   * Reminders the user set for a time they picked (Set reminder button). Each due row is claimed with one
+   * UPDATE … RETURNING (SKIP LOCKED), so two API instances or overlapping ticks never send it twice; the
+   * dedupe key includes remind_at, so a snoozed reminder fires again at its new time. Any hour of the day:
+   * the user chose it.
+   */
+  async runCustomReminders(): Promise<number> {
+    const due = await this.prisma.$queryRaw<
+      Array<{ id: string; user_id: string; item_id: string; note: string | null; remind_at: Date }>
+    >`
+      update reminders set status = 'sent', sent_at = now(), updated_at = now()
+      where id in (
+        select id from reminders
+        where status = 'pending' and kind = 'custom' and remind_at <= now()
+        order by remind_at limit 500
+        for update skip locked
+      )
+      returning id::text, user_id::text, item_id::text, note, remind_at`;
+    if (due.length === 0) return 0;
+
+    const opps = await this.prisma.opportunities.findMany({
+      where: { id: { in: [...new Set(due.map((r) => r.item_id))] } },
+      select: { id: true, slug: true, type: true, title: true, application_end: true },
+    });
+    const oppBy = new Map(opps.map((o) => [o.id, o]));
+    const items = due.flatMap((r): NotifyItem[] => {
+      const o = oppBy.get(r.item_id);
+      if (!o) return [];
+      const closes = o.application_end ? `Last date: ${isoDate(o.application_end)}. ` : '';
+      return [{
+        userId: r.user_id,
+        key: `reminder:${r.id}:${r.remind_at.toISOString()}`,
+        n: {
+          type: 'closing_reminder',
+          title: `Reminder: ${o.title}`,
+          body: `${closes}${r.note ?? ''}`.trim() || 'Your reminder for this opportunity.',
+          link: opportunityPath(o.type, o.slug),
+          item_type: 'opportunity',
+          item_id: o.id,
+          always: true,
+        },
+      }];
+    });
+    try {
+      return await this.notifyMany(items);
+    } catch (err) {
+      // Claimed but not delivered: mark failed so the Reminders tab shows it instead of a silent "sent".
+      await this.prisma.reminders.updateMany({ where: { id: { in: due.map((r) => r.id) } }, data: { status: 'failed' } });
+      throw err;
+    }
   }
 
   /* ------------------------------------------------------------------ email queue */

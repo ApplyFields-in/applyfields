@@ -1,5 +1,5 @@
 import type { InstitutionListResponse, InstitutionSummary } from '@applyfields/types';
-import { BookOpen, Briefcase, Building2, Columns, Route, Search, Stethoscope } from 'lucide-react';
+import { Columns, Search, Stethoscope } from 'lucide-react';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { apiGet } from '@/lib/api';
@@ -145,33 +145,6 @@ export default async function CollegesPage({ searchParams }: CollegesPageProps) 
             </div>
           </div>
 
-          {/* Navigation Resources Links - Rectangular */}
-          <nav aria-label="Career resources" className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/career"
-              className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-medium text-[#082046] hover:bg-[#ffffff]"
-            >
-              <Briefcase className="size-4 text-[#0e7bf4]" /> Career Mode
-            </Link>
-            <Link
-              href="/career/roadmaps"
-              className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-medium text-[#082046] hover:bg-[#ffffff]"
-            >
-              <Route className="size-4 text-[#0e7bf4]" /> Roadmaps
-            </Link>
-            <Link
-              href="/career/courses"
-              className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-medium text-[#082046] hover:bg-[#ffffff]"
-            >
-              <BookOpen className="size-4 text-[#0e7bf4]" /> Courses
-            </Link>
-            <Link
-              href="/career/colleges"
-              className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#082046] bg-[#082046] px-3.5 text-xs font-medium text-[#ffffff]"
-            >
-              <Building2 className="size-4 text-amber-300" /> Colleges &amp; universities
-            </Link>
-          </nav>
 
           {/* Stream Category Tabs - Rectangular rounded-md, NO badges beside titles */}
           <nav aria-label="College categories" className="flex gap-2 overflow-x-auto pt-1 scrollbar-none">

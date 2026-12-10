@@ -67,11 +67,14 @@ export function SavedPageNav({
   activeFilter,
   data,
   itemsCount,
+  remindersActive = false,
 }: {
   filters: { key: Filter; label: string }[];
   activeFilter: Filter | null;
   data: SavedList;
   itemsCount: number;
+  /** The "My reminders" tab is open (Saved → ?tab=reminders). */
+  remindersActive?: boolean;
 }) {
   const { t } = useLanguage();
 
@@ -105,7 +108,11 @@ export function SavedPageNav({
   return (
     <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-[#c4d2e3] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
       <nav aria-label="Filter saved items" className="flex gap-1.5 overflow-x-auto scrollbar-none">
-        <Link href="/saved" className={chip(!activeFilter)} aria-current={!activeFilter ? 'page' : undefined}>
+        <Link
+          href="/saved"
+          className={chip(!activeFilter && !remindersActive)}
+          aria-current={!activeFilter && !remindersActive ? 'page' : undefined}
+        >
           {t('apps_all_filter', 'All')} ({data.total})
         </Link>
         {filters.map((f) => (
@@ -118,6 +125,13 @@ export function SavedPageNav({
             {getFilterLabel(f.key, f.label)} ({count(f.key)})
           </Link>
         ))}
+        <Link
+          href="/saved?tab=reminders"
+          className={chip(remindersActive)}
+          aria-current={remindersActive ? 'page' : undefined}
+        >
+          {t('saved_my_reminders', 'My reminders')}
+        </Link>
       </nav>
 
       {itemsCount > 0 && (
