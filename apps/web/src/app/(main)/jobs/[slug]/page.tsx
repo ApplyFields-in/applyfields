@@ -15,7 +15,7 @@ export async function generateMetadata({
 
   if (!item) {
     return {
-      title: 'Job Not Found — ApplyFields',
+      title: 'Job Not Found',
       description: 'The requested government job notification could not be found.',
     };
   }

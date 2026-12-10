@@ -1,20 +1,7 @@
+import { canonicalUrl } from '@/lib/sites';
 import type { CareerDetail } from '@applyfields/types';
-import { Badge, buttonClass, Card, cn, IconTile, PageHeader } from '@applyfields/ui';
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  BookMarked,
-  BookOpen,
-  Briefcase,
-  CheckCircle2,
-  Clock,
-  Compass,
-  GraduationCap,
-  Laptop,
-  TrendingUp,
-  Video,
-  XCircle,
-} from 'lucide-react';
+import type { LearningResource } from '@applyfields/types';
+import { ArrowUpRight, CheckCircle2, ChevronRight, Clock, Home, Route, Sparkles, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
@@ -31,7 +18,7 @@ export async function generateMetadata({ params }: PageProps) {
   if (!career) return { title: 'Career Not Found' };
   return {
     title: `${career.title} — Career Pathway & Learning Resources`,
-    alternates: { canonical: `/career/${slug}` },
+    alternates: { canonical: canonicalUrl(`/career/${slug}`) },
     description: career.summary,
   };
 }
@@ -48,371 +35,207 @@ export default async function CareerDetailPage({ params }: PageProps) {
   const books = career.learning_resources.filter((r) => r.type === 'book');
   const videos = career.learning_resources.filter((r) => r.type === 'video');
 
-  return (
-    <div className="space-y-8">
-      {/* Back button */}
-      <div>
-        <Link href="/career" className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal/80 hover:text-teal hover:underline">
-          <ArrowLeft className="size-3.5" /> Back to all careers
-        </Link>
-      </div>
-
-      {/* Hero Header */}
-      <div className="rounded-card bg-cream p-6 shadow-card sm:p-8">
-        <div className="flex flex-wrap items-center gap-2 mb-3">
-          <Badge tone="teal">{career.category_name}</Badge>
-          {career.outlook_text && (
-            <Badge tone="celadon">
-              <TrendingUp className="size-3" /> {career.outlook_text}
-            </Badge>
-          )}
-          {career.views_count > 0 && (
-            <span className="text-xs text-teal/60">👁️ {career.views_count} views</span>
-          )}
-        </div>
-
-        <h1 className="text-3xl font-extrabold tracking-tight text-teal sm:text-4xl">{career.title}</h1>
-        <p className="mt-3 max-w-3xl text-base text-teal/90 sm:text-lg">{career.summary}</p>
-
-        {/* Quick Facts Strip */}
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 border-t border-line/60 pt-6">
-          <div className="rounded-2xl bg-tea/40 p-3.5">
-            <span className="text-xs font-medium text-teal/70">Estimated Salary</span>
-            <p className="mt-1 font-bold text-teal text-sm sm:text-base">{career.salary_text || 'Industry standard'}</p>
-          </div>
-          <div className="rounded-2xl bg-tea/40 p-3.5">
-            <span className="text-xs font-medium text-teal/70">Entry Education</span>
-            <p className="mt-1 font-bold text-teal text-sm sm:text-base">{career.education_required}</p>
-          </div>
-          <div className="rounded-2xl bg-tea/40 p-3.5">
-            <span className="text-xs font-medium text-teal/70">Learning Resources</span>
-            <p className="mt-1 font-bold text-teal text-sm sm:text-base">{career.learning_resources.length} Books/Videos</p>
-          </div>
-          <div className="rounded-2xl bg-tea/40 p-3.5">
-            <span className="text-xs font-medium text-teal/70">Pathway Steps</span>
-            <p className="mt-1 font-bold text-teal text-sm sm:text-base">{career.pathway_steps.length} Milestones</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Content Grid */}
-      <div className="grid gap-8 lg:grid-cols-3">
-        {/* Left 2 Columns: Overview, Pathway & Learning Resources */}
-        <div className="space-y-8 lg:col-span-2">
-          {/* 1. What It Involves */}
-          {career.what_it_involves && (
-            <section className="rounded-card bg-cream p-6 shadow-card sm:p-7">
-              <h2 className="flex items-center gap-2 text-xl font-bold text-teal">
-                <Briefcase className="size-5 text-teal" /> What It Involves
-              </h2>
-              <div className="mt-4 text-sm leading-relaxed text-teal/90 space-y-3">
-                <p>{career.what_it_involves}</p>
-              </div>
-
-              {career.learning_areas && career.learning_areas.length > 0 && (
-                <div className="mt-5 border-t border-line/60 pt-4">
-                  <span className="text-xs font-bold uppercase tracking-wider text-teal/70">Key Focus Areas</span>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {career.learning_areas.map((area) => {
-                      const guideSlug = findSkillGuideSlug(area);
-                      if (guideSlug) {
-                        return (
-                          <Link key={area} href={`/career/skills/${guideSlug}`} className="hover:opacity-85 transition-opacity">
-                            <Badge tone="tea">{area} →</Badge>
-                          </Link>
-                        );
-                      }
-                      return <Badge key={area} tone="tea">{area}</Badge>;
-                    })}
-                  </div>
-                </div>
-              )}
-            </section>
-          )}
-
-          {/* 2. Step-by-Step Educational Pathway */}
-          {career.pathway_steps && career.pathway_steps.length > 0 && (
-            <section id="pathway-steps" className="scroll-mt-6 rounded-card bg-cream p-6 shadow-card sm:p-7">
-              <div className="flex items-center justify-between">
-                <h2 className="flex items-center gap-2 text-xl font-bold text-teal">
-                  <Compass className="size-5 text-teal" /> Step-by-Step Education Pathway
-                </h2>
-                <Badge tone="tea">{career.pathway_steps.length} Stages</Badge>
-              </div>
-              <p className="mt-1 text-xs text-teal/70">Recommended milestones from high school to professional career launch.</p>
-
-              <div className="mt-6 space-y-4">
-                {career.pathway_steps.map((st, i) => (
-                  <div key={st.step || i} className="relative flex items-start gap-4 rounded-2xl bg-tea/30 p-4 transition-colors hover:bg-tea/50">
-                    <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-teal text-xs font-bold text-cream shadow-clay">
-                      {st.step || i + 1}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="font-bold text-teal text-sm sm:text-base">{st.title}</h3>
-                        {st.duration && (
-                          <span className="flex items-center gap-1 text-[11px] font-semibold text-teal/70">
-                            <Clock className="size-3" /> {st.duration}
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-1 text-xs sm:text-sm text-teal/80 leading-normal">{st.description}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* 3. SUGGESTED LEARNING RESOURCES (Platforms, Books, Videos to watch) */}
-          <section className="rounded-card bg-cream p-6 shadow-card sm:p-7">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+  const plural = (n: number, word: string, none: string) => (n ? `${n} ${word}${n === 1 ? '' : 's'}` : none);
+  const box = 'rounded-md border border-[#dec9a5] bg-[#ffffff] p-5 sm:p-6';
+  const sub = 'text-xs font-semibold text-[#76562d]';
+  const facts: [string, string][] = [
+    ['Salary', career.salary_text || 'Varies by employer'],
+    ['Education to start', career.education_required],
+    ['Steps to get there', plural(career.pathway_steps.length, 'step', 'Not published yet')],
+    ['Learning resources', plural(career.learning_resources.length, 'resource', 'None listed yet')],
+  ];
+  const skillChip = (name: string) => {
+    const guide = findSkillGuideSlug(name);
+    const cls = 'rounded border border-[#ebdcc0] bg-[#f8f5ef] px-2 py-1 text-xs text-[#243b5b]';
+    return guide ? (
+      <Link key={name} href={`/career/skills/${guide}`} className={`${cls} hover:border-[#76562d] hover:text-[#082046]`}>
+        {name} <span aria-hidden="true">→</span>
+      </Link>
+    ) : (
+      <span key={name} className={cls}>{name}</span>
+    );
+  };
+  const resourceGroup = (title: string, items: LearningResource[], linkText: string) =>
+    items.length > 0 && (
+      <div className="space-y-3">
+        <h3 className={sub}>{title}</h3>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {items.map((r, idx) => (
+            <div key={idx} className="flex flex-col justify-between rounded-md border border-[#ebdcc0] bg-[#f8f5ef] p-4">
               <div>
-                <h2 className="text-xl font-bold text-teal">
-                  Suggested Learning Resources
-                </h2>
-                <p className="mt-1 text-xs text-teal/70">Hand-curated books, video lectures, and practice platforms for this career path.</p>
+                <div className="flex items-start justify-between gap-2">
+                  <h4 className="text-sm font-semibold leading-snug text-[#082046]">{r.title}</h4>
+                  {r.is_free && <span className="shrink-0 text-xs font-semibold text-[#76562d]">Free</span>}
+                </div>
+                {r.provider_or_author && <p className="mt-1 text-xs text-[#536780]">{r.provider_or_author}</p>}
+                {r.description && <p className="mt-2 text-xs leading-relaxed text-[#435775]">{r.description}</p>}
               </div>
-              <Badge tone="celadon">{career.learning_resources.length} Resources</Badge>
-            </div>
-
-            <div className="mt-6 space-y-6">
-              {/* Videos & Channels */}
-              {videos.length > 0 && (
-                <div>
-                  <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal/70 mb-3">
-                    <Video className="size-4 text-teal" /> Recommended Videos & Channels to Watch
-                  </h3>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {videos.map((vid, idx) => (
-                      <div key={idx} className="flex flex-col justify-between rounded-2xl bg-tea/40 p-4 border border-line/40">
-                        <div>
-                          <div className="flex items-start justify-between gap-2">
-                            <h4 className="font-bold text-teal text-sm leading-snug">{vid.title}</h4>
-                            <Badge tone="celadon" className="text-[10px]">Free Video</Badge>
-                          </div>
-                          {vid.provider_or_author && (
-                            <p className="mt-1 text-xs font-medium text-teal/70">Channel: {vid.provider_or_author}</p>
-                          )}
-                          {vid.description && (
-                            <p className="mt-2 text-xs text-teal/80 leading-relaxed">{vid.description}</p>
-                          )}
-                        </div>
-                        {vid.url && (
-                          <a
-                            href={vid.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-teal hover:underline"
-                          >
-                            Watch on YouTube <ArrowUpRight className="size-3" />
-                          </a>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Recommended Books */}
-              {books.length > 0 && (
-                <div className="border-t border-line/60 pt-5">
-                  <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal/70 mb-3">
-                    <BookMarked className="size-4 text-teal" /> Recommended Books to Read
-                  </h3>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {books.map((bk, idx) => (
-                      <div key={idx} className="flex flex-col justify-between rounded-2xl bg-tea/40 p-4 border border-line/40">
-                        <div>
-                          <div className="flex items-start justify-between gap-2">
-                            <h4 className="font-bold text-teal text-sm leading-snug">{bk.title}</h4>
-                            <Badge tone="outline" className="text-[10px]">Book</Badge>
-                          </div>
-                          {bk.provider_or_author && (
-                            <p className="mt-1 text-xs font-medium text-teal/70">Author: {bk.provider_or_author}</p>
-                          )}
-                          {bk.description && (
-                            <p className="mt-2 text-xs text-teal/80 leading-relaxed">{bk.description}</p>
-                          )}
-                        </div>
-                        {bk.url && (
-                          <a
-                            href={bk.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-teal hover:underline"
-                          >
-                            View Book Details <ArrowUpRight className="size-3" />
-                          </a>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Online Platforms & Tools */}
-              {platforms.length > 0 && (
-                <div className="border-t border-line/60 pt-5">
-                  <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal/70 mb-3">
-                    <Laptop className="size-4 text-teal" /> Suggested Platforms & Portals
-                  </h3>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {platforms.map((plat, idx) => (
-                      <div key={idx} className="flex flex-col justify-between rounded-2xl bg-tea/40 p-4 border border-line/40">
-                        <div>
-                          <div className="flex items-start justify-between gap-2">
-                            <h4 className="font-bold text-teal text-sm leading-snug">{plat.title}</h4>
-                            <Badge tone={plat.is_free ? 'celadon' : 'tea'} className="text-[10px]">
-                              {plat.is_free ? 'Free Platform' : 'Platform'}
-                            </Badge>
-                          </div>
-                          {plat.provider_or_author && (
-                            <p className="mt-1 text-xs font-medium text-teal/70">Provider: {plat.provider_or_author}</p>
-                          )}
-                          {plat.description && (
-                            <p className="mt-2 text-xs text-teal/80 leading-relaxed">{plat.description}</p>
-                          )}
-                        </div>
-                        {plat.url && (
-                          <a
-                            href={plat.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-teal hover:underline"
-                          >
-                            Open Portal <ArrowUpRight className="size-3" />
-                          </a>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
+              {r.url && (
+                <a href={r.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#0e7bf4] hover:underline">
+                  {linkText} <ArrowUpRight className="size-3" aria-hidden="true" />
+                </a>
               )}
             </div>
-          </section>
-        </div>
-
-        {/* Right Column: Skills, Pros/Cons & Linked Apply Mode Opportunities */}
-        <div className="space-y-6">
-          {/* Required Skills */}
-          {career.skills && career.skills.length > 0 && (
-            <Card className="p-5">
-              <h3 className="font-bold text-teal text-base">Key Skills & Competencies</h3>
-              <p className="mt-1 text-xs text-teal/70">Abilities required to thrive in this role.</p>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {career.skills.map((sk) => {
-                  const guideSlug = findSkillGuideSlug(sk);
-                  if (guideSlug) {
-                    return (
-                      <Link key={sk} href={`/career/skills/${guideSlug}`} className="hover:opacity-85 transition-opacity">
-                        <Badge tone="tea" className="text-xs py-1">
-                          {sk} →
-                        </Badge>
-                      </Link>
-                    );
-                  }
-                  return (
-                    <Badge key={sk} tone="tea" className="text-xs py-1">
-                      {sk}
-                    </Badge>
-                  );
-                })}
-              </div>
-            </Card>
-          )}
-
-          {/* Pros & Cons */}
-          {(career.pros.length > 0 || career.cons.length > 0) && (
-            <Card className="p-5 space-y-4">
-              <h3 className="font-bold text-teal text-base">Career Realities</h3>
-              {career.pros.length > 0 && (
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-teal/70">What People Love</span>
-                  <ul className="mt-2 space-y-1.5">
-                    {career.pros.map((p, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-xs text-teal/90">
-                        <CheckCircle2 className="size-3.5 shrink-0 text-teal mt-0.5" />
-                        <span>{p}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {career.cons.length > 0 && (
-                <div className="border-t border-line/60 pt-3">
-                  <span className="text-xs font-bold uppercase tracking-wider text-teal/70">Challenges to Expect</span>
-                  <ul className="mt-2 space-y-1.5">
-                    {career.cons.map((c, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-xs text-teal/90">
-                        <XCircle className="size-3.5 shrink-0 text-teal/60 mt-0.5" />
-                        <span>{c}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </Card>
-          )}
-
-          {/* Linked Opportunities from Apply Mode */}
-          {career.linked_opportunities && career.linked_opportunities.length > 0 && (
-            <Card className="p-5 bg-teal text-cream shadow-card">
-              <div className="flex items-center gap-2">
-                <GraduationCap className="size-5 text-celadon" />
-                <h3 className="font-bold text-base text-cream">Apply Mode Connections</h3>
-              </div>
-              <p className="mt-1 text-xs text-cream/80">
-                Live entrance exams, government jobs, and scholarships linked to this career.
-              </p>
-              <div className="mt-4 space-y-2">
-                {career.linked_opportunities.map((opp, idx) => (
-                  <Link
-                    key={idx}
-                    href={opp.url}
-                    className="flex items-center justify-between rounded-xl bg-cream/15 p-3 text-xs text-cream hover:bg-cream/25 transition-colors"
-                  >
-                    <div>
-                      <span className="block font-semibold">{opp.title}</span>
-                      <span className="text-[10px] text-cream/70 uppercase">{opp.type}</span>
-                    </div>
-                    <ArrowUpRight className="size-3.5 text-celadon" />
-                  </Link>
-                ))}
-              </div>
-            </Card>
-          )}
+          ))}
         </div>
       </div>
+    );
 
-      {/* "Next Step" Sticky CTA Bar */}
-      {career.pathway_steps && career.pathway_steps.length > 0 && (
-        <div className="fixed bottom-3 inset-x-3 sm:bottom-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 w-auto sm:min-w-[440px] max-w-xl">
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-tea/30 bg-teal/95 px-4 py-3 text-cream shadow-2xl backdrop-blur-md">
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-celadon text-teal text-xs font-bold shadow-xs">
-                {career.pathway_steps[0].step || 1}
-              </span>
-              <div className="min-w-0">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-celadon block">
-                  Next Step in Pathway
-                </span>
-                <p className="text-xs font-bold text-cream truncate">
-                  {career.pathway_steps[0].title}
-                </p>
-              </div>
+  return (
+    <div>
+      <section className="border-y border-[#e5d0aa] bg-[#F4E8D1]">
+        <div className="mx-auto max-w-[1360px] space-y-5 px-4 pt-8 pb-6 sm:pt-10 sm:pb-7 sm:px-6 lg:px-8">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-xs text-[#536780]">
+            <Link href="/" className="inline-flex items-center gap-1 hover:text-[#082046]"><Home className="size-3.5" aria-hidden="true" /> Home</Link>
+            <ChevronRight className="size-3" aria-hidden="true" />
+            <Link href="/career" className="hover:text-[#082046]">Careers</Link>
+            <ChevronRight className="size-3" aria-hidden="true" />
+            <span className="font-semibold text-[#082046]">{career.title}</span>
+          </nav>
+
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+            <div className="min-w-0">
+              <p className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="rounded border border-[#dec9a5] bg-[#f8f5ef] px-2 py-0.5 font-medium text-[#76562d]">{career.category_name}</span>
+                {career.outlook_text && <span className="text-[#536780]">{career.outlook_text}</span>}
+              </p>
+              <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl">{career.title}</h1>
+              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#435775]">{career.summary}</p>
             </div>
-
-            <a
-              href="#pathway-steps"
-              className="clay-press shrink-0 rounded-xl bg-celadon px-3.5 py-1.5 text-xs font-extrabold text-teal shadow-clay hover:bg-celadon/90 flex items-center gap-1.5"
-            >
-              <span>Explore Step</span>
-              <ArrowUpRight className="size-3.5" />
-            </a>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <Link href={`/career/roadmaps?career=${encodeURIComponent(career.slug)}`} className="inline-flex min-h-10 items-center gap-2 rounded-md bg-[#082046] px-4 text-sm font-semibold text-[#ffffff] hover:bg-[#0c2e63]">
+                <Route className="size-4" aria-hidden="true" /> Career roadmap
+              </Link>
+              <Link href="/career/guidance" className="inline-flex min-h-10 items-center gap-2 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-4 text-sm font-semibold text-[#082046] hover:bg-[#ffffff]">
+                <Sparkles className="size-4 text-[#76562d]" aria-hidden="true" /> Ask about this career
+              </Link>
+            </div>
           </div>
+
+          <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {facts.map(([label, value]) => (
+              <div key={label} className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-4">
+                <dt className="text-xs text-[#536780]">{label}</dt>
+                <dd className="mt-1 text-sm font-semibold text-[#082046]">{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-      )}
+      </section>
+
+      <div className="bg-[#F2F1ED]">
+        <div className="mx-auto grid max-w-[1360px] gap-6 px-4 py-6 pb-12 sm:px-6 lg:grid-cols-3 lg:px-8">
+          <div className="space-y-6 lg:col-span-2">
+            {career.what_it_involves && (
+              <section className={box}>
+                <h2 className="text-lg font-bold text-[#082046]">What the work involves</h2>
+                <p className="mt-3 text-sm leading-relaxed text-[#334a69]">{career.what_it_involves}</p>
+                {career.learning_areas.length > 0 && (
+                  <div className="mt-5 space-y-2 border-t border-[#ebdcc0] pt-4">
+                    <h3 className={sub}>Main things you will learn</h3>
+                    <div className="flex flex-wrap gap-1.5">{career.learning_areas.map(skillChip)}</div>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {career.pathway_steps.length > 0 && (
+              <section id="pathway-steps" className={`${box} scroll-mt-6`}>
+                <h2 className="text-lg font-bold text-[#082046]">How to get there</h2>
+                <p className="mt-1 text-sm text-[#536780]">From school to your first role, step by step.</p>
+                <ol className="mt-5 space-y-5 border-l border-[#dec9a5] pl-6">
+                  {career.pathway_steps.map((st, i) => (
+                    <li key={st.step || i} className="relative">
+                      <span className="absolute -left-[37px] grid size-6 place-items-center rounded-full border border-[#dec9a5] bg-[#ffffff] text-xs font-bold text-[#082046]">
+                        {st.step || i + 1}
+                      </span>
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <h3 className="text-sm font-semibold text-[#082046]">{st.title}</h3>
+                        {st.duration && (
+                          <span className="inline-flex items-center gap-1 text-xs text-[#76562d]"><Clock className="size-3" aria-hidden="true" /> {st.duration}</span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-sm leading-relaxed text-[#536780]">{st.description}</p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
+            {career.learning_resources.length > 0 && (
+              <section className={`${box} space-y-6`}>
+                <div>
+                  <h2 className="text-lg font-bold text-[#082046]">Where to learn</h2>
+                  <p className="mt-1 text-sm text-[#536780]">Videos, books and platforms picked for this career.</p>
+                </div>
+                {resourceGroup('Videos and channels', videos, 'Watch')}
+                {resourceGroup('Books', books, 'Book details')}
+                {resourceGroup('Platforms and portals', platforms, 'Open')}
+              </section>
+            )}
+          </div>
+
+          <aside className="space-y-6">
+            {career.skills.length > 0 && (
+              <section className={box}>
+                <h2 className="text-base font-bold text-[#082046]">Skills you need</h2>
+                <p className="mt-1 text-xs text-[#536780]">Skills with an arrow have a study guide.</p>
+                <div className="mt-3 flex flex-wrap gap-1.5">{career.skills.map(skillChip)}</div>
+              </section>
+            )}
+
+            {(career.pros.length > 0 || career.cons.length > 0) && (
+              <section className={`${box} space-y-4`}>
+                <h2 className="text-base font-bold text-[#082046]">The good and the hard parts</h2>
+                {career.pros.length > 0 && (
+                  <div>
+                    <h3 className={sub}>What people like</h3>
+                    <ul className="mt-2 space-y-1.5">
+                      {career.pros.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2 text-sm text-[#334a69]">
+                          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#2f7d4f]" aria-hidden="true" /> <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {career.cons.length > 0 && (
+                  <div className="border-t border-[#ebdcc0] pt-3">
+                    <h3 className={sub}>Challenges</h3>
+                    <ul className="mt-2 space-y-1.5">
+                      {career.cons.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2 text-sm text-[#334a69]">
+                          <XCircle className="mt-0.5 size-4 shrink-0 text-[#a0522d]" aria-hidden="true" /> <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {career.linked_opportunities.length > 0 && (
+              <section className={box}>
+                <h2 className="text-base font-bold text-[#082046]">Exams, jobs and scholarships</h2>
+                <p className="mt-1 text-xs text-[#536780]">Open opportunities linked to this career.</p>
+                <ul className="mt-3 divide-y divide-[#ebdcc0]">
+                  {career.linked_opportunities.map((opp, idx) => (
+                    <li key={idx}>
+                      <Link href={opp.url} className="flex items-center justify-between gap-3 py-2.5 text-sm text-[#082046] hover:text-[#0e7bf4]">
+                        <span>
+                          <span className="block font-medium">{opp.title}</span>
+                          <span className="text-xs capitalize text-[#536780]">{opp.type.replace(/_/g, ' ')}</span>
+                        </span>
+                        <ArrowUpRight className="size-4 shrink-0 text-[#76562d]" aria-hidden="true" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </aside>
+        </div>
+      </div>
     </div>
   );
 }

@@ -8,9 +8,18 @@ import type {
 } from '@applyfields/types';
 import { apiGet } from '@/lib/api';
 import { SKILL_GUIDES } from '@/lib/skill-guides';
+import { canonicalUrl, ROOT_DOMAIN } from '@/lib/sites';
+import { SITE_URL } from '@/lib/urls';
+
+/** Each page under its own site's address (apply./career. once subdomains are on). */
+const absolute = (entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap =>
+  entries.map((e) => {
+    const path = e.url || '/';
+    return { ...e, url: ROOT_DOMAIN ? canonicalUrl(path) : `${SITE_URL}${path === '/' ? '' : path}` };
+  });
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://applyfields.com';
+  const baseUrl = ''; // paths here; absolute() adds the right site
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
@@ -131,9 +140,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     }));
 
-    return [...staticRoutes, ...oppRoutes, ...srvRoutes, ...careerRoutes];
+    return absolute([...staticRoutes, ...oppRoutes, ...srvRoutes, ...careerRoutes]);
   } catch {
-    return staticRoutes;
+    return absolute(staticRoutes);
   }
 }
 

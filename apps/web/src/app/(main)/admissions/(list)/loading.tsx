@@ -1,5 +1,5 @@
-import { ListSkeleton } from '@/components/list-skeleton';
+import { BandListSkeleton } from '@/components/list-skeleton';
 
 export default function Loading() {
-  return <ListSkeleton />;
+  return <BandListSkeleton />;
 }

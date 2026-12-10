@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { School } from 'lucide-react';
 import { OpportunityListPage } from '@/components/opportunity';
 
 export const metadata: Metadata = {
@@ -31,7 +30,6 @@ export default async function Page({
       type="admission"
       title="Admissions"
       description="College, university and course admissions — entrance-based and direct, with the official application route."
-      icon={<School />}
       basePath="/admissions"
       categories={[
         'Engineering',

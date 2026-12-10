@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useInternalPathname, useSite } from '@/lib/site-context';
+import { siteHref } from '@/lib/sites';
 import { useEffect, useState, type ComponentType } from 'react';
 import { Bookmark, Home, LogIn, Printer, Search, User } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/language-context';
@@ -9,7 +10,9 @@ import { SERVICE_PORTAL_URL, goToServicePortal } from '@/lib/urls';
 
 /** Phones: Home · Search · Saved · Services portal · Sign in (Profile once signed in). Career/Apply sit in the top capsule. */
 export function MobileBottomNav() {
-  const pathname = usePathname();
+  const site = useSite();
+  // Internal path: on apply./career. the visible "/" is that site's home, not the main Home.
+  const pathname = useInternalPathname();
   const { t } = useLanguage();
   const signedIn = useSignedIn();
 
@@ -37,7 +40,7 @@ export function MobileBottomNav() {
       className="print:hidden fixed bottom-0 inset-x-0 z-40 sm:hidden border-t border-slate-200 bg-white/95 backdrop-blur-md shadow-[0_-4px_12px_rgba(8,32,70,0.06)]"
     >
       <div className="mx-auto flex h-16 max-w-md items-center justify-around px-2">
-        <Link href="/" data-tour="home" className={itemClass(isHome)} aria-current={isHome ? 'page' : undefined}>
+        <Link href={siteHref(site, '/')} data-tour="home" className={itemClass(isHome)} aria-current={isHome ? 'page' : undefined}>
           {inner(Home, t('nav_home', 'Home'), isHome)}
         </Link>
         <Link href="/search" data-tour="search" className={itemClass(isSearch)} aria-current={isSearch ? 'page' : undefined}>

@@ -6,11 +6,12 @@ import {
   ArrowRight,
   BookOpen,
   Clock,
-  Lightbulb,
   Route,
   Search,
 } from 'lucide-react';
 import { SKILL_GUIDES } from '@/lib/skill-guides';
+import { useSite } from '@/lib/site-context';
+import { siteHref } from '@/lib/sites';
 
 interface ExploreSkillCard {
   slug: string;
@@ -155,6 +156,8 @@ const DOMAIN_GROUPS: Array<{ id: string; label: string; matches?: string[] }> = 
 ];
 
 export default function SkillsPage() {
+  const site = useSite();
+  const href = (internal: string) => siteHref(site, internal);
   const [selectedDomain, setSelectedDomain] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -182,161 +185,137 @@ export default function SkillsPage() {
   );
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0e7bf4]">
-            <Lightbulb className="size-4" />
-            <span>Career Mode · Skills &amp; Study Guides</span>
+    <div>
+      <section className="border-y border-[#e5d0aa] bg-[#F4E8D1]">
+        <div className="mx-auto max-w-[1360px] space-y-4 px-4 pt-8 pb-6 sm:pt-10 sm:pb-7 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl">Skills</h1>
+              <p className="mt-1 max-w-2xl text-sm text-[#435775]">
+                Study guides for the skills employers and exams ask for: topics, examples and practice questions.
+              </p>
+            </div>
+            <Link
+              href={href('/career/roadmaps')}
+              className="inline-flex min-h-9 shrink-0 items-center gap-2 self-start rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] shadow-sm transition-colors hover:bg-[#ffffff]"
+            >
+              <Route className="size-4 text-[#76562d]" aria-hidden="true" /> Career roadmaps
+            </Link>
           </div>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#082046] sm:text-3xl">
-            Skills Explorer
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm text-[#435775]">
-            Open structured study guides with importance, core types, topic breakdowns, code &amp; SQL examples, and interview practice questions.
-          </p>
-        </div>
 
-        <div>
-          <Link
-            href="/career/roadmaps"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#082046] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#061835]"
-          >
-            <Route className="size-4 text-[#0e7bf4]" /> View Career Roadmaps
-          </Link>
-        </div>
-      </div>
-
-      {/* Search & Domain Filter */}
-      <div className="rounded-2xl border border-[#c4d2e3] bg-white p-5 shadow-sm space-y-4">
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center rounded-xl border border-[#c4d2e3] bg-[#F8FBFF] px-4 py-2.5">
-            <Search className="mr-3 size-4 text-[#536780]" />
+          <div className="relative max-w-2xl">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#76562d]" aria-hidden="true" />
             <input
-              type="text"
-              placeholder="Search skills, topics (e.g. DSA, SQL, Joins, Pointers, OS), or careers..."
+              type="search"
+              aria-label="Search skills"
+              placeholder="Search skills or topics: DSA, SQL, joins, pointers, OS…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-transparent text-sm text-[#082046] outline-none placeholder:text-[#71839b]"
+              className="h-10 w-full rounded-md border border-[#dec9a5] bg-[#ffffff] pl-9 pr-4 text-sm text-[#082046] placeholder:text-[#536780]/70 focus:border-[#082046] focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+          <nav aria-label="Skill areas" className="flex gap-2 overflow-x-auto pt-1 scrollbar-none">
             {DOMAIN_GROUPS.map((dom) => (
               <button
                 key={dom.id}
                 type="button"
                 onClick={() => setSelectedDomain(dom.id)}
-                className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                aria-pressed={selectedDomain === dom.id}
+                className={`min-h-9 shrink-0 rounded-md border px-3.5 text-xs font-medium transition-colors ${
                   selectedDomain === dom.id
-                    ? 'bg-[#082046] text-white shadow-sm'
-                    : 'bg-[#F0F4F8] text-[#435775] hover:bg-[#e2eaf4] hover:text-[#082046]'
+                    ? 'border-[#082046] bg-[#082046] text-[#ffffff]'
+                    : 'border-[#dec9a5] bg-[#f8f5ef] text-[#243b5b] hover:bg-[#ffffff]'
                 }`}
               >
                 {dom.label}
               </button>
             ))}
-          </div>
+          </nav>
         </div>
-      </div>
+      </section>
 
-      {/* Skills Grid */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {filteredSkills.map((skill) => {
-          const demandColor =
-            skill.demand === 'Crucial'
-              ? 'bg-rose-100 text-rose-800 border-rose-200'
-              : skill.demand === 'High Growth'
-                ? 'bg-blue-100 text-blue-800 border-blue-200'
-                : 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      <div className="bg-[#F2F1ED]">
+        <div className="mx-auto max-w-[1360px] space-y-5 px-4 py-6 pb-12 sm:px-6 lg:px-8">
+          <p className="text-sm text-[#536780]">
+            {filteredSkills.length} {filteredSkills.length === 1 ? 'skill' : 'skills'}
+            {searchQuery.trim() ? ` for “${searchQuery.trim()}”` : ''}
+          </p>
 
-          return (
-            <div
-              key={skill.slug}
-              className="rounded-2xl border border-[#c4d2e3] bg-white p-6 shadow-sm transition hover:border-[#0e7bf4]/60 flex flex-col justify-between space-y-4"
-            >
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#536780]">
-                    {skill.domain}
-                  </span>
-                  <span
-                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${demandColor}`}
-                  >
-                    {skill.demand}
-                  </span>
-                </div>
-
-                {skill.hasGuide ? (
-                  <Link
-                    href={`/career/skills/${skill.slug}`}
-                    className="block text-lg font-bold text-[#082046] hover:text-[#0e7bf4] leading-snug transition-colors"
-                  >
-                    {skill.name}
-                  </Link>
-                ) : (
-                  <h3 className="text-lg font-bold text-[#082046] leading-snug">{skill.name}</h3>
-                )}
-
-                <p className="text-xs text-[#536780] leading-relaxed">{skill.description}</p>
-
-                {skill.hasGuide && skill.topicsCount ? (
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[#082046]">
-                    <span className="inline-flex items-center gap-1 rounded-md bg-[#F4E8D1]/70 border border-[#dec9a5] px-2 py-0.5 text-[#76562d]">
-                      <BookOpen className="size-3" /> {skill.topicsCount} Topics
-                    </span>
-                    {skill.estimatedHours ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-[#F0F4F8] px-2 py-0.5 text-[#435775]">
-                        <Clock className="size-3" /> ~{skill.estimatedHours} hrs
-                      </span>
-                    ) : null}
-                  </div>
-                ) : null}
-
-                <div className="border-t border-slate-100 pt-3 space-y-1.5">
-                  <span className="text-[11px] font-semibold text-[#082046]">
-                    Direct Career Pathways:
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {skill.careers.map((c) => (
-                      <span
-                        key={c}
-                        className="rounded-md bg-[#F0F4F8] px-2 py-0.5 text-[11px] font-medium text-[#243b5b]"
-                      >
-                        {c}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="text-[11px] text-[#536780] bg-[#F8FBFF] border border-[#dce7f3] rounded-lg p-2.5">
-                  <strong>Recommended Source:</strong> {skill.learningSource}
-                </div>
-              </div>
-
-              <div className="border-t border-slate-100 pt-3">
-                {skill.hasGuide ? (
-                  <Link
-                    href={`/career/skills/${skill.slug}`}
-                    className="flex items-center justify-between text-xs font-bold text-[#0e7bf4] hover:underline"
-                  >
-                    <span>Open study guide &amp; examples</span>
-                    <ArrowRight className="size-3.5" />
-                  </Link>
-                ) : (
-                  <Link
-                    href={`/career?q=${encodeURIComponent(skill.name)}`}
-                    className="flex items-center justify-between text-xs font-semibold text-[#0e7bf4] hover:underline"
-                  >
-                    <span>Explore matching careers</span>
-                    <ArrowRight className="size-3.5" />
-                  </Link>
-                )}
-              </div>
+          {filteredSkills.length === 0 ? (
+            <div className="rounded-md border border-[#dec9a5] bg-[#f8f5ef] p-6">
+              <h2 className="font-semibold text-[#082046]">No skills match that search.</h2>
+              <p className="mt-1 text-sm text-[#536780]">Try a shorter word, or pick “All” above.</p>
             </div>
-          );
-        })}
+          ) : (
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {filteredSkills.map((skill) => (
+                <div
+                  key={skill.slug}
+                  className="flex flex-col justify-between space-y-4 rounded-md border border-[#dec9a5] bg-[#ffffff] p-5 transition-colors hover:border-[#76562d]"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-2 text-xs">
+                      <span className="text-[#536780]">{skill.domain}</span>
+                      <span className="font-semibold text-[#76562d]">{skill.demand}</span>
+                    </div>
+
+                    {skill.hasGuide ? (
+                      <Link
+                        href={href(`/career/skills/${skill.slug}`)}
+                        className="block text-lg font-bold leading-snug text-[#082046] transition-colors hover:text-[#0e7bf4]"
+                      >
+                        {skill.name}
+                      </Link>
+                    ) : (
+                      <h3 className="text-lg font-bold leading-snug text-[#082046]">{skill.name}</h3>
+                    )}
+
+                    <p className="text-sm leading-relaxed text-[#536780] line-clamp-4">{skill.description}</p>
+
+                    {skill.hasGuide && skill.topicsCount ? (
+                      <p className="flex flex-wrap items-center gap-3 text-xs text-[#76562d]">
+                        <span className="inline-flex items-center gap-1"><BookOpen className="size-3.5" aria-hidden="true" /> {skill.topicsCount} topics</span>
+                        {skill.estimatedHours ? (
+                          <span className="inline-flex items-center gap-1"><Clock className="size-3.5" aria-hidden="true" /> about {skill.estimatedHours} hours</span>
+                        ) : null}
+                      </p>
+                    ) : null}
+
+                    {skill.careers.length > 0 && (
+                      <div className="space-y-1.5 border-t border-[#ebdcc0] pt-3">
+                        <p className="text-xs font-semibold text-[#082046]">Useful for</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {skill.careers.map((c) => (
+                            <span key={c} className="rounded border border-[#ebdcc0] bg-[#f8f5ef] px-2 py-0.5 text-xs text-[#243b5b]">
+                              {c}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {skill.learningSource && (
+                      <p className="text-xs text-[#536780]">
+                        <span className="font-semibold text-[#082046]">Where to learn:</span> {skill.learningSource}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="border-t border-[#ebdcc0] pt-3">
+                    <Link
+                      href={skill.hasGuide ? href(`/career/skills/${skill.slug}`) : href(`/career?q=${encodeURIComponent(skill.name)}`)}
+                      className="flex items-center justify-between text-xs font-semibold text-[#0e7bf4] hover:underline"
+                    >
+                      <span>{skill.hasGuide ? 'Open study guide' : 'Find careers that use this'}</span>
+                      <ArrowRight className="size-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

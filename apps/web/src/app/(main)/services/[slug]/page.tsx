@@ -39,7 +39,7 @@ export async function generateMetadata({
 
   if (!item) {
     return {
-      title: 'Service Not Found — ApplyFields',
+      title: 'Service Not Found',
       description: 'The requested government service procedure could not be found.',
     };
   }

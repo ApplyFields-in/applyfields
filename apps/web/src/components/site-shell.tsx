@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { useInternalPathname } from '@/lib/site-context';
 import { type ReactNode } from 'react';
 import { FloatingCapsuleNavbar } from '@/components/layout/floating-capsule-navbar';
 import { ModuleNav } from '@/components/layout/module-nav';
@@ -16,10 +16,14 @@ import { WelcomeTour } from '@/components/welcome-tour';
 import { OnboardingGate } from '@/components/onboarding/onboarding-gate';
 
 export function SiteShell({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
 
   // Landing pages that supply their own full-width hero/banner containers
-  const isCustomBleed = pathname === '/' || pathname === '/apply' || pathname === '/career';
+  const internal = useInternalPathname();
+  // These pages draw their own full-width header band (Apply home style).
+  const isCustomBleed =
+    ['/', '/apply', '/jobs', '/exams', '/scholarships', '/admissions', '/search'].includes(internal) ||
+    internal === '/career' ||
+    internal.startsWith('/career/');
 
   return (
     <CompareProvider>
@@ -28,7 +32,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <ModuleNav />
         <main id="main" className="flex-1 w-full animate-rise pt-2 sm:pt-4 pb-24 sm:pb-0">
           <div className="px-4">
-            <OpenInAppBanner pathname={pathname} />
+            <OpenInAppBanner pathname={internal} />
           </div>
           {isCustomBleed ? (
             children

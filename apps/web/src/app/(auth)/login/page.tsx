@@ -1,5 +1,6 @@
 'use client';
 
+import { safeNextPath } from '@/lib/sites';
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -32,7 +33,8 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const verifiedNotice = searchParams.get('verified') === 'true';
   const rawRedirect = searchParams.get('redirect') || searchParams.get('target') || searchParams.get('next');
-  const redirectTarget = rawRedirect && rawRedirect !== '/me' ? rawRedirect : '/';
+  // Paths on this site only: never another origin (open redirect). /sso/out hands the session to apply./career.
+  const redirectTarget = rawRedirect !== '/me' ? safeNextPath(rawRedirect) : '/';
 
   // Sign in = Google or email/phone + password. Codes only for sign-up and forgot password.
   const [mode, setMode] = useState<'password' | 'forgot'>('password');

@@ -1,3 +1,4 @@
+import { canonicalUrl } from '@/lib/sites';
 import type { InstitutionDetail, InstitutionSummary } from '@applyfields/types';
 import {
   ArrowLeft,
@@ -147,7 +148,7 @@ export async function generateMetadata({ params }: CollegeDetailPageProps) {
   }
   return {
     title: name ? `${name} - Admissions, Cutoffs & Fees` : 'College Details',
-    alternates: { canonical: `/career/colleges/${slug}` },
+    alternates: { canonical: canonicalUrl(`/career/colleges/${slug}`) },
     description: name
       ? `Explore admissions, JoSAA cutoffs, courses, and placements at ${name}.`
       : 'Comprehensive college information.',

@@ -10,10 +10,18 @@ import { NotificationPermissionPrompt } from '@/components/notification-permissi
 import { FloatingAiAssistant } from '@/components/chat/floating-ai-assistant';
 import { OfflineScreen, ScrollToTop } from '@applyfields/ui';
 import { PageViewTracker } from '@/components/page-view-tracker';
+import { headers } from 'next/headers';
 import { SITE_URL } from '@/lib/urls';
+import { siteOfHost, siteOrigin } from '@/lib/sites';
+import { SiteProvider } from '@/lib/site-context';
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+/** Relative canonicals and share images resolve against the site the page is served on. */
+export async function generateMetadata(): Promise<Metadata> {
+  const site = siteOfHost((await headers()).get('host'));
+  return { ...BASE_METADATA, metadataBase: new URL(site ? siteOrigin(site) : SITE_URL) };
+}
+
+const BASE_METADATA: Metadata = {
   title: {
     default: 'ApplyFields — Every opportunity. One place.',
     template: '%s · ApplyFields',
@@ -64,7 +72,8 @@ const SITE_LD = {
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const site = siteOfHost((await headers()).get('host'));
   return (
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full font-sans">
@@ -72,6 +81,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_LD).replace(/</g, '\\u003c') }}
         />
+        <SiteProvider site={site}>
         <LanguageProvider>
           <PipApplyProvider>
             {children}
@@ -84,6 +94,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <OfflineScreen />
           </PipApplyProvider>
         </LanguageProvider>
+        </SiteProvider>
       </body>
     </html>
   );

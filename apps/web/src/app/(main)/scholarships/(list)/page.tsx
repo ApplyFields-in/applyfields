@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Award } from 'lucide-react';
 import { OpportunityListPage } from '@/components/opportunity';
 
 export const metadata: Metadata = {
@@ -31,7 +30,6 @@ export default async function Page({
       type="scholarship"
       title="Scholarships"
       description="Central, state and NSP scholarships — with income and category conditions checked against your profile."
-      icon={<Award />}
       basePath="/scholarships"
       categories={[
         'Central',

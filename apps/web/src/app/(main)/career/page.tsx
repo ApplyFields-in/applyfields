@@ -1,8 +1,9 @@
+import { canonicalUrl } from '@/lib/sites';
 import type { CareerCategory, CareerDetail, CareerSummary } from '@applyfields/types';
 import { apiGetPublic } from '@/lib/server-api';
 import { CareerClient } from './career-client';
 
-export const metadata = { alternates: { canonical: '/career' } };
+export const metadata = { alternates: { canonical: canonicalUrl('/career') } };
 
 /** Career Mode home — first category, its careers and the first career's path, rendered on the server. */
 export default async function Page() {

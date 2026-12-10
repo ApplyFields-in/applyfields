@@ -27,7 +27,8 @@ import { RESUME_MAKER_URL, SERVICE_PORTAL_URL, goToResumeMaker, goToServicePorta
 import { flashAppToast } from '@/components/toast-notification-provider';
 import { extractNameParts } from '@/lib/name-utils';
 import { BellIcon } from '@applyfields/ui';
-import { moduleOf } from '@/components/layout/module-nav';
+import { moduleOfPath, siteHref } from '@/lib/sites';
+import { signOutEverywhere, useInternalPathname, useSite } from '@/lib/site-context';
 
 export function FloatingCapsuleNavbar() {
   const pathname = usePathname();
@@ -42,9 +43,13 @@ export function FloatingCapsuleNavbar() {
   const menuRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const isCareer = moduleOf(pathname) === 'Career';
-  const isApply = moduleOf(pathname) === 'Apply';
-  const isHome = pathname === '/';
+  // apply.applyfields.com / career.applyfields.com: this navbar belongs to that site (lib/sites.ts).
+  const site = useSite();
+  const onModuleSite = site === 'apply' || site === 'career';
+  const internal = useInternalPathname();
+  const isCareer = site === 'career' || (!onModuleSite && moduleOfPath(internal) === 'career');
+  const isApply = site === 'apply' || (!onModuleSite && moduleOfPath(internal) === 'apply');
+  const isHome = !onModuleSite && pathname === '/';
   const isCommunity = pathname.startsWith('/community');
   const isDocuments = pathname.startsWith('/documents');
 
@@ -166,7 +171,8 @@ export function FloatingCapsuleNavbar() {
     }
 
     flashAppToast('Logged out successfully.');
-    router.push('/account');
+    if (site) signOutEverywhere(site, onModuleSite ? '/' : '/account');
+    else router.push('/account');
   }
 
   function handleSearchSubmit(e: React.FormEvent) {
@@ -181,7 +187,7 @@ export function FloatingCapsuleNavbar() {
       <div className="flex items-center justify-between gap-1.5 sm:gap-3.5 lg:gap-4 w-full xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         {/* Left: Brand + Home, Community, Resources */}
         <div className="flex h-12 sm:h-14 shrink-0 items-center gap-2 sm:gap-3 rounded-full border border-white bg-[#F0F4F8] px-3 sm:px-4 xl:justify-self-start shadow-[10px_14px_32px_-10px_rgba(8,32,70,0.20),-8px_-8px_24px_rgba(255,255,255,0.95)]">
-          <Link href="/" className="flex items-center gap-2 group shrink-0" aria-label="ApplyFields Home">
+          <Link href="/" className="flex items-center gap-2 group shrink-0" aria-label={onModuleSite ? `ApplyFields ${site === 'apply' ? 'Apply' : 'Career'} home` : 'ApplyFields Home'}>
             {/* ApplyFields Logo */}
             <Image
               src="/logo-mark.png"
@@ -193,11 +199,27 @@ export function FloatingCapsuleNavbar() {
             />
             <span className="hidden sm:inline whitespace-nowrap text-lg font-black tracking-tight text-[#082046]">
               Apply<span className="text-[#0e7bf4]">Fields</span>
+              {onModuleSite && (
+                <span className="ml-2 border-l border-[#d3ddeb] pl-2 font-extrabold text-[#0e7bf4]">
+                  {site === 'apply' ? 'Apply' : 'Career'}
+                </span>
+              )}
             </span>
           </Link>
 
           {/* Primary Navigation: Home, Community, Resources (icons only until 2xl so the side capsules stay balanced) */}
           <nav className="hidden xl:flex items-center gap-1 pl-3 border-l border-[#d3ddeb] text-[13px] font-bold text-[#435775]">
+            {onModuleSite ? (
+              <a
+                href={siteHref(site, '/')}
+                title="ApplyFields main website"
+                className="flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 transition-colors hover:bg-white hover:text-[#082046]"
+              >
+                <Home className="size-4.5" />
+                <span className="hidden 2xl:inline">Main website</span>
+              </a>
+            ) : (
+            <>
             <Link
               href="/"
               title={t('nav_home', 'Home')}
@@ -228,6 +250,8 @@ export function FloatingCapsuleNavbar() {
               <FolderOpen className="size-4.5" />
               <span className="hidden 2xl:inline">{t('nav_documents', 'Documents')}</span>
             </Link>
+            </>
+            )}
           </nav>
         </div>
 
@@ -235,7 +259,7 @@ export function FloatingCapsuleNavbar() {
         <div className="flex sm:hidden md:flex h-12 sm:h-14 shrink-0 items-center rounded-full border border-white bg-[#F0F4F8] px-1.5 shadow-[10px_14px_32px_-10px_rgba(8,32,70,0.20),-8px_-8px_24px_rgba(255,255,255,0.95)]">
           <div className="flex items-center gap-1 rounded-full bg-[#edf2f8] p-1 shadow-[inset_2px_2px_5px_#d8e0eb,inset_-2px_-2px_5px_#ffffff]">
             <Link
-              href="/apply"
+              href={siteHref(site, '/apply')}
               data-tour="apply"
               className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 lg:px-4 text-[14px] font-extrabold transition-all ${
                 isApply
@@ -247,7 +271,7 @@ export function FloatingCapsuleNavbar() {
               <span className="hidden max-sm:inline lg:inline">{t('nav_apply', 'Apply')}</span>
             </Link>
             <Link
-              href="/career"
+              href={siteHref(site, '/career')}
               data-tour="career"
               className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 lg:px-4 text-[14px] font-extrabold transition-all ${
                 isCareer

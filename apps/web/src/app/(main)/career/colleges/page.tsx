@@ -1,3 +1,4 @@
+import { canonicalUrl } from '@/lib/sites';
 import type { InstitutionListResponse, InstitutionSummary } from '@applyfields/types';
 import { Columns, Search, Stethoscope } from 'lucide-react';
 import Link from 'next/link';
@@ -7,7 +8,7 @@ import { CollegesGridClient } from './colleges-grid-client';
 import { ActiveFilterTray, type ActiveFilterItem } from '@/components/active-filter-tray';
 
 export const metadata = {
-  alternates: { canonical: '/career/colleges' },
+  alternates: { canonical: canonicalUrl('/career/colleges') },
   title: 'Colleges & Universities Directory',
   description:
     'Explore premier universities and colleges across India with verified NIRF rankings, placement statistics, fees, and programs.',
@@ -82,38 +83,31 @@ export default async function CollegesPage({ searchParams }: CollegesPageProps) 
   }
 
   // Determine dynamic heading information based on selected stream
-  let eyebrow = 'Admissions & Campus Profiles';
   let title = 'Colleges & Universities in India';
   let description =
-    'Verified directory of 13,000+ higher education institutions, fee structures, NIRF rankings, NBA accreditations, and placement packages.';
+    '13,000+ colleges and universities with fees, NIRF rankings, accreditations and placements.';
 
   if (stream === 'top-50-engg' || stream === 'top-50' || stream === 'engineering') {
-    eyebrow = 'National Institutional Ranking Framework (NIRF 2024 / 2025)';
     title = 'Top 50 Engineering Colleges in India';
     description =
       'Explore official NIRF rankings, branch-specific cutoffs, fee matrices, and placement packages for India’s premier IITs, NITs, BITS, and technical institutes.';
   } else if (stream === 'management' || stream === 'mba') {
-    eyebrow = 'Business Schools & Management Programmes';
     title = 'Management Colleges in India';
     description =
       'Explore accredited business schools, MBA/PGDM colleges, executive leadership programs, and corporate placement records across India.';
   } else if (stream === 'polytechnic' || stream === 'diploma') {
-    eyebrow = 'Technical Education & Diplomas';
     title = 'Polytechnic Colleges in India';
     description =
       'Institutions offering 3-year technical engineering diplomas, practical lab skills, and state board certified vocational curricula.';
   } else if (stream === 'architecture') {
-    eyebrow = 'Design, Planning & Architecture';
     title = 'Architecture & Town Planning Colleges';
     description =
       'Council of Architecture approved colleges offering B.Arch, Planning, Interior Architecture, and Sustainable Urban Design.';
   } else if (stream === 'pharmacy') {
-    eyebrow = 'Pharmaceutical Sciences & Healthcare';
     title = 'Pharmacy Colleges in India';
     description =
       'PCI-approved colleges offering B.Pharm, M.Pharm, and pharmaceutical healthcare research credentials.';
   } else if (stream === 'medical' || stream === 'top-50-medical' || stream === 'top-50-med') {
-    eyebrow = 'National Institutional Ranking Framework (NIRF Medical / NMC)';
     title = 'Top 50 Medical Colleges in India';
     description =
       'Explore official NIRF medical rankings, MBBS & MD/MS clinical specializations, NEET cutoffs, subsidized fee structures, and premier hospital residency stipends.';
@@ -127,10 +121,7 @@ export default async function CollegesPage({ searchParams }: CollegesPageProps) 
           {/* Header Title Area - Clean Text Only, NO Badge/Icon beside title */}
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-[#76562d]">
-                {eyebrow}
-              </p>
-              <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl">
+              <h1 className="text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl">
                 {title}
               </h1>
               <p className="mt-1 text-sm text-[#435775]">{description}</p>
