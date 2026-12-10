@@ -17,6 +17,7 @@ from app.config import settings
 from app.db.repository import (
     finish_scrape_run,
     get_active_source,
+    list_due_source_keys,
     start_scrape_run,
     update_opportunity_related_links,
 )
@@ -32,6 +33,7 @@ from app.scrapers.isro import (
     group_related_pdf_links,
 )
 from app.scrapers.npcil import NPCILScraper
+from app.scrapers.sarkariresult import SarkariResultScraper
 from app.scrapers.ssc import SSCScraper
 from app.scrapers.upsc import UPSCScraper
 
@@ -46,6 +48,7 @@ SCRAPERS = {
     "indiapost": IndiaPostScraper,
     "npcil": NPCILScraper,
     "cdsco": CDSCOScraper,
+    "sarkariresult": SarkariResultScraper,
 }
 
 
@@ -70,6 +73,18 @@ def require_internal_token(
 def health() -> dict[str, str]:
     """Basic service health check."""
     return {"status": "ok"}
+
+
+@app.get("/sources/due", dependencies=[Depends(require_internal_token)])
+def due_sources() -> dict[str, list[str]]:
+    """Keys the scheduled job (.github/workflows/scrape.yml) should run now."""
+    try:
+        return {"keys": list_due_source_keys()}
+    except SQLAlchemyError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Could not load scraper sources from the database",
+        ) from exc
 
 
 @app.post(
@@ -143,7 +158,7 @@ def run_scraper(source_key: str) -> dict[str, object]:
     isro_bundles_by_pdf_url: dict[str, RecruitmentPdfBundle] = {}
 
     try:
-        if source_key == "ssc":
+        if hasattr(scraper, "discover_notices"):
             notices = scraper.discover_notices()
         elif source_key == "isro":
             response = fetch(scraper.list_url)

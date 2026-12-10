@@ -1,0 +1,58 @@
+# Runs the scrapers on a schedule (the API's own scheduler is off: Render's free plan rate-limits
+# API -> ingestion calls). Each source runs only when its interval_hours has passed.
+# Repo secrets needed: INGESTION_URL (e.g. https://applyfields-1.onrender.com, no trailing slash)
+# and INTERNAL_SERVICE_TOKEN (same value as on the ingestion service).
+name: Scrape notifications
+
+on:
+  schedule:
+    - cron: "17 */3 * * *" # every 3 hours (UTC), off the hour
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Run only this source key (empty = every due source)"
+        required: false
+
+concurrency:
+  group: scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      URL: ${{ secrets.INGESTION_URL }}
+      TOKEN: ${{ secrets.INTERNAL_SERVICE_TOKEN }}
+    steps:
+      - name: Wake the ingestion service (free plan sleeps)
+        run: |
+          for i in $(seq 1 12); do
+            curl -fsS --max-time 30 "$URL/health" && exit 0
+            sleep 15
+          done
+          echo "::error::Ingestion did not wake up"; exit 1
+
+      - name: Run due sources
+        env:
+          ONLY: ${{ github.event.inputs.source }}
+        run: |
+          if [ -n "$ONLY" ]; then
+            keys="$ONLY"
+          else
+            keys=$(curl -fsS --max-time 60 -H "X-Internal-Token: $TOKEN" "$URL/sources/due" | jq -r '.keys[]')
+          fi
+          [ -z "$keys" ] && { echo "No sources due"; exit 0; }
+          failed=0
+          for key in $keys; do
+            echo "::group::$key"
+            code=$(curl -sS --max-time 1500 -o out.json -w '%{http_code}' -X POST \
+              -H "X-Internal-Token: $TOKEN" "$URL/scrape/$key") || code=000
+            jq -c '{status, items_found, new_items, duplicates, failed_items, deferred, detail}' out.json 2>/dev/null || cat out.json
+            echo "::endgroup::"
+            if [ "$code" != "200" ]; then
+              echo "::warning::$key answered $code"; failed=$((failed + 1))
+              [ "$code" = "429" ] && { echo "::error::Rate-limited; stopping this run"; break; }
+            fi
+          done
+          [ "$failed" -eq 0 ] || exit 1
