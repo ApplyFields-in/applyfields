@@ -16,7 +16,7 @@ import httpx
 from bs4 import BeautifulSoup
 
 from app.config import settings
-from app.fetcher import _ssl_context, fetch, is_allowed_by_robots
+from app.fetcher import _client, fetch, is_allowed_by_robots
 from app.pipeline import update_kind_for
 from app.scrapers.base import BaseScraper, NoticeLink
 
@@ -90,10 +90,9 @@ class SarkariResultScraper(BaseScraper):
             url
         ):
             return url
-        response = httpx.head(
+        response = _client.head(
             url,
             headers={"User-Agent": settings.user_agent},
-            verify=_ssl_context,
             timeout=10.0,
             follow_redirects=True,
         )
