@@ -1,5 +1,7 @@
 import httpx
+import pytest
 
+from app import fetcher
 from app.fetcher import fetch, is_allowed_by_robots
 
 
@@ -25,7 +27,7 @@ def test_fetch_retries_on_http_error(monkeypatch):
 
         return httpx.Response(200, request=httpx.Request("GET", "https://example.com"))
 
-    monkeypatch.setattr(httpx, "get", fake_get)
+    monkeypatch.setattr(fetcher._client, "get", fake_get)
     monkeypatch.setattr("app.fetcher.is_allowed_by_robots", lambda url: True)
     monkeypatch.setattr("app.fetcher.time.sleep", lambda seconds: None)
 
@@ -41,10 +43,10 @@ def test_robots_4xx_means_no_rules_but_5xx_stops(monkeypatch):
             code, request=httpx.Request("GET", "https://x.gov.in")
         )
 
-    monkeypatch.setattr(httpx, "get", respond(403))
+    monkeypatch.setattr(fetcher._client, "get", respond(403))
     assert is_allowed_by_robots("https://x.gov.in/page")
 
-    monkeypatch.setattr(httpx, "get", respond(503))
+    monkeypatch.setattr(fetcher._client, "get", respond(503))
     try:
         is_allowed_by_robots("https://x.gov.in/page")
         raise AssertionError("5xx robots.txt must not count as allowed")
@@ -64,7 +66,7 @@ def test_flaky_robots_is_retried_but_disallow_is_not(monkeypatch):
     monkeypatch.setattr("app.fetcher.is_allowed_by_robots", flaky)
     monkeypatch.setattr("app.fetcher.time.sleep", lambda seconds: None)
     monkeypatch.setattr(
-        httpx,
+        fetcher._client,
         "get",
         lambda *a, **k: httpx.Response(200, request=httpx.Request("GET", "https://x.gov.in")),
     )
@@ -78,3 +80,17 @@ def test_flaky_robots_is_retried_but_disallow_is_not(monkeypatch):
         raise AssertionError("disallowed URL must not be fetched")
     except PermissionError:
         assert len(calls) == 1
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://127.0.0.1:9/",
+        "http://localhost/",
+        "http://169.254.169.254/latest/",
+        "http://10.0.0.1/",
+    ],
+)
+def test_private_addresses_are_refused(url):
+    with pytest.raises(PermissionError):
+        fetcher._client.get(url)
