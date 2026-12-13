@@ -6,7 +6,6 @@ import {
   FileCheck2,
   FilePenLine,
   RefreshCw,
-  Sparkles,
   Trash2,
   UploadCloud,
 } from 'lucide-react';
@@ -373,7 +372,7 @@ export function ResumeAutofillCard({
             {savedResume.size_bytes ? <span>· {Math.round(savedResume.size_bytes / 1024)} KB</span> : null}
             {hasBuilder && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[#e0edfb] px-2.5 py-0.5 text-[11px] font-bold text-[#0e7bf4]">
-                <Sparkles className="size-3" /> Made with Resume Maker
+                Made with Resume Maker
               </span>
             )}
           </div>
@@ -396,7 +395,7 @@ export function ResumeAutofillCard({
                   disabled={busy}
                   className="px-3 py-1.5 rounded-lg bg-[#0e7bf4] text-white text-xs font-semibold hover:bg-blue-600 disabled:opacity-50 inline-flex items-center gap-1.5"
                 >
-                  <Sparkles className="size-3.5" /> Fill my profile from this resume
+                  Fill my profile from this resume
                 </button>
               )}
             </div>
@@ -420,7 +419,7 @@ export function ResumeAutofillCard({
           <a
             href={RESUME_MAKER_URL}
             onClick={(e) => void goToResumeMaker(e)}
-            className="w-full py-5 px-4 rounded-2xl border border-[#c4d7ec] bg-gradient-to-br from-[#f8fbff] to-[#e0edfb]/60 hover:border-[#0e7bf4] flex flex-col items-center justify-center gap-1 text-xs text-[#082046] transition text-center"
+            className="w-full py-5 px-4 rounded-2xl border border-[#c4d7ec] bg-[#f8fbff] hover:border-[#0e7bf4] flex flex-col items-center justify-center gap-1 text-xs text-[#082046] transition text-center"
           >
             <FilePenLine className="size-5 text-[#0e7bf4]" />
             <span className="font-semibold text-[#082046]">Don&apos;t have one? Make a resume</span>

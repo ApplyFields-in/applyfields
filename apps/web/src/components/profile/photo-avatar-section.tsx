@@ -10,7 +10,6 @@ import {
   AtSign,
   Mail,
   Phone,
-  Sparkles,
 } from 'lucide-react';
 import type { UserProfile, UserSummary } from '@applyfields/types';
 import { PixelAvatar, PIXEL_AVATARS } from '@/components/pixel-avatars';
@@ -68,7 +67,7 @@ export function PhotoAvatarSection({
   return (
     <section
       id="photo-avatar-section"
-      className="rounded-3xl border border-[#c4d2e3] bg-gradient-to-br from-white via-[#F8FBFF] to-[#eef5fd] p-6 sm:p-7 shadow-xs"
+      className="rounded-3xl border border-[#c4d2e3] bg-white p-6 sm:p-7 shadow-xs"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
         <div className="flex items-start sm:items-center gap-4">
@@ -77,7 +76,7 @@ export function PhotoAvatarSection({
               type="button"
               onClick={() => setShowModal(true)}
               title="Change Persona Avatar"
-              className="size-20 rounded-2xl bg-gradient-to-br from-[#082046] via-[#0e7bf4] to-indigo-600 p-1 flex items-center justify-center shadow-md overflow-hidden focus-visible:ring-2 focus-visible:ring-[#0E7BF4] focus-visible:outline-none"
+              className="size-20 rounded-2xl bg-[#082046] p-1 flex items-center justify-center shadow-md overflow-hidden focus-visible:ring-2 focus-visible:ring-[#0E7BF4] focus-visible:outline-none"
             >
               {isPixelAvatar ? (
                 <PixelAvatar avatarId={currentAvatar} size={72} />
@@ -109,7 +108,6 @@ export function PhotoAvatarSection({
                 Profile Avatar &amp; Identification
               </h3>
               <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0E7BF4] border border-blue-200">
-                <Sparkles className="size-3" />
                 {activePersona ? activePersona.name : 'Candidate Identity'}
               </span>
             </div>

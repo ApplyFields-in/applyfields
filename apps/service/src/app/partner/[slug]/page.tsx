@@ -249,7 +249,7 @@ export default function PartnerStorefrontPage() {
       </div>
 
       {/* Partner Storefront Header Card — Claymorphic & Cut-Corner */}
-      <div className="cut-corner-card rounded-[32px] border border-white bg-gradient-to-r from-white via-white to-[#F0F7FF] p-6 sm:p-8 shadow-clay-card">
+      <div className="cut-corner-card rounded-[32px] border border-[#d5deea] bg-white p-6 sm:p-8 shadow-clay-card">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">

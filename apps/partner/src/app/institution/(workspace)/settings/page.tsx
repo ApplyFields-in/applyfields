@@ -67,7 +67,7 @@ export default function InstitutionSettingsPage() {
                 type="checkbox"
                 checked={whatsappAlerts}
                 onChange={(e) => setWhatsappAlerts(e.target.checked)}
-                className="h-4 w-4 rounded border-zinc-200 bg-[#F5F5F5] text-blue-600 focus:ring-blue-500"
+                className="h-4 w-4 rounded border-zinc-200 bg-[#F5F5F5] accent-zinc-900 text-zinc-900 focus:ring-zinc-400"
               />
             </label>
 
@@ -83,7 +83,7 @@ export default function InstitutionSettingsPage() {
                 type="checkbox"
                 checked={emailAlerts}
                 onChange={(e) => setEmailAlerts(e.target.checked)}
-                className="h-4 w-4 rounded border-zinc-200 bg-[#F5F5F5] text-blue-600 focus:ring-blue-500"
+                className="h-4 w-4 rounded border-zinc-200 bg-[#F5F5F5] accent-zinc-900 text-zinc-900 focus:ring-zinc-400"
               />
             </label>
 
@@ -99,7 +99,7 @@ export default function InstitutionSettingsPage() {
                 type="checkbox"
                 checked={instantSms}
                 onChange={(e) => setInstantSms(e.target.checked)}
-                className="h-4 w-4 rounded border-zinc-200 bg-[#F5F5F5] text-blue-600 focus:ring-blue-500"
+                className="h-4 w-4 rounded border-zinc-200 bg-[#F5F5F5] accent-zinc-900 text-zinc-900 focus:ring-zinc-400"
               />
             </label>
           </div>

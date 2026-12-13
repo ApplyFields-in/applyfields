@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { ArrowRight, ShieldCheck, X } from 'lucide-react';
 
 interface ApprovalCelebrationModalProps {
   open: boolean;
@@ -13,11 +13,11 @@ interface ApprovalCelebrationModalProps {
 
 const CONFETTI_PIECES = [
   { left: '8%', delay: '0ms', duration: '1.8s', color: '#18181b', size: 8 },
-  { left: '17%', delay: '120ms', duration: '2.0s', color: '#0e7bf4', size: 7 },
+  { left: '17%', delay: '120ms', duration: '2.0s', color: '#18181b', size: 7 },
   { left: '26%', delay: '60ms', duration: '1.75s', color: '#10b981', size: 8 },
   { left: '36%', delay: '180ms', duration: '2.1s', color: '#f59e0b', size: 7 },
   { left: '47%', delay: '40ms', duration: '1.85s', color: '#18181b', size: 8 },
-  { left: '58%', delay: '140ms', duration: '1.9s', color: '#0e7bf4', size: 7 },
+  { left: '58%', delay: '140ms', duration: '1.9s', color: '#18181b', size: 7 },
   { left: '68%', delay: '90ms', duration: '2.05s', color: '#10b981', size: 8 },
   { left: '78%', delay: '160ms', duration: '1.8s', color: '#f59e0b', size: 7 },
   { left: '88%', delay: '70ms', duration: '1.95s', color: '#18181b', size: 8 },
@@ -81,9 +81,6 @@ export function ApprovalCelebrationModal({
             <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-zinc-900 text-white shadow-sm">
               <ShieldCheck className="h-8 w-8" />
             </div>
-            <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-zinc-900 text-white">
-              <Sparkles className="h-3 w-3" />
-            </span>
           </div>
 
           <h2
@@ -91,16 +88,16 @@ export function ApprovalCelebrationModal({
             className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900"
           >
             {isInstitution
-              ? 'Your Institution Desk Is Approved!'
-              : 'Your Service Desk Is Approved!'}
+              ? 'Your college desk is approved'
+              : 'Your centre is approved'}
           </h2>
 
           <p className="mt-2.5 text-sm leading-relaxed text-zinc-500">
             {message || (
               <>
                 <strong className="text-zinc-900">{businessName}</strong> has been verified by the
-                ApplyFields Admin team and is now{' '}
-                <strong className="text-zinc-900">live in the Services Hub</strong>. A confirmation
+                ApplyFields team and is now{' '}
+                <strong className="text-zinc-900">live on ApplyFields Services</strong>. A confirmation
                 email has also been sent to your registered inbox.
               </>
             )}
@@ -108,19 +105,19 @@ export function ApprovalCelebrationModal({
 
           <div className="mt-5 grid w-full grid-cols-2 gap-2.5 text-left">
             <div className="rounded-xl border border-zinc-200 bg-[#F7F7F7] p-3">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
-                Public Listing
+              <p className="text-xs text-zinc-500">
+                Public listing
               </p>
               <p className="mt-0.5 text-xs font-semibold text-zinc-900">
                 {isInstitution ? 'Admissions profile live' : 'Discoverable by citizens'}
               </p>
             </div>
             <div className="rounded-xl border border-zinc-200 bg-[#F7F7F7] p-3">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
-                Next Step
+              <p className="text-xs text-zinc-500">
+                Next step
               </p>
               <p className="mt-0.5 text-xs font-semibold text-zinc-900">
-                {isInstitution ? 'Review leads & courses' : 'Accept bookings & walk-ins'}
+                {isInstitution ? 'Answer enquiries, update programmes' : 'Accept bookings and walk-ins'}
               </p>
             </div>
           </div>
@@ -131,7 +128,7 @@ export function ApprovalCelebrationModal({
               onClick={onOpenDashboard}
               className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-2.5 text-xs font-semibold text-white hover:bg-zinc-800 transition"
             >
-              Open Live Dashboard
+              Open your desk
               <ArrowRight className="h-4 w-4" />
             </button>
             <button

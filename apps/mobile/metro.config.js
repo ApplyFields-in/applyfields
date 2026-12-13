@@ -15,4 +15,17 @@ config.resolver.nodeModulesPaths = [
   path.resolve(workspaceRoot, 'node_modules'),
 ];
 
+// @applyfields/types imports its own files as './x.js' (Node ESM style) while the files are .ts.
+// Metro doesn't map that, so a relative .js import that fails is retried as .ts.
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  try {
+    return context.resolveRequest(context, moduleName, platform);
+  } catch (err) {
+    if (moduleName.startsWith('.') && moduleName.endsWith('.js')) {
+      return context.resolveRequest(context, moduleName.replace(/\.js$/, '.ts'), platform);
+    }
+    throw err;
+  }
+};
+
 module.exports = config;

@@ -449,7 +449,7 @@ export default function ServicesPage() {
       {/* Header & Save Action Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-200 pb-6">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/10 px-3 py-1 text-xs font-semibold text-zinc-900 mb-2">
+          <div className="inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-900 mb-2">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>Center Rate Card &amp; Service Menu</span>
           </div>
@@ -465,7 +465,7 @@ export default function ServicesPage() {
           <button
             type="button"
             onClick={() => setShowCustomModal(true)}
-            className="inline-flex items-center gap-2 rounded-2xl border border-teal-500/30 bg-teal-500/10 px-4 py-2.5 text-xs font-bold text-teal-300 hover:bg-teal-500/20 transition"
+            className="inline-flex items-center gap-2 rounded-2xl border border-zinc-300 bg-zinc-100 px-4 py-2.5 text-xs font-bold text-zinc-900 hover:bg-zinc-700/20 transition"
           >
             <Plus className="h-4 w-4" />
             <span>Add Custom Service</span>
@@ -475,7 +475,7 @@ export default function ServicesPage() {
             type="button"
             onClick={handleSaveRateCard}
             disabled={isSaving}
-            className="inline-flex items-center gap-2 rounded-2xl bg-teal-400 px-5 py-2.5 text-xs font-bold text-zinc-900 hover:bg-teal-300 transition active:scale-95 shadow-xs shadow-teal-500/20"
+            className="inline-flex items-center gap-2 rounded-2xl bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-zinc-700 transition active:scale-95 shadow-xs shadow-teal-500/20"
           >
             <Save className="h-4 w-4" />
             <span>{isSaving ? 'Syncing...' : 'Save Rate Card'}</span>
@@ -512,7 +512,7 @@ export default function ServicesPage() {
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="rounded-md bg-[#F5F5F5] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-300">
+                    <span className="rounded-md bg-[#F5F5F5] px-2 py-0.5 text-[10px] font-bold text-zinc-900">
                       {preset.categoryLabel}
                     </span>
                     <span className="font-mono text-sm font-black text-zinc-900">₹{preset.price}</span>
@@ -528,14 +528,14 @@ export default function ServicesPage() {
 
                 <div className="mt-3 pt-3 border-t border-zinc-200">
                   {isAdded ? (
-                    <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-teal-500/10 py-1.5 text-xs font-semibold text-zinc-900">
+                    <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-zinc-100 py-1.5 text-xs font-semibold text-zinc-900">
                       <Check className="h-3.5 w-3.5" /> In Your Catalog
                     </span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => handleAddPreset(preset)}
-                      className="inline-flex w-full items-center justify-center gap-1 rounded-xl bg-[#F5F5F5] py-1.5 text-xs font-bold text-zinc-900 hover:bg-teal-500 hover:text-zinc-900 transition"
+                      className="inline-flex w-full items-center justify-center gap-1 rounded-xl bg-[#F5F5F5] py-1.5 text-xs font-bold text-zinc-900 hover:bg-zinc-700 hover:text-zinc-900 transition"
                     >
                       <Plus className="h-3.5 w-3.5" /> Add to Rate Card
                     </button>
@@ -568,7 +568,7 @@ export default function ServicesPage() {
               placeholder="Search services..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] pl-9 pr-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-teal-400"
+              className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] pl-9 pr-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-zinc-300"
             />
           </div>
         </div>
@@ -590,7 +590,7 @@ export default function ServicesPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`rounded-xl px-3.5 py-1.5 font-bold transition ${
                 activeTab === tab.id
-                  ? 'bg-teal-500 text-zinc-900 shadow-sm'
+                  ? 'bg-zinc-900 text-white shadow-sm'
                   : 'bg-[#F5F5F5] text-zinc-700 hover:bg-[#EAEAEA]'
               }`}
             >
@@ -618,7 +618,7 @@ export default function ServicesPage() {
                 <div>
                   {/* Top Bar: Category Pill & Active Switch */}
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-md bg-[#F5F5F5] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-300">
+                    <span className="rounded-md bg-[#F5F5F5] px-2 py-0.5 text-[10px] font-bold text-zinc-900">
                       {service.categoryLabel}
                     </span>
 
@@ -635,7 +635,7 @@ export default function ServicesPage() {
                         type="button"
                         onClick={() => handleToggleActive(service.id)}
                         className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                          service.isActive ? 'bg-teal-500' : 'bg-[#EAEAEA]'
+                          service.isActive ? 'bg-zinc-900' : 'bg-[#EAEAEA]'
                         }`}
                         title="Toggle service availability"
                       >
@@ -671,7 +671,7 @@ export default function ServicesPage() {
                 <div className="mt-4 pt-3 border-t border-zinc-200 flex items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2">
                     <span className="text-zinc-500 font-semibold">Fee:</span>
-                    <div className="flex items-center rounded-lg border border-zinc-200 bg-white px-2 py-1 font-mono font-bold text-teal-300 text-xs">
+                    <div className="flex items-center rounded-lg border border-zinc-200 bg-white px-2 py-1 font-mono font-bold text-zinc-900 text-xs">
                       <span>₹</span>
                       <input
                         type="number"
@@ -734,7 +734,7 @@ export default function ServicesPage() {
                   placeholder="e.g. Police Clearance Certificate Application"
                   value={customTitle}
                   onChange={(e) => setCustomTitle(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] px-3 py-2 text-zinc-900 outline-none focus:border-teal-400 text-xs"
+                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] px-3 py-2 text-zinc-900 outline-none focus:border-zinc-300 text-xs"
                 />
               </div>
 
@@ -745,7 +745,7 @@ export default function ServicesPage() {
                   <select
                     value={customCategory}
                     onChange={(e) => setCustomCategory(e.target.value as any)}
-                    className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] px-3 py-2 text-zinc-900 outline-none focus:border-teal-400 text-xs"
+                    className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] px-3 py-2 text-zinc-900 outline-none focus:border-zinc-300 text-xs"
                   >
                     <option value="xerox">Xerox & Print Desk</option>
                     <option value="aadhaar">Aadhaar Services</option>
@@ -763,7 +763,7 @@ export default function ServicesPage() {
                     min="1"
                     value={customPrice}
                     onChange={(e) => setCustomPrice(parseInt(e.target.value) || 0)}
-                    className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] px-3 py-2 text-zinc-900 outline-none focus:border-teal-400 font-mono text-xs"
+                    className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] px-3 py-2 text-zinc-900 outline-none focus:border-zinc-300 font-mono text-xs"
                   />
                 </div>
               </div>
@@ -774,7 +774,7 @@ export default function ServicesPage() {
                 <select
                   value={customTurnaround}
                   onChange={(e) => setCustomTurnaround(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] px-3 py-2 text-zinc-900 outline-none focus:border-teal-400 text-xs"
+                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] px-3 py-2 text-zinc-900 outline-none focus:border-zinc-300 text-xs"
                 >
                   <option value="Instant (10-15m)">Instant (10-15 mins)</option>
                   <option value="1-2 Hours">1-2 Hours</option>
@@ -792,7 +792,7 @@ export default function ServicesPage() {
                   placeholder="Details of what is included in this service..."
                   value={customDescription}
                   onChange={(e) => setCustomDescription(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] px-3 py-2 text-zinc-900 outline-none focus:border-teal-400 text-xs"
+                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] px-3 py-2 text-zinc-900 outline-none focus:border-zinc-300 text-xs"
                 />
               </div>
 
@@ -808,7 +808,7 @@ export default function ServicesPage() {
                     value={customDocTag}
                     onChange={(e) => setCustomDocTag(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddDocTag())}
-                    className="flex-1 rounded-xl border border-zinc-200 bg-[#F7F7F7] px-3 py-1.5 text-zinc-900 outline-none focus:border-teal-400 text-xs"
+                    className="flex-1 rounded-xl border border-zinc-200 bg-[#F7F7F7] px-3 py-1.5 text-zinc-900 outline-none focus:border-zinc-300 text-xs"
                   />
                   <button
                     type="button"
@@ -822,7 +822,7 @@ export default function ServicesPage() {
                   {customDocs.map((doc, idx) => (
                     <span
                       key={idx}
-                      className="inline-flex items-center gap-1 rounded-lg bg-teal-500/10 border border-teal-500/30 px-2 py-0.5 text-[11px] text-teal-300"
+                      className="inline-flex items-center gap-1 rounded-lg bg-zinc-100 border border-zinc-300 px-2 py-0.5 text-[11px] text-zinc-900"
                     >
                       {doc}
                       <button
@@ -849,7 +849,7 @@ export default function ServicesPage() {
               <button
                 type="button"
                 onClick={handleCreateCustomService}
-                className="rounded-xl bg-teal-400 px-5 py-2 text-xs font-bold text-zinc-900 hover:bg-teal-300"
+                className="rounded-xl bg-zinc-900 px-5 py-2 text-xs font-bold text-white hover:bg-zinc-700"
               >
                 Create Service
               </button>

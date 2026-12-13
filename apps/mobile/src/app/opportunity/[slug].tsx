@@ -163,6 +163,12 @@ export default function OpportunityScreen() {
           onPress={() => shareLink(data.title, opportunityUrl(data.type, data.slug))}
         />
       </View>
+      <Button
+        label="Compare with another"
+        icon="git-compare-outline"
+        variant="secondary"
+        onPress={() => router.push({ pathname: '/compare', params: { a: data.slug } })}
+      />
       {opensOn ? (
         <Button
           label={

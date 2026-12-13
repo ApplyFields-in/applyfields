@@ -274,7 +274,7 @@ export default function EligibilityPage() {
             }
           `}</style>
           {!loading && checked && eligibleCount > 0 && (
-            <div className="relative overflow-hidden rounded-2xl border border-emerald-300 bg-gradient-to-r from-emerald-50 via-teal-50 to-green-50 p-5 shadow-xs">
+            <div className="relative overflow-hidden rounded-2xl border border-emerald-300 bg-emerald-50 p-5 shadow-xs">
               {/* CSS Confetti burst particles */}
               <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
                 {[

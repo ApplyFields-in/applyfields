@@ -65,16 +65,16 @@ export default function PartnerDashboardLayout({
   const navGroups = useMemo(
     () => [
       {
-        heading: 'DESK',
+        heading: 'Desk',
         items: [
           { name: 'Overview', href: '/dashboard', icon: LayoutDashboard, badge: undefined },
           { name: 'Bookings', href: '/bookings', icon: FileCheck2, badge: undefined },
-          { name: 'Counter POS', href: '/counter', icon: Receipt, badge: 'Walk-in' },
-          { name: 'Scanner', href: '/scanner', icon: Camera, badge: 'Assets' },
+          { name: 'Walk-in counter', href: '/counter', icon: Receipt, badge: undefined },
+          { name: 'Scanner', href: '/scanner', icon: Camera, badge: undefined },
         ],
       },
       {
-        heading: 'OPERATIONS',
+        heading: 'Operations',
         items: [
           { name: 'Services & Rates', href: '/services', icon: Layers, badge: undefined },
           { name: 'Schedule', href: '/schedule', icon: Calendar, badge: undefined },
@@ -125,7 +125,7 @@ export default function PartnerDashboardLayout({
           </span>
         </div>
 
-        {/* Search input matching minimalistic reference */}
+        
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
           <input
@@ -141,7 +141,7 @@ export default function PartnerDashboardLayout({
         <nav className="space-y-5 pt-1">
           {filteredGroups.map((group) => (
             <div key={group.heading} className="space-y-1">
-              <p className="px-2.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+              <p className="px-2.5 text-[11px] font-medium text-zinc-400">
                 {group.heading}
               </p>
               <div className="space-y-0.5">
@@ -202,8 +202,8 @@ export default function PartnerDashboardLayout({
               {activeRole === 'owner' ? 'Owner' : 'Staff'}
             </button>
           </div>
-          <p className="mt-0.5 truncate text-[10px] font-mono text-zinc-400">
-            {centerType.replace('_', ' ')} {partner?.phone ? `· ${partner.phone}` : ''}
+          <p className="mt-0.5 truncate text-[10px] capitalize text-zinc-400">
+            {centerType.replaceAll('_', ' ')} {partner?.phone ? `· ${partner.phone}` : ''}
           </p>
         </div>
 
@@ -296,15 +296,15 @@ export default function PartnerDashboardLayout({
               </button>
             </div>
 
-            <a
-              href={`https://service.applyfields.com/partners/${partner?.slug || 'preview'}`}
+            {partner?.slug && <a
+              href={`${process.env.NEXT_PUBLIC_SERVICE_PORTAL_URL || 'https://service.applyfields.com'}/partner/${partner.slug}`}
               target="_blank"
               rel="noreferrer"
               className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 transition"
             >
               <Compass className="h-3.5 w-3.5 text-zinc-500" />
-              <span>Storefront</span>
-            </a>
+              <span>Your public page</span>
+            </a>}
           </div>
         </header>
 

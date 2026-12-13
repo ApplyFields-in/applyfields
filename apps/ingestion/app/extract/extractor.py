@@ -202,7 +202,8 @@ def _ocr_with_groq_vision(pages: list[bytes]) -> str:
             "messages": [{"role": "user", "content": content_blocks}],
         }
         response: httpx.Response | None = None
-        for attempt in range(2):
+        # Scans arrive back to back in a run, so ride out Groq's per-minute limit (3 waits).
+        for attempt in range(4):
             try:
                 response = httpx.post(
                     GROQ_URL,
@@ -213,7 +214,7 @@ def _ocr_with_groq_vision(pages: list[bytes]) -> str:
             except httpx.HTTPError:
                 response = None
                 break
-            if response.status_code == 429 and attempt == 0:
+            if response.status_code == 429 and attempt < 3:
                 hint = re.search(r"try again in ([\d.]+)s", response.text)
                 wait = _int(
                     response.headers.get("retry-after") or (hint and hint.group(1)) or 15,

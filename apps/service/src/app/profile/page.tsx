@@ -285,7 +285,7 @@ export default function ServiceProfilePage() {
       <section className="rounded-3xl border border-white bg-white p-6 sm:p-8 shadow-clay-card">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div className="flex items-center gap-4">
-            <div className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#082046] to-[#0e7bf4] text-2xl font-black text-white shadow-md">
+            <div className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-[#082046] text-2xl font-bold text-white">
               {initials}
             </div>
             <div className="min-w-0 space-y-1">

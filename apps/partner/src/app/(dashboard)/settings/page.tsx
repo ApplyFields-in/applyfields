@@ -253,7 +253,7 @@ export default function PartnerSettingsPage() {
                 type="text"
                 disabled
                 value={(partner?.type || 'meeseva').toUpperCase()}
-                className="mt-1 block w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] px-4 py-2.5 text-sm font-bold text-zinc-900 uppercase opacity-75"
+                className="mt-1 block w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] px-4 py-2.5 text-sm font-bold text-zinc-900 opacity-75"
               />
             </div>
 
@@ -553,10 +553,10 @@ export default function PartnerSettingsPage() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-zinc-900 text-sm">{staff.name}</span>
-                    <span className="rounded bg-amber-100/80 px-2 py-0.5 text-[10px] font-bold text-amber-700 uppercase">
+                    <span className="rounded bg-amber-100/80 px-2 py-0.5 text-[10px] font-bold text-amber-700">
                       Counter Operator
                     </span>
-                    <span className="rounded bg-[#EAEAEA] px-2 py-0.5 text-[10px] font-bold text-zinc-900 uppercase">
+                    <span className="rounded bg-[#EAEAEA] px-2 py-0.5 text-[10px] font-bold text-zinc-900">
                       {staff.status}
                     </span>
                   </div>

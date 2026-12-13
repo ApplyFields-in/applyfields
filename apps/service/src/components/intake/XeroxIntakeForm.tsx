@@ -223,7 +223,7 @@ export function XeroxIntakeForm({
                 }}
                 className={`flex flex-col text-left p-3 rounded-xl cut-corner-btn text-xs transition-all ${
                   printMode === mode.id
-                    ? 'bg-gradient-to-r from-[#0E7BF4] to-[#082046] text-white shadow-clay-btn-azure'
+                    ? 'bg-[#082046] text-white'
                     : 'bg-[#F0F4F8] text-[#082046] border border-slate-200 hover:border-[#0E7BF4]/40'
                 }`}
               >
@@ -255,7 +255,7 @@ export function XeroxIntakeForm({
                 }}
                 className={`flex flex-col text-left p-2.5 rounded-xl cut-corner-btn text-xs transition-all ${
                   paperSize === size.id
-                    ? 'bg-gradient-to-r from-[#0E7BF4] to-[#082046] text-white shadow-clay-btn-azure'
+                    ? 'bg-[#082046] text-white'
                     : 'bg-[#F0F4F8] text-[#082046] border border-slate-200 hover:border-[#0E7BF4]/40'
                 }`}
               >

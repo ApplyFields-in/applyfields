@@ -197,3 +197,25 @@ def test_detail_pages_are_followed_and_named_by_their_heading() -> None:
         )
     ]
     assert fetch_mock.call_count == 2
+
+
+def test_generic_link_text_takes_its_row_text_and_skip_words_apply_to_it() -> None:
+    html = """
+    <table>
+      <tr><td>11/12/2026</td><td>Recruitment to 119 posts of Civil Judge</td>
+          <td><a href="/docs/n1.pdf">Click Here</a></td></tr>
+      <tr><td>19/11/2026</td><td>Provisionally selected candidates for Driver</td>
+          <td><a href="/docs/n2.pdf">Notification</a></td></tr>
+    </table>
+    <a href="/docs/n3.pdf">Click here</a>
+    """
+    notices = scraper(skip_words=["provisionally selected"]).find_notices(html)
+
+    assert [(n.title, n.url.rsplit("/", 1)[1], n.published_on) for n in notices] == [
+        (
+            "11/12/2026 Recruitment to 119 posts of Civil Judge Click Here",
+            "n1.pdf",
+            dt.date(2026, 12, 11),
+        ),
+        ("Click here", "n3.pdf", None),  # no row: keeps its own text
+    ]

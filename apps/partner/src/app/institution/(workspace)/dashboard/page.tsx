@@ -117,7 +117,7 @@ export default function InstitutionDashboardPage() {
                       <span className="truncate text-sm font-medium text-zinc-900">
                         {enq.name || 'Student Inquiry'}
                       </span>
-                      <span className="rounded bg-[#EFEFEF] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-zinc-700">
+                      <span className="rounded bg-[#EFEFEF] px-1.5 py-0.5 text-[10px] font-semibold text-zinc-700">
                         {enq.status}
                       </span>
                     </div>
@@ -172,7 +172,7 @@ export default function InstitutionDashboardPage() {
           )}
 
           <div className="space-y-2.5 border-t border-zinc-200 pt-4 text-xs">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+            <p className="text-[11px] font-bold text-zinc-400">
               Campus Details
             </p>
             {[

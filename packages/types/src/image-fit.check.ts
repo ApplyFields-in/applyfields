@@ -1,6 +1,9 @@
-// Self-check for the size search + padding (no browser needed): node src/lib/image-resize.check.ts
+// Self-check for the size search + padding: node packages/types/src/image-fit.check.ts
 import assert from 'node:assert/strict';
-import { fitToSize, padJpeg } from './image-resize.ts';
+import { fitToSize, padJpegBytes } from './image-fit.ts';
+
+const padJpeg = async (blob: Blob, min: number) =>
+  blob.size >= min ? blob : new Blob([padJpegBytes(new Uint8Array(await blob.arrayBuffer()), min) as BlobPart]);
 
 // Fake encoder: size grows with quality and with pixel area, like a real JPEG
 const fake = (base: number) => async (q: number, s: number) => new Blob([new Uint8Array(Math.round(base * (0.2 + q) * s * s))]);
@@ -31,4 +34,4 @@ assert.equal((await padJpeg(jpeg, 200_000)).size, 200_000);
 // Already big enough → same blob back
 assert.equal(await padJpeg(jpeg, 3), jpeg);
 
-console.log('image-resize: all checks passed');
+console.log('image-fit: all checks passed');

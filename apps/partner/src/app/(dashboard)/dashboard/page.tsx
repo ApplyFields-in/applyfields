@@ -1,330 +1,240 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePartnerAuth } from '@/lib/auth-context';
 import { listPartnerBookings } from '@/lib/api';
-import {
-  ArrowRight,
-  Calendar,
-  ChevronRight,
-  Clock,
-  FileCheck2,
-  Layers,
-  MapPin,
-  MessageSquare,
-  Plus,
-  Settings,
-} from 'lucide-react';
+import type { BookingDetail } from '@applyfields/types';
+import { kycSubmitted } from '@applyfields/types/src/partner-documents';
 
-interface QueueItem {
-  id: string;
-  title: string;
-  subtitle: string;
-  timeLabel: string;
-  tag: string;
-  feeRupees: number;
-  status: string;
-}
+const STATUS_LABEL: Record<string, string> = {
+  new: 'New',
+  accepted: 'Accepted',
+  in_progress: 'In progress',
+  needs_fix: 'Needs fix',
+  completed: 'Done',
+  rejected: 'Declined',
+  cancelled: 'Cancelled',
+};
+
+/** Calendar day in the operator's own timezone (an ISO slice would be the UTC day). */
+const localDay = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString('en-CA') : '');
+
+const applicantName = (b: BookingDetail) =>
+  b.user_note?.match(/(?:Name|Applicant):\s*([^;]+)/i)?.[1]?.trim() || 'Citizen';
+
+const rupees = (paise: number) => `₹${Math.round(paise / 100).toLocaleString('en-IN')}`;
+
+const timeLabel = (b: BookingDetail) =>
+  b.appointment_at
+    ? new Date(b.appointment_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
+    : 'Walk-in';
+
+const bookingHref = (b: BookingDetail) => `/bookings?booking=${b.id}`;
 
 export default function PartnerDashboardPage() {
   const { partner, user } = usePartnerAuth();
-  const [todayCount, setTodayCount] = useState<number>(0);
-  const [totalRevenue, setTotalRevenue] = useState<number>(0);
-  const [queueItems, setQueueItems] = useState<QueueItem[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [bookings, setBookings] = useState<BookingDetail[] | null>(null);
 
   useEffect(() => {
-    async function loadStats() {
-      try {
-        const res = await listPartnerBookings();
-        if (res.data?.items) {
-          const items = res.data.items;
-          const todayIso = new Date().toISOString().slice(0, 10);
-          const todays = items.filter(
-            (b) =>
-              (b.appointment_at && b.appointment_at.slice(0, 10) === todayIso) ||
-              (b.created_at && b.created_at.slice(0, 10) === todayIso),
-          );
-          setTodayCount(todays.length);
-
-          const mapped: QueueItem[] = items.slice(0, 8).map((b) => ({
-            id: b.id,
-            title: b.service_name || 'Service request',
-            subtitle: b.user_note?.match(/(?:Name|Applicant):\s*([^;]+)/i)?.[1]?.trim() || 'Citizen',
-            timeLabel: b.appointment_at
-              ? new Date(b.appointment_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
-              : 'Walk-in',
-            tag: b.status.replace('_', ' '),
-            feeRupees: Math.round((b.final_paise ?? b.quoted_paise ?? 0) / 100),
-            status: b.status,
-          }));
-          setQueueItems(mapped);
-          if (mapped.length > 0) setSelectedId((prev) => prev ?? mapped[0].id);
-
-          const monthIso = todayIso.slice(0, 7);
-          const rev = items.reduce((acc, b) => {
-            if (b.status === 'completed' && b.completed_at?.slice(0, 7) === monthIso) {
-              return acc + (b.final_paise ?? b.quoted_paise ?? 0) / 100;
-            }
-            return acc;
-          }, 0);
-          setTotalRevenue(rev);
-        }
-      } catch {}
-    }
-
-    loadStats();
+    listPartnerBookings()
+      .then((res) => setBookings(res.data?.items ?? []))
+      .catch(() => setBookings([]));
   }, []);
 
-  const businessName = partner?.business_name || 'Your centre';
-  const isAvailable = partner?.is_available ?? true;
-  const isVerified = partner?.verification_status === 'verified';
-  const stateCode = partner?.state_code || '';
-  const district = partner?.district || '';
-  const city = partner?.city || '';
-  const pincode = partner?.pincode || '';
-  const phone = partner?.phone || user?.phone || 'Not added';
-  const address = partner?.address || 'Address not added yet';
-  const lat = partner?.latitude ?? null;
-  const lng = partner?.longitude ?? null;
+  const today = localDay(new Date().toISOString());
+  const month = today.slice(0, 7);
+  const all = bookings ?? [];
 
-  const selectedItem = queueItems.find((item) => item.id === selectedId) ?? null;
+  // Today's desk: booked for today, or walked in today. Earliest slot first, walk-ins last.
+  const todays = all
+    .filter((b) => localDay(b.appointment_at ?? b.created_at) === today)
+    .filter((b) => b.status !== 'cancelled' && b.status !== 'rejected')
+    .sort((a, b) => (a.appointment_at ?? '9').localeCompare(b.appointment_at ?? '9'));
+  const open = todays.filter((b) => b.status !== 'completed');
+  const nextUp = open[0] ?? null;
+  const earnedThisMonth = all
+    .filter((b) => b.status === 'completed' && localDay(b.completed_at).slice(0, 7) === month)
+    .reduce((sum, b) => sum + (b.final_paise ?? b.quoted_paise ?? 0), 0);
+
+  const isVerified = partner?.verification_status === 'verified';
+  const place = [partner?.city, partner?.district, partner?.state_code].filter(Boolean).join(', ');
+  const dateLine = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  // What stands between this centre and its first booking. Hidden once everything is done.
+  const setup = partner
+    ? [
+        { label: 'Set your opening hours', done: Object.keys(partner.working_hours ?? {}).length > 0, href: '/schedule' },
+        { label: 'Add services and prices to your rate card', done: partner.services.some((s) => s.is_active), href: '/services' },
+        { label: 'Place your centre on the map', done: partner.latitude != null, href: '/settings' },
+        { label: 'Upload your verification documents', done: kycSubmitted(partner), href: '/under-review' },
+        { label: 'Get approved by ApplyFields', done: isVerified, href: null },
+      ]
+    : [];
+  const setupLeft = setup.filter((s) => !s.done).length;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      {/* Minimalist Page Title Row (mirrors "Today  5" in reference) */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">
-            Today
-          </h1>
-          <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-md border border-zinc-200 bg-[#F5F5F5] px-2 text-sm font-semibold text-zinc-800 tabular-nums">
-            {todayCount}
-          </span>
+    <div className="mx-auto max-w-6xl">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-200 pb-6">
+        <div className="min-w-0">
+          <p className="text-sm text-zinc-500">{dateLine}</p>
+          {bookings === null ? (
+            <h1 className="mt-1 text-3xl font-semibold tracking-[-0.02em] text-zinc-900">Today</h1>
+          ) : nextUp ? (
+            <h1 className="mt-1 text-3xl font-semibold tracking-[-0.02em] text-zinc-900">
+              <span className="text-zinc-500">Next up: </span>
+              <Link href={bookingHref(nextUp)} className="underline-offset-4 hover:underline">
+                {nextUp.appointment_at ? `${timeLabel(nextUp)} ` : 'Walk-in, '}
+                {nextUp.service_name || 'Service request'}
+              </Link>
+            </h1>
+          ) : (
+            <h1 className="mt-1 text-3xl font-semibold tracking-[-0.02em] text-zinc-900">Nobody waiting</h1>
+          )}
+          {nextUp && (
+            <p className="mt-1 text-sm text-zinc-500">
+              {applicantName(nextUp)}
+              {open.length > 1 && `, then ${open.length - 1} more today`}
+            </p>
+          )}
         </div>
-
-        <div className="flex items-center gap-2">
-          <Link
-            href="/services"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-50 transition"
-          >
-            <Layers className="h-3.5 w-3.5 text-zinc-500" />
-            Rate Card
-          </Link>
-          <Link
-            href="/schedule"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition"
-          >
-            <Calendar className="h-3.5 w-3.5" />
-            Set Hours
-          </Link>
-        </div>
-      </div>
-
-      {/* Flat Monochrome 4-Stat Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 rounded-xl border border-zinc-200 bg-white">
-        <div className="p-4">
-          <p className="text-[11px] font-medium text-zinc-500">Today&apos;s Bookings</p>
-          <p className="mt-1.5 text-2xl font-bold text-zinc-900 tabular-nums">{todayCount}</p>
-        </div>
-        <div className="p-4">
-          <p className="text-[11px] font-medium text-zinc-500">Earned This Month</p>
-          <p className="mt-1.5 text-2xl font-bold text-zinc-900 tabular-nums">
-            ₹{totalRevenue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
-          </p>
-        </div>
-        <div className="p-4">
-          <p className="text-[11px] font-medium text-zinc-500">Desk Status</p>
-          <p className="mt-1.5 flex items-center gap-2 text-base font-semibold text-zinc-900">
-            <span className={`h-2 w-2 rounded-full ${isAvailable ? 'bg-zinc-900' : 'bg-zinc-300'}`} />
-            {isAvailable ? 'Online' : 'Offline'}
-          </p>
-        </div>
-        <div className="p-4">
-          <p className="text-[11px] font-medium text-zinc-500">Customer Rating</p>
-          <p className="mt-1.5 text-base font-semibold text-zinc-900">
-            {partner?.rating_avg && partner.rating_avg > 0
-              ? `${partner.rating_avg.toFixed(1)} / 5.0`
-              : 'No ratings yet'}
-          </p>
-        </div>
-      </div>
-
-      {/* Main 2-Pane Split: Clean Queue List + Right Inspector Panel */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.45fr_1fr] items-start">
-        {/* Left List Pane */}
-        <div className="space-y-3">
+        <div className="flex gap-2">
           <Link
             href="/counter"
-            className="flex items-center gap-2.5 rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-600 hover:bg-[#F7F7F7] hover:text-zinc-900 transition"
+            className="rounded-lg border border-zinc-300 px-3.5 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-50"
           >
-            <Plus className="h-4 w-4 text-zinc-400" />
-            <span>New Walk-In Counter Entry</span>
+            Add a walk-in
           </Link>
-
-          <div className="divide-y divide-zinc-200 border-t border-b border-zinc-200">
-            {queueItems.length > 0 ? (
-              queueItems.map((item) => {
-                const isSelected = item.id === selectedId;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setSelectedId(item.id)}
-                    className={`w-full flex items-center justify-between gap-3 px-3 py-3.5 text-left transition ${
-                      isSelected ? 'bg-[#F5F5F5]' : 'bg-white hover:bg-[#FAFAFA]'
-                    }`}
-                  >
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex items-center gap-2.5">
-                        <span
-                          className={`h-3.5 w-3.5 shrink-0 rounded border ${
-                            item.status === 'completed'
-                              ? 'border-zinc-900 bg-zinc-900'
-                              : 'border-zinc-300 bg-white'
-                          }`}
-                        />
-                        <span className="truncate text-sm font-medium text-zinc-900">
-                          {item.title}
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-3 pl-6 text-[11px] text-zinc-500">
-                        <span>{item.subtitle}</span>
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3 w-3 text-zinc-400" />
-                          {item.timeLabel}
-                        </span>
-                        <span className="rounded bg-[#EFEFEF] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-zinc-700">
-                          {item.tag}
-                        </span>
-                      </div>
-                    </div>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-zinc-400" />
-                  </button>
-                );
-              })
-            ) : (
-              <div className="py-10 text-center space-y-2">
-                <FileCheck2 className="mx-auto h-6 w-6 text-zinc-300" />
-                <p className="text-sm font-medium text-zinc-700">No bookings queued yet</p>
-                <p className="text-xs text-zinc-500">
-                  Booked slots and walk-in jobs will appear here in a clean list.
-                </p>
-                <div className="pt-2">
-                  <Link
-                    href="/bookings"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
-                  >
-                    Open Bookings Desk <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Right Inspector Panel (mirrors "Task:" card in reference) */}
-        <div className="rounded-2xl border border-zinc-200 bg-[#F7F7F7] p-5 space-y-5">
-          {selectedItem ? (
-            <>
-              <div>
-                <h2 className="text-base font-bold text-zinc-900">Booking:</h2>
-                <div className="mt-3 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-900">
-                  {selectedItem.title}
-                </div>
-                <div className="mt-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-600">
-                  Applicant: <strong className="text-zinc-900">{selectedItem.subtitle}</strong>
-                </div>
-              </div>
-
-              <div className="space-y-2.5 text-xs border-t border-zinc-200 pt-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-zinc-500">Slot</span>
-                  <span className="font-medium text-zinc-900">{selectedItem.timeLabel}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-zinc-500">Status</span>
-                  <span className="rounded bg-white border border-zinc-200 px-2 py-0.5 text-[11px] font-semibold uppercase text-zinc-800">
-                    {selectedItem.tag}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-zinc-500">Fee</span>
-                  <span className="font-mono font-semibold text-zinc-900">₹{selectedItem.feeRupees}</span>
-                </div>
-              </div>
-            </>
-          ) : (
-            <div>
-              <h2 className="text-base font-bold text-zinc-900">Centre:</h2>
-              <p className="mt-1 text-xs text-zinc-500">{businessName}</p>
-            </div>
-          )}
-
-          {/* Centre Details & KYC Summary */}
-          <div className="space-y-2.5 border-t border-zinc-200 pt-4 text-xs">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-              Centre Details
-            </p>
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-zinc-500 shrink-0 flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5" /> Address
-              </span>
-              <span className="text-right font-medium text-zinc-800">
-                {address}
-                {(city || district || stateCode || pincode) && (
-                  <span className="block text-[11px] text-zinc-500">
-                    {[city, district, stateCode].filter(Boolean).join(', ')}
-                    {pincode ? ` - ${pincode}` : ''}
-                  </span>
-                )}
-              </span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-zinc-500">GPS Pin</span>
-              <span className="font-mono text-[11px] text-zinc-800">
-                {lat != null && lng != null ? `${lat.toFixed(4)}, ${lng.toFixed(4)}` : 'Not set'}
-              </span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-zinc-500">Phone</span>
-              <span className="font-mono text-[11px] text-zinc-800">{phone}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-zinc-500">KYC Status</span>
-              <span className="rounded bg-white border border-zinc-200 px-2 py-0.5 text-[11px] font-semibold text-zinc-800">
-                {isVerified ? 'Verified' : 'Under Review'}
-              </span>
-            </div>
-          </div>
-
-          {/* Bottom Inspector Actions (mirrors Delete / Save buttons in reference) */}
-          <div className="flex items-center gap-2.5 pt-2 border-t border-zinc-200">
-            <Link
-              href="/settings"
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 transition"
-            >
-              <Settings className="h-3.5 w-3.5" />
-              Settings
-            </Link>
-            <Link
-              href="/bookings"
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-zinc-900 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition"
-            >
-              Open Bookings
-            </Link>
-          </div>
-
-          <a
-            href="mailto:partners@applyfields.com?subject=Partner%20desk%20help"
-            className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-zinc-500 hover:text-zinc-900 transition"
-          >
-            <MessageSquare className="h-3 w-3" />
-            Support: partners@applyfields.com
-          </a>
+          <Link href="/bookings" className="rounded-lg bg-zinc-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-zinc-700">
+            All bookings
+          </Link>
         </div>
       </div>
+
+      {setupLeft > 0 && (
+        <section aria-labelledby="setup-heading" className="border-b border-zinc-200 py-6">
+          <h2 id="setup-heading" className="text-sm font-semibold text-zinc-900">
+            {setupLeft === 1 ? 'One step' : `${setupLeft} steps`} before citizens can book you
+          </h2>
+          <ol className="mt-3 grid gap-x-8 gap-y-2 sm:grid-cols-2">
+            {setup.map((s) => (
+              <li key={s.label} className="flex items-center gap-3 text-sm">
+                <span
+                  aria-hidden
+                  className={`grid size-5 shrink-0 place-items-center rounded-full border text-[11px] ${
+                    s.done ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-300'
+                  }`}
+                >
+                  {s.done ? '✓' : ''}
+                </span>
+                {s.done || !s.href ? (
+                  <span className={s.done ? 'text-zinc-400 line-through' : 'text-zinc-900'}>
+                    {s.label}
+                    {!s.done && !s.href && <span className="text-zinc-500">, usually within two working days</span>}
+                  </span>
+                ) : (
+                  <Link href={s.href} className="text-zinc-900 underline underline-offset-4">
+                    {s.label}
+                  </Link>
+                )}
+                <span className="sr-only">{s.done ? '(done)' : '(to do)'}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <dl className="grid grid-cols-2 gap-y-6 border-b border-zinc-200 py-6 lg:grid-cols-4">
+        <Figure label="Booked today" value={bookings === null ? '–' : String(todays.length)} />
+        <Figure label="Earned this month" value={bookings === null ? '–' : rupees(earnedThisMonth)} />
+        <Figure label="Desk" value={partner?.is_available === false ? 'Offline' : 'Online'} />
+        <Figure label="Rating" value={partner?.rating_avg ? `${partner.rating_avg.toFixed(1)} of 5` : 'No ratings yet'} />
+      </dl>
+
+      <div className="grid gap-10 pt-8 lg:grid-cols-[1.5fr_1fr]">
+        <section aria-labelledby="queue-heading">
+          <h2 id="queue-heading" className="text-sm font-semibold text-zinc-900">
+            Today&apos;s queue
+          </h2>
+          {bookings === null ? (
+            <p className="mt-4 text-sm text-zinc-500">Loading bookings…</p>
+          ) : todays.length === 0 ? (
+            <div className="mt-4 rounded-xl border border-dashed border-zinc-300 px-6 py-10">
+              <p className="font-medium text-zinc-900">No bookings for today.</p>
+              <p className="mt-1 max-w-sm text-sm leading-6 text-zinc-500">
+                Citizens book from the hours you set. Keep your schedule and rate card current so your centre shows
+                up in search.
+              </p>
+            </div>
+          ) : (
+            <ul className="mt-3 divide-y divide-zinc-200 border-y border-zinc-200">
+              {todays.map((b) => {
+                const done = b.status === 'completed';
+                return (
+                  <li key={b.id}>
+                    <Link
+                      href={bookingHref(b)}
+                      className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-4 px-3 py-3.5 hover:bg-zinc-50"
+                    >
+                      <span className="text-sm tabular-nums text-zinc-500">{timeLabel(b)}</span>
+                      <span className="min-w-0">
+                        <span className={`block truncate text-sm font-medium ${done ? 'text-zinc-400 line-through' : 'text-zinc-900'}`}>
+                          {b.service_name || 'Service request'}
+                        </span>
+                        <span className="block truncate text-sm text-zinc-500">
+                          {applicantName(b)}, {rupees(b.final_paise ?? b.quoted_paise ?? 0)}
+                        </span>
+                      </span>
+                      <span className="text-xs text-zinc-500">{STATUS_LABEL[b.status] ?? b.status}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
+        <aside aria-labelledby="centre-heading">
+          <div className="flex items-baseline justify-between">
+            <h2 id="centre-heading" className="text-sm font-semibold text-zinc-900">
+              {partner?.business_name || 'Your centre'}
+            </h2>
+            <Link href="/settings" className="text-sm text-zinc-500 underline underline-offset-4 hover:text-zinc-900">
+              Edit
+            </Link>
+          </div>
+          <dl className="mt-3 space-y-2 text-sm">
+            <Row label="Address" value={[partner?.address, place, partner?.pincode].filter(Boolean).join(', ') || 'Not added'} />
+            <Row label="Phone" value={partner?.phone || user?.phone || 'Not added'} />
+            <Row label="Map pin" value={partner?.latitude != null ? 'Set' : 'Not set'} />
+            <Row label="Verification" value={isVerified ? 'Verified' : 'Under review'} />
+          </dl>
+          <p className="mt-6 text-sm text-zinc-500">
+            Need help?{' '}
+            <a href="mailto:partners@applyfields.com?subject=Partner%20desk%20help" className="text-zinc-900 underline underline-offset-4">
+              partners@applyfields.com
+            </a>
+          </p>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function Figure({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="pr-4">
+      <dt className="text-sm text-zinc-500">{label}</dt>
+      <dd className="mt-1 text-2xl font-semibold tracking-[-0.01em] text-zinc-900 tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between gap-4">
+      <dt className="shrink-0 text-zinc-500">{label}</dt>
+      <dd className="text-right text-zinc-900">{value}</dd>
     </div>
   );
 }

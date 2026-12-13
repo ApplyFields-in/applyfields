@@ -1,10 +1,11 @@
-/** Staff sign-in, same as the admin website: password, then a 6-digit code to the account's email/phone. Every time. */
+/** Staff sign-in, same as the admin website: Google, or password then a 6-digit code to the account's email/phone. Every time. */
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, ErrorNote } from '@/components/ui';
+import { googleSignInAvailable } from '@/lib/google';
 import { useSession } from '@/lib/session';
 import { C, R, S, column } from '@/theme';
 
@@ -42,6 +43,14 @@ export default function Login() {
     setBusy(false);
     // On success the session flips to staff and the router moves on.
     if (failure) setError(failure);
+  }
+
+  async function google() {
+    setBusy(true);
+    setError(null);
+    const failure = await session.loginWithGoogle();
+    setBusy(false);
+    if (failure && failure !== 'cancelled') setError(failure);
   }
 
   return (
@@ -114,6 +123,25 @@ export default function Login() {
                 </View>
               </View>
               <Button label={busy ? 'Sending code…' : 'Continue'} icon="arrow-forward" disabled={busy} onPress={sendCode} style={s.primary} />
+              {googleSignInAvailable ? (
+                <>
+                  <View style={s.orRow}>
+                    <View style={s.orLine} />
+                    <Text style={s.orText}>or</Text>
+                    <View style={s.orLine} />
+                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: busy }}
+                    disabled={busy}
+                    onPress={google}
+                    style={[s.googleBtn, busy && { opacity: 0.6 }]}
+                  >
+                    <Ionicons name="logo-google" size={18} color="#4285F4" />
+                    <Text style={s.googleBtnText}>Continue with Google</Text>
+                  </Pressable>
+                </>
+              ) : null}
             </>
           ) : (
             <>
@@ -202,5 +230,20 @@ const s = StyleSheet.create({
   },
   eye: { position: 'absolute', right: S.md },
   primary: { minHeight: 48, marginTop: S.xs },
+  orRow: { flexDirection: 'row', alignItems: 'center', gap: S.sm },
+  orLine: { flex: 1, height: 1, backgroundColor: C.line },
+  orText: { color: C.muted, fontSize: 13 },
+  googleBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: S.sm,
+    minHeight: 48,
+    borderRadius: R.pill,
+    borderWidth: 1,
+    borderColor: '#DADCE0',
+    backgroundColor: C.white,
+  },
+  googleBtnText: { color: '#1F1F1F', fontSize: 15, fontWeight: '600' },
   disclaimer: { color: C.muted, fontSize: 12, textAlign: 'center' },
 });

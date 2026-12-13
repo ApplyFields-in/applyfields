@@ -11,7 +11,7 @@ import {
   Download,
   FileCheck2,
   Megaphone,
-  Sparkles,
+  KeyRound,
   Users,
 } from 'lucide-react';
 
@@ -53,7 +53,7 @@ const CATEGORY_STYLES: Record<
     label: 'Answer Key Live',
     pillClass: 'bg-sky-50 text-sky-800 border-sky-200 ring-1 ring-sky-500/15',
     dotClass: 'bg-sky-500',
-    icon: Sparkles,
+    icon: KeyRound,
   },
   date_extension: {
     label: 'Deadline Extended',

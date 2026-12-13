@@ -48,7 +48,7 @@ export function NotifyMeButton() {
 
   if (on) {
     return (
-      <p className="mt-6 flex items-center gap-2 text-xs font-semibold text-[#00876a]">
+      <p className="mt-6 flex items-center gap-2 text-xs font-semibold text-[#18181b]">
         <BellIcon ring size={16} /> We will notify you on this device and by email when your application is reviewed.
       </p>
     );
@@ -65,11 +65,11 @@ export function NotifyMeButton() {
           setMsg(err);
           if (!err) setOn(true);
         }}
-        className="inline-flex items-center gap-2 rounded-xl border border-[#0e7bf4]/40 bg-white px-4 py-2.5 text-xs font-bold text-[#0e7bf4] hover:bg-[#e0edfb] disabled:opacity-50"
+        className="inline-flex items-center gap-2 rounded-xl border border-[#18181b]/40 bg-white px-4 py-2.5 text-xs font-bold text-[#18181b] hover:bg-[#f4f4f5] disabled:opacity-50"
       >
         <Bell className="size-4" /> {busy ? 'Turning on…' : 'Notify me on this device when approved'}
       </button>
-      {msg && <p className="mt-2 text-xs text-[#536780]">{msg}</p>}
+      {msg && <p className="mt-2 text-xs text-[#52525b]">{msg}</p>}
     </div>
   );
 }

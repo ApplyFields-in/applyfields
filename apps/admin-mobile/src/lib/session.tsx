@@ -1,7 +1,7 @@
 /**
  * Who is signed in to the admin app. Same rule as the admin website (apps/admin login):
- * password + a one-time code EVERY time (/auth/login/start → /auth/login/verify). Only that
- * session carries the `mfa` claim the API's StaffGuard needs for /admin/*; refresh keeps it.
+ * password + a one-time code EVERY time (/auth/login/start → /auth/login/verify), or Google for an
+ * existing account (/auth/social-login, existingOnly). Only those sessions carry the `mfa` claim the API's StaffGuard needs for /admin/*; refresh keeps it.
  *   no session / 401   → login
  *   /admin/me 403      → not a staff account: signed out again with a message
  *   /admin/me 200      → staff (behind the Face ID / fingerprint gate, see lock.tsx)
@@ -10,6 +10,7 @@ import type { AdminMeResponse, AuthResponse } from '@applyfields/types';
 import { createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { api, hasStoredSession, saveSession, setToken } from './api';
+import { googleIdToken, googleSignOut } from './google';
 import { registerForPush, unregisterPush } from './push';
 import { loginId } from './staff';
 
@@ -27,6 +28,8 @@ interface SessionValue {
   startLogin: (identifier: string, password: string) => Promise<{ error: string | null; sentTo?: string }>;
   /** Step 2: password + code → staff session. Returns an error string or null. */
   verifyLogin: (identifier: string, password: string, code: string) => Promise<string | null>;
+  /** Google, existing accounts only (a stranger's Google account must not get a new account here). */
+  loginWithGoogle: () => Promise<string | null>;
   logout: () => Promise<void>;
   reload: () => Promise<void>;
 }
@@ -98,8 +101,27 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     [reload],
   );
 
+  const loginWithGoogle = useCallback<SessionValue['loginWithGoogle']>(async () => {
+    const google = await googleIdToken();
+    if ('error' in google) return google.error;
+    const res = await api.post<Tokens>('/auth/social-login', {
+      provider: 'google',
+      idToken: google.idToken,
+      existingOnly: true,
+    });
+    if (res.error || !res.data) {
+      await googleSignOut();
+      return res.error ?? 'Could not sign you in with Google';
+    }
+    await saveSession(res.data);
+    setFresh(true);
+    await reload(); // a Google account without a staff role is signed out again there
+    return null;
+  }, [reload]);
+
   const logout = useCallback(async () => {
     await unregisterPush().catch(() => undefined); // before logout: the call needs the session
+    await googleSignOut();
     await api.post('/auth/logout');
     await setToken(null);
     setStaff(null);
@@ -109,8 +131,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo<SessionValue>(
-    () => ({ status, staff, error, fresh, startLogin, verifyLogin, logout, reload }),
-    [status, staff, error, fresh, startLogin, verifyLogin, logout, reload],
+    () => ({ status, staff, error, fresh, startLogin, verifyLogin, loginWithGoogle, logout, reload }),
+    [status, staff, error, fresh, startLogin, verifyLogin, loginWithGoogle, logout, reload],
   );
 
   return <SessionContext value={value}>{children}</SessionContext>;

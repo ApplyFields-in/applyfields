@@ -84,7 +84,7 @@ export function PlusCard({
   }
 
   return (
-    <div className="rounded-3xl border border-[#b8d7ff] bg-gradient-to-br from-[#EAF3FF] to-white p-7 shadow-sm space-y-5">
+    <div className="rounded-3xl border border-[#b8d7ff] bg-[#EAF3FF] p-7 shadow-sm space-y-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">

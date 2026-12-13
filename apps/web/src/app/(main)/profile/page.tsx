@@ -317,7 +317,7 @@ export default function ProfilePage() {
                 className="size-full object-cover"
               />
             ) : (
-              <div className="size-full bg-gradient-to-br from-[#082046] to-[#0E7BF4] flex items-center justify-center text-white font-black text-2xl tracking-wider">
+              <div className="size-full bg-[#082046] flex items-center justify-center text-white font-black text-2xl tracking-wider">
                 {initials}
               </div>
             )}

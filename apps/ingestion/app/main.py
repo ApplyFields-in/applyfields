@@ -23,6 +23,7 @@ from app.db.repository import (
 )
 from app.fetcher import fetch
 from app.pipeline import process_pdf_notice, reextract_opportunity
+from app.scrapers.appolice import APPoliceScraper
 from app.scrapers.appsc import AppscScraper
 from app.scrapers.cdsco import CDSCOScraper
 from app.scrapers.generic import GenericPdfListScraper
@@ -49,6 +50,7 @@ SCRAPERS = {
     "npcil": NPCILScraper,
     "cdsco": CDSCOScraper,
     "sarkariresult": SarkariResultScraper,
+    "ap-police": APPoliceScraper,
 }
 
 

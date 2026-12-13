@@ -1,7 +1,7 @@
 import { canonicalUrl } from '@/lib/sites';
 import type { CareerDetail } from '@applyfields/types';
 import type { LearningResource } from '@applyfields/types';
-import { ArrowUpRight, CheckCircle2, ChevronRight, Clock, Home, Route, Sparkles, XCircle } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, ChevronRight, Clock, Home, MessageCircle, Route, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
@@ -107,7 +107,7 @@ export default async function CareerDetailPage({ params }: PageProps) {
                 <Route className="size-4" aria-hidden="true" /> Career roadmap
               </Link>
               <Link href="/career/guidance" className="inline-flex min-h-10 items-center gap-2 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-4 text-sm font-semibold text-[#082046] hover:bg-[#ffffff]">
-                <Sparkles className="size-4 text-[#76562d]" aria-hidden="true" /> Ask about this career
+                <MessageCircle className="size-4 text-[#76562d]" aria-hidden="true" /> Ask about this career
               </Link>
             </div>
           </div>

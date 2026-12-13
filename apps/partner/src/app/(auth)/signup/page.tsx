@@ -11,10 +11,10 @@ import { usePartnerAuth } from '@/lib/auth-context';
 const TURNSTILE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 const input =
-  'block w-full rounded-xl border border-[#c9d6e6] bg-white px-3.5 py-2.5 text-sm text-[#082046] placeholder:text-[#8a9bb3] transition focus:border-[#0e7bf4] focus:outline-none focus:ring-4 focus:ring-[#0e7bf4]/15';
-const label = 'block text-[13px] font-semibold text-[#243b5b]';
+  'block w-full rounded-xl border border-[#d4d4d8] bg-white px-3.5 py-2.5 text-sm text-[#18181b] placeholder:text-[#71717a] transition focus:border-[#18181b] focus:outline-none focus:ring-4 focus:ring-[#18181b]/15';
+const label = 'block text-[13px] font-semibold text-[#3f3f46]';
 const primary =
-  'flex w-full items-center justify-center rounded-xl bg-[#0e7bf4] py-3 text-sm font-bold text-white transition hover:bg-[#0c6fdc] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0e7bf4]/30 disabled:opacity-50';
+  'flex w-full items-center justify-center rounded-xl bg-[#18181b] py-3 text-sm font-bold text-white transition hover:bg-[#3f3f46] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#18181b]/30 disabled:opacity-50';
 
 /**
  * Partner sign-up: create the account, confirm the code, sign in, then fill in the centre or college form.
@@ -119,15 +119,15 @@ function SignupForm() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] px-4 py-12">
-      <main className="mx-auto max-w-md rounded-3xl border border-[#d5deea] bg-white p-6 shadow-[0_12px_32px_-16px_rgba(8,32,70,0.18)] sm:p-8">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#0e7bf4]">
+    <div className="min-h-screen bg-[#f5f5f5] px-4 py-12">
+      <main className="mx-auto max-w-md rounded-3xl border border-[#e4e4e7] bg-white p-6 shadow-[0_12px_32px_-16px_rgba(0,0,0,0.18)] sm:p-8">
+        <p className="text-xs font-bold text-[#18181b]">
           {isCollege ? 'College partner' : 'Service centre partner'}
         </p>
-        <h1 className="mt-1 text-2xl font-extrabold text-[#082046]">
+        <h1 className="mt-1 text-2xl font-extrabold text-[#18181b]">
           {isCollege ? 'Register your college' : 'Register your centre'}
         </h1>
-        <p className="mt-2 text-sm text-[#435775]">
+        <p className="mt-2 text-sm text-[#52525b]">
           {isCollege
             ? 'Step 1 of 3: create your account. Next you pick your college and get your authorisation letter.'
             : 'Step 1 of 3: create your account. Next you add your shop details, services and ID for approval.'}
@@ -187,13 +187,13 @@ function SignupForm() {
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[#536780] hover:bg-slate-100 hover:text-[#082046]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[#52525b] hover:bg-slate-100 hover:text-[#18181b]"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
-            <label className="flex items-start gap-2.5 text-xs text-[#435775]">
+            <label className="flex items-start gap-2.5 text-xs text-[#52525b]">
               <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-4" />
               <span>I accept the ApplyFields Partner Terms and Privacy Policy.</span>
             </label>
@@ -204,7 +204,7 @@ function SignupForm() {
           </form>
         ) : (
           <form onSubmit={verify} className="mt-6 space-y-4" noValidate>
-            <p className="text-sm text-[#243b5b]">
+            <p className="text-sm text-[#3f3f46]">
               We sent a 6-digit code to <strong>{target}</strong>.
             </p>
             <div>
@@ -228,7 +228,7 @@ function SignupForm() {
               type="button"
               onClick={() => void resend()}
               disabled={captchaMissing}
-              className="w-full text-xs font-semibold text-[#0e7bf4] hover:underline disabled:opacity-50"
+              className="w-full text-xs font-semibold text-[#18181b] hover:underline disabled:opacity-50"
             >
               Send a new code
             </button>
@@ -236,9 +236,9 @@ function SignupForm() {
           </form>
         )}
 
-        <p className="mt-6 text-center text-sm text-[#435775]">
+        <p className="mt-6 text-center text-sm text-[#52525b]">
           Already registered?{' '}
-          <Link href="/login" className="font-bold text-[#0e7bf4] hover:underline">
+          <Link href="/login" className="font-bold text-[#18181b] hover:underline">
             Sign in
           </Link>
         </p>
@@ -249,7 +249,7 @@ function SignupForm() {
 
 export default function SignupPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F0F4F8]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#f5f5f5]" />}>
       <SignupForm />
     </Suspense>
   );

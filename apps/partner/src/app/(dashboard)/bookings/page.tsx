@@ -63,6 +63,8 @@ export default function BookingsPage() {
   const [activeTab, setActiveTab] = useState<'today' | 'upcoming' | 'completed' | 'cancelled'>('today');
   const [searchQuery, setSearchQuery] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  // ?booking=<id> (from the dashboard queue): open that booking's tab and scroll to it.
+  const [focusId, setFocusId] = useState<string | null>(null);
 
   const [openingDoc, setOpeningDoc] = useState<string | null>(null);
 
@@ -123,7 +125,8 @@ export default function BookingsPage() {
             paymentMode: 'pay_at_counter',
             isPaid: b.status === 'completed',
             // Local date (YYYY-MM-DD) so "today" matches the counter's day, not UTC.
-            slotDate: b.appointment_at ? new Date(b.appointment_at).toLocaleDateString('en-CA') : '',
+            // Walk-ins have no slot: they belong to the day they were entered.
+            slotDate: new Date(b.appointment_at ?? b.created_at).toLocaleDateString('en-CA'),
             slotTime: b.appointment_at
               ? new Date(b.appointment_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
               : 'Walk-in',
@@ -146,9 +149,29 @@ export default function BookingsPage() {
           })),
         );
         setLoadState('ready');
+
+        const focus = new URLSearchParams(window.location.search).get('booking');
+        const hit = focus ? res.data.items.find((b) => b.id === focus) : undefined;
+        if (hit) {
+          const day = new Date(hit.appointment_at ?? hit.created_at).toLocaleDateString('en-CA');
+          setActiveTab(
+            hit.status === 'completed'
+              ? 'completed'
+              : hit.status === 'cancelled' || hit.status === 'rejected'
+                ? 'cancelled'
+                : day > new Date().toLocaleDateString('en-CA')
+                  ? 'upcoming'
+                  : 'today',
+          );
+          setFocusId(hit.id);
+        }
       })
       .catch(() => setLoadState('error'));
   }, []);
+
+  useEffect(() => {
+    if (focusId) document.getElementById(`booking-${focusId}`)?.scrollIntoView({ block: 'center' });
+  }, [focusId, activeTab]);
 
   /** Save to the API first; only change the screen if it worked. */
   async function applyStatus(id: string, input: Parameters<typeof updatePartnerBookingStatus>[1], local: Partial<CitizenBooking>, ok: string) {
@@ -374,7 +397,10 @@ export default function BookingsPage() {
           {filteredBookings.map((booking) => (
             <div
               key={booking.id}
-              className={`rounded-2xl border p-5 transition-all ${
+              id={`booking-${booking.id}`}
+              className={`scroll-mt-20 rounded-2xl border p-5 transition-all ${
+                booking.id === focusId ? 'ring-2 ring-zinc-900 ring-offset-2 ' : ''
+              }${
                 booking.status === 'arrived'
                   ? 'border-zinc-900 bg-[#FAFAFA]'
                   : booking.status === 'completed'
@@ -488,7 +514,7 @@ export default function BookingsPage() {
                           className="flex items-center justify-between rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs"
                         >
                           <div className="flex items-center gap-2 truncate pr-2">
-                            <span className="text-zinc-500 font-bold text-[10px] uppercase">
+                            <span className="text-zinc-500 font-bold text-[10px]">
                               {doc.kind}
                             </span>
                             <span className="truncate text-zinc-900 font-medium text-[11px]">
@@ -734,7 +760,7 @@ export default function BookingsPage() {
             </div>
 
             {/* Split Screen Body */}
-            <div className="flex-1 grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#e2e8f0] overflow-hidden">
+            <div className="flex-1 grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#e4e4e7] overflow-hidden">
               {/* Left Column: Verified Profile & Document Vault (1-Click Copy) */}
               <div className="p-5 overflow-y-auto space-y-4 bg-[#F5F5F5]">
                 <div className="flex items-center justify-between border-b border-zinc-200 pb-2">
@@ -769,7 +795,7 @@ export default function BookingsPage() {
                         }`}
                       >
                         <div className="space-y-0.5">
-                          <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider block">
+                          <span className="text-[10px] font-semibold text-zinc-500 block">
                             {field.label}
                           </span>
                           <span className="text-xs font-bold text-zinc-900 font-mono block">

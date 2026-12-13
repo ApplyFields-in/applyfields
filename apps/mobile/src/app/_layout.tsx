@@ -64,12 +64,22 @@ export default function RootLayout() {
                 <Stack.Screen name="chat/[id]" options={{ title: 'Chat' }} />
                 <Stack.Screen name="career/[slug]" options={{ title: '' }} />
                 <Stack.Screen name="college/[slug]" options={{ title: '' }} />
+                <Stack.Screen name="course/[slug]" options={{ title: '' }} />
+                <Stack.Screen name="roadmap/[slug]" options={{ title: '' }} />
                 <Stack.Screen name="apply" options={{ title: 'Official application' }} />
                 <Stack.Screen name="profile" options={{ title: 'Profile' }} />
+                <Stack.Screen name="eligibility" options={{ title: 'Eligibility check' }} />
+                <Stack.Screen name="compare" options={{ title: 'Compare' }} />
+                <Stack.Screen name="resume" options={{ title: 'Resume builder' }} />
+                <Stack.Screen name="photo-tool" options={{ title: 'Photo & signature resizer' }} />
+                <Stack.Screen name="community" options={{ title: 'Community' }} />
+                <Stack.Screen name="community/[id]" options={{ title: 'Discussion' }} />
                 <Stack.Screen
                   name="login"
                   options={{ headerShown: false, presentation: 'modal' }}
                 />
+                <Stack.Screen name="register" options={{ headerShown: false, presentation: 'modal' }} />
+                <Stack.Screen name="forgot" options={{ headerShown: false, presentation: 'modal' }} />
                 <Stack.Screen
                   name="assistant"
                   options={{

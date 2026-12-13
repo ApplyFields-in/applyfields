@@ -623,7 +623,7 @@ export default function DocumentsPage() {
 
       {/* Sign In Required Notice Banner */}
       {isAuthenticated === false && (
-        <div className="rounded-3xl border border-[#c4d2e3] bg-gradient-to-r from-blue-50/90 via-sky-50/70 to-white p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="rounded-3xl border border-[#c4d2e3] bg-blue-50/90 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <ShieldCheck className="size-5 text-[#0e7bf4]" />
@@ -687,7 +687,7 @@ export default function DocumentsPage() {
       )}
 
       {/* Readiness Overview Widget */}
-      <Card className="rounded-3xl border border-[#c4d2e3] bg-gradient-to-br from-[#F8FBFF] to-white p-5 sm:p-6 shadow-sm">
+      <Card className="rounded-3xl border border-[#c4d2e3] bg-[#F8FBFF] p-5 sm:p-6 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <h2 className="text-base font-bold text-[#082046]">{t('doc_readiness_title', 'Opportunity Readiness Checker')}</h2>

@@ -15,7 +15,7 @@ const ref = (id: string) => `AF-${id.slice(0, 4).toUpperCase()}`;
 const PAYOUT_STYLE: Record<PartnerEarningsSummary['payouts'][number]['status'], string> = {
   paid: 'bg-[#EAEAEA] border-zinc-300 text-zinc-900',
   pending: 'bg-amber-100/80 border-amber-500/30 text-amber-700',
-  processing: 'bg-[#F5F5F5]0/20 border-sky-500/30 text-sky-400',
+  processing: 'bg-white border-zinc-300 text-zinc-700',
   failed: 'bg-rose-100/80 border-rose-500/30 text-rose-600',
 };
 
@@ -86,7 +86,7 @@ export function SettlementClient() {
     <div className="mx-auto max-w-[1500px] px-4 py-8 sm:px-6 lg:px-8 space-y-6 text-zinc-900">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-200 pb-5">
         <div>
-          <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+          <div className="text-xs font-semibold text-zinc-500">
             Partner operations / <span className="text-zinc-900">Earnings & settlements</span>
           </div>
           <h1 className="text-2xl font-black tracking-tight text-zinc-900 sm:text-3xl mt-1">Earnings</h1>
@@ -165,7 +165,7 @@ export function SettlementClient() {
               rows={data.payouts.map((p) => [
                 `${day(p.period_start)} – ${day(p.period_end)}`,
                 rupees(p.net_paise),
-                <span key="s" className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${PAYOUT_STYLE[p.status]}`}>{p.status}</span>,
+                <span key="s" className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${PAYOUT_STYLE[p.status]}`}>{p.status}</span>,
                 <span key="f" className="font-mono">{p.reference ?? '—'}</span>,
               ])}
             />
@@ -198,10 +198,10 @@ function Table({ title, head, rows, empty }: { title: string; head: string[]; ro
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-zinc-200 bg-[#F5F5F5] text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+            <thead className="border-b border-zinc-200 bg-[#F5F5F5] text-[11px] font-bold text-zinc-500">
               <tr>{head.map((h) => <th key={h} className="px-4 py-3">{h}</th>)}</tr>
             </thead>
-            <tbody className="divide-y divide-[#e2e8f0] text-zinc-700">
+            <tbody className="divide-y divide-[#e4e4e7] text-zinc-700">
               {rows.map((r, i) => (
                 <tr key={i}>{r.map((c, j) => <td key={j} className="px-4 py-3">{c}</td>)}</tr>
               ))}
