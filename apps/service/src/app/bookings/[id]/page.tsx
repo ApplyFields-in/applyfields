@@ -446,49 +446,11 @@ export default function BookingDetailsPage() {
           </div>
         )}
 
-        {/* Big Token Number & QR Code */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center rounded-2xl border border-zinc-400/40 bg-zinc-100 p-5">
-          <div className="sm:col-span-2 space-y-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-900">
-              Fast-Track Token Reference
-            </span>
-            <div className="font-mono text-3xl sm:text-4xl font-semibold text-zinc-900 tracking-tight">
-              #{booking.token}
-            </div>
-            <p className="text-xs text-zinc-600 font-medium">
-              Present this token or QR code at the center counter for zero-wait priority processing.
-            </p>
-          </div>
-
-          {/* High-Res SVG QR Code */}
-          <div className="flex flex-col items-center justify-center p-3 rounded-2xl bg-white text-zinc-950 shadow-sm border border-zinc-200">
-            <div className="h-28 w-28 flex items-center justify-center p-1">
-              <svg viewBox="0 0 100 100" className="h-full w-full">
-                <rect width="100" height="100" fill="#ffffff" />
-                <rect x="5" y="5" width="30" height="30" fill="#18181b" />
-                <rect x="10" y="10" width="20" height="20" fill="#ffffff" />
-                <rect x="15" y="15" width="10" height="10" fill="#18181b" />
-                
-                <rect x="65" y="5" width="30" height="30" fill="#18181b" />
-                <rect x="70" y="10" width="20" height="20" fill="#ffffff" />
-                <rect x="75" y="15" width="10" height="10" fill="#18181b" />
-
-                <rect x="5" y="65" width="30" height="30" fill="#18181b" />
-                <rect x="10" y="70" width="20" height="20" fill="#ffffff" />
-                <rect x="15" y="75" width="10" height="10" fill="#18181b" />
-                
-                <rect x="40" y="10" width="5" height="15" fill="#18181b" />
-                <rect x="50" y="25" width="10" height="5" fill="#18181b" />
-                <rect x="42" y="42" width="16" height="16" fill="#18181b" />
-                <rect x="65" y="45" width="8" height="8" fill="#18181b" />
-                <rect x="45" y="70" width="10" height="20" fill="#18181b" />
-                <rect x="70" y="70" width="20" height="10" fill="#18181b" />
-              </svg>
-            </div>
-            <span className="text-[9px] font-mono font-bold text-zinc-600 mt-1 uppercase">
-              Scan to Verify
-            </span>
-          </div>
+        {/* Token: what the citizen reads out at the counter */}
+        <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-5 space-y-1">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-600">Token</span>
+          <div className="font-mono text-3xl sm:text-4xl font-semibold text-zinc-900 tracking-tight">#{booking.token}</div>
+          <p className="text-xs text-zinc-600">Show this token at the centre counter.</p>
         </div>
 
         {/* Filed on the official portal: application number + acknowledgment slip */}

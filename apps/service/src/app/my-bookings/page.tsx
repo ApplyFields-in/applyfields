@@ -21,7 +21,6 @@ import {
   Copy,
   Check,
   Upload,
-  QrCode,
   FileText,
   Search,
   ChevronRight,
@@ -875,16 +874,11 @@ export default function MyBookingsPage() {
                   </div>
                 </div>
 
-                {/* Footer Seal & QR */}
-                <div className="flex items-center justify-between border-t border-zinc-200 pt-3">
+                {/* Footer */}
+                <div className="border-t border-zinc-200 pt-3">
                   <div className="space-y-0.5 text-[10px] text-zinc-500">
                     <p className="font-bold text-zinc-900">{selectedSlipBooking.partner.address}</p>
                     <p>Customer Support: support@applyfields.com - Phone: {selectedSlipBooking.partner.phone}</p>
-                    <p className="text-emerald-700 font-bold">Digitally Sealed Token Slip</p>
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <QrCode className="h-12 w-12 text-zinc-900" />
-                    <span className="text-[8px] font-mono text-zinc-400">Scan at Kiosk</span>
                   </div>
                 </div>
               </div>
@@ -932,8 +926,7 @@ export default function MyBookingsPage() {
                 </div>
 
                 <div className="text-center pt-1 space-y-1">
-                  <QrCode className="h-10 w-10 mx-auto text-zinc-900" />
-                  <p className="text-[8px] text-zinc-500 uppercase">Present this slip at Counter 1 or 2</p>
+                  <p className="text-[8px] text-zinc-500 uppercase">Show this slip at the counter</p>
                   <p className="text-[8px] text-zinc-400">service.applyfields.com</p>
                 </div>
               </div>
