@@ -2,11 +2,11 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { listDirectoryPartners, listMyAddresses, MAIN_WEB_URL } from '@/lib/api';
+import { listDirectoryPartners, listMyAddresses, MAIN_WEB_URL, PARTNER_PORTAL_URL } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import type { SavedAddress } from '@applyfields/types';
-import { LocationPicker } from '@/components/location-picker';
-import { MapPin, Star, Phone, ArrowRight, Search, Navigation, LocateFixed, Plus } from 'lucide-react';
+import { LocationPicker, readPicked } from '@/components/location-picker';
+import { MapPin, Star, Phone, ArrowRight, Search, LocateFixed, Plus } from 'lucide-react';
 import { useCart, CartPartner } from '@/lib/cart-context';
 import { OpenStreetMap, MapCenterPin } from '@/components/open-street-map';
 
@@ -98,13 +98,13 @@ export default function ServicesHomePage() {
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
 
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
-  const [isLocating, setIsLocating] = useState<boolean>(false);
-  const [locationNotice, setLocationNotice] = useState<string | null>(null);
   const [focusedCenter, setFocusedCenter] = useState<VerifiedCenter | null>(null);
   const [activeLocation, setActiveLocation] = useState<string>('Enable Location');
   const [showAllAnyway, setShowAllAnyway] = useState<boolean>(false);
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
-  const [showLocationPicker, setShowLocationPicker] = useState<boolean>(false);
+  // 'locate' opens the picker and starts finding them straight away; 'pick' opens it to search.
+  const [pickerMode, setPickerMode] = useState<null | 'pick' | 'locate'>(null);
+  const [loaded, setLoaded] = useState(false);
 
   const { isLoggedIn } = useAuth();
   const { addItem } = useCart();
@@ -154,6 +154,7 @@ export default function ServicesHomePage() {
       if (detail?.coords) {
         const { lat, lng } = detail.coords;
         setUserLocation({ lat, lng });
+        setShowAllAnyway(false);
       } else {
         setUserLocation(null);
       }
@@ -220,6 +221,8 @@ export default function ServicesHomePage() {
         }
       } catch (err) {
         console.warn('Could not load the centre directory:', err);
+      } finally {
+        if (mounted) setLoaded(true);
       }
     }
 
@@ -229,78 +232,43 @@ export default function ServicesHomePage() {
     };
   }, []);
 
-  function handleEnableLocation() {
-    setIsLocating(true);
-    setLocationNotice(null);
-
-    const fail = (msg: string) => {
-      setIsLocating(false);
-      setLocationNotice(msg);
-      setTimeout(() => setLocationNotice(null), 4000);
-    };
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      fail('Location is not available in this browser. Showing all centres.');
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        const label = 'GPS: Current location';
-        setUserLocation(coords);
-        setShowAllAnyway(false);
-        setActiveLocation(label);
-        setIsLocating(false);
-        setLocationNotice('Location on. Centres are sorted by distance from you.');
-        setTimeout(() => setLocationNotice(null), 5000);
-        localStorage.setItem('applyfields_service_location', label);
-        localStorage.setItem('applyfields_service_coords', JSON.stringify(coords));
-        window.dispatchEvent(new CustomEvent('applyfields:location-change', { detail: { location: label, coords } }));
-      },
-      () => fail('Location permission denied. Showing all centres.'),
-      { timeout: 8000, enableHighAccuracy: true },
-    );
-  }
-
   const sortedCenters = userLocation ? withDistance(centers, userLocation) : centers;
   const nearestKm = sortedCenters[0]?.distanceKm;
   const gpsFarAway = !showAllAnyway && nearestKm != null && nearestKm > 30;
 
-  const filteredCenters = sortedCenters.filter((c) => {
+  const loc = activeLocation.toLowerCase().trim();
+  const isSpecificLocation =
+    loc !== 'enable location' &&
+    loc !== 'all centers' &&
+    loc !== 'all centers (hyderabad metro)' &&
+    loc !== 'current location' &&
+    !loc.startsWith('gps:');
+
+  // Near the chosen place: by distance when we have coordinates, else by matching the place name.
+  const isNearby = (c: VerifiedCenter) => {
     if (gpsFarAway) return false;
+    if (!isSpecificLocation || userLocation) return true;
+    const tokens = loc.split(/[\s,/-]+/).filter((t) => t.length > 2);
+    return tokens.some(
+      (token) =>
+        c.city.toLowerCase().includes(token) ||
+        c.district.toLowerCase().includes(token) ||
+        c.address.toLowerCase().includes(token) ||
+        (c.landmark && c.landmark.toLowerCase().includes(token)) ||
+        c.pincode.includes(token),
+    );
+  };
 
-    const loc = activeLocation.toLowerCase().trim();
-    const isSpecificLocation =
-      loc !== 'enable location' &&
-      loc !== 'all centers' &&
-      loc !== 'all centers (hyderabad metro)' &&
-      !loc.startsWith('gps:');
-
-    let matchesActiveLocation = true;
-    if (isSpecificLocation && !userLocation) {
-      const tokens = loc.split(/[\s,/-]+/).filter((t) => t.length > 2);
-      matchesActiveLocation = tokens.some(
-        (token) =>
-          c.city.toLowerCase().includes(token) ||
-          c.district.toLowerCase().includes(token) ||
-          c.address.toLowerCase().includes(token) ||
-          (c.landmark && c.landmark.toLowerCase().includes(token)) ||
-          c.pincode.includes(token),
-      );
-    }
-
+  const q = searchQuery.toLowerCase().trim();
+  const matchesFilters = (c: VerifiedCenter) => {
     const matchesCategory =
       selectedCategory === 'all' ||
       (selectedCategory === 'meeseva' && (c.type === 'meeseva' || c.type === 'csc')) ||
       (selectedCategory === 'xerox' && c.type === 'xerox_printing') ||
       (selectedCategory === 'pan_aadhaar' &&
-        c.rateCard.some(
-          (s) => s.title.toLowerCase().includes('pan') || s.title.toLowerCase().includes('aadhaar'),
-        )) ||
+        c.rateCard.some((s) => s.title.toLowerCase().includes('pan') || s.title.toLowerCase().includes('aadhaar'))) ||
       (selectedCategory === 'exams' &&
         c.rateCard.some((s) => s.title.toLowerCase().includes('ssc') || s.title.toLowerCase().includes('upsc')));
-
-    const q = searchQuery.toLowerCase().trim();
     const matchesSearch =
       !q ||
       c.name.toLowerCase().includes(q) ||
@@ -308,9 +276,15 @@ export default function ServicesHomePage() {
       c.address.toLowerCase().includes(q) ||
       c.pincode.includes(q) ||
       c.rateCard.some((s) => s.title.toLowerCase().includes(q));
+    return matchesCategory && matchesSearch;
+  };
 
-    return matchesActiveLocation && matchesCategory && matchesSearch;
-  });
+  const nearbyCenters = sortedCenters.filter(isNearby);
+  const filteredCenters = nearbyCenters.filter(matchesFilters);
+
+  // For "No centres in …": the district reads better than a locality ("Vizianagaram", not "Vizianagaram Market").
+  const picked = loaded && isSpecificLocation ? readPicked() : null;
+  const placeName = !isSpecificLocation ? null : picked && picked.area === activeLocation ? picked.district || picked.area : activeLocation;
 
   const mapPins: MapCenterPin[] = filteredCenters.flatMap((c) =>
     c.lat == null || c.lng == null
@@ -356,16 +330,6 @@ export default function ServicesHomePage() {
 
   return (
     <div className="text-zinc-900">
-      {locationNotice && (
-        <div
-          role="status"
-          className="fixed right-5 top-20 z-50 flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm shadow-lg"
-        >
-          <Navigation className="size-4 shrink-0" />
-          <span>{locationNotice}</span>
-        </div>
-      )}
-
       {/* Hero: the promise and the search on the left, how a visit works on the right */}
       <section className="mx-auto grid max-w-6xl gap-12 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[1fr_21rem] lg:items-end lg:pb-20 lg:pt-20">
         <div>
@@ -406,16 +370,11 @@ export default function ServicesHomePage() {
           </form>
 
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-            <button
-              type="button"
-              disabled={isLocating}
-              onClick={handleEnableLocation}
-              className={`${textLink} disabled:opacity-60`}
-            >
-              <LocateFixed className={`size-4 ${isLocating ? 'animate-spin' : ''}`} />
-              {isLocating ? 'Finding you…' : userLocation ? 'Update my location' : 'Use my location'}
+            <button type="button" onClick={() => setPickerMode('locate')} className={textLink}>
+              <LocateFixed className="size-4" />
+              {userLocation ? 'Update my location' : 'Use my location'}
             </button>
-            <button type="button" onClick={() => setShowLocationPicker(true)} className={textLink}>
+            <button type="button" onClick={() => setPickerMode('pick')} className={textLink}>
               <MapPin className="size-4" />
               {savedAddresses.length > 0 ? `Saved addresses (${savedAddresses.length})` : 'Pick an area'}
             </button>
@@ -517,28 +476,36 @@ export default function ServicesHomePage() {
           </div>
 
           <div className="mt-8">
-            {count === 0 ? (
+            {!loaded ? (
+              <p className="rounded-xl border border-zinc-200 px-6 py-14 text-center text-[15px] text-zinc-500">
+                Loading centres…
+              </p>
+            ) : count === 0 && nearbyCenters.length > 0 ? (
               <div className="rounded-xl border border-zinc-200 px-6 py-14 text-center">
-                <h3 className="text-lg font-semibold">No centres found</h3>
+                <h3 className="text-lg font-semibold">No centres match</h3>
                 <p className="mx-auto mt-2 max-w-md text-[15px] leading-[1.7] text-zinc-600">
-                  {activeLocation === 'Enable Location' || activeLocation === 'All Centers' ? (
-                    'There is no verified centre listed with these filters yet.'
-                  ) : (
-                    <>
-                      There is no verified centre listed near{' '}
-                      <strong className="font-medium text-zinc-900">{activeLocation}</strong> with these filters yet.
-                    </>
-                  )}
+                  {q ? `Nothing near you matches “${searchQuery.trim()}”.` : 'No centre near you offers this yet.'} Try
+                  another search, or show every kind of centre.
                 </p>
                 <button
                   type="button"
-                  onClick={showAllCentres}
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSelectedCategory('all');
+                  }}
                   className={`mt-6 rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
                 >
-                  Show all centres
+                  Clear filters
                 </button>
               </div>
-            ) : viewMode === 'map' ? (
+            ) : count === 0 ? (
+              <NoCentresHere
+                place={placeName}
+                nearestKm={gpsFarAway ? nearestKm : null}
+                canShowAll={centers.length > 0}
+                onShowAll={showAllCentres}
+                onChangePlace={() => setPickerMode('pick')}
+              />            ) : viewMode === 'map' ? (
               <div className="overflow-hidden rounded-xl border border-zinc-200">
                 <OpenStreetMap
                   pins={mapPins}
@@ -694,9 +661,81 @@ export default function ServicesHomePage() {
         </div>
       </section>
 
-      {showLocationPicker && (
-        <LocationPicker onClose={() => setShowLocationPicker(false)} onPicked={(label) => setActiveLocation(label)} />
+      {pickerMode && (
+        <LocationPicker
+          autoLocate={pickerMode === 'locate'}
+          onClose={() => setPickerMode(null)}
+          onPicked={(label) => setActiveLocation(label)}
+        />
       )}
+    </div>
+  );
+}
+
+/** Nobody verified near them yet: say so plainly, and give them something useful to do instead. */
+function NoCentresHere({
+  place,
+  nearestKm,
+  canShowAll,
+  onShowAll,
+  onChangePlace,
+}: {
+  place: string | null;
+  nearestKm: number | null | undefined;
+  canShowAll: boolean;
+  onShowAll: () => void;
+  onChangePlace: () => void;
+}) {
+  return (
+    <div className="rounded-xl border border-zinc-200 px-6 py-12 sm:px-10">
+      <h3 className="max-w-[24ch] text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-3xl">
+        {place ? `No centres in ${place} yet` : 'No centres near you yet'}
+      </h3>
+      <p className="mt-3 max-w-xl text-[15px] leading-[1.7] text-zinc-600">
+        We list a centre only after our staff check its documents, and none {place ? 'here' : 'near you'} has been
+        verified yet.
+        {nearestKm != null && ` The nearest verified centre is ${Math.round(nearestKm)} km away.`}
+      </p>
+
+      <div className="mt-8 grid gap-8 sm:grid-cols-2">
+        <div className="border-t border-zinc-200 pt-4">
+          <h4 className="font-semibold">Do it yourself</h4>
+          <p className="mt-1.5 text-[15px] leading-[1.6] text-zinc-600">
+            Step-by-step guides with the official links for PAN, Aadhaar, certificates and more.
+          </p>
+          <a href={`${MAIN_WEB_URL}/services`} className={`${textLink} mt-3 text-sm font-medium`}>
+            Open the guides <ArrowRight className="size-4" aria-hidden="true" />
+          </a>
+        </div>
+        <div className="border-t border-zinc-200 pt-4">
+          <h4 className="font-semibold">Run a centre {place ? `in ${place}` : 'nearby'}?</h4>
+          <p className="mt-1.5 text-[15px] leading-[1.6] text-zinc-600">
+            MeeSeva, CSC and xerox centres can register and start taking bookings once verified.
+          </p>
+          <a href={`${PARTNER_PORTAL_URL}/onboard`} className={`${textLink} mt-3 text-sm font-medium`}>
+            Register your centre <ArrowRight className="size-4" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+
+      <div className="mt-8 flex flex-wrap gap-3 border-t border-zinc-200 pt-6">
+        {canShowAll && (
+          <button
+            type="button"
+            onClick={onShowAll}
+            className={`rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
+          >
+            Show centres elsewhere
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onChangePlace}
+          className={`rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-50 ${focusRing}`}
+        >
+          Change location
+        </button>
+      </div>
     </div>
   );
 }
