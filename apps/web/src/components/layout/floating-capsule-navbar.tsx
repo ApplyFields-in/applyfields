@@ -171,8 +171,8 @@ export function FloatingCapsuleNavbar() {
     }
 
     flashAppToast('Logged out successfully.');
-    if (site) signOutEverywhere(site, onModuleSite ? '/' : '/account');
-    else router.push('/account');
+    if (site) signOutEverywhere(site, '/');
+    else router.push('/');
   }
 
   function handleSearchSubmit(e: React.FormEvent) {

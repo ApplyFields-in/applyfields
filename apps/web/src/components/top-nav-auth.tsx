@@ -121,7 +121,7 @@ export function TopNavAuth() {
     }
 
     flashAppToast('Logged out successfully.');
-    router.push('/account');
+    router.push('/');
   }
 
   // Before client mount and initial check, render default buttons to avoid hydration mismatch
