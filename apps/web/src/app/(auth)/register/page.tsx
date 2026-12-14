@@ -5,7 +5,7 @@ import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { apiPost } from '@/lib/api';
-import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Mail, User } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Mail, User } from 'lucide-react';
 import { CountryPhoneInput, extractNationalDigits, isValidPhone } from '@/components/country-phone-input';
 import { OtpInput } from '@/components/otp-input';
 import { AuthDivider, SocialAuthButtons } from '@/components/social-auth-buttons';
@@ -61,13 +61,11 @@ function RegisterForm() {
   const [step, setStep] = useState<'form' | 'verify'>('form');
   const [fullName, setFullName] = useState('');
   // Email sign-up → code by email; phone sign-up → code by SMS. One or the other.
-  const [signupWith, setSignupWith] = useState<'email' | 'phone'>('email');
+  const [signupWith, setSignupWith] = useState<'email' | 'phone'>('phone');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('+91');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [agreePrivacy, setAgreePrivacy] = useState(false);
 
@@ -113,11 +111,6 @@ function RegisterForm() {
       setError(
         'Password must be at least 8 characters long and include an uppercase letter, lowercase letter, number, and special symbol.',
       );
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      setError('Passwords do not match.');
       return;
     }
 
@@ -289,7 +282,7 @@ function RegisterForm() {
       <Steps step={step} />
 
       <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-teal sm:text-4xl">Create your account</h1>
-      <p className="mt-2 text-base text-teal/60">Sign up in seconds with your verified device account.</p>
+      <p className="mt-2 text-base text-teal/60">Sign up with Google or your mobile number.</p>
 
       <Notice error={error} success={successMsg} />
 
@@ -302,7 +295,7 @@ function RegisterForm() {
           onError={setError}
           onSuccess={setSuccessMsg}
         />
-        <AuthDivider label="or create account with email or mobile & password" />
+        <AuthDivider label="or sign up with your mobile number" />
       </div>
       )}
 
@@ -359,20 +352,9 @@ function RegisterForm() {
         </div>
 
         <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label htmlFor="reg-password" className={LABEL}>
-              Create password
-            </label>
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="text-xs font-semibold text-sea hover:underline flex items-center gap-1 cursor-pointer"
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-            >
-              {showPassword ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
-              <span>{showPassword ? 'Hide password' : 'Show password'}</span>
-            </button>
-          </div>
+          <label htmlFor="reg-password" className={LABEL}>
+            Create password
+          </label>
           <PasswordInput
             id="reg-password"
             autoComplete="new-password"
@@ -381,33 +363,6 @@ function RegisterForm() {
             show={showPassword}
             onToggleShow={() => setShowPassword(!showPassword)}
             placeholder="At least 8 characters with capital, small, digit & symbol"
-            required
-          />
-        </div>
-
-        <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label htmlFor="reg-confirm" className={LABEL}>
-              Confirm password
-            </label>
-            <button
-              type="button"
-              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              className="text-xs font-semibold text-sea hover:underline flex items-center gap-1 cursor-pointer"
-              aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
-            >
-              {showConfirmPassword ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
-              <span>{showConfirmPassword ? 'Hide password' : 'Show password'}</span>
-            </button>
-          </div>
-          <PasswordInput
-            id="reg-confirm"
-            autoComplete="new-password"
-            value={confirmPassword}
-            onChange={setConfirmPassword}
-            show={showConfirmPassword}
-            onToggleShow={() => setShowConfirmPassword(!showConfirmPassword)}
-            placeholder="Re-enter your password"
             required
           />
         </div>
