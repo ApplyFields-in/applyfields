@@ -132,6 +132,8 @@ export interface HomeSummary {
   stats: HomeStat[];
   closing_soon: OpportunityCard[];
   popular: OpportunityCard[];
+  /** up to 6 open govt jobs, reputed organisations first (apps/api/src/modules/home/top-jobs.ts) */
+  top_jobs: OpportunityCard[];
   updates: UpdateItem[];
   popular_searches: string[];
   /** null when logged out */

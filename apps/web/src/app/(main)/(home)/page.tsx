@@ -1,51 +1,29 @@
 import type { HomeSummary } from '@applyfields/types';
-import Link from 'next/link';
 import { connection } from 'next/server';
-import {
-  CareerPromo,
-  ClosingSoon,
-  ExploreAmbitionSection,
-  Hero,
-  LatestUpdates,
-  TrustNote,
-} from '@/components/home/home-blocks';
-import { ServicesQuickBridge } from '@/components/home/services-quick-bridge';
+import { HomeDoors, HomeIntro, TopJobs } from '@/components/home/home-blocks';
 import { ApiOffline } from '@/components/opportunity';
 import { apiGetAsUser } from '@/lib/server-api';
 import { ClientAuthDashboardSwitch } from '@/components/dashboard/client-auth-dashboard-switch';
-import { MOCK_HOME_SUMMARY } from '@/lib/mock-data';
 
 export const metadata = { alternates: { canonical: '/' } };
 
-/** Home dashboard. Automatically presents the unauthenticated view when signed out and the personalized dashboard when signed in. */
+/** Home: signed out = three doors + top government jobs (real data only); signed in = personal dashboard. */
 export default async function HomePage() {
   await connection();
   const home = await apiGetAsUser<HomeSummary>('/home');
-  const liveHome = home && !home.sample && home.closing_soon.length > 0 ? home : MOCK_HOME_SUMMARY;
+  const live = home && !home.sample ? home : null;
+  const openJobs = live?.stats.find((s) => s.key === 'open_jobs')?.value ?? 0;
 
-  // The signed-out home uses only live API content; sample payloads are omitted.
   const publicDashboard = (
-    <div className="space-y-12 pb-12 pt-16">
-      <Hero popular={liveHome?.popular_searches ?? []} deadlines={liveHome?.closing_soon ?? []} />
-
-      <ServicesQuickBridge />
-
-      <ExploreAmbitionSection stats={liveHome?.stats ?? []} />
-
-      {liveHome ? <ClosingSoon items={liveHome.closing_soon} /> : <ApiOffline />}
-      <CareerPromo />
-      <LatestUpdates items={liveHome?.updates ?? []} />
-      <TrustNote />
+    <div className="space-y-10 pb-12 pt-12 sm:pt-16">
+      <HomeIntro />
+      <HomeDoors openJobs={openJobs} />
+      {/* top_jobs may be missing while an older API is deployed */}
+      {live ? <TopJobs items={live.top_jobs ?? []} /> : <ApiOffline />}
     </div>
   );
 
   return (
-    <>
-      <ClientAuthDashboardSwitch
-        home={liveHome}
-        publicDashboard={publicDashboard}
-        initialLoggedIn={Boolean(liveHome?.personal)}
-      />
-    </>
+    <ClientAuthDashboardSwitch home={live} publicDashboard={publicDashboard} initialLoggedIn={Boolean(live?.personal)} />
   );
 }
