@@ -473,7 +473,7 @@ export default function SchedulePage() {
                         onClick={() => handleDayFieldChange(idx, 'hasBreak', !day.hasBreak)}
                         className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 font-semibold text-[11px] transition ${
                           day.hasBreak
-                            ? 'bg-teal-500/20 text-teal-300'
+                            ? 'bg-zinc-100 text-zinc-900'
                             : 'bg-[#F5F5F5] text-zinc-500 hover:text-zinc-900'
                         }`}
                       >
@@ -487,14 +487,14 @@ export default function SchedulePage() {
                             type="time"
                             value={day.breakStart}
                             onChange={(e) => handleDayFieldChange(idx, 'breakStart', e.target.value)}
-                            className="rounded-xl border border-zinc-200 bg-white px-2 py-1 font-mono text-zinc-900 text-xs outline-none focus:border-teal-500"
+                            className="rounded-xl border border-zinc-200 bg-white px-2 py-1 font-mono text-zinc-900 text-xs outline-none focus:border-zinc-300"
                           />
                           <span className="text-zinc-400">–</span>
                           <input
                             type="time"
                             value={day.breakEnd}
                             onChange={(e) => handleDayFieldChange(idx, 'breakEnd', e.target.value)}
-                            className="rounded-xl border border-zinc-200 bg-white px-2 py-1 font-mono text-zinc-900 text-xs outline-none focus:border-teal-500"
+                            className="rounded-xl border border-zinc-200 bg-white px-2 py-1 font-mono text-zinc-900 text-xs outline-none focus:border-zinc-300"
                           />
                         </div>
                       )}

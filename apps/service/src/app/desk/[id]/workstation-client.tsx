@@ -588,7 +588,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
 
       {/* Live OTP Coordination Banner (When Active) */}
       {isOtpActive && (
-        <div className="rounded-2xl border border-purple-300 bg-gradient-to-r from-purple-50 via-indigo-50 to-purple-50 p-4 shadow-sm">
+        <div className="rounded-2xl border border-purple-300 bg-purple-50 p-4 shadow-sm">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <div className="flex size-10 items-center justify-center rounded-xl bg-purple-600 text-white font-mono font-bold animate-pulse">

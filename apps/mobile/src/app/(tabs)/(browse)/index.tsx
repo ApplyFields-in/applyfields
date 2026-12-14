@@ -88,13 +88,13 @@ export default function ApplyFeed() {
           <Ionicons name="chevron-forward" size={18} color={C.mutedNavy} />
         </Pressable>
       ) : !signedIn ? (
-        <Pressable onPress={() => router.push('/login')} style={s.nudge}>
+        <Pressable onPress={() => router.push('/eligibility')} style={s.nudge}>
           <View style={s.nudgeIconTile}>
             <Ionicons name="sparkles" size={18} color={C.blue} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={s.nudgeTitle}>See what you qualify for</Text>
-            <Text style={s.nudgeBody}>Sign in and every card shows a straight yes or no.</Text>
+            <Text style={s.nudgeBody}>Enter your age and qualification for a straight yes or no.</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={C.mutedNavy} />
         </Pressable>

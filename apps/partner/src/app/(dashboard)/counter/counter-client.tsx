@@ -262,7 +262,7 @@ export function CounterClient() {
                   </div>
                   <div className="shrink-0 text-right">
                     <span className="block font-mono font-bold text-zinc-900">₹{((b.final_paise ?? 0) / 100).toFixed(0)}</span>
-                    <span className="text-[9px] font-bold uppercase text-zinc-500">{b.status.replace('_', ' ')}</span>
+                    <span className="text-[9px] font-bold text-zinc-500">{b.status.replace('_', ' ')}</span>
                   </div>
                 </li>
               ))}

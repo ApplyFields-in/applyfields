@@ -59,7 +59,7 @@ export default function InstitutionWorkspaceLayout({
   const navGroups = useMemo(
     () => [
       {
-        heading: 'DESK',
+        heading: 'Desk',
         items: [
           { name: 'Overview', href: '/institution/dashboard', icon: LayoutDashboard, badge: undefined },
           {
@@ -71,7 +71,7 @@ export default function InstitutionWorkspaceLayout({
         ],
       },
       {
-        heading: 'CAMPUS',
+        heading: 'Campus',
         items: [
           {
             name: 'Programs',
@@ -147,7 +147,7 @@ export default function InstitutionWorkspaceLayout({
         <nav className="space-y-5 pt-1">
           {filteredGroups.map((group) => (
             <div key={group.heading} className="space-y-1">
-              <p className="px-2.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+              <p className="px-2.5 text-[10px] font-bold text-zinc-400">
                 {group.heading}
               </p>
               <div className="space-y-0.5">
@@ -252,7 +252,7 @@ export default function InstitutionWorkspaceLayout({
               {ownership && (
                 <>
                   <span className="text-zinc-300">·</span>
-                  <span className="uppercase text-zinc-500">{ownership}</span>
+                  <span className=" text-zinc-500">{ownership}</span>
                 </>
               )}
             </div>

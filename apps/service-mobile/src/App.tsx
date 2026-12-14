@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState, type ComponentType, type Ref } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   BackHandler,
   Linking,
   Platform,
@@ -13,6 +14,7 @@ import {
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { SplitIntro } from './split-intro';
+import { googleIdToken, googleSignInAvailable, googleSignOut } from './lib/google';
 import { registerForPush, unregisterPush } from './lib/push';
 import { WebView, type WebViewMessageEvent, type WebViewNavigation } from 'react-native-webview';
 import type { WebViewProps } from 'react-native-webview/lib/WebView';
@@ -27,6 +29,9 @@ type WebViewHandle = {
 const NativeWebView = WebView as unknown as ComponentType<WebViewProps & { ref?: Ref<WebViewHandle> }>;
 
 const SERVICE_URL = (process.env.EXPO_PUBLIC_SERVICE_URL || 'https://applyfields-4alm.vercel.app').replace(/\/$/, '');
+
+/** Google refuses its web sign-in inside a WebView: the site's Google button asks the app instead (packages/ui GoogleButton). */
+const NATIVE_GOOGLE_FLAG = 'window.__afNativeGoogle = true; true;';
 
 const EXTERNAL_SCHEMES = ['tel:', 'mailto:', 'sms:', 'upi:', 'whatsapp:', 'intent:', 'geo:'];
 
@@ -110,6 +115,21 @@ function ServiceWebShell() {
   const handleWebViewMessage = (event: WebViewMessageEvent) => {
     try {
       const msg = JSON.parse(event.nativeEvent.data) as { type?: string; token?: string };
+      if (msg.type === 'af_google') {
+        void (async () => {
+          const google = await googleIdToken();
+          await googleSignOut(); // the site keeps the session; next tap shows the account picker again
+          if ('error' in google) {
+            if (google.error !== 'cancelled') Alert.alert('Google sign-in', google.error);
+            return;
+          }
+          const detail = JSON.stringify({ credential: google.idToken });
+          webViewRef.current?.injectJavaScript?.(
+            `window.dispatchEvent(new CustomEvent('af-google-credential', { detail: ${detail} })); true;`,
+          );
+        })();
+        return;
+      }
       if (msg.type === 'af_auth') {
         const token = (msg.token || '').trim();
         if (token) {
@@ -157,6 +177,7 @@ function ServiceWebShell() {
           allowsBackForwardNavigationGestures
           pullToRefreshEnabled
           setSupportMultipleWindows={false}
+          injectedJavaScriptBeforeContentLoaded={googleSignInAvailable ? NATIVE_GOOGLE_FLAG : undefined}
           injectedJavaScript={AUTH_BRIDGE_SCRIPT}
           onMessage={handleWebViewMessage}
           onNavigationStateChange={handleNavigationChange}

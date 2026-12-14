@@ -51,22 +51,22 @@ export default function InstitutionUnderReviewPage() {
   if (!partner) return null;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] text-[#082046] selection:bg-blue-500 selection:text-[#082046]">
+    <div className="min-h-screen bg-[#f5f5f5] text-[#18181b] selection:bg-zinc-900 selection:text-white">
       {/* Header */}
-      <header className="border-b border-[#d5deea] bg-white px-4 py-4 sm:px-8 backdrop-blur-md">
+      <header className="border-b border-[#e4e4e7] bg-white px-4 py-4 sm:px-8 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-[#0e7bf4] to-[#0c6fdc] text-white font-black shadow-lg shadow-[#0e7bf4]/20">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#18181b] text-white">
               <Building2 className="h-5 w-5 text-white" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-extrabold text-[#082046] text-base tracking-tight">ApplyFields</span>
-                <span className="rounded bg-[#e0edfb] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#0e7bf4]">
+                <span className="font-extrabold text-[#18181b] text-base tracking-tight">ApplyFields</span>
+                <span className="rounded bg-[#f4f4f5] px-1.5 py-0.5 text-[9px] font-bold text-[#18181b]">
                   INSTITUTION
                 </span>
               </div>
-              <p className="text-[11px] text-[#536780]">Admissions Desk Verification</p>
+              <p className="text-[11px] text-[#52525b]">Admissions Desk Verification</p>
             </div>
           </div>
 
@@ -76,16 +76,16 @@ export default function InstitutionUnderReviewPage() {
               onClick={handleRefresh}
               aria-label="Check status"
               disabled={refreshing}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#d5deea] bg-white px-3 py-1.5 text-xs font-semibold text-[#243b5b] hover:bg-[#e3eaf3] hover:text-[#082046] transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#e4e4e7] bg-white px-3 py-1.5 text-xs font-semibold text-[#3f3f46] hover:bg-[#e4e4e7] hover:text-[#18181b] transition"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-[#0e7bf4]' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-[#18181b]' : ''}`} />
               <span className="hidden sm:inline">Check Status</span>
             </button>
             <button
               type="button"
               onClick={() => logout().then(() => router.push('/login'))}
               aria-label="Sign out"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#d5deea] bg-[#F7F9FC] px-3 py-1.5 text-xs font-semibold text-[#536780] hover:text-rose-600 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#e4e4e7] bg-[#fafafa] px-3 py-1.5 text-xs font-semibold text-[#52525b] hover:text-rose-600 transition"
             >
               <LogOut className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Sign Out</span>
             </button>
@@ -95,7 +95,7 @@ export default function InstitutionUnderReviewPage() {
 
       {/* Main Body */}
       <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-[#d5deea] bg-white p-6 sm:p-10 shadow-[0_1px_2px_rgba(8,32,70,0.04),0_12px_32px_-16px_rgba(8,32,70,0.18)] backdrop-blur-xl">
+        <div className="rounded-3xl border border-[#e4e4e7] bg-white p-6 sm:p-10 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-16px_rgba(0,0,0,0.18)] backdrop-blur-xl">
           {partner && <RejectedNotice partner={partner} />}
           <NotifyMeButton />
           {/* Status Badge */}
@@ -108,71 +108,71 @@ export default function InstitutionUnderReviewPage() {
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#082046] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#18181b] tracking-tight">
             {docsNeeded ? `Finish verification for ${partner.business_name}` : `Verifying Admissions Desk Credentials for ${partner.business_name}`}
           </h1>
 
-          <p className="mt-3 text-sm text-[#243b5b] leading-relaxed max-w-2xl">
+          <p className="mt-3 text-sm text-[#3f3f46] leading-relaxed max-w-2xl">
             Thank you for registering your institution on ApplyFields. To protect students from unverified brokers, our institutional verifications team validates accreditation credentials and authorization letters before activating your direct admissions desk.
           </p>
 
           {/* Institutional Info Card */}
-          <div className="mt-8 rounded-2xl border border-[#d5deea] bg-[#F0F4F8] p-5 sm:p-6 space-y-4">
-            <div className="text-xs font-bold uppercase tracking-wider text-[#536780]">
+          <div className="mt-8 rounded-2xl border border-[#e4e4e7] bg-[#f5f5f5] p-5 sm:p-6 space-y-4">
+            <div className="text-xs font-bold text-[#52525b]">
               Submitted Institutional Representation Details
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div>
-                <span className="text-[#8a9bb3] block">Institution / College Name:</span>
-                <span className="font-bold text-[#082046] text-sm mt-0.5 block">{partner.business_name}</span>
+                <span className="text-[#71717a] block">Institution / College Name:</span>
+                <span className="font-bold text-[#18181b] text-sm mt-0.5 block">{partner.business_name}</span>
               </div>
               <div>
-                <span className="text-[#8a9bb3] block">Designated Admissions Officer:</span>
-                <span className="font-bold text-[#082046] text-sm mt-0.5 block">{officerName}</span>
+                <span className="text-[#71717a] block">Designated Admissions Officer:</span>
+                <span className="font-bold text-[#18181b] text-sm mt-0.5 block">{officerName}</span>
               </div>
               <div>
-                <span className="text-[#8a9bb3] block">Official Institutional Email:</span>
-                <span className="font-mono text-[#0e7bf4] mt-0.5 block">{officerEmail}</span>
+                <span className="text-[#71717a] block">Official Institutional Email:</span>
+                <span className="font-mono text-[#18181b] mt-0.5 block">{officerEmail}</span>
               </div>
               <div>
-                <span className="text-[#8a9bb3] block">Admissions Helpline:</span>
-                <span className="font-mono text-[#082046] mt-0.5 block">{officerPhone}</span>
+                <span className="text-[#71717a] block">Admissions Helpline:</span>
+                <span className="font-mono text-[#18181b] mt-0.5 block">{officerPhone}</span>
               </div>
             </div>
           </div>
 
           {/* Verification Pipeline Checklist */}
           <div className="mt-8 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#536780]">
+            <h3 className="text-xs font-bold text-[#52525b]">
               ApplyFields Institutional Review Pipeline
             </h3>
             <div className="space-y-2.5">
-              <div className="flex items-center gap-3 text-xs p-3 rounded-xl border border-[#00a884]/25 bg-[#00a884]/5 text-[#00876a] font-semibold">
-                <CheckCircle2 className="h-4 w-4 text-[#00876a] shrink-0" />
+              <div className="flex items-center gap-3 text-xs p-3 rounded-xl border border-[#18181b]/25 bg-[#18181b]/5 text-[#18181b] font-semibold">
+                <CheckCircle2 className="h-4 w-4 text-[#18181b] shrink-0" />
                 <span>1. Institution Directory &amp; Accreditations Match (UGC/AICTE/NAAC Verified)</span>
               </div>
-              <div className="flex items-center gap-3 text-xs p-3 rounded-xl border border-[#0e7bf4]/30 bg-[#e0edfb] text-[#0e7bf4] font-semibold">
-                <Clock className="h-4 w-4 text-[#0e7bf4] shrink-0 animate-spin" />
+              <div className="flex items-center gap-3 text-xs p-3 rounded-xl border border-[#18181b]/30 bg-[#f4f4f5] text-[#18181b] font-semibold">
+                <Clock className="h-4 w-4 text-[#18181b] shrink-0 animate-spin" />
                 <span>2. Admissions Officer Authorization Verification by ApplyFields Staff</span>
               </div>
-              <div className="flex items-center gap-3 text-xs p-3 rounded-xl border border-[#d5deea] bg-[#F7F9FC] text-[#8a9bb3]">
-                <span className="h-4 w-4 rounded-full border border-[#c9d6e6] flex items-center justify-center text-[9px]">3</span>
+              <div className="flex items-center gap-3 text-xs p-3 rounded-xl border border-[#e4e4e7] bg-[#fafafa] text-[#71717a]">
+                <span className="h-4 w-4 rounded-full border border-[#d4d4d8] flex items-center justify-center text-[9px]">3</span>
                 <span>3. Activation of Direct Student Inquiry CRM Desk &amp; Program Editor</span>
               </div>
             </div>
           </div>
 
           {/* The letter carries this account's reference; the signed + stamped copy goes in "Principal authorisation" below. */}
-          <div className="mt-8 rounded-2xl border border-[#0e7bf4]/30 bg-[#e0edfb]/60 p-5">
-            <h3 className="text-sm font-bold text-[#082046]">Authorisation letter</h3>
-            <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-[#243b5b]">
+          <div className="mt-8 rounded-2xl border border-[#18181b]/30 bg-[#f4f4f5]/60 p-5">
+            <h3 className="text-sm font-bold text-[#18181b]">Authorisation letter</h3>
+            <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-[#3f3f46]">
               <li>Download your letter (PDF). It already has your college details and account reference.</li>
               <li>Print it and have the Principal sign it and put the college seal in the box.</li>
               <li>Upload a clear scan or photo under <strong>Principal authorisation</strong> below.</li>
             </ol>
             <a
               href={`${API_URL}/partners/me/authorization-letter`}
-              className="mt-4 inline-flex items-center justify-center rounded-xl bg-[#0e7bf4] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#0c6fdc]"
+              className="mt-4 inline-flex items-center justify-center rounded-xl bg-[#18181b] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#3f3f46]"
             >
               Download authorisation letter (PDF)
             </a>
@@ -180,10 +180,10 @@ export default function InstitutionUnderReviewPage() {
 
           {partner && <KycDocuments partner={partner} onUploaded={refreshSession} />}
 
-          <div className="mt-10 pt-6 border-t border-[#d5deea] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="mt-10 pt-6 border-t border-[#e4e4e7] flex flex-col sm:flex-row items-center justify-between gap-4">
             <a
               href="mailto:partners@applyfields.com?subject=Institutional%20Verification%20Expedite"
-              className="text-xs font-semibold text-[#0e7bf4] hover:text-[#0c6fdc] transition"
+              className="text-xs font-semibold text-[#18181b] hover:text-[#3f3f46] transition"
             >
               Need expedited activation? Contact institutional support →
             </a>

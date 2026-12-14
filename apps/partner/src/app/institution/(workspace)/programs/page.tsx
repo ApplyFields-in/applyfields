@@ -205,7 +205,7 @@ export default function ProgramsPage() {
                   className={`${INPUT} pl-9`}
                 />
               </div>
-              <div className="divide-y divide-[#e2e8f0] rounded-xl border border-zinc-200">
+              <div className="divide-y divide-[#e4e4e7] rounded-xl border border-zinc-200">
                 {shown.map((c) => (
                   <button
                     key={c.id}
@@ -260,7 +260,7 @@ export default function ProgramsPage() {
               <div key={p.course_id} className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-5">
                 <div className="flex items-start justify-between gap-2 border-b border-zinc-200 pb-3">
                   <div>
-                    <span className="rounded bg-[#EAEAEA] px-2 py-0.5 text-[10px] font-bold uppercase text-zinc-900">
+                    <span className="rounded bg-[#EAEAEA] px-2 py-0.5 text-[10px] font-bold text-zinc-900">
                       {p.level} · {p.mode.replace('_', ' ')}
                     </span>
                     <h3 className="mt-2 text-sm font-bold text-zinc-900">{p.name}</h3>

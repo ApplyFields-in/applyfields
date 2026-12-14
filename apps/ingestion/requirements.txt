@@ -11,3 +11,4 @@ sqlalchemy>=2.0.0
 psycopg[binary]>=3.2.0
 requests>=2.34.2
 truststore>=0.10.5
+certifi>=2024.2.2

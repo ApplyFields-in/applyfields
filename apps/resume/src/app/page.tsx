@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   FileCheck2,
   FilePenLine,
-  Sparkles,
   Trash2,
 } from 'lucide-react';
 import type {
@@ -85,12 +84,9 @@ export default function ResumeGalleryPage() {
   return (
     <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
       {/* Hero */}
-      <section className="rounded-3xl border border-white bg-gradient-to-br from-white via-[#f7fbff] to-[#e0edfb]/70 p-6 sm:p-10 shadow-[8px_12px_28px_-12px_rgba(8,32,70,0.14),-8px_-8px_22px_rgba(255,255,255,0.95)]">
+      <section className="rounded-3xl border border-white bg-white p-6 sm:p-10 shadow-[8px_12px_28px_-12px_rgba(8,32,70,0.14),-8px_-8px_22px_rgba(255,255,255,0.95)]">
         <div className="max-w-2xl space-y-3">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e0edfb] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#0e7bf4]">
-            <Sparkles className="size-3.5" />
-            100% Free · ATS-Friendly A4 PDF
-          </span>
+          <p className="text-sm font-semibold text-[#0e7bf4]">Free, ATS-friendly A4 PDF</p>
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-[#082046]">
             Build a clean, job-ready resume in minutes
           </h1>

@@ -73,7 +73,7 @@ export function LoggedInDashboard({ initialHomeData, userName = '' }: LoggedInDa
 
       {/* New User Welcome Onboarding State */}
       {(!liveData?.personal?.profile_ready || (saved.length === 0 && recommendations.length === 0)) && (
-        <div className="rounded-3xl border border-line bg-gradient-to-br from-cream/90 via-canvas to-tea/30 p-6 sm:p-8 shadow-card">
+        <div className="rounded-3xl border border-line bg-cream/90 p-6 sm:p-8 shadow-card">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-line pb-5">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-celadon/40 px-3 py-1 text-xs font-bold text-teal">

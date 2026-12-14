@@ -4,9 +4,9 @@ import Link from 'next/link';
 export default function NotFound() {
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-xl flex-col items-center justify-center px-4 py-20 text-center">
-      <p className="text-sm font-black tracking-wider text-[#0e7bf4]">404</p>
-      <h1 className="mt-2 text-2xl font-black text-[#082046] sm:text-3xl">Page not found</h1>
-      <p className="mt-2 text-sm text-[#526987]">
+      <p className="text-sm font-black tracking-wider text-[#18181b]">404</p>
+      <h1 className="mt-2 text-2xl font-black text-[#18181b] sm:text-3xl">Page not found</h1>
+      <p className="mt-2 text-sm text-[#52525b]">
         This link is broken or the page has moved. Go back to your desk, or to the partner home page.
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -15,7 +15,7 @@ export default function NotFound() {
         </Link>
         <Link
           href="/"
-          className="rounded-full border border-[#d5deea] bg-white px-5 py-2.5 text-sm font-bold text-[#082046] hover:border-[#0e7bf4]"
+          className="rounded-full border border-[#e4e4e7] bg-white px-5 py-2.5 text-sm font-bold text-[#18181b] hover:border-[#18181b]"
         >
           Partner home
         </Link>

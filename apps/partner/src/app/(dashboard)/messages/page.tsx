@@ -402,7 +402,7 @@ export default function PartnerMessagesPage() {
           </div>
 
           {/* Conversation list */}
-          <div className="flex-1 overflow-y-auto divide-y divide-[#e2e8f0]">
+          <div className="flex-1 overflow-y-auto divide-y divide-[#e4e4e7]">
             {filteredThreads.length === 0 && (
               <p className="p-4 text-xs text-zinc-500">
                 No conversations yet. When a citizen books your centre, their chat appears here.
@@ -626,7 +626,7 @@ export default function PartnerMessagesPage() {
 
               {/* Quick-Reply Presets Bar */}
               <div className="px-4 py-2 bg-white border-t border-zinc-200 overflow-x-auto whitespace-nowrap space-x-2">
-                <span className="text-[10px] font-bold uppercase text-zinc-400 inline-flex items-center gap-1">
+                <span className="text-[10px] font-bold text-zinc-400 inline-flex items-center gap-1">
                   Quick Replies:
                 </span>
                 {QUICK_PRESETS.map((preset, idx) => (

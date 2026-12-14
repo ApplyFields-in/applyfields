@@ -1,4 +1,6 @@
 {
   "extends": "../config/tsconfig.base.json",
-  "include": ["src"]
+  "include": ["src"],
+  // Node self-check scripts (node src/*.check.ts) import with .ts extensions.
+  "exclude": ["src/**/*.check.ts"]
 }

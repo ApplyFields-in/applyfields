@@ -239,6 +239,21 @@ def test_scanned_pdf_uses_tesseract_or_groq_vision_ocr(monkeypatch: pytest.Monke
         assert mock_post.call_args.kwargs["json"]["model"] == settings.groq_vision_model
 
 
+def test_groq_vision_waits_out_rate_limits(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "groq_api_key", "test-groq-key")
+    monkeypatch.setattr(extractor.time, "sleep", lambda seconds: None)
+    limited = SimpleNamespace(status_code=429, headers={"retry-after": "2"}, text="")
+    ok = SimpleNamespace(
+        status_code=200,
+        headers={},
+        text="",
+        json=lambda: {"choices": [{"message": {"content": "page text"}}]},
+    )
+    with patch("app.extract.extractor.httpx.post", side_effect=[limited] * 3 + [ok]) as post:
+        assert extractor._ocr_with_groq_vision([b"png"]) == "page text"
+        assert post.call_count == 4
+
+
 def test_call_groq_shrinks_budget_on_413(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "groq_api_key", "test-groq-key")
     responses = [

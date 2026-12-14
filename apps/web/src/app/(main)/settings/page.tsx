@@ -232,7 +232,7 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-[1360px] space-y-8 px-4 py-8 sm:px-6 lg:px-8 pb-20">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl border border-white bg-gradient-to-r from-[#F0F4F8] via-[#e5eef8] to-[#edf4fc] p-6 sm:p-8 shadow-clay-card">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl border border-white bg-[#F0F4F8] p-6 sm:p-8 shadow-clay-card">
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <span className="flex size-7 items-center justify-center rounded-xl bg-[#0e7bf4] text-white shadow-sm">

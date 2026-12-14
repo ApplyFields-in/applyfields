@@ -365,7 +365,7 @@ export const translations = {
     // Services Quick Bridge
     bridge_hub_badge: 'ApplyFields Citizen Services Hub',
     bridge_citizen_title: 'Need MeeSeva, PAN Card or Xerox?',
-    bridge_citizen_desc: 'Skip walk-in queues. Reserve guaranteed 15-to-30 minute time slots at verified digital centers near your home or college with pre-filled forms.',
+    bridge_citizen_desc: 'Skip walk-in queues. Book a 15-to-30 minute time slot at verified digital centers near your home or college with pre-filled forms.',
     bridge_feat_xerox: 'Laser Xerox & Spiral Binding',
     bridge_feat_pan: 'Instant e-PAN & NSDL',
     bridge_feat_certs: 'Caste & Income Certificates',

@@ -31,7 +31,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full font-sans bg-[#F0F4F8] text-[#082046] selection:bg-[#38bdf8] selection:text-[#082046]">
+      <body className="min-h-full font-sans bg-[#f5f5f5] text-[#18181b] selection:bg-[#a1a1aa] selection:text-[#18181b]">
         <PartnerAuthProvider>
           {children}
           <PartnerApprovalWatcher />

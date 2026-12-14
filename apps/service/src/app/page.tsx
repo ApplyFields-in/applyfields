@@ -19,7 +19,6 @@ import {
   Compass,
   LocateFixed,
   ListFilter,
-  Sparkles,
   BookOpen,
   CalendarCheck2,
   KeyRound,
@@ -345,25 +344,15 @@ export default function ServicesHomePage() {
 
       {/* Hero Section */}
       <section className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-[36px] border border-white bg-gradient-to-br from-white via-[#F9FBFF] to-[#EBF3FD] p-7 sm:p-12 lg:p-14 shadow-clay-card">
-          <div className="absolute top-0 right-0 -mr-20 -mt-20 h-96 w-96 rounded-full bg-gradient-to-br from-[#0e7bf4]/15 via-[#38bdf8]/15 to-transparent blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 -ml-20 -mb-20 h-96 w-96 rounded-full bg-gradient-to-tr from-[#e0edfb]/90 to-transparent blur-3xl pointer-events-none" />
+        <div className="relative overflow-hidden rounded-[36px] border border-[#d5deea] bg-white p-7 sm:p-12 lg:p-14 shadow-clay-card">
 
           <div className="relative mx-auto max-w-3xl text-center space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#0e7bf4]/20 bg-[#e0edfb]/80 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#0e7bf4]">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>ApplyFields Citizen Services Hub</span>
-            </div>
-
-            <h1 className="text-3xl font-black tracking-tight sm:text-5xl lg:text-6xl text-[#082046] leading-[1.08]">
-              Zero waiting lines at your{' '}
-              <span className="bg-gradient-to-r from-[#0e7bf4] via-[#082046] to-[#0e7bf4] bg-clip-text text-transparent">
-                local MeeSeva &amp; digital center.
-              </span>
+            <h1 className="text-3xl font-bold tracking-[-0.03em] sm:text-5xl lg:text-6xl text-[#082046] leading-[1.06]">
+              Book a time at your nearest MeeSeva or CSC centre
             </h1>
 
             <p className="mx-auto max-w-2xl text-sm sm:text-base text-[#526987] leading-relaxed">
-              Reserve guaranteed 15-to-30 minute appointment slots at verified MeeSeva kiosks, CSC points, and Xerox desks. Arrive with pre-filled forms and transparent rate cards.
+              Pick a free slot at a verified MeeSeva, CSC or xerox centre near you. See the price before you go, fill in your details once, and skip the queue at the counter.
             </p>
 
             {/* Search Box & GPS Locator */}

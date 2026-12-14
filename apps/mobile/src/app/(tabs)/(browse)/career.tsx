@@ -1,12 +1,15 @@
 /**
- * Career — explore careers by category (GET /career/categories + GET /career)
- * or browse colleges (GET /career/colleges), same data as the website.
+ * Career — explore careers by category (GET /career/categories + GET /career), courses
+ * (GET /career/courses), step-by-step roadmaps (GET /career/roadmaps) or colleges
+ * (GET /career/colleges), same data as the website.
  */
 import type {
   CareerCategory,
   CareerSummary,
+  CourseSummary,
   InstitutionListResponse,
   InstitutionSummary,
+  RoadmapSummary,
 } from '@applyfields/types';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -22,6 +25,7 @@ import {
 } from 'react-native';
 
 import { Badge, Chips, Empty, Loading, Muted } from '@/components/ui';
+import { courseDuration } from '@/lib/format';
 import { useApi, useDebounced } from '@/lib/use-api';
 import { recordMascotEvent } from '@/services/mascot/IconManager';
 import { C, CHROME_FONT_SCALE, R, S, TAP, card, column } from '@/theme';
@@ -37,36 +41,60 @@ const STREAMS = [
   { value: 'pharmacy', label: 'Pharmacy' },
 ];
 
+const VIEWS = [
+  { value: 'careers', label: 'Careers', icon: 'compass-outline' },
+  { value: 'courses', label: 'Courses', icon: 'book-outline' },
+  { value: 'roadmaps', label: 'Roadmaps', icon: 'git-commit-outline' },
+  { value: 'colleges', label: 'Colleges', icon: 'school-outline' },
+] as const;
+type View_ = (typeof VIEWS)[number]['value'];
+
+const COURSE_LEVELS = [
+  { value: '', label: 'All levels' },
+  { value: 'ug', label: 'UG' },
+  { value: 'pg', label: 'PG' },
+  { value: 'diploma', label: 'Diploma' },
+  { value: 'iti', label: 'ITI' },
+  { value: 'certificate', label: 'Certificate' },
+  { value: 'phd', label: 'PhD' },
+];
+
 export default function CareerTab() {
-  const [view, setView] = useState<'careers' | 'colleges'>('careers');
+  const [view, setView] = useState<View_>('careers');
   return (
     <View style={{ flex: 1 }}>
       <View style={s.switchOuter}>
         <View style={s.switch} accessibilityRole="tablist">
-          {(['careers', 'colleges'] as const).map((v) => (
+          {VIEWS.map((v) => (
             <Pressable
-              key={v}
+              key={v.value}
               accessibilityRole="tab"
-              accessibilityState={{ selected: view === v }}
-              onPress={() => setView(v)}
-              style={[s.switchItem, view === v && s.switchItemActive]}
+              accessibilityLabel={v.label}
+              accessibilityState={{ selected: view === v.value }}
+              onPress={() => setView(v.value)}
+              style={[s.switchItem, view === v.value && s.switchItemActive]}
             >
-              <Ionicons
-                name={v === 'careers' ? 'compass-outline' : 'school-outline'}
-                size={16}
-                color={view === v ? C.blue : C.muted}
-              />
+              <Ionicons name={v.icon} size={15} color={view === v.value ? C.blue : C.muted} />
               <Text
-                style={[s.switchText, view === v && s.switchTextActive]}
+                style={[s.switchText, view === v.value && s.switchTextActive]}
                 maxFontSizeMultiplier={CHROME_FONT_SCALE}
+                numberOfLines={1}
               >
-                {v === 'careers' ? 'Careers' : 'Colleges'}
+                {v.label}
               </Text>
             </Pressable>
           ))}
         </View>
       </View>
-      {view === 'careers' ? <CareerExplore /> : <Colleges />}
+      {view === 'careers' ? (
+        <CareerExplore />
+      ) : view === 'courses' ? (
+        <Courses />
+      ) : view === 'roadmaps' ? (
+        <Roadmaps />
+      ) : (
+        <Colleges />
+      )}
     </View>
   );
 }
@@ -117,6 +145,138 @@ function CareerExplore() {
   );
 }
 
+/** Search box shared by the courses, roadmaps and colleges lists. */
+function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
+  return (
+    <View style={s.searchOuter}>
+      <View style={s.searchWrap}>
+        <Ionicons name="search" size={18} color={C.muted} />
+        <TextInput
+          value={value}
+          onChangeText={onChange}
+          placeholder={placeholder}
+          placeholderTextColor={C.muted}
+          style={s.search}
+          returnKeyType="search"
+          autoCorrect={false}
+        />
+        {value ? (
+          <Pressable accessibilityLabel="Clear search" onPress={() => onChange('')} hitSlop={13}>
+            <Ionicons name="close-circle" size={18} color={C.muted} />
+          </Pressable>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+function Courses() {
+  const [search, setSearch] = useState('');
+  const [level, setLevel] = useState('');
+  const q = useDebounced(search.trim(), 300);
+  const path = useMemo(() => {
+    const p = new URLSearchParams();
+    if (q) p.set('q', q);
+    if (level) p.set('level', level);
+    return `/career/courses${p.size ? `?${p}` : ''}`;
+  }, [q, level]);
+  const { data, loading, error, refreshing, refresh } = useApi<CourseSummary[]>(path);
+  const router = useRouter();
+
+  return (
+    <View style={{ flex: 1 }}>
+      <SearchBox value={search} onChange={setSearch} placeholder="Search courses: B.Tech, MBBS, MBA…" />
+      <Chips options={COURSE_LEVELS} value={level} onChange={setLevel} />
+      {loading && !refreshing ? (
+        <Loading label="Loading courses…" />
+      ) : (
+        <FlatList
+          data={data ?? []}
+          keyExtractor={(c) => c.slug}
+          contentContainerStyle={[column, s.list]}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={C.blue} />}
+          renderItem={({ item }) => (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push(`/course/${item.slug}`)}
+              style={({ pressed }) => [card, s.card, pressed && { opacity: 0.9 }]}
+            >
+              <View style={s.badges}>
+                <Badge label={item.level.toUpperCase()} color={C.blue} />
+                {item.stream ? <Badge label={item.stream} color={C.navy} /> : null}
+              </View>
+              <Text style={s.title}>{item.name}</Text>
+              <View style={s.metaRow}>
+                {item.duration_months ? (
+                  <Meta icon="time-outline" text={courseDuration(item.duration_months)} />
+                ) : null}
+                {item.min_qualification ? <Meta icon="school-outline" text={`After ${item.min_qualification}`} /> : null}
+                {item.colleges_count ? <Meta icon="business-outline" text={`${item.colleges_count} colleges`} /> : null}
+              </View>
+            </Pressable>
+          )}
+          ListEmptyComponent={
+            error ? (
+              <Empty icon="cloud-offline-outline" title="Could not load" body={error} />
+            ) : (
+              <Empty icon="book-outline" title="No courses match" body="Try another level or search." />
+            )
+          }
+        />
+      )}
+    </View>
+  );
+}
+
+function Roadmaps() {
+  const [search, setSearch] = useState('');
+  const q = useDebounced(search.trim(), 300);
+  const path = q ? `/career/roadmaps?q=${encodeURIComponent(q)}` : '/career/roadmaps';
+  const { data, loading, error, refreshing, refresh } = useApi<RoadmapSummary[]>(path);
+  const router = useRouter();
+
+  return (
+    <View style={{ flex: 1 }}>
+      <SearchBox value={search} onChange={setSearch} placeholder="Search roadmaps: IAS, doctor, AI…" />
+      {loading && !refreshing ? (
+        <Loading label="Loading roadmaps…" />
+      ) : (
+        <FlatList
+          data={data ?? []}
+          keyExtractor={(r) => r.slug}
+          contentContainerStyle={[column, s.list, { paddingTop: S.md }]}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={C.blue} />}
+          renderItem={({ item }) => (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push(`/roadmap/${item.slug}`)}
+              style={({ pressed }) => [card, s.card, pressed && { opacity: 0.9 }]}
+            >
+              {item.category_name ? <Badge label={item.category_name} color={C.blue} /> : null}
+              <Text style={s.title}>{item.title}</Text>
+              {item.description ? <Muted numberOfLines={2}>{item.description}</Muted> : null}
+              <View style={s.metaRow}>
+                <Meta icon="list-outline" text={`${item.steps_count} steps`} />
+                {item.estimated_duration_text ? <Meta icon="time-outline" text={item.estimated_duration_text} /> : null}
+                {item.for_stage ? <Meta icon="person-outline" text={`For ${item.for_stage}`} /> : null}
+              </View>
+            </Pressable>
+          )}
+          ListEmptyComponent={
+            error ? (
+              <Empty icon="cloud-offline-outline" title="Could not load" body={error} />
+            ) : (
+              <Empty icon="git-commit-outline" title="No roadmaps match" body="Try another search." />
+            )
+          }
+        />
+      )}
+    </View>
+  );
+}
+
 function Colleges() {
   const [search, setSearch] = useState('');
   const [stream, setStream] = useState('');
@@ -135,25 +295,7 @@ function Colleges() {
 
   return (
     <View style={{ flex: 1 }}>
-      <View style={s.searchOuter}>
-        <View style={s.searchWrap}>
-          <Ionicons name="search" size={18} color={C.muted} />
-          <TextInput
-            value={search}
-            onChangeText={setSearch}
-            placeholder="Search colleges, cities, rankings…"
-            placeholderTextColor={C.muted}
-            style={s.search}
-            returnKeyType="search"
-            autoCorrect={false}
-          />
-          {search ? (
-            <Pressable accessibilityLabel="Clear search" onPress={() => setSearch('')} hitSlop={13}>
-              <Ionicons name="close-circle" size={18} color={C.muted} />
-            </Pressable>
-          ) : null}
-        </View>
-      </View>
+      <SearchBox value={search} onChange={setSearch} placeholder="Search colleges, cities, rankings…" />
       <Chips options={STREAMS} value={stream} onChange={setStream} />
       {loading && !refreshing ? (
         <Loading label="Loading colleges…" />
@@ -289,8 +431,9 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 4,
     minHeight: 40,
+    paddingHorizontal: 2,
     borderRadius: R.pill,
   },
   switchItemActive: {
@@ -301,7 +444,7 @@ const s = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 2,
   },
-  switchText: { color: C.muted, fontSize: 14, fontWeight: '700' },
+  switchText: { color: C.muted, fontSize: 12.5, fontWeight: '700', flexShrink: 1 },
   switchTextActive: { color: C.navy, fontWeight: '800' },
   searchOuter: { ...column, paddingHorizontal: S.lg, paddingTop: S.md },
   searchWrap: {

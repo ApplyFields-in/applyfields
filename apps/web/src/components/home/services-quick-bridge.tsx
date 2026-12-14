@@ -11,7 +11,7 @@ export function ServicesQuickBridge() {
   return (
     <section className="my-10">
       {/* Citizen Booking Callout */}
-      <div className="relative overflow-hidden rounded-3xl border border-[#c4d2e3] bg-gradient-to-br from-[#ffffff] via-[#f8fbff] to-[#e6f4fe] p-7 shadow-sm transition hover:shadow-md">
+      <div className="relative overflow-hidden rounded-3xl border border-[#c4d2e3] bg-[#ffffff] p-7 shadow-sm transition hover:shadow-md">
         <div className="space-y-3">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-cyan-100/80 px-3 py-1 text-xs font-bold text-cyan-800">
             <span>{t('bridge_hub_badge')}</span>

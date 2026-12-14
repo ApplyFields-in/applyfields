@@ -244,7 +244,7 @@ export default function InstitutionInquiriesPage() {
                             })}
                           </p>
                         </div>
-                        <span className="rounded bg-[#F5F5F5] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-zinc-900 border border-zinc-300">
+                        <span className="rounded bg-[#F5F5F5] px-1.5 py-0.5 text-[9px] font-bold text-zinc-900 border border-zinc-300">
                           {enq.course_name ? enq.course_name.split(' ')[0] : 'General'}
                         </span>
                       </div>
@@ -302,7 +302,7 @@ export default function InstitutionInquiriesPage() {
         <div className="rounded-2xl border border-zinc-200 bg-white overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F7F7F7] text-[11px] font-bold uppercase tracking-wider text-zinc-500 border-b border-zinc-200">
+              <thead className="bg-[#F7F7F7] text-[11px] font-bold text-zinc-500 border-b border-zinc-200">
                 <tr>
                   <th className="p-4">Student Name</th>
                   <th className="p-4">Phone / WhatsApp</th>
@@ -312,7 +312,7 @@ export default function InstitutionInquiriesPage() {
                   <th className="p-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#e2e8f0]">
+              <tbody className="divide-y divide-[#e4e4e7]">
                 {filteredEnquiries.map((enq) => (
                   <tr key={enq.id} className="hover:bg-[#F5F5F5] transition">
                     <td className="p-4">
@@ -331,7 +331,7 @@ export default function InstitutionInquiriesPage() {
                     <td className="p-4 max-w-xs truncate text-zinc-700">{enq.message}</td>
                     <td className="p-4">
                       <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                           enq.status === 'new'
                             ? 'bg-amber-100/80 text-amber-800'
                             : enq.status === 'responded'
@@ -379,7 +379,7 @@ export default function InstitutionInquiriesPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="text-lg font-bold text-zinc-900">{selectedEnquiry.name || 'Prospective Candidate'}</h3>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAEAEA] text-zinc-900 uppercase">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAEAEA] text-zinc-900">
                     {selectedEnquiry.status}
                   </span>
                 </div>
@@ -398,7 +398,7 @@ export default function InstitutionInquiriesPage() {
 
             {/* Student Message */}
             <div className="rounded-xl border border-zinc-200 bg-[#F5F5F5] p-4 space-y-2">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+              <div className="text-[11px] font-bold text-zinc-500">
                 Student Query &amp; Program:
               </div>
               <div className="text-xs font-semibold text-zinc-900">
@@ -464,7 +464,7 @@ export default function InstitutionInquiriesPage() {
 
               <div className="flex justify-end gap-2 pt-2">
                 {saveError && (
-                  <p role="alert" className="mr-auto text-xs font-semibold text-red-400">
+                  <p role="alert" className="mr-auto text-xs font-semibold text-red-600">
                     {saveError}
                   </p>
                 )}

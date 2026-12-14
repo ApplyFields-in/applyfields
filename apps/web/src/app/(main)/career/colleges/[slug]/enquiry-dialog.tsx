@@ -98,7 +98,7 @@ export function EnquiryDialog({
   return (
     <>
       {/* College Desk Card Trigger */}
-      <Card className="p-6 border-line/80 bg-gradient-to-br from-canvas via-cream/30 to-canvas shadow-card">
+      <Card className="p-6 border-line/80 bg-canvas shadow-card">
         <div className="flex items-center gap-2.5 text-teal">
           <div className="grid size-9 place-items-center rounded-xl bg-teal/10 text-teal">
             <GraduationCap className="size-5" />

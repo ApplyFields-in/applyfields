@@ -27,8 +27,9 @@ jobs:
     steps:
       - name: Wake the ingestion service (free plan sleeps)
         run: |
+          [ -n "$URL" ] && [ -n "$TOKEN" ] || { echo "::error::Set repo secrets INGESTION_URL and INTERNAL_SERVICE_TOKEN"; exit 1; }
           for i in $(seq 1 12); do
-            curl -fsS --max-time 30 "$URL/health" && exit 0
+            curl -fsS --max-time 60 "$URL/health" && exit 0
             sleep 15
           done
           echo "::error::Ingestion did not wake up"; exit 1

@@ -104,10 +104,10 @@ export function DistrictInput({
               type="button"
               onClick={() => setOpen((prev) => !prev)}
               aria-label="Toggle district list"
-              className="rounded-lg p-1 text-slate-400 hover:text-[#0e7bf4] hover:bg-blue-50 transition-colors"
+              className="rounded-lg p-1 text-slate-400 hover:text-[#18181b] hover:bg-zinc-100 transition-colors"
             >
               <ChevronDown
-                className={`h-4 w-4 transition-transform duration-150 ${open ? 'rotate-180 text-[#0e7bf4]' : ''}`}
+                className={`h-4 w-4 transition-transform duration-150 ${open ? 'rotate-180 text-[#18181b]' : ''}`}
               />
             </button>
           )}
@@ -118,7 +118,7 @@ export function DistrictInput({
         <div className="absolute left-0 right-0 z-40 mt-1.5 rounded-2xl border border-[#c4d2e3] bg-white shadow-xl overflow-hidden">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-[#F8FBFF] px-3 py-2 text-[11px] font-semibold text-slate-500">
             <span className="inline-flex items-center gap-1.5">
-              <Search className="h-3 w-3 text-[#0e7bf4]" />
+              <Search className="h-3 w-3 text-[#18181b]" />
               {filtered.length} of {allDistricts.length} districts
             </span>
             <span className="text-[10px] text-slate-400">Type to filter</span>
@@ -141,15 +141,15 @@ export function DistrictInput({
                       }}
                       className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium transition-colors ${
                         isSelected
-                          ? 'bg-[#e0edfb] text-[#082046] font-bold'
+                          ? 'bg-[#f4f4f5] text-[#18181b] font-bold'
                           : 'text-slate-700 hover:bg-slate-50'
                       }`}
                     >
                       <span className="inline-flex items-center gap-2 truncate">
-                        <MapPin className={`h-3.5 w-3.5 shrink-0 ${isSelected ? 'text-[#0e7bf4]' : 'text-slate-400'}`} />
+                        <MapPin className={`h-3.5 w-3.5 shrink-0 ${isSelected ? 'text-[#18181b]' : 'text-slate-400'}`} />
                         <span className="truncate">{d}</span>
                       </span>
-                      {isSelected && <Check className="h-3.5 w-3.5 text-[#0e7bf4] shrink-0" />}
+                      {isSelected && <Check className="h-3.5 w-3.5 text-[#18181b] shrink-0" />}
                     </button>
                   </li>
                 );

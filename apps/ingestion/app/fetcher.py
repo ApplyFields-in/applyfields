@@ -5,8 +5,10 @@ import socket
 import ssl
 import time
 import urllib.robotparser
+from pathlib import Path
 from urllib.parse import urlparse
 
+import certifi
 import httpx
 import truststore
 
@@ -36,12 +38,49 @@ def _refuse_private_hosts(request: httpx.Request) -> None:
 _client = httpx.Client(verify=_ssl_context, event_hooks={"request": [_refuse_private_hosts]})
 
 
+def _context_with_intermediates() -> ssl.SSLContext:
+    """Public roots plus the intermediate CAs some official sites leave out of their chain
+    (APPSC). Windows fetches a missing intermediate itself; OpenSSL on Linux (Render) does not."""
+    context = ssl.create_default_context(cafile=certifi.where())
+    context.load_verify_locations(Path(__file__).parent / "certs" / "intermediates.pem")
+    return context
+
+
+def _legacy_context() -> ssl.SSLContext:
+    """Many state government servers (HPPSC, MPPSC, RSMSSB, UPSSSC …) still need TLS legacy
+    renegotiation, which OpenSSL 3 refuses. Certificates are still fully verified.
+    ponytail: legacy renegotiation is weaker against an active MITM; acceptable for reading
+    public notices, used only after that exact handshake error."""
+    context = _context_with_intermediates()
+    context.options |= getattr(ssl, "OP_LEGACY_SERVER_CONNECT", 0x4)
+    return context
+
+
+_hooks = {"request": [_refuse_private_hosts]}
+_fallback_client = httpx.Client(verify=_context_with_intermediates(), event_hooks=_hooks)
+_legacy_client = httpx.Client(verify=_legacy_context(), event_hooks=_hooks)
+
+
+def _get(url: str, **kwargs) -> httpx.Response:
+    """GET through the normal client; on an incomplete certificate chain once more with the
+    bundled intermediates, on an old-TLS server once more with legacy renegotiation.
+    Nothing here skips a certificate check."""
+    try:
+        return _client.get(url, **kwargs)
+    except httpx.ConnectError as exc:
+        if "UNSAFE_LEGACY_RENEGOTIATION_DISABLED" in str(exc):
+            return _legacy_client.get(url, **kwargs)
+        if "CERTIFICATE_VERIFY_FAILED" in str(exc):
+            return _fallback_client.get(url, **kwargs)
+        raise
+
+
 def is_allowed_by_robots(url: str) -> bool:
     """Check whether the configured crawler may fetch a URL."""
     parsed = urlparse(url)
     robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
 
-    response = _client.get(
+    response = _get(
         robots_url,
         headers={"User-Agent": settings.user_agent},
         timeout=10.0,
@@ -74,7 +113,7 @@ def fetch(url: str) -> httpx.Response:
             if not is_allowed_by_robots(url):
                 raise PermissionError(f"robots.txt disallows fetching: {url}")
 
-            response = _client.get(
+            response = _get(
                 url,
                 headers=headers,
                 timeout=10.0,

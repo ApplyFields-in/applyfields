@@ -114,6 +114,14 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pick a photo or signature to resize for an exam form.",
+          "cameraPermission": "Take a photo or signature to resize for an exam form."
+        }
+      ],
       [
         "expo-splash-screen",
         {
