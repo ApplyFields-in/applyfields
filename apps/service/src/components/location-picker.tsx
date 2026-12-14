@@ -155,7 +155,7 @@ export function LocationPicker({ onClose, onPicked }: { onClose: () => void; onP
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#082046]/40 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-900/40 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
@@ -163,20 +163,20 @@ export function LocationPicker({ onClose, onPicked }: { onClose: () => void; onP
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:max-w-xl sm:rounded-3xl sm:p-8"
+        className="max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:max-w-xl sm:rounded-2xl sm:p-8"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 id={titleId} className="text-2xl font-extrabold leading-tight tracking-tight text-[#082046] sm:text-[28px]">
+            <h2 id={titleId} className="text-2xl font-semibold leading-tight tracking-tight text-zinc-900 sm:text-[28px]">
               Where should we look for centres?
             </h2>
-            <p className="mt-1.5 text-sm text-[#526987]">We&apos;ll show the nearest MeeSeva, CSC and xerox centres first.</p>
+            <p className="mt-1.5 text-sm text-zinc-600">We&apos;ll show the nearest MeeSeva, CSC and xerox centres first.</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-[#F0F4F8] text-[#526987] hover:text-[#082046] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0e7bf4]"
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-zinc-100 text-zinc-600 hover:text-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-900"
           >
             <X className="size-4" />
           </button>
@@ -185,22 +185,22 @@ export function LocationPicker({ onClose, onPicked }: { onClose: () => void; onP
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <label className="relative flex-1">
             <span className="sr-only">Search for your area or PIN code</span>
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#8a9bb3]" aria-hidden />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-500" aria-hidden />
             <input
               autoFocus
               value={query}
               onChange={(e) => onType(e.target.value)}
               placeholder="Area, town or PIN code"
               autoComplete="off"
-              className="h-12 w-full rounded-xl border border-[#d5deea] bg-white pl-10 pr-9 text-sm text-[#082046] outline-none placeholder:text-[#8a9bb3] focus:border-[#0e7bf4] focus:ring-2 focus:ring-[#0e7bf4]/20"
+              className="h-12 w-full rounded-xl border border-zinc-200 bg-white pl-10 pr-9 text-sm text-zinc-900 outline-none placeholder:text-zinc-500 focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/20"
             />
-            {searching && <Loader2 className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-[#8a9bb3]" aria-hidden />}
+            {searching && <Loader2 className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-zinc-500" aria-hidden />}
           </label>
           <button
             type="button"
             onClick={locateMe}
             disabled={locating}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#0e7bf4] px-5 text-sm font-bold text-white transition-colors hover:bg-[#0c6fdc] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7bf4]"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 text-sm font-bold text-white transition-colors hover:bg-zinc-700 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
           >
             {locating ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <LocateFixed className="size-4" aria-hidden />}
             {locating ? 'Finding you…' : 'Use my location'}
@@ -214,21 +214,21 @@ export function LocationPicker({ onClose, onPicked }: { onClose: () => void; onP
         )}
 
         {results && (
-          <ul className="mt-3 divide-y divide-[#eef2f7] overflow-hidden rounded-xl border border-[#d5deea]" aria-label="Matching areas">
+          <ul className="mt-3 divide-y divide-zinc-100 overflow-hidden rounded-xl border border-zinc-200" aria-label="Matching areas">
             {results.length === 0 ? (
-              <li className="px-4 py-3 text-sm text-[#526987]">No area or PIN code matches “{query.trim()}”. Check the spelling or try the PIN code.</li>
+              <li className="px-4 py-3 text-sm text-zinc-600">No area or PIN code matches “{query.trim()}”. Check the spelling or try the PIN code.</li>
             ) : (
               results.map((p) => (
                 <li key={`${p.pincode}-${p.place}`}>
                   <button
                     type="button"
                     onClick={() => choose(fromPlace(p))}
-                    className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-[#F0F4F8] focus-visible:bg-[#F0F4F8] focus-visible:outline-none"
+                    className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-zinc-100 focus-visible:bg-zinc-100 focus-visible:outline-none"
                   >
-                    <MapPin className="mt-0.5 size-4 shrink-0 text-[#0e7bf4]" aria-hidden />
+                    <MapPin className="mt-0.5 size-4 shrink-0 text-zinc-900" aria-hidden />
                     <span>
-                      <span className="block text-sm font-semibold text-[#082046]">{p.place}</span>
-                      <span className="block text-xs text-[#526987]">{placeLine(p)}</span>
+                      <span className="block text-sm font-semibold text-zinc-900">{p.place}</span>
+                      <span className="block text-xs text-zinc-600">{placeLine(p)}</span>
                     </span>
                   </button>
                 </li>
@@ -237,21 +237,21 @@ export function LocationPicker({ onClose, onPicked }: { onClose: () => void; onP
           </ul>
         )}
 
-        <div className="mt-6 border-t border-dashed border-[#d5deea] pt-5">
+        <div className="mt-6 border-t border-dashed border-zinc-200 pt-5">
           {isLoggedIn ? (
             <>
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-[#082046]">Your saved addresses</h3>
+                <h3 className="text-sm font-bold text-zinc-900">Your saved addresses</h3>
                 <Link
                   href="/profile"
                   onClick={onClose}
-                  className="text-xs font-bold text-[#0e7bf4] hover:underline"
+                  className="text-xs font-bold text-zinc-900 hover:underline"
                 >
                   Manage in Profile →
                 </Link>
               </div>
               {addresses.length === 0 ? (
-                <p className="mt-1 text-sm text-[#526987]">None yet. Pick a place, then save it here for next time.</p>
+                <p className="mt-1 text-sm text-zinc-600">None yet. Pick a place, then save it here for next time.</p>
               ) : (
                 <ul className="mt-2 space-y-2">
                   {addresses.map((a) => (
@@ -259,19 +259,19 @@ export function LocationPicker({ onClose, onPicked }: { onClose: () => void; onP
                       <button
                         type="button"
                         onClick={() => choose({ area: a.area, pincode: a.pincode, district: a.district, state: a.state, lat: a.lat, lng: a.lng })}
-                        className="flex flex-1 items-start gap-3 rounded-xl border border-[#d5deea] px-4 py-3 text-left hover:border-[#0e7bf4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0e7bf4]"
+                        className="flex flex-1 items-start gap-3 rounded-xl border border-zinc-200 px-4 py-3 text-left hover:border-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-900"
                       >
                         <MapPin className="mt-0.5 size-4 shrink-0 text-[#00a884]" aria-hidden />
                         <span>
-                          <span className="block text-sm font-semibold text-[#082046]">{a.label}</span>
-                          <span className="block text-xs text-[#526987]">{[a.area, placeLine(a)].filter(Boolean).join(', ')}</span>
+                          <span className="block text-sm font-semibold text-zinc-900">{a.label}</span>
+                          <span className="block text-xs text-zinc-600">{[a.area, placeLine(a)].filter(Boolean).join(', ')}</span>
                         </span>
                       </button>
                       <button
                         type="button"
                         onClick={() => void remove(a.id)}
                         aria-label={`Remove ${a.label}`}
-                        className="grid size-10 place-items-center rounded-xl text-[#8a9bb3] hover:bg-rose-50 hover:text-rose-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0e7bf4]"
+                        className="grid size-10 place-items-center rounded-xl text-zinc-500 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-900"
                       >
                         <Trash2 className="size-4" />
                       </button>
@@ -280,9 +280,9 @@ export function LocationPicker({ onClose, onPicked }: { onClose: () => void; onP
                 </ul>
               )}
               {current && !alreadySaved && (
-                <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-[#526987]">
+                <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-zinc-600">
                   <span>
-                    Save <strong className="text-[#082046]">{current.area}</strong> as
+                    Save <strong className="text-zinc-900">{current.area}</strong> as
                   </span>
                   {['Home', 'Work', 'Other'].map((label) => (
                     <button
@@ -290,7 +290,7 @@ export function LocationPicker({ onClose, onPicked }: { onClose: () => void; onP
                       type="button"
                       disabled={saving}
                       onClick={() => void saveCurrent(label)}
-                      className="rounded-full border border-[#d5deea] px-3 py-1 text-xs font-bold text-[#082046] hover:border-[#0e7bf4] hover:text-[#0e7bf4] disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0e7bf4]"
+                      className="rounded-full border border-zinc-200 px-3 py-1 text-xs font-bold text-zinc-900 hover:border-zinc-900 hover:text-zinc-900 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-900"
                     >
                       {label}
                     </button>
@@ -299,8 +299,8 @@ export function LocationPicker({ onClose, onPicked }: { onClose: () => void; onP
               )}
             </>
           ) : (
-            <p className="text-center text-sm text-[#526987]">
-              <Link href="/login" className="font-bold text-[#0e7bf4] underline underline-offset-4">
+            <p className="text-center text-sm text-zinc-600">
+              <Link href="/login" className="font-bold text-zinc-900 underline underline-offset-4">
                 Sign in
               </Link>{' '}
               to see your saved addresses
@@ -308,7 +308,7 @@ export function LocationPicker({ onClose, onPicked }: { onClose: () => void; onP
           )}
         </div>
 
-        <p className="mt-5 text-center text-[11px] text-[#8a9bb3]">
+        <p className="mt-5 text-center text-[11px] text-zinc-500">
           Area data ©{' '}
           <a href="https://www.geonames.org/" target="_blank" rel="noreferrer" className="underline">
             GeoNames

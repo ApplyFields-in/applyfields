@@ -78,17 +78,17 @@ export function OpenStreetMap({
 
   return (
     <div
-      className="relative rounded-[28px] border border-[#d5deea] bg-white overflow-hidden shadow-clay-card flex flex-col"
+      className="relative rounded-2xl border border-zinc-200 bg-white overflow-hidden shadow-clay-card flex flex-col"
       style={{ height }}
     >
       {/* Top Map Bar */}
       <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between pointer-events-none">
         <div className="pointer-events-auto flex items-center gap-2 rounded-2xl border border-white bg-white/95 px-3 py-1.5 shadow-md backdrop-blur-md">
           <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="text-xs font-bold text-[#082046] flex items-center gap-1.5">
-            <Compass className="h-3.5 w-3.5 text-[#0e7bf4]" /> OpenStreetMap (OSM) Live
+          <span className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
+            <Compass className="h-3.5 w-3.5 text-zinc-900" /> OpenStreetMap (OSM) Live
           </span>
-          <span className="text-[10px] text-[#526987] font-mono">
+          <span className="text-[10px] text-zinc-600 font-mono">
             {activeLat.toFixed(4)}, {activeLng.toFixed(4)}
           </span>
         </div>
@@ -98,7 +98,7 @@ export function OpenStreetMap({
           <button
             type="button"
             onClick={() => setCurrentZoom((z) => Math.min(18, z + 1))}
-            className="p-1.5 text-[#082046] hover:bg-[#edf2f8] rounded-xl transition"
+            className="p-1.5 text-zinc-900 hover:bg-zinc-100 rounded-xl transition"
             title="Zoom In"
           >
             <ZoomIn className="h-4 w-4" />
@@ -106,7 +106,7 @@ export function OpenStreetMap({
           <button
             type="button"
             onClick={() => setCurrentZoom((z) => Math.max(12, z - 1))}
-            className="p-1.5 text-[#082046] hover:bg-[#edf2f8] rounded-xl transition"
+            className="p-1.5 text-zinc-900 hover:bg-zinc-100 rounded-xl transition"
             title="Zoom Out"
           >
             <ZoomOut className="h-4 w-4" />
@@ -115,7 +115,7 @@ export function OpenStreetMap({
             href={`https://www.openstreetmap.org/#map=${currentZoom}/${activeLat}/${activeLng}`}
             target="_blank"
             rel="noreferrer"
-            className="p-1.5 text-[#0e7bf4] hover:bg-[#edf2f8] rounded-xl transition flex items-center gap-1 text-[11px] font-bold px-2"
+            className="p-1.5 text-zinc-900 hover:bg-zinc-100 rounded-xl transition flex items-center gap-1 text-[11px] font-bold px-2"
             title="View Full OpenStreetMap"
           >
             <span>OSM</span>
@@ -125,7 +125,7 @@ export function OpenStreetMap({
       </div>
 
       {/* Embedded OpenStreetMap Iframe */}
-      <div className="flex-1 w-full h-full relative bg-[#F0F4F8]">
+      <div className="flex-1 w-full h-full relative bg-zinc-100">
         <iframe
           title="OpenStreetMap Location"
           src={osmEmbedUrl}
@@ -148,16 +148,16 @@ export function OpenStreetMap({
                   }}
                   className={`flex items-center gap-2 rounded-2xl border px-3 py-2 text-xs font-bold whitespace-nowrap shadow-md backdrop-blur-md transition-all ${
                     isSelected
-                      ? 'border-[#0e7bf4] bg-[#0e7bf4] text-white ring-2 ring-[#0e7bf4]/30'
-                      : 'border-white bg-white/95 text-[#082046] hover:border-[#0e7bf4]'
+                      ? 'border-zinc-900 bg-zinc-900 text-white ring-2 ring-zinc-900/30'
+                      : 'border-white bg-white/95 text-zinc-900 hover:border-zinc-900'
                   }`}
                 >
-                  <MapPin className={`h-3.5 w-3.5 ${isSelected ? 'text-white' : 'text-[#0e7bf4]'}`} />
+                  <MapPin className={`h-3.5 w-3.5 ${isSelected ? 'text-white' : 'text-zinc-900'}`} />
                   <span>{pin.name}</span>
                   {pin.distanceKm !== undefined && (
                     <span
                       className={`rounded-md px-1.5 py-0.5 text-[10px] font-mono font-bold ${
-                        isSelected ? 'bg-white/20 text-white' : 'bg-[#e0edfb] text-[#0e7bf4]'
+                        isSelected ? 'bg-white/20 text-white' : 'bg-zinc-100 text-zinc-900'
                       }`}
                     >
                       {pin.distanceKm} km
@@ -172,21 +172,21 @@ export function OpenStreetMap({
 
       {/* Selected Center Info & Directions Strip */}
       {activePin && showDirections && (
-        <div className="p-4 border-t border-[#d5deea] bg-white flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="p-4 border-t border-zinc-200 bg-white flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="space-y-0.5">
             <div className="flex items-center gap-2">
-              <span className="font-black text-[#082046] text-sm">{activePin.name}</span>
+              <span className="font-semibold text-zinc-900 text-sm">{activePin.name}</span>
               <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200">
                 Verified Center
               </span>
               {activePin.distanceKm !== undefined && (
-                <span className="font-mono text-[#0e7bf4] text-xs font-bold">
+                <span className="font-mono text-zinc-900 text-xs font-bold">
                   {activePin.distanceKm} km away
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-[#526987] flex items-center gap-1 truncate max-w-md font-medium">
-              <MapPin className="h-3 w-3 text-[#0e7bf4] shrink-0" />
+            <p className="text-[11px] text-zinc-600 flex items-center gap-1 truncate max-w-md font-medium">
+              <MapPin className="h-3 w-3 text-zinc-900 shrink-0" />
               <span>{activePin.address}, {activePin.city}</span>
             </p>
           </div>
@@ -195,7 +195,7 @@ export function OpenStreetMap({
             {activePin.phone && (
               <a
                 href={`tel:${activePin.phone}`}
-                className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl border border-[#d5deea] bg-white px-3 py-1.5 text-xs font-bold text-[#082046] hover:border-[#0e7bf4] hover:text-[#0e7bf4] transition shadow-sm"
+                className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-zinc-900 hover:border-zinc-900 hover:text-zinc-900 transition shadow-sm"
               >
                 <Phone className="h-3 w-3 text-emerald-600" /> Call
               </a>
@@ -204,7 +204,7 @@ export function OpenStreetMap({
               href={directionsUrl}
               target="_blank"
               rel="noreferrer"
-              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-[#0e7bf4] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#0c6fdc] transition shadow-clay-btn-azure active:scale-95"
+              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-1.5 text-xs font-bold text-white hover:bg-zinc-700 transition active:scale-95"
             >
               <Navigation className="h-3 w-3" /> Get Directions (OSM)
             </a>

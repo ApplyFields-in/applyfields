@@ -297,21 +297,21 @@ export default function MyBookingsPage() {
   const completedCount = useMemo(() => bookings.filter((b) => b.status === 'completed').length, [bookings]);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 pb-28 text-[#082046]">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 pb-28 text-zinc-900">
       {/* Top Header & Breadcrumb */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#d5deea] pb-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-200 pb-5">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wider">
-            <Link href="/" className="hover:text-[#0e7bf4] transition">
+          <div className="flex items-center gap-2 text-xs font-bold text-zinc-500 uppercase tracking-wider">
+            <Link href="/" className="hover:text-zinc-900 transition">
               Citizen Services
             </Link>
             <span>/</span>
-            <span className="text-[#0e7bf4]">My Bookings &amp; Digital Slips</span>
+            <span className="text-zinc-900">My Bookings &amp; Digital Slips</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#082046] mt-1">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-900 mt-1">
             {t('myBookings')} &amp; Token Desk
           </h1>
-          <p className="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">
+          <p className="text-xs sm:text-sm font-medium text-zinc-500 mt-0.5">
             Track live queue positions, view your 4-digit security PIN, download slips, and resolve document corrections.
           </p>
         </div>
@@ -319,7 +319,7 @@ export default function MyBookingsPage() {
         <div className="flex items-center gap-2">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-2xl border border-[#d5deea] bg-white px-4 py-2 text-xs font-bold text-[#082046] shadow-sm hover:border-[#0e7bf4] hover:text-[#0e7bf4] transition"
+            className="inline-flex items-center gap-1.5 rounded-2xl border border-zinc-200 bg-white px-4 py-2 text-xs font-bold text-zinc-900 shadow-sm hover:border-zinc-900 hover:text-zinc-900 transition"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Book New Service</span>
@@ -329,14 +329,14 @@ export default function MyBookingsPage() {
 
       {/* DEFECT ALERT BANNER (If Any Action Required) */}
       {defectCount > 0 && (
-        <div className="rounded-3xl border border-rose-300 bg-rose-50/90 p-5 shadow-sm space-y-3">
+        <div className="rounded-2xl border border-rose-300 bg-rose-50/90 p-5 shadow-sm space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="flex items-start gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-600 text-white shadow-md">
                 <AlertTriangle className="h-5 w-5" />
               </div>
               <div>
-                <span className="rounded bg-rose-200/80 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-rose-900 border border-rose-300">
+                <span className="rounded bg-rose-200/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-rose-900 border border-rose-300">
                   Action Required: Document Correction
                 </span>
                 <h3 className="text-sm font-bold text-rose-950 mt-1">
@@ -362,12 +362,12 @@ export default function MyBookingsPage() {
 
       {/* Filter Tabs & Search Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1 rounded-2xl border border-[#d5deea] bg-white p-1 shadow-sm">
+        <div className="flex flex-wrap gap-1 rounded-2xl border border-zinc-200 bg-white p-1 shadow-sm">
           <button
             type="button"
             onClick={() => setActiveTab('all')}
             className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
-              activeTab === 'all' ? 'bg-[#082046] text-white shadow-sm' : 'text-slate-600 hover:text-[#082046]'
+              activeTab === 'all' ? 'bg-zinc-900 text-white shadow-sm' : 'text-zinc-600 hover:text-zinc-900'
             }`}
           >
             All Bookings ({bookings.length})
@@ -376,7 +376,7 @@ export default function MyBookingsPage() {
             type="button"
             onClick={() => setActiveTab('active')}
             className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
-              activeTab === 'active' ? 'bg-[#082046] text-white shadow-sm' : 'text-slate-600 hover:text-[#082046]'
+              activeTab === 'active' ? 'bg-zinc-900 text-white shadow-sm' : 'text-zinc-600 hover:text-zinc-900'
             }`}
           >
             Active Appointments ({activeCount})
@@ -385,7 +385,7 @@ export default function MyBookingsPage() {
             type="button"
             onClick={() => setActiveTab('completed')}
             className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
-              activeTab === 'completed' ? 'bg-[#082046] text-white shadow-sm' : 'text-slate-600 hover:text-[#082046]'
+              activeTab === 'completed' ? 'bg-zinc-900 text-white shadow-sm' : 'text-zinc-600 hover:text-zinc-900'
             }`}
           >
             Completed ({completedCount})
@@ -405,31 +405,31 @@ export default function MyBookingsPage() {
         </div>
 
         <div className="relative min-w-[240px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search token, center, service..."
-            className="h-10 w-full rounded-2xl border border-[#d5deea] bg-white pl-9 pr-3 text-xs font-semibold text-[#082046] placeholder-slate-400 focus:border-[#0e7bf4] focus:outline-none"
+            className="h-10 w-full rounded-2xl border border-zinc-200 bg-white pl-9 pr-3 text-xs font-semibold text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:outline-none"
           />
         </div>
       </div>
 
       {/* Bookings List */}
       {filteredBookings.length === 0 ? (
-        <div className="rounded-3xl border border-white bg-white p-12 text-center shadow-clay-card space-y-3">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-[#0e7bf4]">
+        <div className="rounded-2xl border border-white bg-white p-12 text-center shadow-clay-card space-y-3">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-zinc-50 text-zinc-900">
             <FileText className="h-7 w-7" />
           </div>
-          <h3 className="text-base font-bold text-[#082046]">No Bookings Found</h3>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+          <h3 className="text-base font-bold text-zinc-900">No Bookings Found</h3>
+          <p className="text-xs text-zinc-500 max-w-sm mx-auto">
             You do not have any bookings in this section. Browse verified centers to reserve a zero-wait appointment.
           </p>
           <div className="pt-2">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0e7bf4] px-4 py-2 text-xs font-bold text-white hover:bg-[#0c6fdc] transition"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-700 transition"
             >
               <span>Explore Centers</span>
               <ArrowRight className="h-4 w-4" />
@@ -446,23 +446,23 @@ export default function MyBookingsPage() {
             return (
               <div
                 key={b.id}
-                className={`rounded-3xl border bg-white p-6 shadow-sm transition hover:shadow-md ${
+                className={`rounded-2xl border bg-white p-6 shadow-sm transition hover:shadow-md ${
                   isDefective
                     ? 'border-rose-300 ring-1 ring-rose-200'
                     : isCompleted
                     ? 'border-emerald-200'
-                    : 'border-[#d5deea]'
+                    : 'border-zinc-200'
                 }`}
               >
                 {/* Header row */}
-                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 border-b border-slate-100 pb-4">
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 border-b border-zinc-100 pb-4">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-black text-[#082046]">{b.token}</span>
+                      <span className="font-mono text-sm font-semibold text-zinc-900">{b.token}</span>
                       <button
                         type="button"
                         onClick={() => handleCopyToken(b.token)}
-                        className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 hover:bg-slate-200 transition"
+                        className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-600 hover:bg-zinc-200 transition"
                         title="Copy Token"
                       >
                         {copiedToken === b.token ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
@@ -471,46 +471,46 @@ export default function MyBookingsPage() {
 
                       {/* Status Badge */}
                       {isCompleted ? (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-800 uppercase">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 uppercase">
                           <CheckCircle2 className="h-3 w-3" />
                           <span>Sealed &amp; Completed</span>
                         </span>
                       ) : isDefective ? (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-black text-rose-800 uppercase animate-pulse">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-800 uppercase animate-pulse">
                           <AlertTriangle className="h-3 w-3" />
                           <span>Correction Required</span>
                         </span>
                       ) : b.correctionUploaded ? (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-blue-100 px-2 py-0.5 text-[10px] font-black text-blue-800 uppercase">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-zinc-800 uppercase">
                           <Spinner size={12} />
                           <span>Correction Uploaded</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-blue-100 px-2 py-0.5 text-[10px] font-black text-blue-800 uppercase">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-zinc-800 uppercase">
                           <Clock className="h-3 w-3" />
                           <span>Active: {b.slotDate}</span>
                         </span>
                       )}
                     </div>
 
-                    <h2 className="text-base font-bold text-[#082046]">
+                    <h2 className="text-base font-bold text-zinc-900">
                       {b.items.map((i) => i.title).join(', ')}
                     </h2>
                   </div>
 
                   {/* Security PIN Display Card */}
                   {b.securityPin && (
-                  <div className="flex items-center gap-3 bg-[#F0F4F8] border border-[#d5deea] rounded-2xl px-3.5 py-2">
+                  <div className="flex items-center gap-3 bg-zinc-100 border border-zinc-200 rounded-2xl px-3.5 py-2">
                     <div>
-                      <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-zinc-500">
                         {t('counterPin')}
                       </span>
-                      <span className="font-mono text-base font-black tracking-widest text-[#082046]">
+                      <span className="font-mono text-base font-semibold tracking-widest text-zinc-900">
                         {b.securityPin}
                       </span>
                     </div>
-                    <div className="h-8 w-px bg-slate-300" />
-                    <div className="text-[10px] text-slate-500 font-medium max-w-[110px] leading-tight">
+                    <div className="h-8 w-px bg-zinc-300" />
+                    <div className="text-[10px] text-zinc-500 font-medium max-w-[110px] leading-tight">
                       Tell the centre this code to start your work
                     </div>
                   </div>
@@ -519,24 +519,24 @@ export default function MyBookingsPage() {
 
                 {/* Queue Position & Timing Estimator */}
                 {!isCompleted && b.queuePosition >= 0 && (
-                  <div className="my-4 rounded-2xl border border-blue-200 bg-blue-50/70 p-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="my-4 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0e7bf4] text-white font-mono font-bold text-xs">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-zinc-900 text-white font-mono font-bold text-xs">
                         {b.queuePosition}
                       </div>
                       <div>
-                        <p className="font-bold text-[#082046]">
+                        <p className="font-bold text-zinc-900">
                           {b.queuePosition === 0 ? 'Now Serving at Counter' : `${b.queuePosition} people ahead in queue`} - {b.counterName}
                         </p>
-                        <p className="text-[11px] text-slate-600">
+                        <p className="text-[11px] text-zinc-600">
                           Scheduled Slot: {b.slotDate} ({b.slotTime})
                         </p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-[#0e7bf4]" />
-                      <span className="text-xs font-bold text-[#082046]">
+                      <Clock className="h-4 w-4 text-zinc-900" />
+                      <span className="text-xs font-bold text-zinc-900">
                         Estimated Wait: {b.estimatedWaitMinutes > 0 ? `~${b.estimatedWaitMinutes} minutes` : 'Immediate'}
                       </span>
                     </div>
@@ -544,27 +544,27 @@ export default function MyBookingsPage() {
                 )}
 
                 {/* 4-Stage Stepper Progress */}
-                <div className="my-4 py-2 border-y border-slate-100">
+                <div className="my-4 py-2 border-y border-zinc-100">
                   <div className="grid grid-cols-4 gap-2 text-center text-[11px]">
                     <div className="space-y-1">
                       <div className="mx-auto h-2 w-full rounded-full bg-emerald-500" />
                       <span className="font-bold text-emerald-800">1. Booked</span>
                     </div>
                     <div className="space-y-1">
-                      <div className={`mx-auto h-2 w-full rounded-full ${isInProgress || isCompleted ? 'bg-emerald-500' : 'bg-slate-200'}`} />
-                      <span className={`font-bold ${isInProgress || isCompleted ? 'text-emerald-800' : 'text-slate-400'}`}>
+                      <div className={`mx-auto h-2 w-full rounded-full ${isInProgress || isCompleted ? 'bg-emerald-500' : 'bg-zinc-200'}`} />
+                      <span className={`font-bold ${isInProgress || isCompleted ? 'text-emerald-800' : 'text-zinc-400'}`}>
                         2. PIN Verified
                       </span>
                     </div>
                     <div className="space-y-1">
-                      <div className={`mx-auto h-2 w-full rounded-full ${isInProgress || isCompleted ? 'bg-emerald-500' : 'bg-slate-200'}`} />
-                      <span className={`font-bold ${isInProgress || isCompleted ? 'text-emerald-800' : 'text-slate-400'}`}>
+                      <div className={`mx-auto h-2 w-full rounded-full ${isInProgress || isCompleted ? 'bg-emerald-500' : 'bg-zinc-200'}`} />
+                      <span className={`font-bold ${isInProgress || isCompleted ? 'text-emerald-800' : 'text-zinc-400'}`}>
                         3. In Filing
                       </span>
                     </div>
                     <div className="space-y-1">
-                      <div className={`mx-auto h-2 w-full rounded-full ${isCompleted ? 'bg-emerald-500' : 'bg-slate-200'}`} />
-                      <span className={`font-bold ${isCompleted ? 'text-emerald-800' : 'text-slate-400'}`}>
+                      <div className={`mx-auto h-2 w-full rounded-full ${isCompleted ? 'bg-emerald-500' : 'bg-zinc-200'}`} />
+                      <span className={`font-bold ${isCompleted ? 'text-emerald-800' : 'text-zinc-400'}`}>
                         4. Slip Sealed
                       </span>
                     </div>
@@ -607,7 +607,7 @@ export default function MyBookingsPage() {
                   <div className="my-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs flex items-center justify-between">
                     <div>
                       <span className="block text-[10px] font-bold text-emerald-800 uppercase">Official Portal Registration Number</span>
-                      <strong className="font-mono text-sm font-black text-emerald-950">{b.portalRegNumber}</strong>
+                      <strong className="font-mono text-sm font-semibold text-emerald-950">{b.portalRegNumber}</strong>
                     </div>
                     <span className="rounded-md bg-emerald-200/60 px-2 py-0.5 text-[10px] font-bold text-emerald-900">
                       Digitally Verified
@@ -622,7 +622,7 @@ export default function MyBookingsPage() {
                       ? 'border-amber-200 bg-amber-50 text-amber-900'
                       : b.dispute.status === 'resolved'
                         ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                        : 'border-slate-200 bg-slate-50 text-slate-800'
+                        : 'border-zinc-200 bg-zinc-50 text-zinc-800'
                   }`}>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold uppercase tracking-wider text-[10px]">
@@ -632,9 +632,9 @@ export default function MyBookingsPage() {
                         <span className="font-mono font-bold">Asked back: INR {b.dispute.refundClaim}</span>
                       )}
                     </div>
-                    <p className="font-medium text-slate-700">{b.dispute.reason}: {b.dispute.details}</p>
+                    <p className="font-medium text-zinc-700">{b.dispute.reason}: {b.dispute.details}</p>
                     {b.dispute.adminNote && (
-                      <p className="pt-1 text-[11px] border-t border-slate-200 text-slate-700">
+                      <p className="pt-1 text-[11px] border-t border-zinc-200 text-zinc-700">
                         <strong>ApplyFields reply:</strong> {b.dispute.adminNote}
                       </p>
                     )}
@@ -642,13 +642,13 @@ export default function MyBookingsPage() {
                 )}
 
                 {/* Center & Required Documents Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-600 mt-3 pt-3 border-t border-slate-100">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-zinc-600 mt-3 pt-3 border-t border-zinc-100">
                   <div className="space-y-1">
-                    <div className="flex items-center gap-1.5 font-bold text-[#082046]">
-                      <MapPin className="h-3.5 w-3.5 text-[#0e7bf4]" />
+                    <div className="flex items-center gap-1.5 font-bold text-zinc-900">
+                      <MapPin className="h-3.5 w-3.5 text-zinc-900" />
                       <span>{b.partner.name}</span>
                     </div>
-                    <p className="text-[11px] text-slate-500 pl-5">
+                    <p className="text-[11px] text-zinc-500 pl-5">
                       {b.partner.address}, {b.partner.city}
                     </p>
                     <div className="pl-5 pt-1 flex items-center gap-3">
@@ -656,15 +656,15 @@ export default function MyBookingsPage() {
                         href={b.partner.googleMapsUrl || `https://maps.google.com/?q=${encodeURIComponent(b.partner.name)}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0e7bf4] hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-zinc-900 hover:underline"
                       >
                         <Navigation className="h-3 w-3" />
                         <span>Open Directions in Maps</span>
                       </a>
-                      <span className="text-slate-300">-</span>
+                      <span className="text-zinc-300">-</span>
                       <a
                         href={`tel:${b.partner.phone}`}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 hover:text-[#082046]"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-zinc-600 hover:text-zinc-900"
                       >
                         <Phone className="h-3 w-3" />
                         <span>{b.partner.phone}</span>
@@ -673,10 +673,10 @@ export default function MyBookingsPage() {
                   </div>
 
                   <div className="space-y-1">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">
                       Documents To Bring
                     </span>
-                    <ul className="space-y-0.5 text-[11px] text-slate-600">
+                    <ul className="space-y-0.5 text-[11px] text-zinc-600">
                       {b.requiredDocuments.map((doc, idx) => (
                         <li key={idx} className="flex items-center gap-1.5">
                           <CheckCircle2 className="h-3 w-3 text-emerald-600 shrink-0" />
@@ -688,9 +688,9 @@ export default function MyBookingsPage() {
                 </div>
 
                 {/* Action Bar */}
-                <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs text-slate-500">
-                    Total Fee: <strong className="font-mono text-[#082046]">INR {b.total}.00</strong> ({b.paymentMode === 'online' ? 'Paid Online' : 'Pay at Counter'})
+                <div className="mt-4 pt-3 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs text-zinc-500">
+                    Total Fee: <strong className="font-mono text-zinc-900">INR {b.total}.00</strong> ({b.paymentMode === 'online' ? 'Paid Online' : 'Pay at Counter'})
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
@@ -698,19 +698,19 @@ export default function MyBookingsPage() {
                     <button
                       type="button"
                       onClick={() => handleEmailShare(b)}
-                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 hover:border-slate-300 transition"
+                      className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 hover:border-zinc-300 transition"
                       title="Email these booking details"
                     >
-                      <Share2 className="h-3.5 w-3.5 text-[#0e7bf4]" />
+                      <Share2 className="h-3.5 w-3.5 text-zinc-900" />
                       <span>Email details</span>
                     </button>
 
                     {b.partnerEmail && (
                       <a
                         href={`mailto:${b.partnerEmail}?subject=${encodeURIComponent(`Appointment ${b.token}`)}`}
-                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 hover:border-slate-300 transition"
+                        className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 hover:border-zinc-300 transition"
                       >
-                        <MessageSquare className="h-3.5 w-3.5 text-[#0e7bf4]" />
+                        <MessageSquare className="h-3.5 w-3.5 text-zinc-900" />
                         <span>Email centre</span>
                       </a>
                     )}
@@ -723,9 +723,9 @@ export default function MyBookingsPage() {
                           setCorrectingBooking(b);
                           setCorrectionText('');
                         }}
-                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 hover:border-slate-300 transition"
+                        className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 hover:border-zinc-300 transition"
                       >
-                        <Upload className="h-3.5 w-3.5 text-[#0e7bf4]" />
+                        <Upload className="h-3.5 w-3.5 text-zinc-900" />
                         <span>Send a correction</span>
                       </button>
                     )}
@@ -736,7 +736,7 @@ export default function MyBookingsPage() {
                         type="button"
                         disabled={busyId === b.id}
                         onClick={() => void handleCancel(b)}
-                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-bold text-zinc-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition disabled:opacity-50"
                       >
                         <X className="h-3.5 w-3.5" />
                         <span>{busyId === b.id ? 'Cancelling…' : 'Cancel booking'}</span>
@@ -746,9 +746,9 @@ export default function MyBookingsPage() {
                     {/* Chat with Center */}
                     <Link
                       href={`/bookings/${b.id}`}
-                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 hover:border-slate-300 transition"
+                      className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 hover:border-zinc-300 transition"
                     >
-                      <MessageSquare className="h-3.5 w-3.5 text-[#0e7bf4]" />
+                      <MessageSquare className="h-3.5 w-3.5 text-zinc-900" />
                       <span>Chat with Desk</span>
                     </Link>
 
@@ -762,7 +762,7 @@ export default function MyBookingsPage() {
                           setDisputeDetails('');
                           setDisputeClaimAmount(b.total);
                         }}
-                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition"
+                        className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-bold text-zinc-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition"
                       >
                         <AlertCircle className="h-3.5 w-3.5 text-rose-500" />
                         <span>Report a problem</span>
@@ -776,7 +776,7 @@ export default function MyBookingsPage() {
                         setSelectedSlipBooking(b);
                         setSlipPrintFormat('a4');
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#082046] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#0c2f66] transition shadow-sm"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-zinc-800 transition shadow-sm"
                     >
                       <Printer className="h-3.5 w-3.5" />
                       <span>{t('downloadSlip')}</span>
@@ -792,25 +792,25 @@ export default function MyBookingsPage() {
       {/* MODAL 1: OFFICIAL TOKEN SLIP MODAL (Supports A4 & Thermal 80mm ESC/POS) */}
       {selectedSlipBooking && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-2xl rounded-3xl border border-white bg-white p-6 sm:p-8 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="w-full max-w-2xl rounded-2xl border border-white bg-white p-6 sm:p-8 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="h-5 w-5 text-[#0e7bf4]" />
-                <h3 className="text-base font-bold text-[#082046]">Official Appointment &amp; Token Slip</h3>
+                <ShieldCheck className="h-5 w-5 text-zinc-900" />
+                <h3 className="text-base font-bold text-zinc-900">Official Appointment &amp; Token Slip</h3>
               </div>
               <div className="flex items-center gap-2">
-                <div className="flex rounded-xl border border-slate-200 bg-slate-100 p-0.5 text-xs font-bold">
+                <div className="flex rounded-xl border border-zinc-200 bg-zinc-100 p-0.5 text-xs font-bold">
                   <button
                     type="button"
                     onClick={() => setSlipPrintFormat('a4')}
-                    className={`rounded-lg px-2.5 py-1 transition ${slipPrintFormat === 'a4' ? 'bg-white text-[#082046] shadow-sm' : 'text-slate-500'}`}
+                    className={`rounded-lg px-2.5 py-1 transition ${slipPrintFormat === 'a4' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500'}`}
                   >
                     A4 Standard
                   </button>
                   <button
                     type="button"
                     onClick={() => setSlipPrintFormat('thermal')}
-                    className={`rounded-lg px-2.5 py-1 transition ${slipPrintFormat === 'thermal' ? 'bg-white text-[#082046] shadow-sm' : 'text-slate-500'}`}
+                    className={`rounded-lg px-2.5 py-1 transition ${slipPrintFormat === 'thermal' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500'}`}
                   >
                     80mm Thermal
                   </button>
@@ -818,7 +818,7 @@ export default function MyBookingsPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedSlipBooking(null)}
-                  className="rounded-xl p-1 text-slate-400 hover:text-[#082046]"
+                  className="rounded-xl p-1 text-zinc-400 hover:text-zinc-900"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -827,87 +827,87 @@ export default function MyBookingsPage() {
 
             {/* Slip Paper Body */}
             {slipPrintFormat === 'a4' ? (
-              <div className="rounded-2xl border border-slate-200 bg-[#FAFBFD] p-6 text-slate-900 space-y-4 font-sans text-xs">
+              <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-6 text-zinc-900 space-y-4 font-sans text-xs">
                 {/* Header */}
-                <div className="flex items-center justify-between border-b-2 border-[#082046] pb-3">
+                <div className="flex items-center justify-between border-b-2 border-zinc-900 pb-3">
                   <div>
-                    <h2 className="text-base font-black uppercase text-[#082046]">ApplyFields Citizen Services</h2>
-                    <p className="text-[10px] text-slate-500">Government Applications &amp; MeeSeva Booking Portal</p>
+                    <h2 className="text-base font-semibold uppercase text-zinc-900">ApplyFields Citizen Services</h2>
+                    <p className="text-[10px] text-zinc-500">Government Applications &amp; MeeSeva Booking Portal</p>
                   </div>
                   <div className="text-right">
-                    <span className="font-mono text-sm font-black text-[#082046]">{selectedSlipBooking.token}</span>
-                    <p className="text-[10px] text-slate-500">{new Date(selectedSlipBooking.createdAt).toLocaleDateString()}</p>
+                    <span className="font-mono text-sm font-semibold text-zinc-900">{selectedSlipBooking.token}</span>
+                    <p className="text-[10px] text-zinc-500">{new Date(selectedSlipBooking.createdAt).toLocaleDateString()}</p>
                   </div>
                 </div>
 
                 {/* Grid Info */}
                 <div className="grid grid-cols-2 gap-3 font-mono text-xs">
                   <div>
-                    <span className="text-[10px] text-slate-500 block uppercase">Candidate Name</span>
-                    <strong className="text-sm font-bold text-slate-900">{selectedSlipBooking.candidateName}</strong>
+                    <span className="text-[10px] text-zinc-500 block uppercase">Candidate Name</span>
+                    <strong className="text-sm font-bold text-zinc-900">{selectedSlipBooking.candidateName}</strong>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-500 block uppercase">Security Presence PIN</span>
-                    <strong className="font-mono text-base font-black text-[#0e7bf4]">{selectedSlipBooking.securityPin}</strong>
+                    <span className="text-[10px] text-zinc-500 block uppercase">Security Presence PIN</span>
+                    <strong className="font-mono text-base font-semibold text-zinc-900">{selectedSlipBooking.securityPin}</strong>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-500 block uppercase">Slot Time</span>
-                    <strong className="text-xs font-bold text-slate-900">{selectedSlipBooking.slotDate} ({selectedSlipBooking.slotTime})</strong>
+                    <span className="text-[10px] text-zinc-500 block uppercase">Slot Time</span>
+                    <strong className="text-xs font-bold text-zinc-900">{selectedSlipBooking.slotDate} ({selectedSlipBooking.slotTime})</strong>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-500 block uppercase">Center Name</span>
-                    <strong className="text-xs font-bold text-slate-900">{selectedSlipBooking.partner.name}</strong>
+                    <span className="text-[10px] text-zinc-500 block uppercase">Center Name</span>
+                    <strong className="text-xs font-bold text-zinc-900">{selectedSlipBooking.partner.name}</strong>
                   </div>
                 </div>
 
                 {/* Services Table */}
-                <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-1.5">
-                  <div className="font-bold text-[#082046] border-b border-slate-100 pb-1">Services Booked</div>
+                <div className="rounded-xl border border-zinc-200 bg-white p-3 space-y-1.5">
+                  <div className="font-bold text-zinc-900 border-b border-zinc-100 pb-1">Services Booked</div>
                   {selectedSlipBooking.items.map((it, idx) => (
-                    <div key={idx} className="flex justify-between text-slate-700">
+                    <div key={idx} className="flex justify-between text-zinc-700">
                       <span>{it.quantity}x {it.title}</span>
                       <span className="font-mono font-bold">INR {it.price}.00</span>
                     </div>
                   ))}
-                  <div className="border-t border-slate-100 pt-1 flex justify-between font-bold text-[#082046]">
+                  <div className="border-t border-zinc-100 pt-1 flex justify-between font-bold text-zinc-900">
                     <span>Total Amount:</span>
                     <span className="font-mono">INR {selectedSlipBooking.total}.00</span>
                   </div>
                 </div>
 
                 {/* Footer Seal & QR */}
-                <div className="flex items-center justify-between border-t border-slate-200 pt-3">
-                  <div className="space-y-0.5 text-[10px] text-slate-500">
-                    <p className="font-bold text-[#082046]">{selectedSlipBooking.partner.address}</p>
+                <div className="flex items-center justify-between border-t border-zinc-200 pt-3">
+                  <div className="space-y-0.5 text-[10px] text-zinc-500">
+                    <p className="font-bold text-zinc-900">{selectedSlipBooking.partner.address}</p>
                     <p>Customer Support: support@applyfields.com - Phone: {selectedSlipBooking.partner.phone}</p>
                     <p className="text-emerald-700 font-bold">Digitally Sealed Token Slip</p>
                   </div>
                   <div className="flex flex-col items-center">
-                    <QrCode className="h-12 w-12 text-[#082046]" />
-                    <span className="text-[8px] font-mono text-slate-400">Scan at Kiosk</span>
+                    <QrCode className="h-12 w-12 text-zinc-900" />
+                    <span className="text-[8px] font-mono text-zinc-400">Scan at Kiosk</span>
                   </div>
                 </div>
               </div>
             ) : (
               /* 80mm Thermal Slip Layout */
-              <div className="mx-auto max-w-[340px] rounded-2xl border border-slate-300 bg-white p-4 font-mono text-[11px] text-slate-950 space-y-2 shadow-sm">
-                <div className="text-center border-b border-dashed border-slate-400 pb-2">
-                  <p className="text-sm font-black uppercase tracking-tight">APPLYFIELDS KIOSK</p>
-                  <p className="text-[10px] text-slate-600">{selectedSlipBooking.partner.name}</p>
-                  <p className="text-[9px] text-slate-500">{selectedSlipBooking.partner.address}</p>
+              <div className="mx-auto max-w-[340px] rounded-2xl border border-zinc-300 bg-white p-4 font-mono text-[11px] text-zinc-950 space-y-2 shadow-sm">
+                <div className="text-center border-b border-dashed border-zinc-400 pb-2">
+                  <p className="text-sm font-semibold uppercase tracking-tight">APPLYFIELDS KIOSK</p>
+                  <p className="text-[10px] text-zinc-600">{selectedSlipBooking.partner.name}</p>
+                  <p className="text-[9px] text-zinc-500">{selectedSlipBooking.partner.address}</p>
                 </div>
 
-                <div className="flex justify-between border-b border-dashed border-slate-300 py-1">
+                <div className="flex justify-between border-b border-dashed border-zinc-300 py-1">
                   <span>TOKEN:</span>
-                  <strong className="text-xs font-black">{selectedSlipBooking.token}</strong>
+                  <strong className="text-xs font-semibold">{selectedSlipBooking.token}</strong>
                 </div>
 
-                <div className="flex justify-between border-b border-dashed border-slate-300 py-1">
+                <div className="flex justify-between border-b border-dashed border-zinc-300 py-1">
                   <span>PRESENCE PIN:</span>
-                  <strong className="text-sm font-black">{selectedSlipBooking.securityPin}</strong>
+                  <strong className="text-sm font-semibold">{selectedSlipBooking.securityPin}</strong>
                 </div>
 
-                <div className="space-y-0.5 border-b border-dashed border-slate-300 py-1">
+                <div className="space-y-0.5 border-b border-dashed border-zinc-300 py-1">
                   <div className="flex justify-between">
                     <span>NAME:</span>
                     <span className="font-bold">{selectedSlipBooking.candidateName}</span>
@@ -918,40 +918,40 @@ export default function MyBookingsPage() {
                   </div>
                 </div>
 
-                <div className="space-y-0.5 border-b border-dashed border-slate-300 py-1">
+                <div className="space-y-0.5 border-b border-dashed border-zinc-300 py-1">
                   {selectedSlipBooking.items.map((it, idx) => (
                     <div key={idx} className="flex justify-between text-[10px]">
                       <span className="truncate max-w-[200px]">{it.title}</span>
                       <span>{it.price}.00</span>
                     </div>
                   ))}
-                  <div className="flex justify-between font-black pt-1">
+                  <div className="flex justify-between font-semibold pt-1">
                     <span>TOTAL:</span>
                     <span>INR {selectedSlipBooking.total}.00</span>
                   </div>
                 </div>
 
                 <div className="text-center pt-1 space-y-1">
-                  <QrCode className="h-10 w-10 mx-auto text-slate-900" />
-                  <p className="text-[8px] text-slate-500 uppercase">Present this slip at Counter 1 or 2</p>
-                  <p className="text-[8px] text-slate-400">service.applyfields.com</p>
+                  <QrCode className="h-10 w-10 mx-auto text-zinc-900" />
+                  <p className="text-[8px] text-zinc-500 uppercase">Present this slip at Counter 1 or 2</p>
+                  <p className="text-[8px] text-zinc-400">service.applyfields.com</p>
                 </div>
               </div>
             )}
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+            <div className="flex items-center justify-end gap-2 border-t border-zinc-100 pt-3">
               <button
                 type="button"
                 onClick={() => setSelectedSlipBooking(null)}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                className="rounded-xl border border-zinc-200 px-4 py-2 text-xs font-bold text-zinc-600 hover:bg-zinc-50"
               >
                 Close
               </button>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#082046] px-4 py-2 text-xs font-bold text-white hover:bg-[#0c2f66] transition shadow-sm"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-800 transition shadow-sm"
               >
                 <Printer className="h-4 w-4" />
                 <span>Print {slipPrintFormat === 'a4' ? 'A4 Slip' : '80mm Thermal Slip'}</span>
@@ -964,16 +964,16 @@ export default function MyBookingsPage() {
       {/* MODAL 2: 2-WAY DEFECT LOOP REPLACEMENT UPLOAD */}
       {correctingBooking && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-3xl border border-white bg-white p-6 sm:p-8 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="w-full max-w-lg rounded-2xl border border-white bg-white p-6 sm:p-8 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="h-5 w-5 text-rose-600" />
-                <h3 className="text-base font-bold text-[#082046]">Send a correction to the centre</h3>
+                <h3 className="text-base font-bold text-zinc-900">Send a correction to the centre</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setCorrectingBooking(null)}
-                className="rounded-xl p-1 text-slate-400 hover:text-[#082046]"
+                className="rounded-xl p-1 text-zinc-400 hover:text-zinc-900"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -997,7 +997,7 @@ export default function MyBookingsPage() {
             ) : (
               <form onSubmit={handleResolveCorrection} className="space-y-4 text-xs">
                 <div>
-                  <label htmlFor="correction-text" className="block text-xs font-bold text-[#082046] mb-1.5">
+                  <label htmlFor="correction-text" className="block text-xs font-bold text-zinc-900 mb-1.5">
                     What should the centre correct?
                   </label>
                   <textarea
@@ -1006,7 +1006,7 @@ export default function MyBookingsPage() {
                     value={correctionText}
                     onChange={(e) => setCorrectionText(e.target.value)}
                     placeholder="e.g. My father's name is spelled wrong: it should be 'Venkata Rao', not 'Venkat Rao'."
-                    className="w-full rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0e7bf4] focus:outline-none"
+                    className="w-full rounded-xl border border-zinc-200 bg-white p-3 text-xs text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
                   />
                   {actionError && (
                     <p role="alert" className="mt-1 text-[11px] font-semibold text-red-700">
@@ -1015,18 +1015,18 @@ export default function MyBookingsPage() {
                   )}
                 </div>
 
-                <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+                <div className="flex items-center justify-end gap-2 border-t border-zinc-100 pt-3">
                   <button
                     type="button"
                     onClick={() => setCorrectingBooking(null)}
-                    className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                    className="rounded-xl border border-zinc-200 px-4 py-2 text-xs font-bold text-zinc-600 hover:bg-zinc-50"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={correctionText.trim().length < 3}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#082046] px-4 py-2 text-xs font-bold text-white hover:bg-[#0c2f66] disabled:opacity-50 transition"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-800 disabled:opacity-50 transition"
                   >
                     <Upload className="h-4 w-4" />
                     <span>Send to centre</span>
@@ -1040,23 +1040,23 @@ export default function MyBookingsPage() {
       {/* MODAL 3: GRIEVANCE & REFUND DISPUTE MODAL */}
       {disputingBooking && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-3xl border border-white bg-white p-6 sm:p-8 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="w-full max-w-lg rounded-2xl border border-white bg-white p-6 sm:p-8 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-5 w-5 text-rose-600" />
-                <h3 className="text-base font-bold text-[#082046]">Report a problem with this booking</h3>
+                <h3 className="text-base font-bold text-zinc-900">Report a problem with this booking</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setDisputingBooking(null)}
-                className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-full p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="rounded-2xl border border-slate-100 bg-slate-50 p-3.5 text-xs text-slate-600 space-y-1">
-              <div className="flex justify-between font-bold text-[#082046]">
+            <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-3.5 text-xs text-zinc-600 space-y-1">
+              <div className="flex justify-between font-bold text-zinc-900">
                 <span>Token: {disputingBooking.token}</span>
                 <span>Center: {disputingBooking.partner.name}</span>
               </div>
@@ -1065,13 +1065,13 @@ export default function MyBookingsPage() {
 
             <form onSubmit={handleFileDispute} className="space-y-4 text-xs">
               <div>
-                <label className="block text-xs font-bold text-[#082046] mb-1">
+                <label className="block text-xs font-bold text-zinc-900 mb-1">
                   Reason for Grievance
                 </label>
                 <select
                   value={disputeReason}
                   onChange={(e) => setDisputeReason(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-800 focus:border-[#0e7bf4] focus:outline-none"
+                  className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs font-medium text-zinc-800 focus:border-zinc-900 focus:outline-none"
                 >
                   <option value="Partner Overcharged Above Rate Card">Partner Overcharged Above Rate Card</option>
                   <option value="Severe Service Delay / Slot Not Honored">Severe Service Delay / Slot Not Honored</option>
@@ -1082,7 +1082,7 @@ export default function MyBookingsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#082046] mb-1">
+                <label className="block text-xs font-bold text-zinc-900 mb-1">
                   Details & Evidence
                 </label>
                 <textarea
@@ -1091,12 +1091,12 @@ export default function MyBookingsPage() {
                   onChange={(e) => setDisputeDetails(e.target.value)}
                   placeholder="Describe exactly what happened at the counter, unauthorized extra charges, or filing errors..."
                   required
-                  className="w-full rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0e7bf4] focus:outline-none"
+                  className="w-full rounded-xl border border-zinc-200 bg-white p-3 text-xs text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#082046] mb-1">
+                <label className="block text-xs font-bold text-zinc-900 mb-1">
                   Amount you want back (INR, optional)
                 </label>
                 <input
@@ -1105,9 +1105,9 @@ export default function MyBookingsPage() {
                   max={disputingBooking.total || undefined}
                   value={disputeClaimAmount || disputingBooking.total}
                   onChange={(e) => setDisputeClaimAmount(Number(e.target.value))}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-mono font-bold text-[#082046] focus:border-[#0e7bf4] focus:outline-none"
+                  className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-mono font-bold text-zinc-900 focus:border-zinc-900 focus:outline-none"
                 />
-                <span className="text-[11px] text-slate-400 mt-0.5 block">
+                <span className="text-[11px] text-zinc-400 mt-0.5 block">
                   Leave 0 if you aren&apos;t asking for money back.
                 </span>
               </div>
@@ -1125,11 +1125,11 @@ export default function MyBookingsPage() {
                 </p>
               )}
 
-              <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+              <div className="flex items-center justify-end gap-2 border-t border-zinc-100 pt-3">
                 <button
                   type="button"
                   onClick={() => setDisputingBooking(null)}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                  className="rounded-xl border border-zinc-200 px-4 py-2 text-xs font-bold text-zinc-600 hover:bg-zinc-50"
                 >
                   Cancel
                 </button>

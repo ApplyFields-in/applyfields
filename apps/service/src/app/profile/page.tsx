@@ -220,8 +220,8 @@ export default function ServiceProfilePage() {
   if (authLoading || loadingData) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-20 flex flex-col items-center justify-center gap-3">
-        <Spinner size={32} className="text-[#0e7bf4]" />
-        <p className="text-xs font-semibold text-[#526987]">Loading your Services Hub profile…</p>
+        <Spinner size={32} className="text-zinc-900" />
+        <p className="text-xs font-semibold text-zinc-600">Loading your Services Hub profile…</p>
       </div>
     );
   }
@@ -229,18 +229,18 @@ export default function ServiceProfilePage() {
   if (!isLoggedIn) {
     return (
       <div className="mx-auto max-w-md px-4 py-20 text-center space-y-5">
-        <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-[#e0edfb] text-[#0e7bf4]">
+        <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-900">
           <LogIn className="size-8" />
         </div>
         <div className="space-y-2">
-          <h1 className="text-2xl font-black text-[#082046]">Sign in to view your profile</h1>
-          <p className="text-xs text-[#526987] leading-relaxed">
+          <h1 className="text-2xl font-semibold text-zinc-900">Sign in to view your profile</h1>
+          <p className="text-xs text-zinc-600 leading-relaxed">
             Access your saved addresses, pre-filled booking identity, and slot history across verified MeeSeva &amp; CSC centers.
           </p>
         </div>
         <Link
           href="/login?next=/profile"
-          className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0e7bf4] py-3 text-xs font-bold text-white shadow-clay-btn-azure hover:bg-[#0c6fdc] transition"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-zinc-900 py-3 text-xs font-bold text-white hover:bg-zinc-700 transition"
         >
           <LogIn className="size-4" />
           Sign In to Services Hub
@@ -266,7 +266,7 @@ export default function ServiceProfilePage() {
       <div className="flex items-center justify-between gap-2">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#526987] hover:text-[#082046] transition"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-600 hover:text-zinc-900 transition"
         >
           <ArrowLeft className="size-3.5" />
           Back to Services Hub
@@ -275,22 +275,22 @@ export default function ServiceProfilePage() {
           href={`${MAIN_WEB_URL}/profile`}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1 text-xs font-bold text-[#0e7bf4] hover:underline"
+          className="inline-flex items-center gap-1 text-xs font-bold text-zinc-900 hover:underline"
         >
           Full Candidate Profile <ExternalLink className="size-3" />
         </a>
       </div>
 
       {/* Top Profile Identity Card */}
-      <section className="rounded-3xl border border-white bg-white p-6 sm:p-8 shadow-clay-card">
+      <section className="rounded-2xl border border-white bg-white p-6 sm:p-8 shadow-clay-card">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div className="flex items-center gap-4">
-            <div className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-[#082046] text-2xl font-bold text-white">
+            <div className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-zinc-900 text-2xl font-bold text-white">
               {initials}
             </div>
             <div className="min-w-0 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-black text-[#082046] tracking-tight">
+                <h1 className="text-xl sm:text-2xl font-semibold text-zinc-900 tracking-tight">
                   {displayName}
                 </h1>
                 {(apiUser?.email_verified || apiUser?.phone_verified) && (
@@ -299,22 +299,22 @@ export default function ServiceProfilePage() {
                   </span>
                 )}
               </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#526987]">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-600">
                 {(apiUser?.email || user?.email) && (
                   <span className="inline-flex items-center gap-1.5">
-                    <Mail className="size-3.5 text-[#0e7bf4]" />
+                    <Mail className="size-3.5 text-zinc-900" />
                     {apiUser?.email || user?.email}
                   </span>
                 )}
                 {(apiUser?.phone || user?.phone) && (
                   <span className="inline-flex items-center gap-1.5 font-mono">
-                    <Phone className="size-3.5 text-[#0e7bf4]" />
+                    <Phone className="size-3.5 text-zinc-900" />
                     {apiUser?.phone || user?.phone}
                   </span>
                 )}
                 {(profile?.district || stateName) && (
                   <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="size-3.5 text-[#0e7bf4]" />
+                    <MapPin className="size-3.5 text-zinc-900" />
                     {[profile?.district, stateName].filter(Boolean).join(', ')}
                   </span>
                 )}
@@ -325,31 +325,31 @@ export default function ServiceProfilePage() {
           <button
             type="button"
             onClick={() => setEditingProfile(!editingProfile)}
-            className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-[#d5deea] bg-[#F8FAFC] px-4 py-2.5 text-xs font-bold text-[#082046] hover:border-[#0e7bf4] hover:text-[#0e7bf4] transition shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs font-bold text-zinc-900 hover:border-zinc-900 hover:text-zinc-900 transition shrink-0"
           >
-            {editingProfile ? <X className="size-3.5" /> : <Pencil className="size-3.5 text-[#0e7bf4]" />}
+            {editingProfile ? <X className="size-3.5" /> : <Pencil className="size-3.5 text-zinc-900" />}
             <span>{editingProfile ? 'Cancel' : 'Edit Profile'}</span>
           </button>
         </div>
 
         {editingProfile && (
-          <form onSubmit={handleSaveProfile} className="mt-6 pt-5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <form onSubmit={handleSaveProfile} className="mt-6 pt-5 border-t border-zinc-100 grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#082046] mb-1">Full Name *</label>
+              <label className="block text-xs font-bold text-zinc-900 mb-1">Full Name *</label>
               <input
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 required
-                className="w-full rounded-xl border border-[#d5deea] bg-[#F8FAFC] px-3.5 py-2.5 text-xs font-semibold text-[#082046] focus:border-[#0e7bf4] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs font-semibold text-zinc-900 focus:border-zinc-900 focus:bg-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#082046] mb-1">State</label>
+              <label className="block text-xs font-bold text-zinc-900 mb-1">State</label>
               <select
                 value={stateCode}
                 onChange={(e) => setStateCode(e.target.value)}
-                className="w-full rounded-xl border border-[#d5deea] bg-[#F8FAFC] px-3.5 py-2.5 text-xs font-semibold text-[#082046] focus:border-[#0e7bf4] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs font-semibold text-zinc-900 focus:border-zinc-900 focus:bg-white focus:outline-none"
               >
                 <option value="">Select state</option>
                 {INDIAN_STATES.map((s) => (
@@ -360,20 +360,20 @@ export default function ServiceProfilePage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#082046] mb-1">District / City</label>
+              <label className="block text-xs font-bold text-zinc-900 mb-1">District / City</label>
               <input
                 type="text"
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
                 placeholder="e.g. Hyderabad"
-                className="w-full rounded-xl border border-[#d5deea] bg-[#F8FAFC] px-3.5 py-2.5 text-xs font-semibold text-[#082046] focus:border-[#0e7bf4] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs font-semibold text-zinc-900 focus:border-zinc-900 focus:bg-white focus:outline-none"
               />
             </div>
             <div className="sm:col-span-3 flex justify-end gap-2">
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0e7bf4] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#0c6fdc] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-zinc-700 disabled:opacity-50"
               >
                 {savingProfile ? <Spinner size={14} className="text-white" /> : <Check className="size-3.5" />}
                 <span>Save Changes</span>
@@ -389,14 +389,14 @@ export default function ServiceProfilePage() {
           href="/my-bookings"
           className="group rounded-2xl border border-white bg-white p-5 shadow-clay-card hover:shadow-clay-card-hover transition flex items-start gap-3.5"
         >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#e0edfb] text-[#0e7bf4]">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-900">
             <CalendarCheck2 className="size-5" />
           </span>
           <div>
-            <h2 className="text-sm font-extrabold text-[#082046] group-hover:text-[#0e7bf4] transition">
+            <h2 className="text-sm font-semibold text-zinc-900 group-hover:text-zinc-900 transition">
               My Bookings &amp; Slips
             </h2>
-            <p className="text-xs text-[#526987] mt-0.5">Track active slots, start codes &amp; receipts.</p>
+            <p className="text-xs text-zinc-600 mt-0.5">Track active slots, start codes &amp; receipts.</p>
           </div>
         </Link>
 
@@ -410,10 +410,10 @@ export default function ServiceProfilePage() {
             <FolderLock className="size-5" />
           </span>
           <div>
-            <h2 className="text-sm font-extrabold text-[#082046] group-hover:text-[#0e7bf4] transition flex items-center gap-1">
+            <h2 className="text-sm font-semibold text-zinc-900 group-hover:text-zinc-900 transition flex items-center gap-1">
               Document Locker <ArrowUpRight className="size-3.5" />
             </h2>
-            <p className="text-xs text-[#526987] mt-0.5">Share verified IDs &amp; certificates with desks.</p>
+            <p className="text-xs text-zinc-600 mt-0.5">Share verified IDs &amp; certificates with desks.</p>
           </div>
         </a>
 
@@ -427,30 +427,30 @@ export default function ServiceProfilePage() {
             <User className="size-5" />
           </span>
           <div>
-            <h2 className="text-sm font-extrabold text-[#082046] group-hover:text-[#0e7bf4] transition flex items-center gap-1">
+            <h2 className="text-sm font-semibold text-zinc-900 group-hover:text-zinc-900 transition flex items-center gap-1">
               Education &amp; Eligibility <ArrowUpRight className="size-3.5" />
             </h2>
-            <p className="text-xs text-[#526987] mt-0.5">Update marksheets, category &amp; domicile.</p>
+            <p className="text-xs text-zinc-600 mt-0.5">Update marksheets, category &amp; domicile.</p>
           </div>
         </a>
       </section>
 
       {/* Saved Addresses Section */}
-      <section className="rounded-3xl border border-white bg-white p-6 sm:p-8 shadow-clay-card space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+      <section className="rounded-2xl border border-white bg-white p-6 sm:p-8 shadow-clay-card space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 pb-4">
           <div>
-            <h2 className="text-lg font-black text-[#082046] flex items-center gap-2">
-              <Home className="size-5 text-[#0e7bf4]" />
+            <h2 className="text-lg font-semibold text-zinc-900 flex items-center gap-2">
+              <Home className="size-5 text-zinc-900" />
               Saved Service Addresses
             </h2>
-            <p className="text-xs text-[#526987] mt-0.5">
+            <p className="text-xs text-zinc-600 mt-0.5">
               Used to find nearby MeeSeva/CSC centers and auto-fill intake forms.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setAddingAddress(!addingAddress)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0e7bf4] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#0c6fdc] transition self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-zinc-700 transition self-start sm:self-auto"
           >
             {addingAddress ? <X className="size-3.5" /> : <Plus className="size-3.5" />}
             <span>{addingAddress ? 'Cancel' : 'Add Address'}</span>
@@ -458,19 +458,19 @@ export default function ServiceProfilePage() {
         </div>
 
         {addingAddress && (
-          <form onSubmit={handleAddAddress} className="rounded-2xl border border-[#d5deea] bg-[#F8FAFC] p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <form onSubmit={handleAddAddress} className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-bold text-[#082046] mb-1">Label</label>
+              <label className="block text-[11px] font-bold text-zinc-900 mb-1">Label</label>
               <input
                 type="text"
                 value={addrLabel}
                 onChange={(e) => setAddrLabel(e.target.value)}
                 placeholder="Home / Hostel / Office"
-                className="w-full rounded-xl border border-[#d5deea] bg-white px-3 py-2 text-xs text-[#082046] outline-none focus:border-[#0e7bf4]"
+                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-900"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#082046] mb-1">6-Digit PIN Code *</label>
+              <label className="block text-[11px] font-bold text-zinc-900 mb-1">6-Digit PIN Code *</label>
               <input
                 type="text"
                 maxLength={6}
@@ -478,46 +478,46 @@ export default function ServiceProfilePage() {
                 onChange={(e) => setAddrPincode(e.target.value.replace(/\D/g, ''))}
                 placeholder="500016"
                 required
-                className="w-full rounded-xl border border-[#d5deea] bg-white px-3 py-2 text-xs font-mono text-[#082046] outline-none focus:border-[#0e7bf4]"
+                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-mono text-zinc-900 outline-none focus:border-zinc-900"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-[11px] font-bold text-[#082046] mb-1">Street / Area / Landmark *</label>
+              <label className="block text-[11px] font-bold text-zinc-900 mb-1">Street / Area / Landmark *</label>
               <input
                 type="text"
                 value={addrLine}
                 onChange={(e) => setAddrLine(e.target.value)}
                 placeholder="H.No. 4-2-11, Ameerpet Main Road"
                 required
-                className="w-full rounded-xl border border-[#d5deea] bg-white px-3 py-2 text-xs text-[#082046] outline-none focus:border-[#0e7bf4]"
+                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-900"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#082046] mb-1">City *</label>
+              <label className="block text-[11px] font-bold text-zinc-900 mb-1">City *</label>
               <input
                 type="text"
                 value={addrCity}
                 onChange={(e) => setAddrCity(e.target.value)}
                 placeholder="Hyderabad"
                 required
-                className="w-full rounded-xl border border-[#d5deea] bg-white px-3 py-2 text-xs text-[#082046] outline-none focus:border-[#0e7bf4]"
+                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-900"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#082046] mb-1">State *</label>
+              <label className="block text-[11px] font-bold text-zinc-900 mb-1">State *</label>
               <input
                 type="text"
                 value={addrState}
                 onChange={(e) => setAddrState(e.target.value)}
                 required
-                className="w-full rounded-xl border border-[#d5deea] bg-white px-3 py-2 text-xs text-[#082046] outline-none focus:border-[#0e7bf4]"
+                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-900"
               />
             </div>
             <div className="sm:col-span-2 flex justify-end">
               <button
                 type="submit"
                 disabled={savingAddr}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#082046] px-4 py-2 text-xs font-bold text-white hover:bg-[#0e7bf4] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-900 disabled:opacity-50"
               >
                 {savingAddr ? <Spinner size={14} className="text-white" /> : <Check className="size-3.5" />}
                 <span>Save Address</span>
@@ -527,7 +527,7 @@ export default function ServiceProfilePage() {
         )}
 
         {addresses.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#d5deea] bg-[#F8FAFC] p-6 text-center text-xs text-[#526987]">
+          <div className="rounded-2xl border border-dashed border-zinc-200 bg-zinc-50 p-6 text-center text-xs text-zinc-600">
             No saved addresses yet. Add your home or campus address for faster center discovery.
           </div>
         ) : (
@@ -535,14 +535,14 @@ export default function ServiceProfilePage() {
             {addresses.map((addr) => (
               <div
                 key={addr.id}
-                className="rounded-2xl border border-[#d5deea] bg-[#F8FAFC] p-4 flex items-start justify-between gap-3"
+                className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 flex items-start justify-between gap-3"
               >
                 <div className="space-y-1 min-w-0">
-                  <span className="inline-flex items-center gap-1 rounded-md bg-[#e0edfb] px-2 py-0.5 text-[10px] font-extrabold uppercase text-[#0e7bf4]">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-zinc-900">
                     {addr.label}
                   </span>
-                  <p className="text-xs font-bold text-[#082046] leading-snug">{addr.area}</p>
-                  <p className="text-[11px] text-[#526987]">
+                  <p className="text-xs font-bold text-zinc-900 leading-snug">{addr.area}</p>
+                  <p className="text-[11px] text-zinc-600">
                     {[addr.district, addr.state].filter(Boolean).join(', ')}
                     {addr.pincode ? (
                       <>
@@ -556,7 +556,7 @@ export default function ServiceProfilePage() {
                   type="button"
                   onClick={() => void handleDeleteAddress(addr.id)}
                   title="Delete address"
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition shrink-0"
+                  className="rounded-lg p-1.5 text-zinc-400 hover:bg-rose-50 hover:text-rose-600 transition shrink-0"
                 >
                   <Trash2 className="size-4" />
                 </button>
@@ -567,8 +567,8 @@ export default function ServiceProfilePage() {
       </section>
 
       {/* Trust Notice */}
-      <div className="flex items-center gap-2.5 rounded-2xl border border-[#d5deea] bg-white/80 px-4 py-3 text-xs text-[#526987]">
-        <ShieldCheck className="size-4 text-[#0e7bf4] shrink-0" />
+      <div className="flex items-center gap-2.5 rounded-2xl border border-zinc-200 bg-white/80 px-4 py-3 text-xs text-zinc-600">
+        <ShieldCheck className="size-4 text-zinc-900 shrink-0" />
         <span>
           Your Services Hub profile syncs automatically with your main ApplyFields citizen account.
         </span>

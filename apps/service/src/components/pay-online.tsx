@@ -72,22 +72,22 @@ export function PayOnline({ bookingId }: { bookingId: string }) {
   if (!info.enabled || !info.payable) return null;
 
   return (
-    <div className="rounded-2xl border border-[#d5deea] bg-white p-4 space-y-3 shadow-sm">
-      <span className="text-xs font-black text-[#082046]">Pay online (optional)</span>
-      <dl className="space-y-1 text-xs text-[#526987]">
-        <div className="flex justify-between"><dt>Centre&apos;s charge</dt><dd className="font-mono font-bold text-[#082046]">{rs(info.charge_paise)}</dd></div>
+    <div className="rounded-2xl border border-zinc-200 bg-white p-4 space-y-3 shadow-sm">
+      <span className="text-xs font-semibold text-zinc-900">Pay online (optional)</span>
+      <dl className="space-y-1 text-xs text-zinc-600">
+        <div className="flex justify-between"><dt>Centre&apos;s charge</dt><dd className="font-mono font-bold text-zinc-900">{rs(info.charge_paise)}</dd></div>
         {info.fee_paise > 0 && (
-          <div className="flex justify-between"><dt>Counter fee</dt><dd className="font-mono font-bold text-[#082046]">{rs(info.fee_paise)}</dd></div>
+          <div className="flex justify-between"><dt>Counter fee</dt><dd className="font-mono font-bold text-zinc-900">{rs(info.fee_paise)}</dd></div>
         )}
-        <div className="flex justify-between border-t border-[#d5deea] pt-1 font-black text-[#082046]"><dt>Total</dt><dd className="font-mono">{rs(info.total_paise)}</dd></div>
+        <div className="flex justify-between border-t border-zinc-200 pt-1 font-semibold text-zinc-900"><dt>Total</dt><dd className="font-mono">{rs(info.total_paise)}</dd></div>
       </dl>
-      <p className="text-[11px] text-[#526987]">Or pay at the centre. If the booking is cancelled, an online payment is refunded in full.</p>
+      <p className="text-[11px] text-zinc-600">Or pay at the centre. If the booking is cancelled, an online payment is refunded in full.</p>
       {error && <p role="alert" className="text-xs font-semibold text-rose-700">{error}</p>}
       <button
         type="button"
         disabled={busy}
         onClick={() => void pay()}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0e7bf4] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#0c6fdc] disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-zinc-700 disabled:opacity-60"
       >
         <CreditCard className="h-4 w-4" /> {busy ? 'Please wait…' : `Pay ${rs(info.total_paise)} online`}
       </button>

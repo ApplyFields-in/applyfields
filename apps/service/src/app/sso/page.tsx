@@ -28,11 +28,11 @@ export default function SsoPage() {
   }, []);
 
   return (
-    <main className="flex min-h-[60vh] items-center justify-center px-4 text-center text-sm text-[#243b5b]">
+    <main className="flex min-h-[60vh] items-center justify-center px-4 text-center text-sm text-zinc-700">
       {failed ? (
         <p>
           That sign-in link expired.{' '}
-          <Link href="/login" className="font-bold text-[#0e7bf4] underline">
+          <Link href="/login" className="font-bold text-zinc-900 underline">
             Sign in
           </Link>{' '}
           with the same ApplyFields account.

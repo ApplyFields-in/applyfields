@@ -105,8 +105,8 @@ export function DynamicIntakeForm({
       )}
 
       {/* General Instructions & Candidate specific Notes */}
-      <div className="cut-corner-card rounded-[24px] border border-white bg-white p-5 space-y-2 shadow-clay-card">
-        <label className="block text-xs font-black text-[#082046]">
+      <div className="cut-corner-card rounded-2xl border border-white bg-white p-5 space-y-2 shadow-clay-card">
+        <label className="block text-xs font-semibold text-zinc-900">
           Special Instructions for the Operator (Optional)
         </label>
         <textarea
@@ -117,9 +117,9 @@ export function DynamicIntakeForm({
             setGeneralNotes(e.target.value);
             updatePayload({ generalNotes: e.target.value });
           }}
-          className="w-full rounded-xl bg-[#edf2f8] border border-[#d5deea] p-3 text-xs text-[#082046] placeholder-[#7896bc] focus:border-[#0e7bf4] focus:outline-none font-medium shadow-[inset_1px_1px_3px_#d5deea,inset_-1px_-1px_3px_#ffffff]"
+          className="w-full rounded-xl bg-zinc-100 border border-zinc-200 p-3 text-xs text-zinc-900 placeholder-zinc-500 focus:border-zinc-900 focus:outline-none font-medium"
         />
-        <p className="text-[11px] text-[#526987]">
+        <p className="text-[11px] text-zinc-600">
           This note is securely transmitted to the partner desk alongside your slot reservation.
         </p>
       </div>

@@ -74,11 +74,11 @@ export function LiveWorkstation({ id }: { id: string }) {
 
   if (request) return <WorkstationClient initialRequest={request} />;
   return (
-    <div className="mx-auto max-w-xl px-4 py-24 text-center text-sm text-slate-600">
+    <div className="mx-auto max-w-xl px-4 py-24 text-center text-sm text-zinc-600">
       {error ? (
         <>
           <p className="font-bold text-rose-700">{error}</p>
-          <Link href="/desk" className="mt-3 inline-block font-bold text-[#0e7bf4] hover:underline">
+          <Link href="/desk" className="mt-3 inline-block font-bold text-zinc-900 hover:underline">
             Back to Filing Desk
           </Link>
         </>
@@ -377,11 +377,11 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
   return (
     <div className="mx-auto max-w-[1520px] px-4 py-6 sm:px-6 lg:px-8 space-y-5">
       {/* Top Workstation Bar */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-3">
           <Link
             href="/desk"
-            className="flex size-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-[#082046] transition"
+            className="flex size-9 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 transition"
             title="Back to Filing Desk"
             aria-label="Back to Filing Desk"
           >
@@ -390,7 +390,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
 
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-black tracking-wide text-[#082046] bg-slate-100 px-2 py-0.5 rounded-md">
+              <span className="font-mono text-xs font-semibold tracking-wide text-zinc-900 bg-zinc-100 px-2 py-0.5 rounded-md">
                 {request.token}
               </span>
               <span
@@ -398,7 +398,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                   request.status === 'completed'
                     ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                     : request.status === 'otp_pending'
-                    ? 'bg-purple-50 text-purple-700 border-purple-200 animate-pulse'
+                    ? 'bg-zinc-50 text-zinc-700 border-zinc-200 animate-pulse'
                     : request.status === 'defective'
                     ? 'bg-rose-50 text-rose-700 border-rose-200'
                     : 'bg-amber-50 text-amber-800 border-amber-200'
@@ -407,12 +407,12 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                 {STATUS_CONFIG[request.status].label}
               </span>
               {request.priority === 'critical' && (
-                <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-black uppercase text-white">
+                <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
                   Urgent
                 </span>
               )}
             </div>
-            <h1 className="text-base sm:text-lg font-bold text-[#082046] mt-0.5">
+            <h1 className="text-base sm:text-lg font-bold text-zinc-900 mt-0.5">
               {request.applicant.fullName} · {request.serviceTitle}
             </h1>
           </div>
@@ -439,7 +439,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                 type="button"
                 disabled={actionBusy}
                 onClick={handleTriggerOtp}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-purple-300 bg-purple-50 px-3 py-2 text-xs font-bold text-purple-700 hover:bg-purple-100 transition shadow-sm"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-zinc-50 px-3 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-100 transition shadow-sm"
               >
                 <Phone className="size-3.5" />
                 <span>{isOtpActive ? `Waiting for OTP (${otpSecondsLeft}s)` : 'Ask citizen for OTP'}</span>
@@ -470,7 +470,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                 <button
                   type="button"
                   onClick={handleViewSlip}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+                  className="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-50 transition"
                 >
                   Download receipt
                 </button>
@@ -493,7 +493,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                   type="button"
                   disabled={actionBusy}
                   onClick={handleReopen}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition disabled:opacity-50"
+                  className="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-50 transition disabled:opacity-50"
                 >
                   Documents fixed, reopen
                 </button>
@@ -508,7 +508,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
       </div>
 
       {/* 6-Stage Progress Indicator */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm">
+      <div className="rounded-2xl border border-zinc-200 bg-white p-3.5 shadow-sm">
         <div className="flex items-center justify-between overflow-x-auto gap-2">
           {STEPS.map((step) => {
             const isCompleted = step.num < currentStep;
@@ -520,19 +520,19 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                 onClick={() => setCurrentStep(step.num)}
                 className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition shrink-0 ${
                   isCurrent
-                    ? 'bg-[#082046] text-white shadow-sm'
+                    ? 'bg-zinc-900 text-white shadow-sm'
                     : isCompleted
                     ? 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-                    : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                    : 'bg-zinc-50 text-zinc-600 hover:bg-zinc-100'
                 }`}
               >
                 <span
-                  className={`flex size-5 items-center justify-center rounded-full text-[10px] font-black ${
+                  className={`flex size-5 items-center justify-center rounded-full text-[10px] font-semibold ${
                     isCurrent
-                      ? 'bg-white text-[#082046]'
+                      ? 'bg-white text-zinc-900'
                       : isCompleted
                       ? 'bg-emerald-600 text-white'
-                      : 'bg-slate-200 text-slate-600'
+                      : 'bg-zinc-200 text-zinc-600'
                   }`}
                 >
                   {isCompleted ? <Check className="size-3" /> : step.num}
@@ -547,11 +547,11 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
       {request.needsStartCode && (
         <form
           onSubmit={startWork}
-          className="flex flex-col gap-3 rounded-2xl border-2 border-dashed border-[#0e7bf4]/40 bg-blue-50 p-4 sm:flex-row sm:items-center"
+          className="flex flex-col gap-3 rounded-2xl border-2 border-dashed border-zinc-900/40 bg-zinc-50 p-4 sm:flex-row sm:items-center"
         >
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-black text-[#082046]">Enter the citizen’s start code</p>
-            <p className="text-xs text-slate-600">
+            <p className="text-sm font-semibold text-zinc-900">Enter the citizen’s start code</p>
+            <p className="text-xs text-zinc-600">
               Ask the citizen for the 4-digit code in their ApplyFields booking (they can also send it in the chat).
               Filing unlocks once the code matches.
             </p>
@@ -573,12 +573,12 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
               }}
               aria-label="Start code"
               placeholder="••••"
-              className="w-28 rounded-xl border border-[#d5deea] bg-white py-2 text-center font-mono text-2xl font-black tracking-[0.4em] text-[#082046] outline-none focus:border-[#0e7bf4]"
+              className="w-28 rounded-xl border border-zinc-200 bg-white py-2 text-center font-mono text-2xl font-semibold tracking-[0.4em] text-zinc-900 outline-none focus:border-zinc-900"
             />
             <button
               type="submit"
               disabled={startingWork}
-              className="rounded-xl bg-[#0e7bf4] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#0c6fdc] disabled:opacity-60"
+              className="rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-zinc-700 disabled:opacity-60"
             >
               {startingWork ? 'Checking…' : 'Start work'}
             </button>
@@ -588,17 +588,17 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
 
       {/* Live OTP Coordination Banner (When Active) */}
       {isOtpActive && (
-        <div className="rounded-2xl border border-purple-300 bg-purple-50 p-4 shadow-sm">
+        <div className="rounded-2xl border border-zinc-300 bg-zinc-50 p-4 shadow-sm">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-purple-600 text-white font-mono font-bold animate-pulse">
+              <div className="flex size-10 items-center justify-center rounded-xl bg-zinc-600 text-white font-mono font-bold animate-pulse">
                 {otpSecondsLeft}s
               </div>
               <div>
-                <p className="text-sm font-bold text-purple-900">
+                <p className="text-sm font-bold text-zinc-900">
                   Waiting for the citizen&apos;s OTP
                 </p>
-                <p className="text-xs text-purple-700">
+                <p className="text-xs text-zinc-700">
                   {request.live
                     ? 'We asked the citizen in the booking chat. Their reply shows up here.'
                     : <>Call the citizen on <strong className="font-mono">{request.applicant.mobile}</strong> and type the OTP the portal sent them.</>}
@@ -609,19 +609,19 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
             {request.live ? (
               <div className="flex flex-col items-stretch gap-2 sm:items-end">
                 {otpReplies.length === 0 ? (
-                  <p className="text-xs font-bold text-purple-700">Waiting for a reply…</p>
+                  <p className="text-xs font-bold text-zinc-700">Waiting for a reply…</p>
                 ) : (
                   otpReplies.map((r) => {
                     const code = r.message.match(/\b\d{4,8}\b/)?.[0];
                     return (
                       <div key={r.id} className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 shadow-sm">
-                        <span className={code ? 'font-mono text-lg font-black tracking-widest text-purple-900' : 'text-xs text-slate-700'}>
+                        <span className={code ? 'font-mono text-lg font-semibold tracking-widest text-zinc-900' : 'text-xs text-zinc-700'}>
                           {code ?? r.message}
                         </span>
                         <button
                           type="button"
                           onClick={() => handleCopy(code ?? r.message, r.id)}
-                          className="text-xs font-bold text-[#0e7bf4] hover:underline"
+                          className="text-xs font-bold text-zinc-900 hover:underline"
                         >
                           {copiedField === r.id ? 'Copied' : 'Copy'}
                         </button>
@@ -632,7 +632,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                 <button
                   type="button"
                   onClick={() => setIsOtpActive(false)}
-                  className="rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white hover:bg-purple-700 transition shadow-sm"
+                  className="rounded-xl bg-zinc-600 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-700 transition shadow-sm"
                 >
                   Done
                 </button>
@@ -647,20 +647,20 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                 placeholder="6-digit OTP"
                 aria-label="OTP from citizen"
                 inputMode="numeric"
-                className="w-36 rounded-xl border border-purple-300 bg-white px-3 py-2 text-center font-mono text-sm font-bold tracking-widest text-purple-900 focus:border-purple-600 focus:outline-none"
+                className="w-36 rounded-xl border border-zinc-300 bg-white px-3 py-2 text-center font-mono text-sm font-bold tracking-widest text-zinc-900 focus:border-zinc-600 focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleVerifyOtp}
                 disabled={enteredOtp.length !== 6}
-                className="rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white hover:bg-purple-700 disabled:opacity-50 transition shadow-sm"
+                className="rounded-xl bg-zinc-600 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-700 disabled:opacity-50 transition shadow-sm"
               >
                 Confirm OTP
               </button>
               <button
                 type="button"
                 onClick={handleTriggerOtp}
-                className="rounded-xl border border-purple-300 bg-white px-2.5 py-2 text-xs font-bold text-purple-700 hover:bg-purple-50 transition"
+                className="rounded-xl border border-zinc-300 bg-white px-2.5 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-50 transition"
                 title="Restart timer"
                 aria-label="Restart timer"
               >
@@ -677,154 +677,154 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
         {/* LEFT PANE: Applicant Biodata & Verified Documents (7 Columns) */}
         <div className="space-y-5 lg:col-span-7">
           {/* Primary Biodata Card with 1-Click Clipboard Copiers */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div className="flex items-center gap-2">
-                <User className="size-4 text-[#0e7bf4]" />
-                <h2 className="text-sm font-bold text-[#082046]">
+                <User className="size-4 text-zinc-900" />
+                <h2 className="text-sm font-bold text-zinc-900">
                   Citizen details
                 </h2>
               </div>
-              <span className="text-[11px] font-semibold text-slate-500">
+              <span className="text-[11px] font-semibold text-zinc-500">
                 Copy each field into the portal form
               </span>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {/* Full Name */}
-              <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+              <div className="rounded-xl border border-zinc-100 bg-zinc-50/80 p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
                     Full name
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopy(request.applicant.fullName, 'fullName')}
-                    className="flex items-center gap-1 text-[11px] font-bold text-[#0e7bf4] hover:underline"
+                    className="flex items-center gap-1 text-[11px] font-bold text-zinc-900 hover:underline"
                   >
                     {copiedField === 'fullName' ? <Check className="size-3 text-emerald-600" /> : <Copy className="size-3" />}
                     <span>{copiedField === 'fullName' ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
-                <p className="mt-1 font-mono text-xs font-bold text-slate-900">{request.applicant.fullName}</p>
+                <p className="mt-1 font-mono text-xs font-bold text-zinc-900">{request.applicant.fullName}</p>
               </div>
 
               {/* Father Name */}
-              <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+              <div className="rounded-xl border border-zinc-100 bg-zinc-50/80 p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
                     Father&apos;s Name
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopy(request.applicant.fatherName, 'fatherName')}
-                    className="flex items-center gap-1 text-[11px] font-bold text-[#0e7bf4] hover:underline"
+                    className="flex items-center gap-1 text-[11px] font-bold text-zinc-900 hover:underline"
                   >
                     {copiedField === 'fatherName' ? <Check className="size-3 text-emerald-600" /> : <Copy className="size-3" />}
                     <span>{copiedField === 'fatherName' ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
-                <p className="mt-1 font-mono text-xs font-bold text-slate-900">{request.applicant.fatherName}</p>
+                <p className="mt-1 font-mono text-xs font-bold text-zinc-900">{request.applicant.fatherName}</p>
               </div>
 
               {/* Mother Name */}
-              <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+              <div className="rounded-xl border border-zinc-100 bg-zinc-50/80 p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
                     Mother&apos;s Name
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopy(request.applicant.motherName, 'motherName')}
-                    className="flex items-center gap-1 text-[11px] font-bold text-[#0e7bf4] hover:underline"
+                    className="flex items-center gap-1 text-[11px] font-bold text-zinc-900 hover:underline"
                   >
                     {copiedField === 'motherName' ? <Check className="size-3 text-emerald-600" /> : <Copy className="size-3" />}
                     <span>{copiedField === 'motherName' ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
-                <p className="mt-1 font-mono text-xs font-bold text-slate-900">{request.applicant.motherName}</p>
+                <p className="mt-1 font-mono text-xs font-bold text-zinc-900">{request.applicant.motherName}</p>
               </div>
 
               {/* DOB & Gender */}
-              <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+              <div className="rounded-xl border border-zinc-100 bg-zinc-50/80 p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
                     DOB / Gender
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopy(request.applicant.dob, 'dob')}
-                    className="flex items-center gap-1 text-[11px] font-bold text-[#0e7bf4] hover:underline"
+                    className="flex items-center gap-1 text-[11px] font-bold text-zinc-900 hover:underline"
                   >
                     {copiedField === 'dob' ? <Check className="size-3 text-emerald-600" /> : <Copy className="size-3" />}
                     <span>{copiedField === 'dob' ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
-                <p className="mt-1 font-mono text-xs font-bold text-slate-900">
+                <p className="mt-1 font-mono text-xs font-bold text-zinc-900">
                   {request.applicant.dob} ({request.applicant.gender})
                 </p>
               </div>
 
               {/* Social Category & Sub-caste */}
-              <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+              <div className="rounded-xl border border-zinc-100 bg-zinc-50/80 p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
                     Category / Sub-caste
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopy(request.applicant.socialCategory, 'category')}
-                    className="flex items-center gap-1 text-[11px] font-bold text-[#0e7bf4] hover:underline"
+                    className="flex items-center gap-1 text-[11px] font-bold text-zinc-900 hover:underline"
                   >
                     {copiedField === 'category' ? <Check className="size-3 text-emerald-600" /> : <Copy className="size-3" />}
                     <span>{copiedField === 'category' ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
-                <p className="mt-1 text-xs font-bold text-slate-900">
+                <p className="mt-1 text-xs font-bold text-zinc-900">
                   {request.applicant.socialCategory} · {request.applicant.subCaste}
                 </p>
               </div>
 
               {/* Domicile State */}
-              <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+              <div className="rounded-xl border border-zinc-100 bg-zinc-50/80 p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
                     Domicile State
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopy(request.applicant.domicileState, 'domicile')}
-                    className="flex items-center gap-1 text-[11px] font-bold text-[#0e7bf4] hover:underline"
+                    className="flex items-center gap-1 text-[11px] font-bold text-zinc-900 hover:underline"
                   >
                     {copiedField === 'domicile' ? <Check className="size-3 text-emerald-600" /> : <Copy className="size-3" />}
                     <span>{copiedField === 'domicile' ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
-                <p className="mt-1 text-xs font-bold text-slate-900">{request.applicant.domicileState}</p>
+                <p className="mt-1 text-xs font-bold text-zinc-900">{request.applicant.domicileState}</p>
               </div>
             </div>
 
             {/* Identification Marks */}
-            <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3 space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <div className="rounded-xl border border-zinc-100 bg-zinc-50/80 p-3 space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
                 Identification marks
               </span>
-              <div className="flex items-center justify-between text-xs font-mono text-slate-900">
+              <div className="flex items-center justify-between text-xs font-mono text-zinc-900">
                 <span>1. {request.applicant.identificationMark1}</span>
                 <button
                   type="button"
                   onClick={() => handleCopy(request.applicant.identificationMark1, 'mark1')}
-                  className="text-[#0e7bf4] hover:underline text-[11px] font-bold ml-2 shrink-0"
+                  className="text-zinc-900 hover:underline text-[11px] font-bold ml-2 shrink-0"
                 >
                   {copiedField === 'mark1' ? 'Copied' : 'Copy'}
                 </button>
               </div>
-              <div className="flex items-center justify-between text-xs font-mono text-slate-900 border-t border-slate-200/50 pt-1">
+              <div className="flex items-center justify-between text-xs font-mono text-zinc-900 border-t border-zinc-200/50 pt-1">
                 <span>2. {request.applicant.identificationMark2}</span>
                 <button
                   type="button"
                   onClick={() => handleCopy(request.applicant.identificationMark2, 'mark2')}
-                  className="text-[#0e7bf4] hover:underline text-[11px] font-bold ml-2 shrink-0"
+                  className="text-zinc-900 hover:underline text-[11px] font-bold ml-2 shrink-0"
                 >
                   {copiedField === 'mark2' ? 'Copied' : 'Copy'}
                 </button>
@@ -832,43 +832,43 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
             </div>
 
             {/* Education Particulars */}
-            <div className="rounded-xl border border-sky-100 bg-sky-50/50 p-3.5 space-y-2">
+            <div className="rounded-xl border border-zinc-100 bg-zinc-50/50 p-3.5 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-sky-900 uppercase tracking-wider">
+                <span className="text-[11px] font-bold text-zinc-900 uppercase tracking-wider">
                   10th class record
                 </span>
                 <button
                   type="button"
                   onClick={() => handleCopy(request.applicant.education.hallTicketNo, 'hallTicket')}
-                  className="text-xs font-bold text-[#0e7bf4] hover:underline"
+                  className="text-xs font-bold text-zinc-900 hover:underline"
                 >
                   {copiedField === 'hallTicket' ? 'Roll No Copied' : 'Copy Roll No'}
                 </button>
               </div>
-              <div className="grid grid-cols-2 gap-2 text-xs font-mono text-slate-800">
+              <div className="grid grid-cols-2 gap-2 text-xs font-mono text-zinc-800">
                 <div>
-                  <span className="text-slate-500 text-[10px] block">Roll / Hall Ticket No</span>
+                  <span className="text-zinc-500 text-[10px] block">Roll / Hall Ticket No</span>
                   <strong>{request.applicant.education.hallTicketNo}</strong>
                 </div>
                 <div>
-                  <span className="text-slate-500 text-[10px] block">Passing Year</span>
+                  <span className="text-zinc-500 text-[10px] block">Passing Year</span>
                   <strong>{request.applicant.education.yearOfPassing}</strong>
                 </div>
                 <div>
-                  <span className="text-slate-500 text-[10px] block">Marks / Percentage</span>
+                  <span className="text-zinc-500 text-[10px] block">Marks / Percentage</span>
                   <strong>{request.applicant.education.percentageOrGpa}</strong>
                 </div>
                 <div>
-                  <span className="text-slate-500 text-[10px] block">Board Name</span>
+                  <span className="text-zinc-500 text-[10px] block">Board Name</span>
                   <span className="text-[11px] font-bold truncate block">{request.applicant.education.boardName}</span>
                 </div>
               </div>
             </div>
 
             {/* Full Communication Address */}
-            <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+            <div className="rounded-xl border border-zinc-100 bg-zinc-50/80 p-3">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
                   Permanent address
                 </span>
                 <button
@@ -879,30 +879,30 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                       'address'
                     )
                   }
-                  className="flex items-center gap-1 text-[11px] font-bold text-[#0e7bf4] hover:underline"
+                  className="flex items-center gap-1 text-[11px] font-bold text-zinc-900 hover:underline"
                 >
                   {copiedField === 'address' ? <Check className="size-3 text-emerald-600" /> : <Copy className="size-3" />}
                   <span>{copiedField === 'address' ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>
-              <p className="mt-1 font-mono text-xs text-slate-800">
+              <p className="mt-1 font-mono text-xs text-zinc-800">
                 {request.applicant.address.street}, {request.applicant.address.city},{' '}
                 {request.applicant.address.district}, {request.applicant.address.state} -{' '}
-                <strong className="text-[#082046]">{request.applicant.address.pincode}</strong>
+                <strong className="text-zinc-900">{request.applicant.address.pincode}</strong>
               </p>
             </div>
           </div>
 
           {/* Uploaded Documents & Assets Vault */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="size-4 text-emerald-600" />
-                <h2 className="text-sm font-bold text-[#082046]">
+                <h2 className="text-sm font-bold text-zinc-900">
                   Documents shared by the citizen
                 </h2>
               </div>
-              <span className="text-[11px] font-bold text-slate-500">
+              <span className="text-[11px] font-bold text-zinc-500">
                 {request.documents.length} {request.documents.length === 1 ? 'file' : 'files'}
               </span>
             </div>
@@ -911,17 +911,17 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
               <p role="alert" className="text-xs font-semibold text-rose-600">{docError}</p>
             )}
             {request.documents.length === 0 && (
-              <p className="text-xs text-slate-500">No documents shared. Ask the citizen to share from their Document Locker or bring originals.</p>
+              <p className="text-xs text-zinc-500">No documents shared. Ask the citizen to share from their Document Locker or bring originals.</p>
             )}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {request.documents.map((doc) => (
                 <div
                   key={doc.id}
-                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-3 hover:border-[#0e7bf4] transition"
+                  className="flex flex-col justify-between rounded-xl border border-zinc-200 bg-zinc-50/60 p-3 hover:border-zinc-900 transition"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-xs font-bold text-[#082046]">{doc.name}</span>
+                      <span className="text-xs font-bold text-zinc-900">{doc.name}</span>
                       {doc.verified ? (
                         <span className="rounded bg-emerald-100 px-1.5 py-0.2 text-[10px] font-bold text-emerald-800">
                           Verified
@@ -932,8 +932,8 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 text-[11px] text-slate-500 font-mono truncate">{doc.fileName}</p>
-                    <div className="mt-1 flex items-center gap-2 text-[10px] text-slate-600">
+                    <p className="mt-0.5 text-[11px] text-zinc-500 font-mono truncate">{doc.fileName}</p>
+                    <div className="mt-1 flex items-center gap-2 text-[10px] text-zinc-600">
                       <span>{doc.fileSize}</span>
                       {doc.dimensions && (
                         <>
@@ -943,16 +943,16 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                       )}
                     </div>
                     {doc.notes && (
-                      <p className="mt-1 text-[10px] text-slate-600 italic">{doc.notes}</p>
+                      <p className="mt-1 text-[10px] text-zinc-600 italic">{doc.notes}</p>
                     )}
                   </div>
 
-                  <div className="mt-3 flex items-center gap-2 border-t border-slate-200/60 pt-2">
+                  <div className="mt-3 flex items-center gap-2 border-t border-zinc-200/60 pt-2">
                     <button
                       type="button"
                       disabled={openingDoc === doc.id}
                       onClick={() => void openSharedDoc(doc.id)}
-                      className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-white border border-slate-200 px-2 py-1 text-[11px] font-bold text-[#082046] hover:bg-slate-100 transition shadow-xs disabled:opacity-60"
+                      className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-white border border-zinc-200 px-2 py-1 text-[11px] font-bold text-zinc-900 hover:bg-zinc-100 transition shadow-xs disabled:opacity-60"
                       title="Open in a new tab to view, download or print"
                     >
                       <Eye className="size-3" />
@@ -968,19 +968,19 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
         {/* RIGHT PANE: Portal Assistant & Live Filing Console (5 Columns) */}
         <div className="space-y-5 lg:col-span-5">
           {/* Target Government Portal Assistant Card */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
                   Apply on
                 </span>
-                <h3 className="text-sm font-bold text-[#082046]">{request.targetPortalName}</h3>
+                <h3 className="text-sm font-bold text-zinc-900">{request.targetPortalName}</h3>
               </div>
               <a
                 href={request.targetPortalUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 rounded-xl bg-[#082046] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0c2f66] transition shadow-xs"
+                className="inline-flex items-center gap-1 rounded-xl bg-zinc-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-zinc-800 transition shadow-xs"
               >
                 <span>Open portal</span>
                 <ExternalLink className="size-3.5" />
@@ -988,9 +988,9 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
             </div>
 
             {/* Portal Filing Instructions */}
-            <div className="space-y-2 text-xs text-slate-700">
+            <div className="space-y-2 text-xs text-zinc-700">
               <div className="flex items-start gap-2">
-                <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-[#0e7bf4] text-[10px] font-bold text-white mt-0.5">
+                <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[10px] font-bold text-white mt-0.5">
                   1
                 </span>
                 <span>
@@ -998,7 +998,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                 </span>
               </div>
               <div className="flex items-start gap-2">
-                <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-[#0e7bf4] text-[10px] font-bold text-white mt-0.5">
+                <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[10px] font-bold text-white mt-0.5">
                   2
                 </span>
                 <span>
@@ -1006,7 +1006,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                 </span>
               </div>
               <div className="flex items-start gap-2">
-                <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-[#0e7bf4] text-[10px] font-bold text-white mt-0.5">
+                <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[10px] font-bold text-white mt-0.5">
                   3
                 </span>
                 <span>
@@ -1014,7 +1014,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                 </span>
               </div>
               <div className="flex items-start gap-2">
-                <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-[#0e7bf4] text-[10px] font-bold text-white mt-0.5">
+                <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[10px] font-bold text-white mt-0.5">
                   4
                 </span>
                 <span>
@@ -1024,20 +1024,20 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
             </div>
 
             {/* Originating Kiosk Contact */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
+            <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 space-y-1">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-700 flex items-center gap-1.5">
-                  <Building className="size-3.5 text-slate-400" />
+                <span className="font-bold text-zinc-700 flex items-center gap-1.5">
+                  <Building className="size-3.5 text-zinc-400" />
                   Centre
                 </span>
-                <span className="font-mono text-slate-500">{request.partner.centerCode}</span>
+                <span className="font-mono text-zinc-500">{request.partner.centerCode}</span>
               </div>
-              <p className="text-xs font-bold text-[#082046]">{request.partner.name}</p>
-              <div className="flex items-center justify-between text-[11px] text-slate-600 pt-1 border-t border-slate-200">
+              <p className="text-xs font-bold text-zinc-900">{request.partner.name}</p>
+              <div className="flex items-center justify-between text-[11px] text-zinc-600 pt-1 border-t border-zinc-200">
                 <span>Operator: {request.partner.operatorName}</span>
                 <a
                   href={`tel:${request.partner.phone}`}
-                  className="font-mono text-[#0e7bf4] hover:underline"
+                  className="font-mono text-zinc-900 hover:underline"
                 >
                   {request.partner.phone}
                 </a>
@@ -1046,8 +1046,8 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
           </div>
 
           {/* Quick Filing Checklist */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-            <h3 className="text-xs font-bold text-[#082046] uppercase tracking-wider">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm space-y-3">
+            <h3 className="text-xs font-bold text-zinc-900 uppercase tracking-wider">
               Before you submit
             </h3>
             <div className="space-y-2 text-xs">
@@ -1059,10 +1059,10 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                 'Signature (black ink) uploaded and accepted',
                 'Caste / EWS certificate attached, if the citizen has one',
               ].map((item, idx) => (
-                <label key={idx} className="flex items-start gap-2 cursor-pointer text-slate-700 select-none">
+                <label key={idx} className="flex items-start gap-2 cursor-pointer text-zinc-700 select-none">
                   <input
                     type="checkbox"
-                    className="mt-0.5 rounded border-slate-300 text-[#0e7bf4] focus:ring-0 cursor-pointer"
+                    className="mt-0.5 rounded border-zinc-300 text-zinc-900 focus:ring-0 cursor-pointer"
                   />
                   <span>{item}</span>
                 </label>
@@ -1071,30 +1071,30 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
           </div>
 
           {/* Fee & Commission Settlement Breakdown */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-            <h3 className="text-xs font-bold text-[#082046] uppercase tracking-wider">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm space-y-3">
+            <h3 className="text-xs font-bold text-zinc-900 uppercase tracking-wider">
               Fees
             </h3>
             <div className="space-y-1.5 text-xs">
-              <div className="flex items-center justify-between text-slate-600">
+              <div className="flex items-center justify-between text-zinc-600">
                 <span>Government fee</span>
-                <span className="font-mono font-bold text-slate-800">
+                <span className="font-mono font-bold text-zinc-800">
                   ₹{(request.fees.govtFeePaise / 100).toFixed(2)}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-slate-600">
+              <div className="flex items-center justify-between text-zinc-600">
                 <span>Your centre&apos;s share</span>
                 <span className="font-mono font-bold text-emerald-700">
                   ₹{(request.fees.kioskFeePaise / 100).toFixed(2)}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-slate-600">
+              <div className="flex items-center justify-between text-zinc-600">
                 <span>ApplyFields fee</span>
-                <span className="font-mono font-bold text-slate-800">
+                <span className="font-mono font-bold text-zinc-800">
                   ₹{(request.fees.platformFeePaise / 100).toFixed(2)}
                 </span>
               </div>
-              <div className="flex items-center justify-between border-t border-slate-100 pt-2 font-bold text-[#082046]">
+              <div className="flex items-center justify-between border-t border-zinc-100 pt-2 font-bold text-zinc-900">
                 <span>Total</span>
                 <span className="font-mono text-sm">
                   ₹{(request.fees.totalPaise / 100).toFixed(2)}
@@ -1108,23 +1108,23 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
       {/* SEND BACK TO FIX MODAL */}
       {showDefectModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="w-full max-w-lg rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div className="flex items-center gap-2 text-rose-700">
                 <AlertTriangle className="size-5" />
-                <h3 className="text-base font-bold text-[#082046]">Send back to fix</h3>
+                <h3 className="text-base font-bold text-zinc-900">Send back to fix</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowDefectModal(false)}
-                className="text-slate-400 hover:text-slate-700"
+                className="text-zinc-400 hover:text-zinc-700"
                 aria-label="Close"
               >
                 <X className="size-4" />
               </button>
             </div>
 
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-zinc-600">
               {request.live ? (
                 <>Tick what needs fixing. The citizen gets your list in the booking chat and a notification.</>
               ) : (
@@ -1134,11 +1134,11 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
               )}
             </p>
 
-            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 max-h-56 overflow-y-auto">
+            <div className="space-y-2 rounded-xl border border-zinc-200 bg-zinc-50 p-3 max-h-56 overflow-y-auto">
               {DEFECT_PRESETS.map((preset, idx) => {
                 const isChecked = defectChecklist.includes(preset);
                 return (
-                  <label key={idx} className="flex items-start gap-2.5 text-xs text-slate-800 cursor-pointer select-none">
+                  <label key={idx} className="flex items-start gap-2.5 text-xs text-zinc-800 cursor-pointer select-none">
                     <input
                       type="checkbox"
                       checked={isChecked}
@@ -1149,7 +1149,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                           setDefectChecklist([...defectChecklist, preset]);
                         }
                       }}
-                      className="mt-0.5 rounded border-slate-300 text-rose-600 focus:ring-0 cursor-pointer"
+                      className="mt-0.5 rounded border-zinc-300 text-rose-600 focus:ring-0 cursor-pointer"
                     />
                     <span>{preset}</span>
                   </label>
@@ -1158,7 +1158,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
             </div>
 
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">
+              <label className="text-xs font-bold text-zinc-700 block mb-1">
                 {request.live ? 'Note for the citizen' : 'Notes for the centre'}
               </label>
               <textarea
@@ -1166,7 +1166,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                 value={customDefectNotes}
                 onChange={(e) => setCustomDefectNotes(e.target.value)}
                 placeholder="e.g. The 10th memo scan is blurred, please rescan it"
-                className="w-full rounded-xl border border-slate-200 p-3 text-xs text-slate-800 placeholder-slate-400 focus:border-rose-600 focus:outline-none"
+                className="w-full rounded-xl border border-zinc-200 p-3 text-xs text-zinc-800 placeholder-zinc-400 focus:border-rose-600 focus:outline-none"
               />
             </div>
 
@@ -1176,11 +1176,11 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
               </p>
             )}
 
-            <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+            <div className="flex items-center justify-end gap-2 border-t border-zinc-100 pt-3">
               <button
                 type="button"
                 onClick={() => setShowDefectModal(false)}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+                className="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-50 transition"
               >
                 Cancel
               </button>
@@ -1200,29 +1200,29 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
       {/* FINALIZE & UPLOAD RECEIPT MODAL */}
       {showFinalizeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="w-full max-w-lg rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div className="flex items-center gap-2 text-emerald-700">
                 <CheckCircle2 className="size-5" />
-                <h3 className="text-base font-bold text-[#082046]">Mark as filed</h3>
+                <h3 className="text-base font-bold text-zinc-900">Mark as filed</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowFinalizeModal(false)}
-                className="text-slate-400 hover:text-slate-700"
+                className="text-zinc-400 hover:text-zinc-700"
                 aria-label="Close"
               >
                 <X className="size-4" />
               </button>
             </div>
 
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-zinc-600">
               Enter the application number the portal gave you and upload its receipt.
             </p>
 
             <div className="space-y-3">
               <div>
-                <label htmlFor="official-app-no" className="text-xs font-bold text-slate-700 block mb-1">
+                <label htmlFor="official-app-no" className="text-xs font-bold text-zinc-700 block mb-1">
                   Application number <span className="text-rose-600">*</span>
                 </label>
                 <input
@@ -1232,23 +1232,23 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                   onChange={(e) => setPortalRegNumber(e.target.value)}
                   placeholder="e.g. MVA-2026-98741"
                   maxLength={60}
-                  className="w-full rounded-xl border border-slate-200 p-2.5 font-mono text-xs font-bold text-slate-900 placeholder-slate-400 focus:border-[#0e7bf4] focus:outline-none"
+                  className="w-full rounded-xl border border-zinc-200 p-2.5 font-mono text-xs font-bold text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="ack-slip" className="text-xs font-bold text-slate-700 block mb-1">
+                <label htmlFor="ack-slip" className="text-xs font-bold text-zinc-700 block mb-1">
                   Receipt from the portal <span className="text-rose-600">*</span>
                 </label>
                 <label
                   htmlFor="ack-slip"
-                  className="block cursor-pointer rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center hover:border-[#0e7bf4]"
+                  className="block cursor-pointer rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-4 text-center hover:border-zinc-900"
                 >
-                  <Upload className="mx-auto size-6 text-slate-400" />
-                  <p className="mt-1 text-xs font-bold text-slate-700 break-all">
+                  <Upload className="mx-auto size-6 text-zinc-400" />
+                  <p className="mt-1 text-xs font-bold text-zinc-700 break-all">
                     {slipFile ? slipFile.name : 'Choose the PDF downloaded from the government portal'}
                   </p>
-                  <p className="text-[10px] text-slate-500">PDF, JPG or PNG · max 5 MB</p>
+                  <p className="text-[10px] text-zinc-500">PDF, JPG or PNG · max 5 MB</p>
                 </label>
                 <input
                   id="ack-slip"
@@ -1278,11 +1278,11 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+            <div className="flex items-center justify-end gap-2 border-t border-zinc-100 pt-3">
               <button
                 type="button"
                 onClick={() => setShowFinalizeModal(false)}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+                className="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-50 transition"
               >
                 Cancel
               </button>

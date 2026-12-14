@@ -84,17 +84,17 @@ export function AadhaarIntakeForm({
   }
 
   return (
-    <div className="space-y-5 cut-corner-card rounded-[28px] border border-white bg-white p-6 shadow-clay-card text-[#082046]">
+    <div className="space-y-5 cut-corner-card rounded-2xl border border-white bg-white p-6 shadow-clay-card text-zinc-900">
       {/* Header & Vault 1-Click Fill */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#d5deea] pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-zinc-200 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="cut-corner-badge rounded-md bg-[#e0edfb] px-2 py-0.5 text-[11px] font-black uppercase text-[#0e7bf4]">
+            <span className="cut-corner-badge rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold uppercase text-zinc-900">
               UIDAI Facilitation
             </span>
-            <span className="text-xs text-[#526987] font-semibold">Security Encrypted &amp; Masked</span>
+            <span className="text-xs text-zinc-600 font-semibold">Security Encrypted &amp; Masked</span>
           </div>
-          <h3 className="text-sm font-black text-[#082046] mt-1">Aadhaar Center Assistance Intake</h3>
+          <h3 className="text-sm font-semibold text-zinc-900 mt-1">Aadhaar Center Assistance Intake</h3>
         </div>
 
         <button
@@ -103,7 +103,7 @@ export function AadhaarIntakeForm({
           className={`cut-corner-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
             vaultAutofilled
               ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
-              : 'bg-[#0e7bf4] text-white shadow-clay-btn-azure hover:bg-[#0c6fdc]'
+              : 'bg-zinc-900 text-white hover:bg-zinc-700'
           }`}
         >
           {vaultAutofilled ? (
@@ -129,7 +129,7 @@ export function AadhaarIntakeForm({
 
       {/* Assistance Service Subtype */}
       <div>
-        <label className="block text-xs font-bold text-[#526987] mb-1.5">
+        <label className="block text-xs font-bold text-zinc-600 mb-1.5">
           Select Required Assistance Mode <span className="text-rose-500">*</span>
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -144,8 +144,8 @@ export function AadhaarIntakeForm({
               key={item.id}
               className={`flex items-start gap-2.5 p-3 rounded-2xl border cursor-pointer transition-colors ${
                 formData.serviceSubtype === item.id
-                  ? 'border-[#0e7bf4] bg-[#e0edfb] text-[#082046] shadow-sm font-bold'
-                  : 'border-[#d5deea] bg-white text-[#526987] hover:border-[#0e7bf4]'
+                  ? 'border-zinc-900 bg-zinc-100 text-zinc-900 shadow-sm font-bold'
+                  : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-900'
               }`}
             >
               <input
@@ -154,11 +154,11 @@ export function AadhaarIntakeForm({
                 value={item.id}
                 checked={formData.serviceSubtype === item.id}
                 onChange={() => updateField('serviceSubtype', item.id as AadhaarIntakeData['serviceSubtype'])}
-                className="mt-0.5 accent-[#0e7bf4]"
+                className="mt-0.5 accent-zinc-900"
               />
               <div>
-                <div className="font-bold text-[#082046]">{item.label}</div>
-                <div className="text-[11px] text-[#526987]">{item.desc}</div>
+                <div className="font-bold text-zinc-900">{item.label}</div>
+                <div className="text-[11px] text-zinc-600">{item.desc}</div>
               </div>
             </label>
           ))}
@@ -168,25 +168,25 @@ export function AadhaarIntakeForm({
       {/* Masked Aadhaar & Name */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-bold text-[#526987] mb-1">
+          <label className="block text-xs font-bold text-zinc-600 mb-1">
             Applicant Name (As on Aadhaar) <span className="text-rose-500">*</span>
           </label>
           <div className="relative">
-            <User className="absolute left-3 top-2.5 h-4 w-4 text-[#7896bc]" />
+            <User className="absolute left-3 top-2.5 h-4 w-4 text-zinc-500" />
             <input
               type="text"
               required
               placeholder="Full name as printed on card"
               value={formData.applicantName}
               onChange={(e) => updateField('applicantName', e.target.value)}
-              className="w-full rounded-xl bg-[#edf2f8] border border-[#d5deea] pl-9 pr-3.5 py-2 text-xs text-[#082046] placeholder-[#7896bc] focus:border-[#0e7bf4] outline-none font-semibold shadow-[inset_1px_1px_3px_#d5deea,inset_-1px_-1px_3px_#ffffff]"
+              className="w-full rounded-xl bg-zinc-100 border border-zinc-200 pl-9 pr-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-zinc-900 outline-none font-semibold"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#526987] mb-1">
-            Masked Aadhaar Number (UID) <span className="font-medium text-[#7896bc]">(optional)</span>
+          <label className="block text-xs font-bold text-zinc-600 mb-1">
+            Masked Aadhaar Number (UID) <span className="font-medium text-zinc-500">(optional)</span>
           </label>
           <input
             type="text"
@@ -194,9 +194,9 @@ export function AadhaarIntakeForm({
             placeholder="XXXX-XXXX-1234"
             value={formData.maskedUid}
             onChange={(e) => updateField('maskedUid', formatMaskedUid(e.target.value))}
-            className="w-full rounded-xl bg-[#edf2f8] border border-[#d5deea] px-3.5 py-2 text-xs text-[#082046] font-mono font-bold placeholder-[#7896bc] focus:border-[#0e7bf4] outline-none shadow-[inset_1px_1px_3px_#d5deea,inset_-1px_-1px_3px_#ffffff]"
+            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 font-mono font-bold placeholder-zinc-500 focus:border-zinc-900 outline-none"
           />
-          <p className="mt-1 text-[10px] text-[#526987]">
+          <p className="mt-1 text-[10px] text-zinc-600">
             For privacy, only enter masked format or last 4 digits (e.g. XXXX-XXXX-4567).
           </p>
         </div>
@@ -205,26 +205,26 @@ export function AadhaarIntakeForm({
       {/* Mobile Linked & Supporting Proof */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-bold text-[#526987] mb-1">
-            Active Mobile Number (For OTP Verification) <span className="font-medium text-[#7896bc]">(optional)</span>
+          <label className="block text-xs font-bold text-zinc-600 mb-1">
+            Active Mobile Number (For OTP Verification) <span className="font-medium text-zinc-500">(optional)</span>
           </label>
           <input
             type="tel"
             placeholder="+91 98765 43210"
             value={formData.mobileLinked}
             onChange={(e) => updateField('mobileLinked', e.target.value)}
-            className="w-full rounded-xl bg-[#edf2f8] border border-[#d5deea] px-3.5 py-2 text-xs text-[#082046] font-mono font-bold placeholder-[#7896bc] focus:border-[#0e7bf4] outline-none shadow-[inset_1px_1px_3px_#d5deea,inset_-1px_-1px_3px_#ffffff]"
+            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 font-mono font-bold placeholder-zinc-500 focus:border-zinc-900 outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#526987] mb-1">
+          <label className="block text-xs font-bold text-zinc-600 mb-1">
             Supporting Document Available
           </label>
           <select
             value={formData.supportingDocType}
             onChange={(e) => updateField('supportingDocType', e.target.value)}
-            className="w-full rounded-xl bg-[#edf2f8] border border-[#d5deea] px-3 py-2 text-xs text-[#082046] focus:border-[#0e7bf4] outline-none font-medium shadow-[inset_1px_1px_3px_#d5deea,inset_-1px_-1px_3px_#ffffff]"
+            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3 py-2 text-xs text-zinc-900 focus:border-zinc-900 outline-none font-medium"
           >
             <option value="Electricity Bill (Latest)">Electricity / Utility Bill (Past 3 Months)</option>
             <option value="Bank Passbook / Statement">Bank Passbook with Stamped Photo</option>
