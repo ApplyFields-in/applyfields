@@ -1,5 +1,5 @@
 import type { EducationLevel, ResumeBuilderData } from '@applyfields/types';
-import { normalizeResumeDraft } from '@applyfields/types';
+import { normalizeResumeDraft } from '@applyfields/types/src/resume';
 
 // The draft helpers live in @applyfields/types so the mobile app's resume builder uses the same ones.
 export {
@@ -14,7 +14,7 @@ export {
   normalizeResumeDraft,
   prefillFromAccount,
   uid,
-} from '@applyfields/types';
+} from '@applyfields/types/src/resume';
 
 export const DRAFT_STORAGE_KEY = 'applyfields_resume_draft_v1';
 

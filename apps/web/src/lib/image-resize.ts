@@ -4,10 +4,11 @@
  */
 
 import type { Encode as SharedEncode, ResizeTarget } from '@applyfields/types';
-import { fitToSize, padJpegBytes } from '@applyfields/types';
+import { fitToSize, padJpegBytes } from '@applyfields/types/src/image-fit';
 
-// Presets, the size search and the padding are shared with the mobile app (@applyfields/types).
-export { PRESETS, fitToSize, formatSize, type FitOptions, type Preset, type ResizeTarget } from '@applyfields/types';
+// Presets, the size search and the padding are shared with the mobile app. Runtime imports use the
+// file path: the package index re-exports with .js names (for the API) that Turbopack can't resolve.
+export { PRESETS, fitToSize, formatSize, type FitOptions, type Preset, type ResizeTarget } from '@applyfields/types/src/image-fit';
 export type Encode = SharedEncode<Blob>;
 
 /** Pads a JPEG up to minBytes (see padJpegBytes). */
