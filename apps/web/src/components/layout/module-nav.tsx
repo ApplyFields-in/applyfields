@@ -19,7 +19,10 @@ export function ModuleNav() {
   const path = useInternalPathname();
   const activeRef = useRef<HTMLAnchorElement>(null);
   // Phones: the bar scrolls sideways, so bring the current section into view.
-  useEffect(() => activeRef.current?.scrollIntoView({ inline: 'center', block: 'nearest' }), [path]);
+  // Braces matter: newer Chrome returns a Promise from scrollIntoView, and React would call it as the cleanup.
+  useEffect(() => {
+    activeRef.current?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, [path]);
 
   const onModuleSite = site === 'apply' || site === 'career';
   const mod = onModuleSite ? site : moduleOfPath(path);
