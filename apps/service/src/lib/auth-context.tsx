@@ -112,7 +112,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       window.dispatchEvent(new Event('auth-changed'));
     }
     setUser(null);
-    flashToast('Logged out successfully.');
+    flashToast('Logged out successfully.'); // kept in sessionStorage, so it shows after the reload
+    // Back to the landing page: signed-in pages (bookings, profile) have nothing to show once signed out.
+    if (typeof window !== 'undefined') window.location.assign('/');
   }
 
   function login(u: CitizenUser, token?: string) {

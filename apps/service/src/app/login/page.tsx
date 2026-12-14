@@ -137,34 +137,34 @@ function ServiceLoginForm() {
       <div>
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-[#0e7bf4] mb-6 transition"
+          className="inline-flex items-center gap-2 text-xs font-bold text-zinc-500 hover:text-zinc-900 mb-6 transition"
         >
           <ArrowLeft className="h-4 w-4" /> Back to Services Hub
         </Link>
 
         {/* Brand Header */}
         <div className="flex items-center gap-3">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#0e7bf4] text-white font-black shadow-lg shadow-[#0e7bf4]/20 text-xl">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-zinc-900 text-white font-semibold shadow-lg shadow-zinc-900/20 text-xl">
             AF
           </div>
           <div className="min-w-0">
-            <h1 className="text-2xl font-black leading-tight tracking-tight text-[#082046]">
+            <h1 className="text-2xl font-semibold leading-tight tracking-tight text-zinc-900">
               Citizen Services Sign In
             </h1>
-            <p className="mt-0.5 text-xs text-slate-500 font-medium">
+            <p className="mt-0.5 text-xs text-zinc-500 font-medium">
               Access MeeSeva, CSC, PAN, Aadhaar bookings &amp; documents
             </p>
           </div>
         </div>
 
         {/* Single Sign-On Info Banner */}
-        <div className="mt-4 rounded-2xl border border-blue-200 bg-blue-50/70 p-3.5 text-xs text-[#082046] flex items-start gap-2.5 shadow-sm">
-          <ShieldCheck className="h-4 w-4 text-[#0e7bf4] shrink-0 mt-0.5" />
+        <div className="mt-4 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3.5 text-xs text-zinc-900 flex items-start gap-2.5 shadow-sm">
+          <ShieldCheck className="h-4 w-4 text-zinc-900 shrink-0 mt-0.5" />
           <div>
-            <p className="font-bold text-[#082046]">Unified ApplyFields Account</p>
-            <p className="text-slate-600 mt-0.5 leading-relaxed">
+            <p className="font-bold text-zinc-900">Unified ApplyFields Account</p>
+            <p className="text-zinc-600 mt-0.5 leading-relaxed">
               Use the <strong>exact same account</strong> (e.g. your registered phone or email) across both{' '}
-              <a href={MAIN_WEB_URL} target="_blank" rel="noreferrer" className="text-[#0e7bf4] font-semibold underline inline-flex items-center gap-0.5">
+              <a href={MAIN_WEB_URL} target="_blank" rel="noreferrer" className="text-zinc-900 font-semibold underline inline-flex items-center gap-0.5">
                 Citizen Opportunities <ExternalLink className="h-3 w-3 inline" />
               </a>{' '}
               and <strong>Citizen Services</strong>.
@@ -175,7 +175,7 @@ function ServiceLoginForm() {
       </div>
 
       <div className="mt-4">
-        <div className="rounded-3xl border border-white bg-white p-6 sm:p-7 shadow-xl shadow-slate-200/50">
+        <div className="rounded-2xl border border-white bg-white p-6 sm:p-7 shadow-xl shadow-zinc-200/50">
           {error && (
             <div className="mb-5 flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -194,7 +194,7 @@ function ServiceLoginForm() {
               {/* Identifier Input */}
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label className="text-xs font-bold text-[#082046]">
+                  <label className="text-xs font-bold text-zinc-900">
                     {credType === 'phone' ? 'Mobile Number' : 'Email Address'}
                   </label>
                   <button
@@ -203,13 +203,13 @@ function ServiceLoginForm() {
                       setCredType(credType === 'phone' ? 'email' : 'phone');
                       setError(null);
                     }}
-                    className="text-xs font-bold text-[#0e7bf4] hover:underline"
+                    className="text-xs font-bold text-zinc-900 hover:underline"
                   >
                     {credType === 'phone' ? 'Use email instead' : 'Use mobile number instead'}
                   </button>
                 </div>
                 <div className="relative">
-                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-zinc-400">
                     {credType === 'phone' ? <Phone className="h-4 w-4" /> : <Mail className="h-4 w-4" />}
                   </div>
                   {credType === 'phone' ? (
@@ -218,7 +218,7 @@ function ServiceLoginForm() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 98765 43210"
-                      className="h-11 w-full rounded-2xl border border-[#d5deea] bg-[#F8FAFC] pl-10 pr-4 text-xs font-semibold text-[#082046] placeholder-slate-400 transition focus:border-[#0e7bf4] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0e7bf4]/10"
+                      className="h-11 w-full rounded-2xl border border-zinc-200 bg-zinc-50 pl-10 pr-4 text-xs font-semibold text-zinc-900 placeholder-zinc-400 transition focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-4 focus:ring-zinc-900/10"
                       required
                     />
                   ) : (
@@ -227,7 +227,7 @@ function ServiceLoginForm() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="yourname@example.com"
-                      className="h-11 w-full rounded-2xl border border-[#d5deea] bg-[#F8FAFC] pl-10 pr-4 text-xs font-semibold text-[#082046] placeholder-slate-400 transition focus:border-[#0e7bf4] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0e7bf4]/10"
+                      className="h-11 w-full rounded-2xl border border-zinc-200 bg-zinc-50 pl-10 pr-4 text-xs font-semibold text-zinc-900 placeholder-zinc-400 transition focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-4 focus:ring-zinc-900/10"
                       required
                     />
                   )}
@@ -236,9 +236,9 @@ function ServiceLoginForm() {
 
               {/* Password Input with Show Password Option */}
               <div>
-                <label className="mb-1.5 block text-xs font-bold text-[#082046]">Password</label>
+                <label className="mb-1.5 block text-xs font-bold text-zinc-900">Password</label>
                 <div className="relative">
-                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-zinc-400">
                     <Lock className="h-4 w-4" />
                   </div>
                   <input
@@ -246,7 +246,7 @@ function ServiceLoginForm() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="h-11 w-full rounded-2xl border border-[#d5deea] bg-[#F8FAFC] pl-10 pr-11 text-xs font-semibold text-[#082046] placeholder-slate-400 transition focus:border-[#0e7bf4] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0e7bf4]/10"
+                    className="h-11 w-full rounded-2xl border border-zinc-200 bg-zinc-50 pl-10 pr-11 text-xs font-semibold text-zinc-900 placeholder-zinc-400 transition focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-4 focus:ring-zinc-900/10"
                     required
                   />
                   <button
@@ -254,7 +254,7 @@ function ServiceLoginForm() {
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     title={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:text-[#082046] transition"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-zinc-400 hover:text-zinc-900 transition"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -271,13 +271,13 @@ function ServiceLoginForm() {
                   ];
                   const metCount = rules.filter((r) => r.met).length;
                   return (
-                    <div className="mt-2.5 rounded-2xl border border-[#e3eaf3] bg-[#F8FAFC] p-3">
+                    <div className="mt-2.5 rounded-2xl border border-zinc-200 bg-zinc-50 p-3">
                       <div className="flex items-center gap-1" aria-hidden="true">
                         {rules.map((r, i) => (
                           <span
                             key={r.label}
                             className={`h-1 flex-1 rounded-full transition-colors ${
-                              i < metCount ? (metCount === 5 ? 'bg-emerald-500' : 'bg-[#0e7bf4]') : 'bg-[#dfe7f1]'
+                              i < metCount ? (metCount === 5 ? 'bg-emerald-500' : 'bg-zinc-900') : 'bg-zinc-200'
                             }`}
                           />
                         ))}
@@ -286,12 +286,12 @@ function ServiceLoginForm() {
                         {rules.map((rule) => (
                           <li
                             key={rule.label}
-                            className={`flex items-center gap-1.5 ${rule.met ? 'text-emerald-700' : 'text-slate-500'}`}
+                            className={`flex items-center gap-1.5 ${rule.met ? 'text-emerald-700' : 'text-zinc-500'}`}
                           >
                             {rule.met ? (
                               <CheckCircle2 className="size-3.5 shrink-0 text-emerald-600" />
                             ) : (
-                              <Circle className="size-3.5 shrink-0 text-slate-300" />
+                              <Circle className="size-3.5 shrink-0 text-zinc-300" />
                             )}
                             {rule.label}
                           </li>
@@ -304,7 +304,7 @@ function ServiceLoginForm() {
 
               {codeTo && (
                 <div>
-                  <label htmlFor="login-code" className="block text-xs font-bold text-slate-700">
+                  <label htmlFor="login-code" className="block text-xs font-bold text-zinc-700">
                     6-digit code sent to {codeTo}
                   </label>
                   <input
@@ -315,7 +315,7 @@ function ServiceLoginForm() {
                     autoFocus
                     value={code}
                     onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                    className="mt-1.5 block h-12 w-full rounded-2xl border border-slate-200 bg-white text-center font-mono text-lg font-bold tracking-[0.4em] text-[#082046] focus:border-[#082046] focus:outline-none focus:ring-2 focus:ring-[#082046]/15"
+                    className="mt-1.5 block h-12 w-full rounded-2xl border border-zinc-200 bg-white text-center font-mono text-lg font-bold tracking-[0.4em] text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
                   />
                   <div className="mt-2 flex justify-between text-xs font-semibold">
                     <button
@@ -325,7 +325,7 @@ function ServiceLoginForm() {
                         setCode('');
                         setSuccess(null);
                       }}
-                      className="text-slate-500 hover:text-[#082046]"
+                      className="text-zinc-500 hover:text-zinc-900"
                     >
                       Change details
                     </button>
@@ -333,7 +333,7 @@ function ServiceLoginForm() {
                       type="button"
                       disabled={loading}
                       onClick={() => void handlePasswordLogin(undefined, true)}
-                      className="text-[#0e7bf4] hover:underline disabled:opacity-50"
+                      className="text-zinc-900 hover:underline disabled:opacity-50"
                     >
                       Send a new code
                     </button>
@@ -342,14 +342,14 @@ function ServiceLoginForm() {
               )}
 
               {/* Submit button */}
-              <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+              <label className="flex items-center gap-2 text-xs font-semibold text-zinc-600">
                 <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="size-4 accent-current" />
                 Keep me signed in on this device
               </label>
               <button
                 type="submit"
                 disabled={loading || (codeTo !== null && code.length !== 6)}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-[#082046] text-xs font-bold text-white shadow-md shadow-[#082046]/20 transition hover:bg-[#0c2f66] disabled:opacity-60"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-zinc-900 text-xs font-bold text-white shadow-md shadow-zinc-900/20 transition hover:bg-zinc-800 disabled:opacity-60"
               >
                 {loading ? 'Signing in...' : codeTo ? 'Verify and sign in' : 'Sign In to Services'}
                 {!loading && <ArrowRight className="h-4 w-4" />}
@@ -357,18 +357,18 @@ function ServiceLoginForm() {
             </form>
 
           {process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && (
-            <div className="mt-6 space-y-3 border-t border-slate-100 pt-5">
-              <p className="text-center text-[11px] font-semibold uppercase tracking-wider text-slate-400">or</p>
+            <div className="mt-6 space-y-3 border-t border-zinc-100 pt-5">
+              <p className="text-center text-[11px] font-semibold uppercase tracking-wider text-zinc-400">or</p>
               <GoogleButton clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID} onCredential={(c) => void handleGoogle(c)} />
             </div>
           )}
 
           {/* Register Link */}
-          <div className="mt-5 text-center text-xs text-slate-500 font-medium">
+          <div className="mt-5 text-center text-xs text-zinc-500 font-medium">
             Don&apos;t have an ApplyFields account yet?{' '}
             <a
               href={`${MAIN_WEB_URL}/register`}
-              className="font-bold text-[#0e7bf4] hover:underline"
+              className="font-bold text-zinc-900 hover:underline"
             >
               Create Account
             </a>
@@ -381,7 +381,7 @@ function ServiceLoginForm() {
 
 export default function ServiceLoginPage() {
   return (
-    <Suspense fallback={<div className="p-12 text-center text-sm font-semibold text-slate-500">Loading sign in...</div>}>
+    <Suspense fallback={<div className="p-12 text-center text-sm font-semibold text-zinc-500">Loading sign in...</div>}>
       <ServiceLoginForm />
     </Suspense>
   );

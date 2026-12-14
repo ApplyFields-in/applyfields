@@ -77,17 +77,17 @@ export function PanCardIntakeForm({
   }
 
   return (
-    <div className="space-y-5 cut-corner-card rounded-[28px] border border-white bg-white p-6 shadow-clay-card text-[#082046]">
+    <div className="space-y-5 cut-corner-card rounded-2xl border border-white bg-white p-6 shadow-clay-card text-zinc-900">
       {/* Header & Vault 1-Click Fill */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#d5deea] pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-zinc-200 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="cut-corner-badge rounded-md bg-[#e0edfb] px-2 py-0.5 text-[11px] font-black uppercase text-[#0e7bf4]">
+            <span className="cut-corner-badge rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold uppercase text-zinc-900">
               PAN 49A / CR Intake
             </span>
-            <span className="text-xs text-[#526987] font-semibold">Official Form 49A Standards</span>
+            <span className="text-xs text-zinc-600 font-semibold">Official Form 49A Standards</span>
           </div>
-          <h3 className="text-sm font-black text-[#082046] mt-1">PAN Card Application Requirements</h3>
+          <h3 className="text-sm font-semibold text-zinc-900 mt-1">PAN Card Application Requirements</h3>
         </div>
 
         <button
@@ -96,7 +96,7 @@ export function PanCardIntakeForm({
           className={`cut-corner-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
             vaultAutofilled
               ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
-              : 'bg-[#0e7bf4] text-white shadow-clay-btn-azure hover:bg-[#0c6fdc]'
+              : 'bg-zinc-900 text-white hover:bg-zinc-700'
           }`}
         >
           {vaultAutofilled ? (
@@ -122,7 +122,7 @@ export function PanCardIntakeForm({
 
       {/* Application Subtype */}
       <div>
-        <label className="block text-xs font-bold text-[#526987] mb-1.5">
+        <label className="block text-xs font-bold text-zinc-600 mb-1.5">
           Select Service Type <span className="text-rose-500">*</span>
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -136,8 +136,8 @@ export function PanCardIntakeForm({
               key={item.id}
               className={`flex items-start gap-2.5 p-3 rounded-2xl border cursor-pointer transition-colors ${
                 formData.applicationType === item.id
-                  ? 'border-[#0e7bf4] bg-[#e0edfb] text-[#082046] shadow-sm font-bold'
-                  : 'border-[#d5deea] bg-white text-[#526987] hover:border-[#0e7bf4]'
+                  ? 'border-zinc-900 bg-zinc-100 text-zinc-900 shadow-sm font-bold'
+                  : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-900'
               }`}
             >
               <input
@@ -146,11 +146,11 @@ export function PanCardIntakeForm({
                 value={item.id}
                 checked={formData.applicationType === item.id}
                 onChange={() => updateField('applicationType', item.id as PanIntakeData['applicationType'])}
-                className="mt-0.5 accent-[#0e7bf4]"
+                className="mt-0.5 accent-zinc-900"
               />
               <div>
-                <div className="font-bold text-[#082046]">{item.label}</div>
-                <div className="text-[11px] text-[#526987]">{item.desc}</div>
+                <div className="font-bold text-zinc-900">{item.label}</div>
+                <div className="text-[11px] text-zinc-600">{item.desc}</div>
               </div>
             </label>
           ))}
@@ -160,24 +160,24 @@ export function PanCardIntakeForm({
       {/* Name & Father Name */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-bold text-[#526987] mb-1">
+          <label className="block text-xs font-bold text-zinc-600 mb-1">
             Applicant Full Name (As on Aadhaar) <span className="text-rose-500">*</span>
           </label>
           <div className="relative">
-            <User className="absolute left-3 top-2.5 h-4 w-4 text-[#7896bc]" />
+            <User className="absolute left-3 top-2.5 h-4 w-4 text-zinc-500" />
             <input
               type="text"
               required
               placeholder="e.g. Arvind V. Kumar"
               value={formData.fullName}
               onChange={(e) => updateField('fullName', e.target.value)}
-              className="w-full rounded-xl bg-[#edf2f8] border border-[#d5deea] pl-9 pr-3.5 py-2 text-xs text-[#082046] placeholder-[#7896bc] focus:border-[#0e7bf4] outline-none font-semibold shadow-[inset_1px_1px_3px_#d5deea,inset_-1px_-1px_3px_#ffffff]"
+              className="w-full rounded-xl bg-zinc-100 border border-zinc-200 pl-9 pr-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-zinc-900 outline-none font-semibold"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#526987] mb-1">
+          <label className="block text-xs font-bold text-zinc-600 mb-1">
             Father&apos;s Full Name <span className="text-rose-500">*</span>
           </label>
           <input
@@ -186,7 +186,7 @@ export function PanCardIntakeForm({
             placeholder="Father's full name for PAN print"
             value={formData.fatherName}
             onChange={(e) => updateField('fatherName', e.target.value)}
-            className="w-full rounded-xl bg-[#edf2f8] border border-[#d5deea] px-3.5 py-2 text-xs text-[#082046] placeholder-[#7896bc] focus:border-[#0e7bf4] outline-none font-semibold shadow-[inset_1px_1px_3px_#d5deea,inset_-1px_-1px_3px_#ffffff]"
+            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-zinc-900 outline-none font-semibold"
           />
         </div>
       </div>
@@ -194,7 +194,7 @@ export function PanCardIntakeForm({
       {/* DOB & Gender */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
-          <label className="block text-xs font-bold text-[#526987] mb-1">
+          <label className="block text-xs font-bold text-zinc-600 mb-1">
             Date of Birth <span className="text-rose-500">*</span>
           </label>
           <input
@@ -202,18 +202,18 @@ export function PanCardIntakeForm({
             required
             value={formData.dateOfBirth}
             onChange={(e) => updateField('dateOfBirth', e.target.value)}
-            className="w-full rounded-xl bg-[#edf2f8] border border-[#d5deea] px-3 py-2 text-xs text-[#082046] focus:border-[#0e7bf4] outline-none font-semibold shadow-[inset_1px_1px_3px_#d5deea,inset_-1px_-1px_3px_#ffffff]"
+            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3 py-2 text-xs text-zinc-900 focus:border-zinc-900 outline-none font-semibold"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#526987] mb-1">
+          <label className="block text-xs font-bold text-zinc-600 mb-1">
             Gender <span className="text-rose-500">*</span>
           </label>
           <select
             value={formData.gender}
             onChange={(e) => updateField('gender', e.target.value as PanIntakeData['gender'])}
-            className="w-full rounded-xl bg-[#edf2f8] border border-[#d5deea] px-3 py-2 text-xs text-[#082046] focus:border-[#0e7bf4] outline-none font-semibold shadow-[inset_1px_1px_3px_#d5deea,inset_-1px_-1px_3px_#ffffff]"
+            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3 py-2 text-xs text-zinc-900 focus:border-zinc-900 outline-none font-semibold"
           >
             <option value="male">Male</option>
             <option value="female">Female</option>
@@ -222,7 +222,7 @@ export function PanCardIntakeForm({
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#526987] mb-1">
+          <label className="block text-xs font-bold text-zinc-600 mb-1">
             Aadhaar-Linked Mobile <span className="text-rose-500">*</span>
           </label>
           <input
@@ -231,21 +231,21 @@ export function PanCardIntakeForm({
             placeholder="e.g. 9876543210"
             value={formData.mobileNumber}
             onChange={(e) => updateField('mobileNumber', e.target.value)}
-            className="w-full rounded-xl bg-[#edf2f8] border border-[#d5deea] px-3.5 py-2 text-xs text-[#082046] placeholder-[#7896bc] focus:border-[#0e7bf4] outline-none font-mono font-bold shadow-[inset_1px_1px_3px_#d5deea,inset_-1px_-1px_3px_#ffffff]"
+            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-zinc-900 outline-none font-mono font-bold"
           />
         </div>
       </div>
 
       {/* Proof of Identity & Address */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-[#d5deea] pt-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-zinc-200 pt-4">
         <div>
-          <label className="block text-xs font-bold text-[#526987] mb-1">
+          <label className="block text-xs font-bold text-zinc-600 mb-1">
             Proof of Identity (POI)
           </label>
           <select
             value={formData.identityProofType}
             onChange={(e) => updateField('identityProofType', e.target.value)}
-            className="w-full rounded-xl bg-[#edf2f8] border border-[#d5deea] px-3 py-2 text-xs text-[#082046] focus:border-[#0e7bf4] outline-none font-medium shadow-[inset_1px_1px_3px_#d5deea,inset_-1px_-1px_3px_#ffffff]"
+            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3 py-2 text-xs text-zinc-900 focus:border-zinc-900 outline-none font-medium"
           >
             <option value="Aadhaar Card">Aadhaar Card (Recommended)</option>
             <option value="Voter ID">Voter Identity Card</option>
@@ -255,13 +255,13 @@ export function PanCardIntakeForm({
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#526987] mb-1">
+          <label className="block text-xs font-bold text-zinc-600 mb-1">
             Proof of Address (POA)
           </label>
           <select
             value={formData.addressProofType}
             onChange={(e) => updateField('addressProofType', e.target.value)}
-            className="w-full rounded-xl bg-[#edf2f8] border border-[#d5deea] px-3 py-2 text-xs text-[#082046] focus:border-[#0e7bf4] outline-none font-medium shadow-[inset_1px_1px_3px_#d5deea,inset_-1px_-1px_3px_#ffffff]"
+            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3 py-2 text-xs text-zinc-900 focus:border-zinc-900 outline-none font-medium"
           >
             <option value="Aadhaar Card">Aadhaar Card (Recommended)</option>
             <option value="Electricity Bill">Electricity Bill (Past 3 months)</option>
