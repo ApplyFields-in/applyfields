@@ -18,6 +18,11 @@ export const MAIN_WEB_URL =
   process.env.NEXT_PUBLIC_MAIN_WEB_URL ||
   (process.env.NODE_ENV === 'production' ? 'https://applyfields-web-two.vercel.app' : 'http://localhost:3000');
 
+/** Partner portal on Vercel (partners.applyfields.com has no DNS yet); localhost in dev. */
+export const PARTNER_PORTAL_URL =
+  process.env.NEXT_PUBLIC_PARTNER_PORTAL_URL ||
+  (process.env.NODE_ENV === 'production' ? 'https://applyfields.vercel.app' : 'http://localhost:3002');
+
 export interface ApiResponse<T> {
   data: T | null;
   error: string | null;

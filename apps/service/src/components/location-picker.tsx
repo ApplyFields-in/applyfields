@@ -25,7 +25,7 @@ function applyLocation(p: Picked) {
   );
 }
 
-function readPicked(): Picked | null {
+export function readPicked(): Picked | null {
   try {
     return JSON.parse(localStorage.getItem(PLACE_KEY) || 'null');
   } catch {
@@ -46,7 +46,19 @@ const placeLine = (p: { pincode: string | null; district: string | null; state: 
   [p.district, p.state, p.pincode].filter(Boolean).join(', ');
 
 /** Render it only while open (`{open && <LocationPicker … />}`), so every opening starts fresh. */
-export function LocationPicker({ onClose, onPicked }: { onClose: () => void; onPicked: (label: string) => void }) {
+/** Browsers on computers guess location from the internet connection, often a city away. Past this, ask first. */
+const ROUGH_FIX_METRES = 3000;
+
+export function LocationPicker({
+  onClose,
+  onPicked,
+  autoLocate = false,
+}: {
+  onClose: () => void;
+  onPicked: (label: string) => void;
+  /** Start finding the user's location as soon as it opens (the home page's "Use my location"). */
+  autoLocate?: boolean;
+}) {
   const { isLoggedIn } = useAuth();
   const titleId = useId();
   const [query, setQuery] = useState('');
@@ -54,6 +66,7 @@ export function LocationPicker({ onClose, onPicked }: { onClose: () => void; onP
   const [searching, setSearching] = useState(false);
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState('');
+  const [guess, setGuess] = useState<{ place: Picked; km: number } | null>(null);
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
   const [current] = useState<Picked | null>(readPicked);
   const [saving, setSaving] = useState(false);
@@ -73,9 +86,18 @@ export function LocationPicker({ onClose, onPicked }: { onClose: () => void; onP
     };
   }, [onClose]);
 
+  // Opened from "Use my location": start right away (once; this component mounts fresh each opening).
+  const autoLocated = useRef(false);
+  useEffect(() => {
+    if (!autoLocate || autoLocated.current) return;
+    autoLocated.current = true;
+    queueMicrotask(locateMe);
+  });
+
   // Search as they type (after a short pause), by PIN code or area name.
   function onType(value: string) {
     setQuery(value);
+    setGuess(null);
     clearTimeout(searchTimer.current);
     const q = value.trim();
     latestQuery.current = q;
@@ -105,6 +127,7 @@ export function LocationPicker({ onClose, onPicked }: { onClose: () => void; onP
 
   function locateMe() {
     setError('');
+    setGuess(null);
     if (!('geolocation' in navigator)) {
       setError('This browser cannot share your location. Search for your area or PIN code instead.');
       return;
@@ -112,21 +135,22 @@ export function LocationPicker({ onClose, onPicked }: { onClose: () => void; onP
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
-        const { latitude: lat, longitude: lng } = pos.coords;
+        const { latitude: lat, longitude: lng, accuracy } = pos.coords;
         const near = (await nearestPlace(lat, lng)).data;
         setLocating(false);
         // Keep the exact GPS point for distances; borrow the nearest area's name and PIN for the label.
-        choose(
-          near
-            ? { area: near.place, pincode: near.pincode, district: near.district, state: near.state, lat, lng }
-            : { area: 'Current location', pincode: null, district: null, state: null, lat, lng },
-        );
+        const place: Picked = near
+          ? { area: near.place, pincode: near.pincode, district: near.district, state: near.state, lat, lng }
+          : { area: 'Current location', pincode: null, district: null, state: null, lat, lng };
+        // A rough fix (no GPS, located by internet connection) can be a city off: let them confirm or search.
+        if (accuracy > ROUGH_FIX_METRES) setGuess({ place, km: Math.round(accuracy / 1000) });
+        else choose(place);
       },
       () => {
         setLocating(false);
         setError('Location access is blocked. Allow it in your browser, or search for your area or PIN code.');
       },
-      { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
     );
   }
 
@@ -211,6 +235,26 @@ export function LocationPicker({ onClose, onPicked }: { onClose: () => void; onP
           <p role="alert" className="mt-3 text-sm text-rose-600">
             {error}
           </p>
+        )}
+
+        {guess && (
+          <div role="status" className="mt-3 rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-sm">
+            <p className="text-zinc-900">
+              Your browser places you near{' '}
+              <strong className="font-semibold">
+                {[guess.place.area, guess.place.district].filter(Boolean).join(', ')}
+              </strong>
+              , but only to within about {guess.km} km.
+            </p>
+            <p className="mt-1 text-zinc-600">Not where you are? Search for your area or PIN code above.</p>
+            <button
+              type="button"
+              onClick={() => choose(guess.place)}
+              className="mt-3 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+            >
+              Use {guess.place.area}
+            </button>
+          </div>
         )}
 
         {results && (

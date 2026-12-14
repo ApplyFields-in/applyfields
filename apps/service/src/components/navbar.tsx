@@ -35,6 +35,16 @@ export function Navbar() {
     else if (pathname === '/' && !sessionStorage.getItem(LOCATION_DISMISSED_KEY)) queueMicrotask(() => setShowLocationModal(true));
   }, [pathname]);
 
+  // The home page can change the location too (its own picker); keep this label in step.
+  React.useEffect(() => {
+    const onChange = (e: Event) => {
+      const loc = (e as CustomEvent<{ location?: string }>).detail?.location;
+      if (loc) setLocationName(loc);
+    };
+    window.addEventListener('applyfields:location-change', onChange);
+    return () => window.removeEventListener('applyfields:location-change', onChange);
+  }, []);
+
   const closeLocationPicker = React.useCallback(() => {
     sessionStorage.setItem(LOCATION_DISMISSED_KEY, '1');
     setShowLocationModal(false);
