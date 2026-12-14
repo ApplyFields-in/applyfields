@@ -2,6 +2,7 @@ import { SkipThrottle } from '@nestjs/throttler';
 import { Controller, Get, Req, UseGuards } from '@nestjs/common';
 import type { ApiHealth, HomePersonal, HomeSummary, Interest, LocationScope } from '@applyfields/types';
 import { rankByPreferences, rankingState } from './recommend.js';
+import { pickTopJobs } from './top-jobs.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { CacheService } from '../../common/cache.service.js';
 import { OptionalAuthGuard, type MaybeUserRequest } from '../auth/auth.guard.js';
@@ -64,6 +65,7 @@ export class HomeController {
       closingSoon,
       latest,
       updates,
+      openJobRows,
     ] = await Promise.all([
       this.prisma.opportunities.count({ where: { ...open, type: 'govt_job' } }),
       this.prisma.opportunities.count({
@@ -102,6 +104,13 @@ export class HomeController {
         take: 4,
       }),
       this.opportunities.updates(5),
+      // ponytail: ranks in memory; fine while open govt jobs are a few hundred.
+      this.prisma.opportunities.findMany({
+        where: { ...open, type: 'govt_job' },
+        select: { ...CARD_SELECT, organizations: { select: { name: true, short_name: true, slug: true } } },
+        orderBy: { published_at: 'desc' },
+        take: 300,
+      }),
     ]);
 
     return {
@@ -134,6 +143,9 @@ export class HomeController {
       ],
       closing_soon: closingSoon.map((r) => this.opportunities.toCard(r, today)),
       popular: latest.map((r) => this.opportunities.toCard(r, today)),
+      top_jobs: pickTopJobs(
+        openJobRows.map((r) => ({ card: this.opportunities.toCard(r, today), org: r.organizations })),
+      ),
       updates,
       popular_searches: [
         'SSC CGL',
