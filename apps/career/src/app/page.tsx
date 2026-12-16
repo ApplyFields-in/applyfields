@@ -1,15 +1,181 @@
-import { canonicalUrl } from '@/lib/urls';
-import type { CareerCategory, CareerDetail, CareerSummary } from '@applyfields/types';
+import Image from 'next/image';
+import Link from 'next/link';
+import type { CareerCategory, RoadmapSummary } from '@applyfields/types';
+import {
+  ArrowRight,
+  Briefcase,
+  Code,
+  Coins,
+  Compass,
+  Landmark,
+  Plane,
+  Search,
+  ShieldCheck,
+  Stethoscope,
+  type LucideIcon,
+} from 'lucide-react';
 import { apiGetPublic } from '@/lib/server-api';
-import { CareerClient } from './career-client';
+import { canonicalUrl } from '@/lib/urls';
+import { STAGES, stageRoadmaps, type StageKey } from '@/lib/stages';
+import { HeroPhotos } from '@/components/home/hero-photos';
+import { Spotlight, type SpotlightSlide } from '@/components/home/spotlight';
 
 export const metadata = { alternates: { canonical: canonicalUrl('/') } };
 
-/** Career Mode home — first category, its careers and the first career's path, rendered on the server. */
-export default async function Page() {
-  const categories = await apiGetPublic<CareerCategory[]>('/career/categories', 60);
-  const first = categories?.[0]?.slug;
-  const careers = await apiGetPublic<CareerSummary[]>(`/career${first ? `?category=${encodeURIComponent(first)}` : ''}`, 60);
-  const detail = careers?.[0] ? await apiGetPublic<CareerDetail>(`/career/${encodeURIComponent(careers[0].slug)}`, 60) : null;
-  return <CareerClient initial={{ categories, careers, detail }} />;
+/** The API's category icon names → lucide icons. Unknown names fall back to a compass. */
+const FIELD_ICONS: Record<string, LucideIcon> = { Code, Landmark, ShieldCheck, Stethoscope, Coins, Plane, Briefcase };
+
+const SPOTLIGHT: SpotlightSlide[] = [
+  {
+    href: '/roadmaps/medical-doctor-mbbs',
+    kicker: 'From Class 12 · Medicine',
+    title: 'Become a doctor (MBBS)',
+    text: 'NEET, MBBS, internship and what comes after, step by step.',
+    cta: 'See the roadmap',
+    photo: { src: '/home/doctor.webp', position: '50% 30%' },
+  },
+  {
+    href: '/civil-services-officer',
+    kicker: 'Civil Services & Governance',
+    title: 'IAS / IPS / IFS officer',
+    text: 'What the job is, the exam that leads to it and the path after.',
+    cta: 'Explore the career',
+    photo: { src: '/home/police.webp', position: '50% 20%' },
+  },
+  {
+    href: '/roadmaps/civil-engineer',
+    kicker: 'In college · Engineering',
+    title: 'Civil Engineer',
+    text: 'The degree, the skills and the first site job, step by step.',
+    cta: 'See the roadmap',
+    photo: { src: '/home/engineers.webp', position: '50% 40%' },
+  },
+  {
+    href: '/roadmaps/chartered-accountant-ca',
+    kicker: 'From Class 12 · Commerce',
+    title: 'Chartered Accountant',
+    text: 'Foundation, Intermediate and Final: about 4–5+ years after Class 12.',
+    cta: 'See the roadmap',
+    photo: { src: '/home/office.webp', position: '50% 40%' },
+  },
+];
+
+/** Career portal home: "Where are you now?" first, then a spotlight, fields, college search and Ask AI. Live counts only. */
+export default async function HomePage() {
+  const [roadmaps, categories, colleges] = await Promise.all([
+    apiGetPublic<RoadmapSummary[]>('/career/roadmaps', 300),
+    apiGetPublic<CareerCategory[]>('/career/categories', 300),
+    apiGetPublic<{ total: number }>('/career/colleges?limit=1', 3600),
+  ]);
+  const fields = (categories ?? []).filter((c) => (c.careers_count ?? 0) > 0);
+
+  const stageLine = (key: StageKey) => {
+    if (key === 'working' || !roadmaps?.length) return STAGES[key].sub;
+    const n = stageRoadmaps(roadmaps, key).length;
+    return `${STAGES[key].sub} · ${n} roadmap${n === 1 ? '' : 's'}`;
+  };
+
+  return (
+    <div>
+      <section className="border-y border-[#e5d0aa] bg-[#F4E8D1]">
+        <div className="mx-auto grid max-w-[1360px] items-center gap-10 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-[1.25fr_1fr] lg:px-8">
+          <div>
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#082046] sm:text-4xl">Where are you now?</h1>
+            <p className="mt-2 max-w-xl text-sm text-[#435775] sm:text-base">
+              Pick your stage. We&apos;ll show you the careers and step-by-step roadmaps that start from there.
+            </p>
+            <div className="mt-6 grid grid-cols-1 gap-3 min-[480px]:grid-cols-3">
+              {(Object.keys(STAGES) as StageKey[]).map((key) => (
+                <Link
+                  key={key}
+                  href={STAGES[key].path}
+                  className="group flex items-center gap-3 rounded-xl border border-[#dec9a5] bg-white p-2.5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#082046] hover:shadow-md min-[480px]:flex-col min-[480px]:items-stretch"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP files in public/home */}
+                  <img
+                    src={STAGES[key].photo}
+                    alt=""
+                    className="h-16 w-20 shrink-0 rounded-lg object-cover min-[480px]:h-24 min-[480px]:w-full"
+                  />
+                  <span className="min-w-0 flex-1 px-1 pb-1">
+                    <span className="flex items-center justify-between gap-2 text-sm font-bold text-[#082046]">
+                      {STAGES[key].label}
+                      <ArrowRight className="size-4 shrink-0 text-[#76562d] transition group-hover:translate-x-0.5" aria-hidden="true" />
+                    </span>
+                    <span className="mt-0.5 block text-xs text-[#76562d]">{stageLine(key)}</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div className="hidden lg:block">
+            <HeroPhotos />
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-[1360px] space-y-10 px-4 py-10 sm:px-6 lg:px-8">
+        <section>
+          <h2 className="mb-4 text-lg font-bold text-[#082046]">Career spotlight</h2>
+          <Spotlight slides={SPOTLIGHT} />
+        </section>
+
+        {fields.length > 0 && (
+          <section>
+            <h2 className="mb-4 text-lg font-bold text-[#082046]">Browse by field</h2>
+            <div className="flex flex-wrap gap-2">
+              {fields.map((field) => {
+                const Icon = FIELD_ICONS[field.icon ?? ''] ?? Compass;
+                return (
+                  <Link
+                    key={field.slug}
+                    href={`/explore?category=${encodeURIComponent(field.slug)}`}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#dec9a5] bg-white px-4 text-sm font-semibold text-[#082046] shadow-sm transition hover:border-[#082046]"
+                  >
+                    <Icon className="size-4 text-[#76562d]" aria-hidden="true" />
+                    {field.name}
+                    <span className="text-xs font-medium text-[#76562d]">{field.careers_count}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        <section>
+          <h2 className="mb-4 text-lg font-bold text-[#082046]">Find a college</h2>
+          <form action="/colleges" method="GET" role="search" className="flex flex-col gap-2 rounded-xl border border-[#dec9a5] bg-white p-3 shadow-sm sm:flex-row">
+            <label className="relative flex-1">
+              <span className="sr-only">College name, city or course</span>
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#76562d]" aria-hidden="true" />
+              <input
+                type="search"
+                name="q"
+                placeholder={
+                  colleges?.total
+                    ? `Search ${colleges.total.toLocaleString('en-IN')} colleges by name, city or course`
+                    : 'Search colleges by name, city or course'
+                }
+                className="h-11 w-full rounded-md border border-[#dec9a5] bg-[#f8f5ef] pr-3 pl-9 text-sm text-[#082046] placeholder:text-[#536780]/70 focus:border-[#082046] focus:bg-white focus:outline-none"
+              />
+            </label>
+            <button type="submit" className="h-11 rounded-md bg-[#082046] px-6 text-sm font-semibold text-white transition hover:bg-[#0c2e63]">
+              Search
+            </button>
+          </form>
+        </section>
+
+        <section className="flex flex-col items-start gap-4 rounded-xl border border-[#dec9a5] bg-[#f8f5ef] p-5 sm:flex-row sm:items-center">
+          <Image src="/home/mascot.png" alt="" width={64} height={64} className="size-16 rounded-xl" />
+          <div className="flex-1">
+            <h2 className="text-base font-bold text-[#082046]">Not sure yet? Ask our AI guide</h2>
+            <p className="mt-0.5 text-sm text-[#435775]">Ask anything about a career, a course or an exam.</p>
+          </div>
+          <Link href="/guidance" className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-[#082046] px-5 text-sm font-semibold text-white transition hover:bg-[#0c2e63]">
+            Ask AI <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </section>
+      </div>
+    </div>
+  );
 }

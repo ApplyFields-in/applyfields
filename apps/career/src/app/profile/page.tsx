@@ -167,7 +167,7 @@ export default function CareerProfilePage() {
               </p>
             </div>
             <Link
-              href={'/'}
+              href="/explore"
               className="inline-flex min-h-9 shrink-0 items-center gap-2 self-start rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] shadow-sm transition-colors hover:bg-[#ffffff]"
             >
               <Compass className="size-4 text-[#76562d]" aria-hidden="true" /> Explore careers
@@ -418,7 +418,7 @@ export default function CareerProfilePage() {
 
             <div className="mt-6 border-t border-[#ebdcc0] pt-4">
               <Link
-                href="/"
+                href="/explore"
                 className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#082046] hover:underline"
               >
                 Browse all career paths <ArrowRight className="size-3.5" />

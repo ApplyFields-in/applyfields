@@ -300,7 +300,7 @@ export default function SkillsPage() {
 
                   <div className="border-t border-[#ebdcc0] pt-3">
                     <Link
-                      href={skill.hasGuide ? `/skills/${skill.slug}` : `/?q=${encodeURIComponent(skill.name)}`}
+                      href={skill.hasGuide ? `/skills/${skill.slug}` : `/explore?q=${encodeURIComponent(skill.name)}`}
                       className="flex items-center justify-between text-xs font-semibold text-[#0e7bf4] hover:underline"
                     >
                       <span>{skill.hasGuide ? 'Open study guide' : 'Find careers that use this'}</span>
