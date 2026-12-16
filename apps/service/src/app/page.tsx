@@ -727,10 +727,8 @@ function NoCentresHere({
 }) {
   return (
     <div className="rounded-xl border border-zinc-200 px-6 py-12 sm:px-10">
-      {/* 16:9 frames shown 4:3: the sides crop off, with the watermark near the right edge. Background matches while loading. */}
-      <div className="mx-auto aspect-[4/3] w-full max-w-sm overflow-hidden rounded-xl bg-[#dedad4]">
-        <Lottie src="/lottie/no-services-found.json" stillFrame={120} className="size-full" />
-      </div>
+      {/* Frames have a white background (whitened from beige, see assets/animations/whiten.py). */}
+      <Lottie src="/lottie/no-services-found.json" stillFrame={120} className="mx-auto aspect-video w-full max-w-md" />
       <h3 className="mx-auto mt-8 max-w-[24ch] text-center text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-3xl">
         {place ? `Services haven't opened in ${place} yet` : "Services haven't opened near you yet"}
       </h3>
