@@ -23,7 +23,10 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const activeRef = useRef<HTMLAnchorElement>(null);
   // Phones: the section row scrolls sideways, so keep the current one in view.
-  useEffect(() => activeRef.current?.scrollIntoView({ inline: 'center', block: 'nearest' }), [pathname]);
+  // Braces matter: newer Chrome returns a Promise from scrollIntoView, and React would call it as the cleanup.
+  useEffect(() => {
+    activeRef.current?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, [pathname]);
 
   const name = user?.full_name?.trim() || user?.phone?.trim() || user?.email?.trim() || 'Account';
   const isActive = (href: string, exact?: boolean) => (exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
