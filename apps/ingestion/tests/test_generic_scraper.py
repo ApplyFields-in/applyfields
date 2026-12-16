@@ -64,6 +64,15 @@ def test_bad_config_is_rejected() -> None:
         scraper(category="jobs")  # not an opportunity_category value
 
 
+def test_bare_ampersand_query_links_stay_intact() -> None:
+    # WBPSC: href="Download?param1=X.pdf&param2=advertisement" (html.parser read "&para" as "¶").
+    html = '<a href="Download?param1=Ad_7.pdf&param2=advertisement">Advertisement No. 7/2026</a>'
+    notices = scraper(doc_path_contains="/download").find_notices(html)
+    assert [n.url for n in notices] == [
+        "https://psc.example.gov.in/Download?param1=Ad_7.pdf&param2=advertisement"
+    ]
+
+
 def test_first_date_skips_impossible_dates() -> None:
     assert first_date("No. 31/45/2026 dated 05.01.2026") == dt.date(2026, 1, 5)
     assert first_date("no date") is None

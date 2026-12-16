@@ -25,6 +25,7 @@ from app.fetcher import fetch
 from app.pipeline import process_pdf_notice, reextract_opportunity
 from app.scrapers.appolice import APPoliceScraper
 from app.scrapers.appsc import AppscScraper
+from app.scrapers.bpsc import BPSCScraper
 from app.scrapers.cdsco import CDSCOScraper
 from app.scrapers.generic import GenericPdfListScraper
 from app.scrapers.indiapost import IndiaPostScraper
@@ -51,6 +52,7 @@ SCRAPERS = {
     "cdsco": CDSCOScraper,
     "sarkariresult": SarkariResultScraper,
     "ap-police": APPoliceScraper,
+    "bpsc": BPSCScraper,
 }
 
 
@@ -319,7 +321,8 @@ def run_scraper(source_key: str) -> dict[str, object]:
 
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Scraping source '{source_key}' failed",
+            # Internal endpoint: the reason (timeout, 403, reset) goes back to the cron log.
+            detail=f"Scraping source '{source_key}' failed: {type(exc).__name__}: {str(exc)[:300]}",
         ) from exc
 
 
