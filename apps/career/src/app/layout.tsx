@@ -5,6 +5,7 @@ import { FlashToast, OfflineScreen, ScrollToTop } from '@applyfields/ui';
 import { AuthProvider } from '@/lib/auth-context';
 import { LanguageProvider } from '@/lib/i18n/language-context';
 import { ToastNotificationProvider } from '@/components/toast-notification-provider';
+import { StarSync } from '@/components/star-button';
 import { Navbar } from '@/components/navbar';
 import { Footer } from '@/components/footer';
 import { SITE_URL } from '@/lib/urls';
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Footer />
             </div>
             <ToastNotificationProvider />
+            <StarSync />
             <ScrollToTop />
             <FlashToast />
             <OfflineScreen />

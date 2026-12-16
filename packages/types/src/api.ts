@@ -712,7 +712,8 @@ export interface AdminUserList {
 
 // ---------- Saved items (GET /saved, PUT|DELETE /saved/:item_type/:slug) ----------
 
-export type SavedItemType = 'opportunity' | 'service' | 'institution';
+/** 'roadmap' = a starred career roadmap (career portal). GET /saved leaves roadmaps out unless ?type=roadmap. */
+export type SavedItemType = 'opportunity' | 'service' | 'institution' | 'roadmap';
 
 export interface SavedItem {
   item_type: SavedItemType;
@@ -725,6 +726,8 @@ export interface SavedItem {
   service: { slug: string; name: string } | null;
   /** set for colleges and universities */
   institution?: InstitutionSummary | null;
+  /** set for starred roadmaps (GET /saved?type=roadmap) */
+  roadmap?: { slug: string; title: string; career_title: string | null } | null;
 }
 
 export interface SavedList {
