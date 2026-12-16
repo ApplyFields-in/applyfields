@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { MAIN_WEB_URL, PARTNER_PORTAL_URL as PARTNER_URL } from '@/lib/api';
+import { CAREER_PORTAL_URL, MAIN_WEB_URL, PARTNER_PORTAL_URL as PARTNER_URL } from '@/lib/api';
 
 /* Quiet footer in the partner portal's style. Only links and facts that are true today. */
 const link = 'rounded text-zinc-600 hover:text-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900';
@@ -19,7 +19,7 @@ export function Footer() {
       links: [
         ['Home', MAIN_WEB_URL],
         ['Apply', `${MAIN_WEB_URL}/apply`],
-        ['Career', `${MAIN_WEB_URL}/career`],
+        ['Career', CAREER_PORTAL_URL],
       ],
     },
     {

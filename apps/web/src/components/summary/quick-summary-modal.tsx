@@ -20,7 +20,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import type { InstitutionDetail, OpportunityDetail } from '@applyfields/types';
+import type { InstitutionDetail, OpportunityDetail, PlacementStats } from '@applyfields/types';
 import { showAppToast } from '@/components/toast-notification-provider';
 
 export interface QuickSummaryModalProps {
@@ -48,8 +48,8 @@ export function QuickSummaryModal({
   // -------------------------------------------------------------
   const getCollegeSummary = () => {
     if (!collegeData) return null;
-    const acc = (collegeData.accreditation || {}) as any;
-    const pl = (collegeData.placement_stats || {}) as any;
+    const acc = collegeData.accreditation || {};
+    const pl: PlacementStats = collegeData.placement_stats || {};
     const isMedical =
       acc.nirf_category === 'Medical' ||
       collegeData.name.toLowerCase().includes('medical') ||

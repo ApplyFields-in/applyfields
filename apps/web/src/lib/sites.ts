@@ -1,13 +1,13 @@
 /**
- * One app, three sites (the JNTU-GV pattern: it.jntugvcev.edu.in is the same app as jntugvcev.edu.in):
+ * One app, two sites (the JNTU-GV pattern: it.jntugvcev.edu.in is the same app as jntugvcev.edu.in):
  *
  *   applyfields.com          main site: home, community, account pages
  *   apply.applyfields.com    Apply: jobs, exams, scholarships, admissions, services, results, eligibility
- *   career.applyfields.com   Career: careers, roadmaps, skills, courses, colleges, guidance
  *
- * Pages keep their internal paths (/apply, /jobs/…, /career/colleges/…). proxy.ts maps the address
- * the visitor sees to the internal page (career.applyfields.com/colleges → /career/colleges) and sends
- * each page to its own site. Account pages (/profile, /saved…) work on every site.
+ * Career is NOT here: it is its own app (apps/career) at CAREER_PORTAL_URL (lib/urls.ts); proxy.ts
+ * sends old /career/... links there. Pages keep their internal paths (/apply, /jobs/…); proxy.ts maps
+ * the address the visitor sees to the internal page and sends each page to its own site. Account
+ * pages (/profile, /saved…) work on every site.
  *
  * Off until NEXT_PUBLIC_ROOT_DOMAIN is set (production: applyfields.com; local test: localtest.me:3000,
  * a public name for 127.0.0.1. Not localhost:3000: next start ignores the Host header, so redirects to
@@ -16,66 +16,38 @@
  * Pure functions only, so proxy.ts (edge) and the browser share them. Test: `node --test src/lib/sites.test.ts`.
  */
 
-export type Site = 'main' | 'apply' | 'career';
-export type Module = 'apply' | 'career';
+export type Site = 'main' | 'apply';
+export type Module = 'apply';
 
 export const ROOT_DOMAIN = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || '').toLowerCase();
 
 const APPLY_PREFIXES = ['/apply', '/jobs', '/exams', '/scholarships', '/admissions', '/services', '/updates', '/eligibility'];
-/** Sections under /career that the Career site shows without the /career prefix. */
-const CAREER_SECTIONS = ['colleges', 'courses', 'roadmaps', 'skills', 'guidance'];
-/**
- * Top-level routes that belong to every site (account, auth, tools, legal, framework). On the Career
- * site anything else at the top level is a career page (/software-engineer → /career/software-engineer),
- * so a new shared top-level route must be added here.
- */
-const SHARED = new Set([
-  'api', '_next', 'sso', 'login', 'register', 'welcome', 'profile', 'settings', 'saved', 'notifications',
-  'applications', 'account', 'help', 'search', 'documents', 'community', 'tools', 'assistance', 'u', 'me',
-  'resume', 'privacy', 'terms', 'cookie-policy', 'refund-policy', 'trajectories', 'compare', 'opportunities',
-]);
 
 const inside = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
-const firstSegment = (path: string) => path.split('/')[1] ?? '';
-/** sw.js, robots.txt, icon.png, manifest.webmanifest… */
-const isFile = (path: string) => /\.[a-z0-9]+$/i.test(path.split('/').pop() ?? '');
 
 /** Which site a Host header belongs to; null when subdomains are off or the host is another one (vercel.app). */
 export function siteOfHost(host: string | null | undefined, root = ROOT_DOMAIN): Site | null {
   if (!root || !host) return null;
   const h = host.toLowerCase();
   if (h === `apply.${root}`) return 'apply';
-  if (h === `career.${root}`) return 'career';
   if (h === root || h === `www.${root}`) return 'main';
   return null;
 }
 
 /** Which module an internal path belongs to; null for home, account pages and the rest. */
 export function moduleOfPath(internal: string): Module | null {
-  if (inside(internal, '/career')) return 'career';
   if (APPLY_PREFIXES.some((p) => inside(internal, p))) return 'apply';
   return null;
 }
 
 /** Address on a site → internal page path. Idempotent: an internal path maps to itself. */
 export function internalPath(site: Site | null, visible: string): string {
-  if (site === 'apply') return visible === '/' ? '/apply' : visible;
-  if (site !== 'career') return visible;
-  if (visible === '/') return '/career';
-  if (inside(visible, '/career') || isFile(visible)) return visible;
-  const seg = firstSegment(visible);
-  if (CAREER_SECTIONS.includes(seg)) return `/career${visible}`;
-  if (SHARED.has(seg) || moduleOfPath(visible) === 'apply') return visible;
-  return `/career${visible}`; // a career page: /software-engineer
+  return site === 'apply' && visible === '/' ? '/apply' : visible;
 }
 
 /** Internal page path → the address it has on its own module's site. */
-export function visiblePath(mod: Module, internal: string): string {
-  if (mod === 'apply') return internal === '/apply' ? '/' : internal;
-  if (internal === '/career') return '/';
-  // /career/profile would collide with the account page /profile, so it keeps its prefix.
-  if (inside(internal, '/career/profile')) return internal;
-  return inside(internal, '/career') ? internal.slice('/career'.length) : internal;
+export function visiblePath(_mod: Module, internal: string): string {
+  return internal === '/apply' ? '/' : internal;
 }
 
 /** https://apply.applyfields.com (http when the root has a port or is localhost: local testing only). */
@@ -114,7 +86,7 @@ export function isOwnUrl(url: string | null | undefined, root = ROOT_DOMAIN): ur
   if (!url || !root) return false;
   try {
     const u = new URL(url);
-    return u.origin === siteOrigin('main', root) || u.origin === siteOrigin('apply', root) || u.origin === siteOrigin('career', root);
+    return u.origin === siteOrigin('main', root) || u.origin === siteOrigin('apply', root);
   } catch {
     return false;
   }

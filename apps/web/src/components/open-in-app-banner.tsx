@@ -4,7 +4,7 @@ import { Smartphone, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 /** Pages the app has a screen for (same list as apps/mobile/src/lib/deep-link.ts). */
-const APP_PATH = /^\/(?:jobs|exams|scholarships|admissions|services)\/[^/]+$|^\/career\/colleges\/[^/]+$/;
+const APP_PATH = /^\/(?:jobs|exams|scholarships|admissions|services)\/[^/]+$/;
 const PLAY_URL = process.env.NEXT_PUBLIC_PLAY_STORE_URL || 'https://play.google.com/store/apps/details?id=in.applyfields.app';
 const IOS_URL = process.env.NEXT_PUBLIC_IOS_APP_STORE_URL || '';
 const DISMISS_KEY = 'af-open-in-app-dismissed';

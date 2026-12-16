@@ -22,7 +22,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { deleteCollegeAction } from '@/lib/actions';
 import { CollegeFormModal } from './college-form-modal';
-import { WEB_URL } from '@/lib/api';
+import { CAREER_URL } from '@/lib/api';
 
 interface CollegesTableClientProps {
   colleges: InstitutionSummary[];
@@ -333,7 +333,7 @@ export function CollegesTableClient({
                         </button>
 
                         <a
-                          href={`${WEB_URL}/career/colleges/${c.slug}`}
+                          href={`${CAREER_URL}/colleges/${c.slug}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className={buttonClass({

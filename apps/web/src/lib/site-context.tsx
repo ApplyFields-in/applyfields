@@ -21,19 +21,19 @@ export function SiteProvider({ site, children }: { site: Site | null; children: 
 /** null = subdomains off (one path-based site, e.g. the vercel.app address). */
 export const useSite = () => useContext(SiteContext);
 
-/** The internal page path, whatever address the visitor sees (career.…/colleges → /career/colleges). */
+/** The internal page path, whatever address the visitor sees (apply.…/ → /apply). */
 export function useInternalPathname(): string {
   return internalPath(useSite(), usePathname() ?? '/');
 }
 
 /**
- * After signing out here: sign out the other two sites too (each has its own session on the same
+ * After signing out here: sign out the other site too (each has its own session on the same
  * account), ending on `finalPath` of this site. Subdomains off → just go to `finalPath`.
  */
 export function signOutEverywhere(current: Site | null, finalPath: string) {
   if (!current) return window.location.assign(finalPath);
   let url = `${siteOrigin(current)}${finalPath}`;
-  for (const other of (['main', 'apply', 'career'] as Site[]).filter((s) => s !== current)) {
+  for (const other of (['main', 'apply'] as Site[]).filter((s) => s !== current)) {
     url = `${siteOrigin(other)}/sso/logout?to=${encodeURIComponent(url)}`;
   }
   window.location.assign(url);

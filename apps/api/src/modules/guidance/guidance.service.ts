@@ -164,18 +164,18 @@ ${JSON.stringify(sources, null, 2)}
 
     if (q.includes('pcb') || q.includes('neet') || q.includes('biology')) {
       text += `If you completed **12th PCB** and prefer pathways outside or alongside MBBS/NEET, you have several high-potential career tracks in healthcare, life sciences, and regulatory biotechnology:\n\n`;
-      text += `1. **Biotechnology & Bioinformatics**: Pursue degrees like [B.Tech / B.Sc Biotechnology](/career/courses/btech-cse) focusing on genetic research, pharmaceuticals, and diagnostics.\n`;
+      text += `1. **Biotechnology & Bioinformatics**: Pursue degrees like [B.Tech / B.Sc Biotechnology](/courses/btech-cse) focusing on genetic research, pharmaceuticals, and diagnostics.\n`;
       text += `2. **Allied Healthcare & Medicine**: Specialisations in Clinical Diagnostics, Radiology, or Hospital Administration.\n`;
       text += `3. **Pharmacy & Drug Formulation**: B.Pharm degrees leading to clinical research associate roles in top pharma companies.\n\n`;
     } else if (q.includes('software') || q.includes('coding') || q.includes('tech') || q.includes('developer')) {
       text += `To build a high-velocity career as a **Software Development Engineer**, follow this milestone trajectory:\n\n`;
-      text += `1. **Academic Foundation**: Complete [B.Tech in Computer Science & Engineering](/career/courses/btech-cse) or BCA, focusing on Data Structures, Algorithms, and DBMS.\n`;
-      text += `2. **Hands-on Roadmaps**: Follow the step-by-step milestones in the [Software Engineer Milestone Roadmap](/career/roadmaps/software-engineer-roadmap).\n`;
+      text += `1. **Academic Foundation**: Complete [B.Tech in Computer Science & Engineering](/courses/btech-cse) or BCA, focusing on Data Structures, Algorithms, and DBMS.\n`;
+      text += `2. **Hands-on Roadmaps**: Follow the step-by-step milestones in the [Software Engineer Milestone Roadmap](/roadmaps/software-engineer-roadmap).\n`;
       text += `3. **Practical Projects**: Ship fullstack applications, contribute to open-source, and solve standard DSA problems.\n\n`;
     } else if (q.includes('ias') || q.includes('upsc') || q.includes('civil')) {
       text += `For **UPSC Civil Services (IAS/IPS)**:\n\n`;
       text += `1. **Eligibility**: Graduation in any discipline from a recognised university.\n`;
-      text += `2. **Roadmap**: Start with NCERT foundations and follow the [UPSC Civil Services (IAS) Roadmap](/career/roadmaps/ias-civil-services-roadmap).\n`;
+      text += `2. **Roadmap**: Start with NCERT foundations and follow the [UPSC Civil Services (IAS) Roadmap](/roadmaps/ias-civil-services-roadmap).\n`;
       text += `3. **Next Steps**: Focus on general studies, daily current affairs, and answer writing.\n\n`;
     } else {
       text += `Based on your query, here is how you can evaluate your career direction:\n\n`;
@@ -190,7 +190,7 @@ ${JSON.stringify(sources, null, 2)}
         text += `- **[${s.title}](${s.url})** (${s.type})\n`;
       }
     } else {
-      text += `Explore our full directory of [Careers](/career), [Roadmaps](/career/roadmaps), [Courses](/career/courses), and [Colleges](/career/colleges).\n`;
+      text += `Explore our full directory of [Careers](/), [Roadmaps](/roadmaps), [Courses](/courses), and [Colleges](/colleges).\n`;
     }
 
     return text;

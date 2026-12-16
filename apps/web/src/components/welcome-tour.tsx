@@ -27,11 +27,6 @@ const STEPS: { target?: string; title: string; body: string }[] = [
     body: 'Government jobs, exams, scholarships and admissions with deadlines, eligibility and the official apply link.',
   },
   {
-    target: 'career',
-    title: 'Career',
-    body: 'Explore careers, follow step-by-step roadmaps, compare colleges and ask the AI career guide.',
-  },
-  {
     target: 'services',
     title: 'Services',
     body: 'Need help with PAN, Aadhaar, MeeSeva or a printout? Book a nearby centre here.',

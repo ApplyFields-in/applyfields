@@ -5,7 +5,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  Briefcase,
   Home,
   LogOut,
   Send,
@@ -43,11 +42,10 @@ export function FloatingCapsuleNavbar() {
   const menuRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // apply.applyfields.com / career.applyfields.com: this navbar belongs to that site (lib/sites.ts).
+  // apply.applyfields.com: this navbar belongs to that site (lib/sites.ts). Career is its own portal (CAREER_PORTAL_URL).
   const site = useSite();
-  const onModuleSite = site === 'apply' || site === 'career';
+  const onModuleSite = site === 'apply';
   const internal = useInternalPathname();
-  const isCareer = site === 'career' || (!onModuleSite && moduleOfPath(internal) === 'career');
   const isApply = site === 'apply' || (!onModuleSite && moduleOfPath(internal) === 'apply');
   const isHome = !onModuleSite && pathname === '/';
   const isCommunity = pathname.startsWith('/community');
@@ -187,7 +185,7 @@ export function FloatingCapsuleNavbar() {
       <div className="flex items-center justify-between gap-1.5 sm:gap-3.5 lg:gap-4 w-full xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         {/* Left: Brand + Home, Community, Resources */}
         <div className="flex h-12 sm:h-14 shrink-0 items-center gap-2 sm:gap-3 rounded-full border border-white bg-[#F0F4F8] px-3 sm:px-4 xl:justify-self-start shadow-[10px_14px_32px_-10px_rgba(8,32,70,0.20),-8px_-8px_24px_rgba(255,255,255,0.95)]">
-          <Link href="/" className="flex items-center gap-2 group shrink-0" aria-label={onModuleSite ? `ApplyFields ${site === 'apply' ? 'Apply' : 'Career'} home` : 'ApplyFields Home'}>
+          <Link href="/" className="flex items-center gap-2 group shrink-0" aria-label={onModuleSite ? 'ApplyFields Apply home' : 'ApplyFields Home'}>
             {/* ApplyFields Logo */}
             <Image
               src="/logo-mark.png"
@@ -201,7 +199,7 @@ export function FloatingCapsuleNavbar() {
               Apply<span className="text-[#0e7bf4]">Fields</span>
               {onModuleSite && (
                 <span className="ml-2 border-l border-[#d3ddeb] pl-2 font-extrabold text-[#0e7bf4]">
-                  {site === 'apply' ? 'Apply' : 'Career'}
+                  Apply
                 </span>
               )}
             </span>
@@ -255,7 +253,7 @@ export function FloatingCapsuleNavbar() {
           </nav>
         </div>
 
-        {/* Center: Apply / Career / Services Mode Switcher Capsule (phones: Apply + Career with labels) */}
+        {/* Center: Apply / Services Mode Switcher Capsule (phones too, with labels) */}
         <div className="flex sm:hidden md:flex h-12 sm:h-14 shrink-0 items-center rounded-full border border-white bg-[#F0F4F8] px-1.5 shadow-[10px_14px_32px_-10px_rgba(8,32,70,0.20),-8px_-8px_24px_rgba(255,255,255,0.95)]">
           <div className="flex items-center gap-1 rounded-full bg-[#edf2f8] p-1 shadow-[inset_2px_2px_5px_#d8e0eb,inset_-2px_-2px_5px_#ffffff]">
             <Link
@@ -270,29 +268,17 @@ export function FloatingCapsuleNavbar() {
               <Send className="size-4 sm:size-4.5 text-[#0e7bf4]" />
               <span className="hidden max-sm:inline lg:inline">{t('nav_apply', 'Apply')}</span>
             </Link>
-            <Link
-              href={siteHref(site, '/career')}
-              data-tour="career"
-              className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 lg:px-4 text-[14px] font-extrabold transition-all ${
-                isCareer
-                  ? 'bg-[#F0F4F8] text-[#0e7bf4] shadow-[2px_2px_6px_#d8e0eb,-2px_-2px_6px_#ffffff]'
-                  : 'text-[#082046] hover:text-[#0e7bf4]'
-              }`}
-            >
-              <Briefcase className="size-4 sm:size-4.5 text-[#0e7bf4]" />
-              <span className="hidden max-sm:inline lg:inline">{t('nav_career', 'Career')}</span>
-            </Link>
             <a
               href={SERVICE_PORTAL_URL}
               onClick={(e) => void goToServicePortal(e)}
               data-tour="services"
-              className="max-sm:hidden flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 lg:px-4 text-[14px] font-extrabold transition-all text-[#082046] hover:text-[#0e7bf4] relative group"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 lg:px-4 text-[14px] font-extrabold transition-all text-[#082046] hover:text-[#0e7bf4] relative group"
               title="Citizen Services: MeeSeva, CSC, PAN, Aadhaar & Xerox"
             >
               <Printer className="size-4 sm:size-4.5 text-[#0e7bf4]" />
-              <span className="hidden lg:flex items-center gap-1.5">
+              <span className="hidden max-sm:flex lg:flex items-center gap-1.5">
                 <span>{t('nav_services', 'Services')}</span>
-                <span className="text-[10px] font-black uppercase text-[#0e7bf4] bg-[#e0edfb] px-1.5 py-0.2 rounded-full">{t('badge_new', 'New')}</span>
+                <span className="max-sm:hidden text-[10px] font-black uppercase text-[#0e7bf4] bg-[#e0edfb] px-1.5 py-0.2 rounded-full">{t('badge_new', 'New')}</span>
               </span>
             </a>
           </div>

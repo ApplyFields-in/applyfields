@@ -12,6 +12,7 @@ try {
 import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { locationLabel, todayIst } from '../opportunities/opportunities.service.js';
+import { CAREER_RESULT_TYPES } from './career-types.js';
 import type { SearchQuery } from './search.service.js';
 
 export const TYPESENSE_COLLECTION = 'applyfields_search';
@@ -176,6 +177,8 @@ export class TypesenseService implements OnModuleInit {
 
       // Filter out past deadlines
       filterParts.push(`deadline_epoch:>=${todayEpoch} || deadline_epoch:0`);
+
+      filterParts.push(`item_type:!=[${CAREER_RESULT_TYPES.join(',')}]`); // career is its own site
 
       if (f.type) {
         filterParts.push(`item_type:=${f.type}`);

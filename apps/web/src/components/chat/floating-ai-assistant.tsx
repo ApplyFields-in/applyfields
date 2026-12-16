@@ -273,7 +273,6 @@ export function FloatingAiAssistant() {
     /\/(jobs|exams|scholarships|admissions|apply\/(?:jobs|exams|scholarships|admissions))\/([^/?#]+)/,
   );
   const currentOpportunitySlug = oppSlugMatch ? oppSlugMatch[2] : undefined;
-  const isCareerRoute = pathname?.startsWith('/career');
 
   // Sync auth status and wave Fieldy on launcher mount before switching to resting loop
   useEffect(() => {
@@ -408,34 +407,18 @@ export function FloatingAiAssistant() {
           query: 'How to book assisted filing at a partner MeeSeva/CSC kiosk?',
         },
       ]
-    : isCareerRoute
-      ? [
-          {
-            label: '🧭 Which jobs match my degree?',
-            query: 'Which government jobs match my graduate degree?',
-          },
-          {
-            label: '📈 Career path & salary growth',
-            query: 'What is the career progression and starting salary in central services?',
-          },
-          {
-            label: '📚 Top exams for graduates',
-            query: 'What are the top competitive exams for graduates in India?',
-          },
-          { label: '⏳ Exams closing this week', query: 'Which exams are closing this week?' },
-        ]
-      : [
-          { label: '⏳ What exams close this week?', query: 'Which exams are closing this week?' },
-          {
-            label: '📈 Top government jobs open now',
-            query: 'What are the top government recruitments open now?',
-          },
-          { label: '⭐ Check my saved applications', query: 'Show my saved applications' },
-          {
-            label: '🏪 Find MeeSeva/CSC partner centers',
-            query: 'How can I get help filing my application at a CSC kiosk?',
-          },
-        ];
+    : [
+        { label: '⏳ What exams close this week?', query: 'Which exams are closing this week?' },
+        {
+          label: '📈 Top government jobs open now',
+          query: 'What are the top government recruitments open now?',
+        },
+        { label: '⭐ Check my saved applications', query: 'Show my saved applications' },
+        {
+          label: '🏪 Find MeeSeva/CSC partner centers',
+          query: 'How can I get help filing my application at a CSC kiosk?',
+        },
+      ];
 
   async function handleSend(queryText: string) {
     const q = queryText.trim();
@@ -496,7 +479,7 @@ export function FloatingAiAssistant() {
       const payload: ChatbotQueryInput = {
         query: q,
         opportunity_slug: currentOpportunitySlug,
-        page_type: isCareerRoute ? 'career' : 'apply',
+        page_type: 'apply',
         history: messages.slice(-4).map((m) => ({
           role: m.sender === 'user' ? 'user' : 'assistant',
           content: m.text,

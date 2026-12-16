@@ -33,7 +33,7 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const verifiedNotice = searchParams.get('verified') === 'true';
   const rawRedirect = searchParams.get('redirect') || searchParams.get('target') || searchParams.get('next');
-  // Paths on this site only: never another origin (open redirect). /sso/out hands the session to apply./career.
+  // Paths on this site only: never another origin (open redirect). /sso/out hands the session to apply.
   const redirectTarget = rawRedirect !== '/me' ? safeNextPath(rawRedirect) : '/';
 
   // Sign in = Google or email/phone + password. Codes only for sign-up and forgot password.

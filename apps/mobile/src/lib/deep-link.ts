@@ -4,7 +4,6 @@
  */
 const RULES: [RegExp, (slug: string) => string][] = [
   [/^\/(?:jobs|exams|scholarships|admissions)\/([^/?#]+)/, (slug) => `/opportunity/${slug}`],
-  [/^\/career\/colleges\/([^/?#]+)/, (slug) => `/college/${slug}`],
   [/^\/services\/([^/?#]+)/, (slug) => `/service/${slug}`],
 ];
 

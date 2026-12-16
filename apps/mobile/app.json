@@ -66,11 +66,6 @@
             {
               "scheme": "https",
               "host": "applyfields.com",
-              "pathPrefix": "/career/colleges/"
-            },
-            {
-              "scheme": "https",
-              "host": "applyfields.com",
               "pathPrefix": "/services/"
             },
             {
@@ -92,11 +87,6 @@
               "scheme": "https",
               "host": "www.applyfields.com",
               "pathPrefix": "/admissions/"
-            },
-            {
-              "scheme": "https",
-              "host": "www.applyfields.com",
-              "pathPrefix": "/career/colleges/"
             },
             {
               "scheme": "https",

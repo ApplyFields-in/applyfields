@@ -27,7 +27,7 @@ const BASE_METADATA: Metadata = {
     template: '%s · ApplyFields',
   },
   description:
-    'Government jobs, exams, scholarships, admissions, government services and career guidance — in one place.',
+    'Government jobs, exams, scholarships, admissions and government services — in one place.',
   openGraph: { siteName: 'ApplyFields', locale: 'en_IN', type: 'website' },
   twitter: { card: 'summary_large_image' },
   icons: {
@@ -54,7 +54,7 @@ const SITE_LD = {
       logo: `${SITE_URL}/logo.png`,
       email: 'support@applyfields.com',
       description:
-        'Government jobs, exams, scholarships, admissions, government services and career guidance for India, with links to the official application route.',
+        'Government jobs, exams, scholarships, admissions and government services for India, with links to the official application route.',
     },
     {
       '@type': 'WebSite',

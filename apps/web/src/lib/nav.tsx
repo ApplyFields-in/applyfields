@@ -4,11 +4,8 @@ import {
   BadgeCheck,
   Bell,
   Bookmark,
-  BookOpen,
-  Bot,
   Briefcase,
   ClipboardList,
-  Compass,
   FileDown,
   FileText,
   GraduationCap,
@@ -17,12 +14,9 @@ import {
   ImageDown,
   Landmark,
   LifeBuoy,
-  Lightbulb,
   Megaphone,
-  Route,
   School,
   Settings,
-  University,
   UserRound,
 } from 'lucide-react';
 
@@ -39,17 +33,6 @@ export const NAV: NavGroup[] = [
       { href: '/admissions', label: 'Admissions', icon: <School /> },
       { href: '/updates', label: 'Results & updates', icon: <Megaphone /> },
       { href: '/eligibility', label: 'Eligibility check', icon: <BadgeCheck /> },
-    ],
-  },
-  {
-    label: 'Career',
-    items: [
-      { href: '/career', label: 'Explore careers', icon: <Compass />, exact: true },
-      { href: '/career/roadmaps', label: 'Roadmaps', icon: <Route /> },
-      { href: '/career/skills', label: 'Skills', icon: <Lightbulb /> },
-      { href: '/career/courses', label: 'Courses', icon: <BookOpen /> },
-      { href: '/career/colleges', label: 'Colleges & universities', icon: <University /> },
-      { href: '/career/guidance', label: 'Career guidance (AI)', icon: <Bot /> },
     ],
   },
   {

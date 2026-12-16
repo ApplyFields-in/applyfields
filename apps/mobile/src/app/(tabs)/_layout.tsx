@@ -10,7 +10,7 @@ import { useMascotIcon } from '@/services/mascot/IconManager';
 import { C, CHROME_FONT_SCALE, R } from '@/theme';
 
 /**
- * The bottom bar. Apply/Career/Services are not here — they are the top navbar
+ * The bottom bar. Apply/Services are not here — they are the top navbar
  * inside the Browse tab (src/components/top-nav.tsx), because they switch what
  * you are looking at rather than where you are. Profile is the header avatar.
  */

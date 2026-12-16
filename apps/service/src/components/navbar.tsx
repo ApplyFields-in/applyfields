@@ -71,9 +71,6 @@ export function Navbar() {
               <a href={`${MAIN_WEB_URL}/apply`} className={`rounded px-2 py-1.5 text-zinc-600 hover:text-zinc-900 ${focusRing}`}>
                 Apply
               </a>
-              <a href={`${MAIN_WEB_URL}/career`} className={`rounded px-2 py-1.5 text-zinc-600 hover:text-zinc-900 ${focusRing}`}>
-                Career
-              </a>
             </div>
           </div>
 

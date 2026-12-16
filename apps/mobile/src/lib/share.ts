@@ -16,7 +16,6 @@ const OPPORTUNITY_PATH: Record<OpportunityType, string> = {
 };
 
 export const opportunityUrl = (type: OpportunityType, slug: string) => `${WEB_URL}${OPPORTUNITY_PATH[type]}/${slug}`;
-export const collegeUrl = (slug: string) => `${WEB_URL}/career/colleges/${slug}`;
 
 export function shareLink(title: string, url: string) {
   // iOS shows `url` as a rich link; Android only reads `message`.

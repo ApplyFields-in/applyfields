@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 
 export interface CookiePreferences {
   strictly_necessary: true; // Always true & locked (Authentication, Security, Session)
@@ -68,34 +68,23 @@ export function openCookiePreferencesModal() {
 }
 
 /** React hook for tracking and updating cookie consent */
+function subscribeConsent(onChange: () => void) {
+  window.addEventListener('cookie-consent-changed', onChange);
+  return () => window.removeEventListener('cookie-consent-changed', onChange);
+}
+/** The raw consent cookie (a string, so React can tell when it changed). */
+const readConsentCookie = () =>
+  document.cookie.split(';').map((c) => c.trim()).find((c) => c.startsWith(`${COOKIE_CONSENT_KEY}=`)) ?? null;
+const noSubscribe = () => () => {};
+
 export function useCookieConsent() {
-  const [consent, setConsent] = useState<CookiePreferences | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const rawConsent = useSyncExternalStore(subscribeConsent, readConsentCookie, () => null);
+  const consent = useMemo(() => (rawConsent ? getStoredConsent() : null), [rawConsent]);
+  // false during the server render and hydration, true once running in the browser
+  const loaded = useSyncExternalStore(noSubscribe, () => true, () => false);
 
-  useEffect(() => {
-    setConsent(getStoredConsent());
-    setLoaded(true);
-
-    const handleConsentChange = (e: Event) => {
-      const custom = e as CustomEvent<CookiePreferences>;
-      if (custom.detail) {
-        setConsent(custom.detail);
-      } else {
-        setConsent(getStoredConsent());
-      }
-    };
-
-    window.addEventListener('cookie-consent-changed', handleConsentChange);
-    return () => {
-      window.removeEventListener('cookie-consent-changed', handleConsentChange);
-    };
-  }, []);
-
-  const saveConsent = (prefs: { functional: boolean; analytics: boolean }) => {
-    const updated = setStoredConsent(prefs);
-    setConsent(updated);
-    return updated;
-  };
+  // setStoredConsent fires 'cookie-consent-changed', which re-reads the cookie above
+  const saveConsent = (prefs: { functional: boolean; analytics: boolean }) => setStoredConsent(prefs);
 
   const acceptAll = () => saveConsent({ functional: true, analytics: true });
   const rejectNonEssential = () => saveConsent({ functional: false, analytics: false });
