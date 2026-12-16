@@ -9,6 +9,8 @@ import { LocationPicker, readPicked } from '@/components/location-picker';
 import { MapPin, Star, Phone, ArrowRight, Search, LocateFixed, Plus } from 'lucide-react';
 import { useCart, CartPartner } from '@/lib/cart-context';
 import { OpenStreetMap, MapCenterPin } from '@/components/open-street-map';
+import { Lottie } from '@/components/lottie';
+import { isVisakhapatnam, VIZAG_SAMPLE_CENTRES } from '@/lib/sample-centres';
 
 export interface VerifiedCenter {
   id: string;
@@ -30,6 +32,8 @@ export interface VerifiedCenter {
   lat: number | null;
   lng: number | null;
   landmark?: string;
+  /** Demo listing (lib/sample-centres.ts): labelled, not bookable. */
+  sample?: boolean;
   rateCard: {
     title: string;
     price: number;
@@ -232,10 +236,6 @@ export default function ServicesHomePage() {
     };
   }, []);
 
-  const sortedCenters = userLocation ? withDistance(centers, userLocation) : centers;
-  const nearestKm = sortedCenters[0]?.distanceKm;
-  const gpsFarAway = !showAllAnyway && nearestKm != null && nearestKm > 30;
-
   const loc = activeLocation.toLowerCase().trim();
   const isSpecificLocation =
     loc !== 'enable location' &&
@@ -243,6 +243,20 @@ export default function ServicesHomePage() {
     loc !== 'all centers (hyderabad metro)' &&
     loc !== 'current location' &&
     !loc.startsWith('gps:');
+
+  const picked = loaded && isSpecificLocation ? readPicked() : null;
+  const pickedHere = picked && picked.area === activeLocation ? picked : null;
+
+  // Visakhapatnam shows sample centres until a real one there is verified.
+  const showVizagSamples =
+    isSpecificLocation &&
+    isVisakhapatnam(`${activeLocation} ${pickedHere?.district ?? ''} ${pickedHere?.pincode ?? ''}`) &&
+    !centers.some((c) => isVisakhapatnam(`${c.city} ${c.district} ${c.pincode}`));
+  const listed = showVizagSamples ? [...centers, ...VIZAG_SAMPLE_CENTRES] : centers;
+
+  const sortedCenters = userLocation ? withDistance(listed, userLocation) : listed;
+  const nearestKm = sortedCenters[0]?.distanceKm;
+  const gpsFarAway = !showAllAnyway && nearestKm != null && nearestKm > 30;
 
   // Near the chosen place: by distance when we have coordinates, else by matching the place name.
   const isNearby = (c: VerifiedCenter) => {
@@ -283,8 +297,7 @@ export default function ServicesHomePage() {
   const filteredCenters = nearbyCenters.filter(matchesFilters);
 
   // For "No centres in …": the district reads better than a locality ("Vizianagaram", not "Vizianagaram Market").
-  const picked = loaded && isSpecificLocation ? readPicked() : null;
-  const placeName = !isSpecificLocation ? null : picked && picked.area === activeLocation ? picked.district || picked.area : activeLocation;
+  const placeName = !isSpecificLocation ? null : pickedHere ? pickedHere.district || pickedHere.area : activeLocation;
 
   const mapPins: MapCenterPin[] = filteredCenters.flatMap((c) =>
     c.lat == null || c.lng == null
@@ -439,6 +452,11 @@ export default function ServicesHomePage() {
                 {count} {count === 1 ? 'centre' : 'centres'}
                 {userLocation && count > 0 ? ', nearest first' : ''}
               </p>
+              {filteredCenters.some((c) => c.sample) && (
+                <p className="mt-1 text-sm text-zinc-500">
+                  Services haven&apos;t opened in Visakhapatnam yet. The centres marked Sample show how it will look.
+                </p>
+              )}
             </div>
             <div role="group" aria-label="Show centres as" className="inline-flex self-start rounded-lg border border-zinc-300 p-0.5 text-sm sm:self-auto">
               {(['grid', 'map'] as const).map((m) => (
@@ -505,7 +523,8 @@ export default function ServicesHomePage() {
                 canShowAll={centers.length > 0}
                 onShowAll={showAllCentres}
                 onChangePlace={() => setPickerMode('pick')}
-              />            ) : viewMode === 'map' ? (
+              />
+            ) : viewMode === 'map' ? (
               <div className="overflow-hidden rounded-xl border border-zinc-200">
                 <OpenStreetMap
                   pins={mapPins}
@@ -534,7 +553,12 @@ export default function ServicesHomePage() {
                       className="flex flex-col rounded-xl border border-zinc-200 bg-white p-5 transition-colors hover:border-zinc-400"
                     >
                       <div className="flex items-start justify-between gap-3 text-xs">
-                        <span className="text-zinc-500">{center.typeLabel}</span>
+                        <span className="text-zinc-500">
+                          {center.sample && (
+                            <span className="mr-1.5 rounded border border-zinc-300 px-1.5 py-0.5 font-medium text-zinc-700">Sample</span>
+                          )}
+                          {center.typeLabel}
+                        </span>
                         <span className="flex shrink-0 items-center gap-2.5 text-zinc-700">
                           {center.rating > 0 && (
                             <span className="inline-flex items-center gap-1">
@@ -551,9 +575,13 @@ export default function ServicesHomePage() {
                       </div>
 
                       <h3 className="mt-2 text-lg font-semibold leading-snug tracking-[-0.01em]">
-                        <Link href={`/partner/${center.slug}`} className={`rounded underline-offset-4 hover:underline ${focusRing}`}>
-                          {center.name}
-                        </Link>
+                        {center.sample ? (
+                          center.name
+                        ) : (
+                          <Link href={`/partner/${center.slug}`} className={`rounded underline-offset-4 hover:underline ${focusRing}`}>
+                            {center.name}
+                          </Link>
+                        )}
                       </h3>
                       <p className="mt-1 text-sm leading-relaxed text-zinc-600">
                         {[center.address, center.city].filter(Boolean).join(', ') || 'Address on the centre page'}
@@ -567,10 +595,16 @@ export default function ServicesHomePage() {
 
                       {center.rateCard.length > 0 && (
                         <div className="mt-4 border-t border-zinc-100 pt-3">
-                          <p className="text-xs text-zinc-500">Add a service to your visit</p>
+                          <p className="text-xs text-zinc-500">{center.sample ? 'Example prices' : 'Add a service to your visit'}</p>
                           <ul className="mt-1 divide-y divide-zinc-100">
                             {center.rateCard.slice(0, 4).map((svc, idx) => (
                               <li key={idx}>
+                                {center.sample ? (
+                                  <span className="flex items-center justify-between gap-3 py-2 text-sm">
+                                    <span className="truncate">{svc.title}</span>
+                                    <span className="shrink-0 font-medium tabular-nums">₹{svc.price}</span>
+                                  </span>
+                                ) : (
                                 <button
                                   type="button"
                                   aria-label={`Add ${svc.title}, ₹${svc.price}, to your visit`}
@@ -594,6 +628,7 @@ export default function ServicesHomePage() {
                                     <Plus className="size-4 text-zinc-400 group-hover:text-zinc-900" aria-hidden="true" />
                                   </span>
                                 </button>
+                                )}
                               </li>
                             ))}
                           </ul>
@@ -615,12 +650,16 @@ export default function ServicesHomePage() {
                         ) : (
                           <span />
                         )}
-                        <Link
-                          href={`/partner/${center.slug}`}
-                          className={`inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
-                        >
-                          See slots <ArrowRight className="size-4" aria-hidden="true" />
-                        </Link>
+                        {center.sample ? (
+                          <span className="text-sm text-zinc-500">Not bookable yet</span>
+                        ) : (
+                          <Link
+                            href={`/partner/${center.slug}`}
+                            className={`inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
+                          >
+                            See slots <ArrowRight className="size-4" aria-hidden="true" />
+                          </Link>
+                        )}
                       </div>
                     </article>
                   );
@@ -688,10 +727,14 @@ function NoCentresHere({
 }) {
   return (
     <div className="rounded-xl border border-zinc-200 px-6 py-12 sm:px-10">
-      <h3 className="max-w-[24ch] text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-3xl">
-        {place ? `No centres in ${place} yet` : 'No centres near you yet'}
+      {/* 16:9 frames shown 4:3: the sides crop off, with the watermark near the right edge. Background matches while loading. */}
+      <div className="mx-auto aspect-[4/3] w-full max-w-sm overflow-hidden rounded-xl bg-[#dedad4]">
+        <Lottie src="/lottie/no-services-found.json" stillFrame={120} className="size-full" />
+      </div>
+      <h3 className="mx-auto mt-8 max-w-[24ch] text-center text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-3xl">
+        {place ? `Services haven't opened in ${place} yet` : "Services haven't opened near you yet"}
       </h3>
-      <p className="mt-3 max-w-xl text-[15px] leading-[1.7] text-zinc-600">
+      <p className="mx-auto mt-3 max-w-xl text-center text-[15px] leading-[1.7] text-zinc-600">
         We list a centre only after our staff check its documents, and none {place ? 'here' : 'near you'} has been
         verified yet.
         {nearestKm != null && ` The nearest verified centre is ${Math.round(nearestKm)} km away.`}
