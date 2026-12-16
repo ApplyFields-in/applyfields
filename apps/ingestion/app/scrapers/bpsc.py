@@ -26,6 +26,8 @@ class BPSCScraper(BaseScraper):
     # ponytail: first page only (newest 15 rows ≈ 2 months of BPSC adverts); raise if a run is
     # ever missed for longer than that.
     per_page = 15
+    # A BPSC advertisement takes ~3.5 min to read, and Render cuts a request at 15 min: 3 per run.
+    max_new_per_run = 3
 
     def find_notices(self, payload: str) -> list[NoticeLink]:
         """Rows of the ajax JSON → the "Advertisement" PDF of each."""
