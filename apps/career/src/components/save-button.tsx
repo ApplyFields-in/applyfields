@@ -9,7 +9,7 @@ import { apiDelete, apiPut } from '@/lib/api';
 import { trackEvent } from '@/lib/analytics/tracker';
 import { showAppToast } from '@/components/toast-notification-provider';
 import { SaveBurst } from '@/components/save-burst';
-import { BookmarkIcon } from '@applyfields/ui';
+import { LiquidIcon } from '@applyfields/ui';
 import { MAIN_WEB_URL } from '@/lib/urls';
 
 /** Bookmark toggle on every card. Logged out → login page. */
@@ -97,10 +97,10 @@ export function SaveButton({
         title={saved ? 'Saved — click to remove' : 'Save and get reminders'}
         className={cn(
           'clay-press grid size-8 shrink-0 place-items-center rounded-full shadow-clay disabled:opacity-60 transition-transform active:scale-95',
-          saved ? 'bg-teal text-cream' : 'bg-cream hover:bg-tea',
+          saved ? 'bg-tea text-sea' : 'bg-cream text-teal hover:bg-tea',
         )}
       >
-        <BookmarkIcon saved={saved} />
+        <LiquidIcon shape="bookmark" filled={saved} size={17} />
       </button>
     </div>
   );

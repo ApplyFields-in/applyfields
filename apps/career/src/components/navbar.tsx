@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { GLIDE_PILL_CLASS, useGlide } from '@applyfields/ui';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -22,33 +23,34 @@ export function Navbar() {
   const { user, isLoggedIn, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const activeRef = useRef<HTMLAnchorElement>(null);
+  const name = user?.full_name?.trim() || user?.phone?.trim() || user?.email?.trim() || 'Account';
+  const isActive = (href: string, exact?: boolean) => (exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
+  // The pill glides to the current tab, or straight to a tab when it's tapped.
+  const { pill: glidePill, lit: glideLit, press: glidePress } = useGlide(SECTIONS.find((s) => isActive(s.href, s.exact))?.href, pathname);
+
   // Phones: the section row scrolls sideways, so keep the current one in view.
   // Braces matter: newer Chrome returns a Promise from scrollIntoView, and React would call it as the cleanup.
   useEffect(() => {
     activeRef.current?.scrollIntoView({ inline: 'center', block: 'nearest' });
   }, [pathname]);
 
-  const name = user?.full_name?.trim() || user?.phone?.trim() || user?.email?.trim() || 'Account';
-  const isActive = (href: string, exact?: boolean) => (exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
-
   return (
-    <header className="sticky top-3 z-40 mx-auto w-full max-w-[1440px] space-y-2 px-3 sm:px-6 lg:px-8 print:hidden">
-      <div className="flex h-14 items-center justify-between gap-2 rounded-full border border-white bg-[#F0F4F8] px-3 shadow-[8px_10px_24px_-12px_rgba(8,32,70,0.22),-8px_-8px_20px_rgba(255,255,255,0.95)] sm:h-16 sm:px-5">
-        <Link href="/" className="group flex shrink-0 items-center gap-2">
-          <Image src="/logo-mark.png" alt="" width={32} height={32} className="size-8 object-contain transition-transform group-hover:scale-105" />
-          <span className="whitespace-nowrap text-sm font-black tracking-tight text-[#082046] sm:text-base">
+    <header className="sticky top-2 z-40 mx-auto w-full max-w-[1440px] px-3 sm:top-3 sm:px-6 lg:px-8 print:hidden">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-[#e4e9f0] bg-white/90 px-3 py-2 shadow-[0_10px_30px_-18px_rgba(8,32,70,0.35)] backdrop-blur-md sm:px-4">
+        <Link href="/" className="group order-1 flex shrink-0 items-center gap-2 py-1">
+          <Image src="/logo-mark.png" alt="" width={30} height={30} className="size-[30px] object-contain transition-transform group-hover:-rotate-6" />
+          <span className="whitespace-nowrap text-[15px] font-extrabold tracking-tight text-[#082046]">
             Apply<span className="text-[#0e7bf4]">Fields</span>
           </span>
-          <span className="rounded-md border border-[#38bdf8]/30 bg-[#e0edfb] px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#0e7bf4]">
-            Career
-          </span>
+          <span className="h-4 w-px bg-[#d5deea]" aria-hidden="true" />
+          <span className="text-[13px] font-semibold text-[#5b6b82]">Career</span>
         </Link>
 
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="order-2 ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2 lg:order-3 lg:ml-0">
           <a
             href={MAIN_WEB_URL}
             onClick={(e) => void goToMainSite(e)}
-            className="hidden h-9 items-center gap-1 rounded-full px-3 text-xs font-bold text-[#526987] hover:bg-white hover:text-[#082046] sm:inline-flex"
+            className="hidden h-9 items-center gap-1 rounded-full px-3 text-xs font-bold text-[#526987] hover:bg-[#F0F4F8] hover:text-[#082046] sm:inline-flex"
           >
             ApplyFields portal <ArrowUpRight className="size-3.5 text-[#0e7bf4]" aria-hidden="true" />
           </a>
@@ -96,27 +98,39 @@ export function Navbar() {
             </Link>
           )}
         </div>
-      </div>
 
-      <nav aria-label="Career sections" className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-white bg-white/70 p-1.5 shadow-sm scrollbar-none">
-        {SECTIONS.map(({ href, label, icon: Icon, exact }) => {
-          const on = isActive(href, exact);
-          return (
-            <Link
-              key={href}
-              ref={on ? activeRef : undefined}
-              href={href}
-              aria-current={on ? 'page' : undefined}
-              className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold transition ${
-                on ? 'bg-[#DCE7F3] text-[#082046]' : 'text-[#435775] hover:bg-[#F0F4F8] hover:text-[#082046]'
-              }`}
-            >
-              <Icon className="size-4" aria-hidden="true" />
-              {label}
-            </Link>
-          );
-        })}
-      </nav>
+        <nav
+          aria-label="Career sections"
+          className="relative order-3 -mx-1 flex w-[calc(100%+0.5rem)] items-center gap-0.5 overflow-x-auto scrollbar-none lg:order-2 lg:mx-0 lg:w-auto lg:flex-1 lg:justify-center"
+        >
+          <span
+            ref={glidePill}
+            aria-hidden="true"
+            className={`${GLIDE_PILL_CLASS} h-full rounded-full bg-[#082046]`}
+          />
+          {SECTIONS.map(({ href, label, icon: Icon, exact }) => {
+            const on = isActive(href, exact);
+            const lit = href === glideLit;
+            return (
+              <Link
+                key={href}
+                ref={on ? activeRef : undefined}
+                data-glide={href}
+                href={href}
+                onPointerDown={() => glidePress(href)}
+                onClick={() => glidePress(href)}
+                aria-current={on ? 'page' : undefined}
+                className={`relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-semibold transition-colors duration-200 ${
+                  lit ? 'text-white' : 'text-[#435775] hover:text-[#082046]'
+                }`}
+              >
+                <Icon className="size-4" aria-hidden="true" />
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
     </header>
   );
 }

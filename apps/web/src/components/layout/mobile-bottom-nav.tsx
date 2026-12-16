@@ -7,6 +7,7 @@ import { useEffect, useState, type ComponentType } from 'react';
 import { Bookmark, Home, LogIn, Printer, Search, User } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/language-context';
 import { SERVICE_PORTAL_URL, goToServicePortal } from '@/lib/urls';
+import { GLIDE_PILL_CLASS, useGlide } from '@applyfields/ui';
 
 /** Phones: Home · Search · Saved · Services portal · Sign in (Profile once signed in). Apply/Services also sit in the top capsule. */
 export function MobileBottomNav() {
@@ -23,7 +24,6 @@ export function MobileBottomNav() {
 
   const inner = (Icon: ComponentType<{ className?: string }>, label: string, active: boolean) => (
     <>
-      {active && <span className="absolute top-0 h-0.5 w-8 rounded-full bg-[#082046]" />}
       <Icon className={`size-5 transition-transform ${active ? 'scale-110 text-[#082046]' : ''}`} />
       <span className="mt-1 text-[10px] tracking-tight">{label}</span>
     </>
@@ -33,33 +33,39 @@ export function MobileBottomNav() {
   const isSaved = pathname.startsWith('/saved');
   const isSearch = pathname.startsWith('/search');
   const isAccount = ['/profile', '/settings', '/account', '/login'].some((p) => pathname.startsWith(p));
+  // The top bar glides to the current (or just-tapped) tab.
+  const { pill: glidePill, lit: glideLit, press: glidePress } = useGlide(isHome ? 'home' : isSearch ? 'search' : isSaved ? 'saved' : isAccount ? 'account' : null, pathname);
+  const tab = (key: string) => ({ 'data-glide': key, onClick: () => glidePress(key) });
 
   return (
     <nav
       aria-label="Mobile bottom navigation"
       className="print:hidden fixed bottom-0 inset-x-0 z-40 sm:hidden border-t border-slate-200 bg-white/95 backdrop-blur-md shadow-[0_-4px_12px_rgba(8,32,70,0.06)]"
     >
-      <div className="mx-auto flex h-16 max-w-md items-center justify-around px-2">
-        <Link href={siteHref(site, '/')} data-tour="home" className={itemClass(isHome)} aria-current={isHome ? 'page' : undefined}>
-          {inner(Home, t('nav_home', 'Home'), isHome)}
+      <div className="relative mx-auto flex h-16 max-w-md items-center justify-around px-2">
+        <span ref={glidePill} aria-hidden="true" className={`${GLIDE_PILL_CLASS} flex justify-center`}>
+          <span className="h-0.5 w-8 rounded-full bg-[#082046]" />
+        </span>
+        <Link {...tab('home')} href={siteHref(site, '/')} data-tour="home" className={itemClass(glideLit === 'home')} aria-current={isHome ? 'page' : undefined}>
+          {inner(Home, t('nav_home', 'Home'), glideLit === 'home')}
         </Link>
-        <Link href="/search" data-tour="search" className={itemClass(isSearch)} aria-current={isSearch ? 'page' : undefined}>
-          {inner(Search, t('nav_search_short', 'Search'), isSearch)}
+        <Link {...tab('search')} href="/search" data-tour="search" className={itemClass(glideLit === 'search')} aria-current={isSearch ? 'page' : undefined}>
+          {inner(Search, t('nav_search_short', 'Search'), glideLit === 'search')}
         </Link>
-        <Link href="/saved" data-tour="saved" className={itemClass(isSaved)} aria-current={isSaved ? 'page' : undefined}>
-          {inner(Bookmark, t('nav_saved', 'Saved'), isSaved)}
+        <Link {...tab('saved')} href="/saved" data-tour="saved" className={itemClass(glideLit === 'saved')} aria-current={isSaved ? 'page' : undefined}>
+          {inner(Bookmark, t('nav_saved', 'Saved'), glideLit === 'saved')}
         </Link>
         {/* Services portal, signed in via SSO. */}
         <a href={SERVICE_PORTAL_URL} onClick={(e) => void goToServicePortal(e)} className={itemClass(false)}>
           {inner(Printer, t('nav_services', 'Services'), false)}
         </a>
         {signedIn ? (
-          <Link href="/profile" data-tour="profile" className={itemClass(isAccount)} aria-current={isAccount ? 'page' : undefined}>
-            {inner(User, t('nav_profile_short', 'Profile'), isAccount)}
+          <Link {...tab('account')} href="/profile" data-tour="profile" className={itemClass(glideLit === 'account')} aria-current={isAccount ? 'page' : undefined}>
+            {inner(User, t('nav_profile_short', 'Profile'), glideLit === 'account')}
           </Link>
         ) : (
-          <Link href="/login" data-tour="profile" className={itemClass(isAccount)}>
-            {inner(LogIn, t('nav_sign_in', 'Sign in'), isAccount)}
+          <Link {...tab('account')} href="/login" data-tour="profile" className={itemClass(glideLit === 'account')}>
+            {inner(LogIn, t('nav_sign_in', 'Sign in'), glideLit === 'account')}
           </Link>
         )}
       </div>
