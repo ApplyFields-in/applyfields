@@ -6,7 +6,6 @@ import { cn } from '@applyfields/ui';
 import {
   ArrowLeft,
   ArrowRight,
-  Bookmark,
   Check,
   CheckCircle2,
   Clock,
@@ -22,8 +21,8 @@ import Link from 'next/link';
 import { apiPost } from '@/lib/api';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PrintExportButton } from '@/components/print-export-button';
-import { showAppToast } from '@/components/toast-notification-provider';
 import { findSkillGuideSlug } from '@/lib/skill-guides';
+import { StarButton } from '@/components/star-button';
 
 const KIND_BADGES: Record<string, { label: string }> = {
   education: { label: 'Degree / Academic' },
@@ -39,8 +38,6 @@ const KIND_BADGES: Record<string, { label: string }> = {
 
 /** The server page loads the roadmap (with the signed-in user's progress); ticking steps happens here. */
 export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: RoadmapDetail | null }) {
-  const [isSaved, setIsSaved] = useState(roadmap?.user_progress?.is_saved || false);
-  const [savingRoadmap, setSavingRoadmap] = useState(false);
   const [completedStepsCount, setCompletedStepsCount] = useState(roadmap?.user_progress?.completed_steps || 0);
   const [steps, setSteps] = useState<RoadmapStepItem[]>(roadmap?.steps || []);
 
@@ -59,7 +56,6 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
       prev.map((s) => (s.id === stepId ? { ...s, user_status: nextStatus } : s)),
     );
     setCompletedStepsCount((prev) => (nextStatus === 'done' ? prev + 1 : Math.max(0, prev - 1)));
-    setIsSaved(true);
 
     try {
       await apiPost(`/career/roadmaps/${slug}/steps/${stepId}/toggle`, {
@@ -72,24 +68,6 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
         prev.map((s) => (s.id === stepId ? { ...s, user_status: currentStep.user_status } : s)),
       );
       setCompletedStepsCount((prev) => (currentStep.user_status === 'done' ? prev + 1 : Math.max(0, prev - 1)));
-    }
-  };
-
-  // Save / Bookmark the whole roadmap
-  const handleSaveRoadmap = async () => {
-    if (isSaved || savingRoadmap) return;
-    setSavingRoadmap(true);
-    setIsSaved(true);
-    try {
-      const res = await apiPost(`/career/roadmaps/${slug}/save`, {});
-      if (res.error) throw new Error(res.error);
-      showAppToast({ message: 'Roadmap saved successfully.', type: 'success' });
-    } catch (err) {
-      console.error('Failed to save roadmap:', err);
-      setIsSaved(false);
-      showAppToast({ message: 'Could not save this roadmap. Please try again.', type: 'remove' });
-    } finally {
-      setSavingRoadmap(false);
     }
   };
 
@@ -165,15 +143,7 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
             </div>
 
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleSaveRoadmap}
-                disabled={isSaved || savingRoadmap}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-bold text-[#082046] hover:bg-[#ffffff] transition-colors shadow-sm"
-              >
-                <Bookmark className={cn('size-3.5 text-[#76562d]', isSaved && 'fill-[#76562d]')} />
-                {isSaved ? 'Roadmap Saved' : savingRoadmap ? 'Saving...' : 'Save Roadmap'}
-              </button>
+              <StarButton slug={roadmap.slug} title={roadmap.title} labelled />
             </div>
           </div>
 
