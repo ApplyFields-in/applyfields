@@ -52,7 +52,7 @@ jobs:
             jq -c '{status, items_found, new_items, duplicates, failed_items, deferred, detail}' out.json 2>/dev/null || cat out.json
             echo "::endgroup::"
             if [ "$code" != "200" ]; then
-              echo "::warning::$key answered $code"; failed=$((failed + 1))
+              echo "::warning::$key answered $code: $(jq -r '.detail // empty' out.json 2>/dev/null | head -c 400)"; failed=$((failed + 1))
               [ "$code" = "429" ] && { echo "::error::Rate-limited; stopping this run"; break; }
             fi
           done

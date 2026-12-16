@@ -62,16 +62,17 @@ _legacy_client = httpx.Client(verify=_legacy_context(), event_hooks=_hooks)
 
 
 def _get(url: str, **kwargs) -> httpx.Response:
-    """GET through the normal client; on an incomplete certificate chain once more with the
-    bundled intermediates, on an old-TLS server once more with legacy renegotiation.
-    Nothing here skips a certificate check."""
+    """GET (POST when `data` is given) through the normal client; on an incomplete certificate
+    chain once more with the bundled intermediates, on an old-TLS server once more with legacy
+    renegotiation. Nothing here skips a certificate check."""
+    verb = "post" if "data" in kwargs else "get"
     try:
-        return _client.get(url, **kwargs)
+        return getattr(_client, verb)(url, **kwargs)
     except httpx.ConnectError as exc:
         if "UNSAFE_LEGACY_RENEGOTIATION_DISABLED" in str(exc):
-            return _legacy_client.get(url, **kwargs)
+            return getattr(_legacy_client, verb)(url, **kwargs)
         if "CERTIFICATE_VERIFY_FAILED" in str(exc):
-            return _fallback_client.get(url, **kwargs)
+            return getattr(_fallback_client, verb)(url, **kwargs)
         raise
 
 
@@ -99,9 +100,12 @@ def is_allowed_by_robots(url: str) -> bool:
     return parser.can_fetch(settings.user_agent, url)
 
 
-def fetch(url: str) -> httpx.Response:
-    """Fetch a URL after checking robots.txt, with retries and crawl delay."""
+def fetch(url: str, data: dict | None = None) -> httpx.Response:
+    """Fetch a URL after checking robots.txt, with retries and crawl delay.
+    `data` makes it a form POST, for list pages that load rows by ajax (BPSC); only read-only
+    queries belong here, since a failed attempt is sent again."""
     headers = {"User-Agent": settings.user_agent}
+    extra = {"data": data} if data is not None else {}
 
     for attempt in range(4):
         if attempt > 0:
@@ -118,6 +122,7 @@ def fetch(url: str) -> httpx.Response:
                 headers=headers,
                 timeout=10.0,
                 follow_redirects=True,
+                **extra,
             )
             response.raise_for_status()
 
