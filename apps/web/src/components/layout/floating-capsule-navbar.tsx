@@ -25,7 +25,7 @@ import { useLanguage } from '@/lib/i18n/language-context';
 import { RESUME_MAKER_URL, SERVICE_PORTAL_URL, goToResumeMaker, goToServicePortal } from '@/lib/urls';
 import { flashAppToast } from '@/components/toast-notification-provider';
 import { extractNameParts } from '@/lib/name-utils';
-import { BellIcon } from '@applyfields/ui';
+import { BellIcon, GLIDE_PILL_CLASS, useGlide } from '@applyfields/ui';
 import { moduleOfPath, siteHref } from '@/lib/sites';
 import { signOutEverywhere, useInternalPathname, useSite } from '@/lib/site-context';
 
@@ -50,6 +50,8 @@ export function FloatingCapsuleNavbar() {
   const isHome = !onModuleSite && pathname === '/';
   const isCommunity = pathname.startsWith('/community');
   const isDocuments = pathname.startsWith('/documents');
+  // Home / Community / Documents: one white pill glides to the current (or just-tapped) link.
+  const { pill: glidePill, lit: glideLit, press: glidePress } = useGlide(isHome ? '/' : isCommunity ? '/community' : isDocuments ? '/documents' : null, pathname);
 
   const syncAuth = useCallback(async () => {
     if (typeof window === 'undefined') return;
@@ -206,7 +208,8 @@ export function FloatingCapsuleNavbar() {
           </Link>
 
           {/* Primary Navigation: Home, Community, Resources (icons only until 2xl so the side capsules stay balanced) */}
-          <nav className="hidden xl:flex items-center gap-1 pl-3 border-l border-[#d3ddeb] text-[13px] font-bold text-[#435775]">
+          <nav className="relative hidden xl:flex items-center gap-1 pl-3 border-l border-[#d3ddeb] text-[13px] font-bold text-[#435775]">
+            <span ref={glidePill} aria-hidden="true" className={`${GLIDE_PILL_CLASS} h-full rounded-full bg-white/80 shadow-xs`} />
             {onModuleSite ? (
               <a
                 href={siteHref(site, '/')}
@@ -219,30 +222,39 @@ export function FloatingCapsuleNavbar() {
             ) : (
             <>
             <Link
+              data-glide="/"
               href="/"
+              onClick={() => glidePress('/')}
+              aria-current={isHome ? 'page' : undefined}
               title={t('nav_home', 'Home')}
-              className={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 transition-colors ${
-                isHome ? 'text-[#0e7bf4] bg-white/80 shadow-xs font-black' : 'hover:bg-white hover:text-[#082046]'
+              className={`relative flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 transition-colors ${
+                glideLit === '/' ? 'text-[#0e7bf4] font-black' : 'hover:bg-white hover:text-[#082046]'
               }`}
             >
               <Home className="size-4.5" />
               <span className="hidden 2xl:inline">{t('nav_home', 'Home')}</span>
             </Link>
             <Link
+              data-glide="/community"
               href="/community"
+              onClick={() => glidePress('/community')}
+              aria-current={isCommunity ? 'page' : undefined}
               title={t('nav_community', 'Community')}
-              className={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 transition-colors ${
-                isCommunity ? 'text-[#0e7bf4] bg-white/80 shadow-xs font-black' : 'hover:bg-white hover:text-[#082046]'
+              className={`relative flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 transition-colors ${
+                glideLit === '/community' ? 'text-[#0e7bf4] font-black' : 'hover:bg-white hover:text-[#082046]'
               }`}
             >
               <MessageSquare className="size-4.5" />
               <span className="hidden 2xl:inline">{t('nav_community', 'Community')}</span>
             </Link>
             <Link
+              data-glide="/documents"
               href="/documents"
+              onClick={() => glidePress('/documents')}
+              aria-current={isDocuments ? 'page' : undefined}
               title={t('nav_documents', 'Documents')}
-              className={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 transition-colors ${
-                isDocuments ? 'text-[#0e7bf4] bg-white/80 shadow-xs font-black' : 'hover:bg-white hover:text-[#082046]'
+              className={`relative flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 transition-colors ${
+                glideLit === '/documents' ? 'text-[#0e7bf4] font-black' : 'hover:bg-white hover:text-[#082046]'
               }`}
             >
               <FolderOpen className="size-4.5" />

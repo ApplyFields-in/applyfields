@@ -15,6 +15,7 @@ export { GoogleButton } from './components/google-button';
 export { Turnstile } from './components/turnstile';
 export { FlashToast, flashToast } from './components/flash-toast';
 export { BellIcon, BookmarkIcon, Spinner, SuccessCheck } from './components/animated-icons';
+export { GLIDE_PILL_CLASS, HoldToConfirmButton, LiquidIcon, ProgressButton, useGlide } from './components/interactions';
 export { FieldyMascot, prefetchFieldy } from './components/fieldy-mascot';
 export type { FieldyMood } from './components/fieldy-mascot';
 export { OfflineScreen } from './components/offline-screen';

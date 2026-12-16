@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import type { CareerCategory, RoadmapSummary } from '@applyfields/types';
+import type { CareerCategory, InstitutionListResponse, RoadmapSummary } from '@applyfields/types';
 import {
   ArrowRight,
   Briefcase,
@@ -16,7 +16,10 @@ import {
 } from 'lucide-react';
 import { apiGetPublic } from '@/lib/server-api';
 import { canonicalUrl } from '@/lib/urls';
-import { STAGES, stageRoadmaps, type StageKey } from '@/lib/stages';
+import { STAGES, groupByField, stageRoadmaps, type StageKey } from '@/lib/stages';
+import { filterTop50Colleges } from '@/lib/top-50-colleges-data';
+import { RoadmapCard } from '@/components/roadmap-card';
+import { CollegeTabs, type CollegeTab } from '@/components/home/college-tabs';
 import { HeroPhotos } from '@/components/home/hero-photos';
 import { Spotlight, type SpotlightSlide } from '@/components/home/spotlight';
 
@@ -60,13 +63,39 @@ const SPOTLIGHT: SpotlightSlide[] = [
   },
 ];
 
+const COLLEGE_STREAMS = [
+  { key: 'top-50-engg', label: 'Engineering' },
+  { key: 'medical', label: 'Medical' },
+  { key: 'management', label: 'Management' },
+  { key: 'pharmacy', label: 'Pharmacy' },
+];
+
+/** Up to `n` roadmaps, taking one from each field in turn so the home page shows a spread. */
+function spreadRoadmaps(list: RoadmapSummary[], n: number): RoadmapSummary[] {
+  const queues = groupByField(list).map(([, items]) => [...items]);
+  const out: RoadmapSummary[] = [];
+  while (out.length < n && queues.some((q) => q.length)) {
+    for (const q of queues) if (q.length && out.length < n) out.push(q.shift()!);
+  }
+  return out;
+}
+
 /** Career portal home: "Where are you now?" first, then a spotlight, fields, college search and Ask AI. Live counts only. */
 export default async function HomePage() {
-  const [roadmaps, categories, colleges] = await Promise.all([
+  const [roadmaps, categories, colleges, ...streamLists] = await Promise.all([
     apiGetPublic<RoadmapSummary[]>('/career/roadmaps', 300),
     apiGetPublic<CareerCategory[]>('/career/categories', 300),
     apiGetPublic<{ total: number }>('/career/colleges?limit=1', 3600),
+    ...COLLEGE_STREAMS.map((s) => apiGetPublic<InstitutionListResponse>(`/career/colleges?stream=${s.key}&limit=6`, 3600)),
   ]);
+  const collegeTabs: CollegeTab[] = COLLEGE_STREAMS.map((s, i) => ({
+    ...s,
+    // Same fallback as /colleges: our own top-50 lists when the API is down or empty.
+    colleges: (streamLists[i] as InstitutionListResponse | null)?.items?.length
+      ? (streamLists[i] as InstitutionListResponse).items.slice(0, 6)
+      : filterTop50Colleges('', '', '', s.key).slice(0, 6),
+  })).filter((t) => t.colleges.length > 0);
+  const featured = spreadRoadmaps(roadmaps ?? [], 6);
   const fields = (categories ?? []).filter((c) => (c.careers_count ?? 0) > 0);
 
   const stageLine = (key: StageKey) => {
@@ -116,13 +145,34 @@ export default async function HomePage() {
 
       <div className="mx-auto max-w-[1360px] space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         <section>
-          <h2 className="mb-4 text-lg font-bold text-[#082046]">Career spotlight</h2>
+          <h2 className="mb-4 text-xl font-bold text-[#082046]">Career spotlight</h2>
           <Spotlight slides={SPOTLIGHT} />
         </section>
 
+        {featured.length > 0 && (
+          <section>
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-bold text-[#082046]">Career roadmaps</h2>
+                <p className="mt-1 max-w-xl text-sm text-[#435775]">
+                  Each roadmap walks one career from where you are today to the first job: the stream, the exams, the degree and the skills, in order.
+                </p>
+              </div>
+              <Link href="/roadmaps" className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#082046] px-5 text-sm font-semibold text-[#082046] transition hover:bg-[#082046] hover:text-white">
+                View all {roadmaps?.length ?? ''} roadmaps <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {featured.map((r) => (
+                <RoadmapCard key={r.slug} roadmap={r} />
+              ))}
+            </div>
+          </section>
+        )}
+
         {fields.length > 0 && (
           <section>
-            <h2 className="mb-4 text-lg font-bold text-[#082046]">Browse by field</h2>
+            <h2 className="mb-4 text-xl font-bold text-[#082046]">Browse by field</h2>
             <div className="flex flex-wrap gap-2">
               {fields.map((field) => {
                 const Icon = FIELD_ICONS[field.icon ?? ''] ?? Compass;
@@ -143,7 +193,8 @@ export default async function HomePage() {
         )}
 
         <section>
-          <h2 className="mb-4 text-lg font-bold text-[#082046]">Find a college</h2>
+          <h2 className="text-xl font-bold text-[#082046]">Colleges</h2>
+          <p className="mt-1 mb-4 max-w-xl text-sm text-[#435775]">A few well-ranked colleges in each stream. Search by name, city or course, or open the full list.</p>
           <form action="/colleges" method="GET" role="search" className="flex flex-col gap-2 rounded-xl border border-[#dec9a5] bg-white p-3 shadow-sm sm:flex-row">
             <label className="relative flex-1">
               <span className="sr-only">College name, city or course</span>
@@ -163,6 +214,11 @@ export default async function HomePage() {
               Search
             </button>
           </form>
+          {collegeTabs.length > 0 && (
+            <div className="mt-5">
+              <CollegeTabs tabs={collegeTabs} />
+            </div>
+          )}
         </section>
 
         <section className="flex flex-col items-start gap-4 rounded-xl border border-[#dec9a5] bg-[#f8f5ef] p-5 sm:flex-row sm:items-center">

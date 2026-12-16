@@ -12,16 +12,15 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
-  Code2,
-  Copy,
   ExternalLink,
   Layers,
-  Terminal,
 } from 'lucide-react';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PrintExportButton } from '@/components/print-export-button';
 import type { SkillGuide, TopicDifficulty } from '@/lib/skill-guides-types';
 import { SKILL_GUIDES } from '@/lib/skill-guides';
+import { CODE_VARIANTS } from '@/lib/skill-guides-code-variants';
+import { CodeExample } from './code-example';
 
 const DIFFICULTY_STYLES: Record<TopicDifficulty, string> = {
   Beginner: 'border-emerald-200 bg-emerald-50 text-emerald-800',
@@ -39,7 +38,6 @@ export function SkillGuideClient({ guide }: { guide: SkillGuide }) {
   const storageKey = `applyfields_skill_progress_${guide.slug}`;
   const [completedTopics, setCompletedTopics] = useState<string[]>([]);
   const [difficultyFilter, setDifficultyFilter] = useState<'All' | TopicDifficulty>('All');
-  const [copiedTopicSlug, setCopiedTopicSlug] = useState<string | null>(null);
   const [revealedAnswers, setRevealedAnswers] = useState<Record<string, boolean>>({});
   const [activeAnchor, setActiveAnchor] = useState<string>('overview');
 
@@ -72,18 +70,6 @@ export function SkillGuideClient({ guide }: { guide: SkillGuide }) {
       }
       return next;
     });
-  }
-
-  async function handleCopyCode(topicSlug: string, code: string) {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopiedTopicSlug(topicSlug);
-      setTimeout(() => {
-        setCopiedTopicSlug((cur) => (cur === topicSlug ? null : cur));
-      }, 1800);
-    } catch {
-      // Clipboard unsupported
-    }
   }
 
   function toggleAnswer(key: string) {
@@ -426,7 +412,6 @@ export function SkillGuideClient({ guide }: { guide: SkillGuide }) {
                 {visibleTopics.map((topic) => {
                   const overallIndex = guide.topics.findIndex((t) => t.slug === topic.slug) + 1;
                   const isDone = completedTopics.includes(topic.slug);
-                  const isCopied = copiedTopicSlug === topic.slug;
 
                   return (
                     <article
@@ -472,60 +457,20 @@ export function SkillGuideClient({ guide }: { guide: SkillGuide }) {
                       {/* Explanation */}
                       <p className="text-sm text-[#334a69] leading-relaxed">{topic.explanation}</p>
 
-                      {/* Key Points */}
-                      <div className="rounded-lg border border-slate-200/80 bg-[#F8FBFF] p-4 space-y-2">
-                        <p className="text-xs font-bold uppercase tracking-wider text-[#082046]">
-                          Key Takeaways
-                        </p>
-                        <ul className="space-y-1.5">
+                      {/* Points to hold on to before moving to the next topic */}
+                      <div className="rounded-xl border-l-4 border-[#0e7bf4] bg-[#f5f9ff] py-3 pr-4 pl-4">
+                        <p className="text-sm font-bold text-[#082046]">Remember these</p>
+                        <ul className="mt-2 space-y-1.5">
                           {topic.key_points.map((pt) => (
-                            <li key={pt} className="flex items-start gap-2 text-xs sm:text-sm text-[#243b5b]">
-                              <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-[#0e7bf4]" />
-                              <span>{pt}</span>
+                            <li key={pt} className="relative pl-4 text-xs leading-relaxed text-[#243b5b] sm:text-sm">
+                              <span aria-hidden="true" className="absolute top-[0.6em] left-0 size-1.5 rounded-full bg-[#0e7bf4]/60" />
+                              {pt}
                             </li>
                           ))}
                         </ul>
                       </div>
 
-                      {/* W3Schools-style Code / Example Box */}
-                      <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-900 text-slate-100">
-                        <div className="flex items-center justify-between gap-2 border-b border-slate-800 bg-slate-950/70 px-4 py-2.5">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <Code2 className="size-4 text-sky-400 shrink-0" />
-                            <span className="truncate text-xs font-semibold text-white">
-                              {topic.code_example.title}
-                            </span>
-                            <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono uppercase text-slate-300">
-                              {topic.code_example.language}
-                            </span>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => handleCopyCode(topic.slug, topic.code_example.code)}
-                            className="print:hidden inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:bg-slate-700 transition-colors shrink-0"
-                          >
-                            {isCopied ? <Check className="size-3 text-emerald-400" /> : <Copy className="size-3" />}
-                            <span>{isCopied ? 'Copied' : 'Copy'}</span>
-                          </button>
-                        </div>
-
-                        <pre className="overflow-x-auto p-4 text-xs leading-relaxed font-mono text-slate-100">
-                          <code>{topic.code_example.code}</code>
-                        </pre>
-
-                        {topic.code_example.output && (
-                          <div className="border-t border-slate-800 bg-slate-950/60 px-4 py-3">
-                            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-1">
-                              <Terminal className="size-3" />
-                              <span>Output / Expected Result</span>
-                            </div>
-                            <pre className="overflow-x-auto text-xs font-mono text-emerald-200 whitespace-pre-wrap">
-                              {topic.code_example.output}
-                            </pre>
-                          </div>
-                        )}
-                      </div>
+                      <CodeExample examples={[topic.code_example, ...(CODE_VARIANTS[topic.slug] ?? [])]} />
 
                       {/* Complexity / Syntax Highlight */}
                       <div className="rounded-lg border border-[#dec9a5] bg-[#FFFDF8] px-4 py-2.5 text-xs text-[#082046]">

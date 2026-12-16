@@ -13,6 +13,7 @@ import {
   AlertTriangle,
   X,
 } from 'lucide-react';
+import { HoldToConfirmButton } from '@applyfields/ui';
 import { showAppToast } from '@/components/toast-notification-provider';
 import { apiGet, apiPost, apiDelete } from '@/lib/api';
 import type { UserSessionItem, UserDataExport } from '@applyfields/types';
@@ -136,7 +137,6 @@ export function AdvancedAccountSettings() {
   // C. Data Portability & Account Deletion Modal
   // -------------------------------------------------------------
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [deleteConfirmationText, setDeleteConfirmationText] = useState('');
   const [deletePassword, setDeletePassword] = useState('');
   const [deleteError, setDeleteError] = useState<string | null>(null);
   // Optional "why are you leaving" — never required to delete (DPDP: erasure can't be made conditional)
@@ -178,7 +178,7 @@ export function AdvancedAccountSettings() {
   };
 
   const handleConfirmAccountDeletion = async () => {
-    if (deleteConfirmationText !== 'DELETE') return;
+    if (isDeleting) return;
     setIsDeleting(true);
     setDeleteError(null);
     try {
@@ -457,29 +457,12 @@ export function AdvancedAccountSettings() {
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="delete-account-confirm" className="text-[11px] font-bold uppercase text-[#536780]">
-                To confirm, type <strong className="text-red-700">DELETE</strong> below:
-              </label>
-              <input
-                id="delete-account-confirm"
-                type="text"
-                value={deleteConfirmationText}
-                onChange={(e) => setDeleteConfirmationText(e.target.value)}
-                placeholder="Type DELETE"
-                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold tracking-wider text-[#082046] focus:border-red-600 focus-visible:ring-2 focus-visible:ring-red-400 focus:outline-none transition-all"
-              />
-              {deleteConfirmationText.length > 0 && deleteConfirmationText !== 'DELETE' && (
-                <p className="text-[11px] text-amber-700 font-medium">Please type DELETE in uppercase letters to enable the button.</p>
-              )}
-            </div>
 
             <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 flex-wrap">
               <button
                 type="button"
                 onClick={() => {
                   setShowDeleteModal(false);
-                  setDeleteConfirmationText('');
                   setDeletePassword('');
                   setDeleteError(null);
                   setDeleteReason('');
@@ -489,14 +472,15 @@ export function AdvancedAccountSettings() {
               >
                 Cancel
               </button>
-              <button
-                type="button"
-                disabled={deleteConfirmationText !== 'DELETE' || isDeleting}
-                onClick={handleConfirmAccountDeletion}
-                className="min-h-[44px] rounded-xl border border-red-600 bg-red-600 px-5 py-2 text-xs font-bold text-white hover:bg-red-700 focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:outline-none disabled:opacity-50 transition-colors"
+              <HoldToConfirmButton
+                disabled={isDeleting}
+                onConfirm={handleConfirmAccountDeletion}
+                holdingLabel="Keep holding to delete…"
+                fillClassName="bg-red-900/45"
+                className="min-h-[44px] rounded-xl border border-red-600 bg-red-600 px-5 py-2 text-xs font-bold text-white focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:outline-none disabled:opacity-50"
               >
-                {isDeleting ? 'Erasing Records...' : 'Confirm Permanent Deletion'}
-              </button>
+                {isDeleting ? 'Deleting your account…' : 'Hold to delete account'}
+              </HoldToConfirmButton>
             </div>
           </div>
         </div>

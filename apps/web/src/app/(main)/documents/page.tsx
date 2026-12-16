@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Badge, Card } from '@applyfields/ui';
+import { Badge, Card, ProgressButton } from '@applyfields/ui';
 import { apiGet, apiPost, apiDelete, API_URL } from '@/lib/api';
 import { convertFileToBase64 } from '@/lib/resume-parser';
 import type {
@@ -393,6 +393,9 @@ export default function DocumentsPage() {
         throw new Error(res.error || 'Failed to upload document.');
       }
 
+      // Let the upload button finish its progress → "Uploaded" turn before the modal closes.
+      setIsUploading(false);
+      await new Promise((r) => setTimeout(r, 900));
       setMessage(`${docTitle || 'Document'} securely uploaded and verified!`);
       setIsUploadModalOpen(false);
       setSelectedFile(null);
@@ -950,13 +953,15 @@ export default function DocumentsPage() {
                 >
                   {t('btn_cancel', 'Cancel')}
                 </button>
-                <button
+                <ProgressButton
                   type="submit"
-                  disabled={isUploading}
-                  className="rounded-xl bg-[#082046] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#061835] disabled:opacity-50"
+                  busy={isUploading}
+                  busyLabel="Uploading…"
+                  doneLabel="Uploaded"
+                  className="min-w-36 rounded-xl bg-[#082046] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#061835]"
                 >
-                  {isUploading ? t('profile_btn_saving', 'Uploading...') : t('doc_modal_btn_submit', 'Upload & Encrypt')}
-                </button>
+                  {t('doc_modal_btn_submit', 'Upload & Encrypt')}
+                </ProgressButton>
               </div>
             </form>
           </div>
