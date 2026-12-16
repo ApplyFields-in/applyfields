@@ -1,14 +1,9 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { flushSync } from 'react-dom';
 import Link from 'next/link';
-import {
-  BadgeCheck,
-  CheckCircle2,
-  SlidersHorizontal,
-  UserCheck,
-  ShieldCheck,
-} from 'lucide-react';
+import { BadgeCheck, CheckCircle2, SlidersHorizontal, UserCheck, ShieldCheck } from 'lucide-react';
 import { apiGet } from '@/lib/api';
 import type { OpportunityCard, OpportunityList, MeResponse } from '@applyfields/types';
 import { HorizontalOpportunityCard } from '@/components/opportunity/horizontal-opportunity-card';
@@ -68,6 +63,8 @@ export default function EligibilityPage() {
 
   // Calculate age
   const calculatedAge = React.useMemo(() => ageFrom(dob), [dob]);
+  // Before the first check the form spans the page; after it, it docks left beside the results.
+  const started = checked !== null || loading;
 
   /** Checks open notifications against the real rules (age on each notice's cut-off date with
    *  relaxation, qualification, gender, domicile). Never shows demo data: no match = empty state. */
@@ -76,8 +73,18 @@ export default function EligibilityPage() {
       setError('Enter your date of birth and highest qualification to check.');
       return;
     }
-    setError(null);
-    setLoading(true);
+    const begin = () => {
+      setError(null);
+      setLoading(true);
+    };
+    // The browser animates the form sliding into the sidebar (instant where unsupported or reduced motion).
+    if (
+      !started &&
+      document.startViewTransition &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      document.startViewTransition(() => flushSync(begin));
+    } else begin();
     const params = new URLSearchParams({ eligible: 'true', dob: c.dob, edu: c.qualification });
     if (c.category) params.set('social', c.category);
     if (c.domicile && c.domicile !== 'ALL') params.set('domicile', c.domicile);
@@ -129,6 +136,17 @@ export default function EligibilityPage() {
 
   return (
     <div className="space-y-8">
+      <style>{`
+        ::view-transition-group(elig-criteria), ::view-transition-group(elig-note) {
+          animation-duration: 0.5s;
+          animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        ::view-transition-new(elig-results) { animation: elig-slide-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+        @keyframes elig-slide-in {
+          from { opacity: 0; transform: translateX(48px); }
+          to { opacity: 1; transform: none; }
+        }
+      `}</style>
       {/* Page Header */}
       <div>
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0e7bf4]">
@@ -139,14 +157,19 @@ export default function EligibilityPage() {
           Eligibility Check
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-[#435775]">
-          Find exactly which government recruitments, competitive exams, scholarships, and admission notifications you qualify for based on age rules, reservation relaxations, and qualifications.
+          Find exactly which government recruitments, competitive exams, scholarships, and admission
+          notifications you qualify for based on age rules, reservation relaxations, and
+          qualifications.
         </p>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[380px_minmax(0,1fr)]">
+      <div className={`grid gap-8 ${started ? 'lg:grid-cols-[380px_minmax(0,1fr)]' : ''}`}>
         {/* Left Column: Calculator Card */}
         <div className="space-y-6">
-          <div className="rounded-2xl border border-[#c4d2e3] bg-white p-6 shadow-sm space-y-5">
+          <div
+            className="rounded-2xl border border-[#c4d2e3] bg-white p-6 shadow-sm space-y-5"
+            style={{ viewTransitionName: 'elig-criteria' }}
+          >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="text-base font-bold text-[#082046] flex items-center gap-2">
                 <SlidersHorizontal className="size-4 text-[#0e7bf4]" /> Your Criteria
@@ -158,90 +181,92 @@ export default function EligibilityPage() {
               )}
             </div>
 
-            {/* Date of Birth */}
-            <div>
-              <label htmlFor="dob" className="block text-xs font-bold text-[#082046]">
-                Date of Birth
-              </label>
-              <input
-                id="dob"
-                type="date"
-                value={dob}
-                onChange={(e) => setDob(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#c4d2e3] bg-[#F8FBFF] px-3 py-2 text-sm text-[#082046] outline-none focus:border-[#0e7bf4]"
-              />
-              <p className="mt-1 text-[11px] text-[#536780]">
-                Commission age limits are computed against crucial cut-off dates.
-              </p>
-            </div>
+            <div className={started ? 'space-y-5' : 'grid gap-5 sm:grid-cols-2 lg:grid-cols-4'}>
+              {/* Date of Birth */}
+              <div>
+                <label htmlFor="dob" className="block text-xs font-bold text-[#082046]">
+                  Date of Birth
+                </label>
+                <input
+                  id="dob"
+                  type="date"
+                  value={dob}
+                  onChange={(e) => setDob(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-[#c4d2e3] bg-[#F8FBFF] px-3 py-2 text-sm text-[#082046] outline-none focus:border-[#0e7bf4]"
+                />
+                <p className="mt-1 text-[11px] text-[#536780]">
+                  Commission age limits are computed against crucial cut-off dates.
+                </p>
+              </div>
 
-            {/* Educational Qualification */}
-            <div>
-              <label htmlFor="qualification" className="block text-xs font-bold text-[#082046]">
-                Highest Qualification
-              </label>
-              <select
-                id="qualification"
-                value={qualification}
-                onChange={(e) => setQualification(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#c4d2e3] bg-[#F8FBFF] px-3 py-2 text-sm text-[#082046] outline-none focus:border-[#0e7bf4]"
-              >
-                <option value="">Select your qualification</option>
-                {EDUCATION_LEVELS.map((lvl) => (
-                  <option key={lvl.id} value={lvl.id}>
-                    {lvl.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+              {/* Educational Qualification */}
+              <div>
+                <label htmlFor="qualification" className="block text-xs font-bold text-[#082046]">
+                  Highest Qualification
+                </label>
+                <select
+                  id="qualification"
+                  value={qualification}
+                  onChange={(e) => setQualification(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-[#c4d2e3] bg-[#F8FBFF] px-3 py-2 text-sm text-[#082046] outline-none focus:border-[#0e7bf4]"
+                >
+                  <option value="">Select your qualification</option>
+                  {EDUCATION_LEVELS.map((lvl) => (
+                    <option key={lvl.id} value={lvl.id}>
+                      {lvl.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            {/* Social Reservation Category */}
-            <div>
-              <label htmlFor="category" className="block text-xs font-bold text-[#082046]">
-                Social Category (Age &amp; Fee Relaxations)
-              </label>
-              <select
-                id="category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#c4d2e3] bg-[#F8FBFF] px-3 py-2 text-sm text-[#082046] outline-none focus:border-[#0e7bf4]"
-              >
-                <option value="">Select your category</option>
-                {CATEGORIES.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.label}
-                  </option>
-                ))}
-              </select>
-              <p className="mt-1 text-[11px] text-[#536780]">
-                OBC gets +3 yrs, SC/ST gets +5 yrs upper age relaxations automatically.
-              </p>
-            </div>
+              {/* Social Reservation Category */}
+              <div>
+                <label htmlFor="category" className="block text-xs font-bold text-[#082046]">
+                  Social Category (Age &amp; Fee Relaxations)
+                </label>
+                <select
+                  id="category"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-[#c4d2e3] bg-[#F8FBFF] px-3 py-2 text-sm text-[#082046] outline-none focus:border-[#0e7bf4]"
+                >
+                  <option value="">Select your category</option>
+                  {CATEGORIES.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.label}
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1 text-[11px] text-[#536780]">
+                  OBC gets +3 yrs, SC/ST gets +5 yrs upper age relaxations automatically.
+                </p>
+              </div>
 
-            {/* State Domicile */}
-            <div>
-              <label htmlFor="domicile" className="block text-xs font-bold text-[#082046]">
-                State Domicile
-              </label>
-              <select
-                id="domicile"
-                value={domicile}
-                onChange={(e) => setDomicile(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#c4d2e3] bg-[#F8FBFF] px-3 py-2 text-sm text-[#082046] outline-none focus:border-[#0e7bf4]"
-              >
-                {STATES.map((st) => (
-                  <option key={st.code} value={st.code}>
-                    {st.name}
-                  </option>
-                ))}
-              </select>
+              {/* State Domicile */}
+              <div>
+                <label htmlFor="domicile" className="block text-xs font-bold text-[#082046]">
+                  State Domicile
+                </label>
+                <select
+                  id="domicile"
+                  value={domicile}
+                  onChange={(e) => setDomicile(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-[#c4d2e3] bg-[#F8FBFF] px-3 py-2 text-sm text-[#082046] outline-none focus:border-[#0e7bf4]"
+                >
+                  {STATES.map((st) => (
+                    <option key={st.code} value={st.code}>
+                      {st.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             {/* Update button */}
             <button
               type="button"
               onClick={() => runCheck()}
-              className="w-full rounded-xl bg-[#082046] py-2.5 text-xs font-semibold text-white transition hover:bg-[#061835]"
+              className={`${started ? 'w-full' : 'w-full sm:ml-auto sm:block sm:w-64'} rounded-xl bg-[#082046] py-2.5 text-xs font-semibold text-white transition hover:bg-[#061835]`}
             >
               {checked ? 'Check again' : 'Check my eligibility'}
             </button>
@@ -249,12 +274,16 @@ export default function EligibilityPage() {
           </div>
 
           {/* Sync with profile note */}
-          <div className="rounded-2xl border border-[#c4d2e3] bg-[#F8FBFF] p-4 text-xs text-[#435775] space-y-2">
+          <div
+            className="rounded-2xl border border-[#c4d2e3] bg-[#F8FBFF] p-4 text-xs text-[#435775] space-y-2"
+            style={{ viewTransitionName: 'elig-note' }}
+          >
             <div className="font-bold text-[#082046]">
               <span>Save to your profile</span>
             </div>
             <p>
-              Log in and set your birth date and degree once in your Profile to automatically filter all listings across the site with &quot;Eligible for me&quot;.
+              Log in and set your birth date and degree once in your Profile to automatically filter
+              all listings across the site with &quot;Eligible for me&quot;.
             </p>
             <Link
               href={isLoggedIn ? '/profile' : '/login'}
@@ -265,111 +294,122 @@ export default function EligibilityPage() {
           </div>
         </div>
 
-        {/* Right Column: Matched Opportunities List */}
-        <div className="space-y-4">
-          <style>{`
+        {/* Right Column: Matched Opportunities List (appears once a check starts) */}
+        {started && (
+          <div className="space-y-4" style={{ viewTransitionName: 'elig-results' }}>
+            <style>{`
             @keyframes confetti-fall {
               0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
               100% { transform: translateY(60px) rotate(360deg); opacity: 0; }
             }
           `}</style>
-          {!loading && checked && eligibleCount > 0 && (
-            <div className="relative overflow-hidden rounded-2xl border border-emerald-300 bg-emerald-50 p-5 shadow-xs">
-              {/* CSS Confetti burst particles */}
-              <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-                {[
-                  { left: '10%', delay: '0s', color: '#1A936F', size: '6px' },
-                  { left: '20%', delay: '0.2s', color: '#88D498', size: '8px' },
-                  { left: '35%', delay: '0.1s', color: '#114B5F', size: '5px' },
-                  { left: '50%', delay: '0.35s', color: '#C6DABF', size: '7px' },
-                  { left: '65%', delay: '0.15s', color: '#f59e0b', size: '6px' },
-                  { left: '80%', delay: '0.25s', color: '#1A936F', size: '8px' },
-                  { left: '92%', delay: '0.05s', color: '#3b82f6', size: '5px' },
-                ].map((c, i) => (
-                  <span
-                    key={i}
-                    className="absolute top-0 rounded-xs"
-                    style={{
-                      left: c.left,
-                      width: c.size,
-                      height: c.size,
-                      backgroundColor: c.color,
-                      animation: `confetti-fall 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) ${c.delay} forwards`,
-                    }}
-                  />
-                ))}
-              </div>
-
-              <div className="relative z-10 flex items-start gap-3.5">
-                <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-600 text-white shadow-xs">
-                  <CheckCircle2 className="size-6" />
+            {!loading && checked && eligibleCount > 0 && (
+              <div className="relative overflow-hidden rounded-2xl border border-emerald-300 bg-emerald-50 p-5 shadow-xs">
+                {/* CSS Confetti burst particles */}
+                <div
+                  className="pointer-events-none absolute inset-0 overflow-hidden"
+                  aria-hidden="true"
+                >
+                  {[
+                    { left: '10%', delay: '0s', color: '#1A936F', size: '6px' },
+                    { left: '20%', delay: '0.2s', color: '#88D498', size: '8px' },
+                    { left: '35%', delay: '0.1s', color: '#114B5F', size: '5px' },
+                    { left: '50%', delay: '0.35s', color: '#C6DABF', size: '7px' },
+                    { left: '65%', delay: '0.15s', color: '#f59e0b', size: '6px' },
+                    { left: '80%', delay: '0.25s', color: '#1A936F', size: '8px' },
+                    { left: '92%', delay: '0.05s', color: '#3b82f6', size: '5px' },
+                  ].map((c, i) => (
+                    <span
+                      key={i}
+                      className="absolute top-0 rounded-xs"
+                      style={{
+                        left: c.left,
+                        width: c.size,
+                        height: c.size,
+                        backgroundColor: c.color,
+                        animation: `confetti-fall 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) ${c.delay} forwards`,
+                      }}
+                    />
+                  ))}
                 </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-base font-extrabold text-emerald-950">
-                      You&apos;re eligible for {eligibleCount} open notification{eligibleCount === 1 ? '' : 's'}
-                    </h3>
+
+                <div className="relative z-10 flex items-start gap-3.5">
+                  <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-600 text-white shadow-xs">
+                    <CheckCircle2 className="size-6" />
                   </div>
-                  <p className="mt-1 text-xs font-medium text-emerald-800 leading-relaxed">
-                    Checked against each notice&apos;s own age limit on its cut-off date
-                    {checked.category ? ` (with the ${checked.category} relaxation where the notice gives one)` : ''}, its
-                    qualification and its state rules, using the details you entered.
-                    {toCheckCount > 0 &&
-                      ` ${toCheckCount} more need a manual check: they have conditions we can't verify automatically.`}
-                  </p>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-base font-extrabold text-emerald-950">
+                        You&apos;re eligible for {eligibleCount} open notification
+                        {eligibleCount === 1 ? '' : 's'}
+                      </h3>
+                    </div>
+                    <p className="mt-1 text-xs font-medium text-emerald-800 leading-relaxed">
+                      Checked against each notice&apos;s own age limit on its cut-off date
+                      {checked.category
+                        ? ` (with the ${checked.category} relaxation where the notice gives one)`
+                        : ''}
+                      , its qualification and its state rules, using the details you entered.
+                      {toCheckCount > 0 &&
+                        ` ${toCheckCount} more need a manual check: they have conditions we can't verify automatically.`}
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
 
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-bold text-[#082046]">Eligible Opportunities</h2>
-              <p className="text-xs text-[#536780]">
-                {checked
-                  ? `Open notifications you are not ruled out of (${opportunities.length})`
-                  : 'Enter your details and press "Check my eligibility".'}
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-bold text-[#082046]">Eligible Opportunities</h2>
+                <p className="text-xs text-[#536780]">
+                  {checked
+                    ? `Open notifications you are not ruled out of (${opportunities.length})`
+                    : 'Checking your details…'}
+                </p>
+              </div>
+              <Link href="/apply" className="text-xs font-medium text-[#0e7bf4] hover:underline">
+                Explore all filters →
+              </Link>
+            </div>
+
+            {loading ? (
+              <div className="rounded-2xl border border-[#c4d2e3] bg-white p-8 text-center text-sm text-[#536780]">
+                Checking criteria against open notifications...
+              </div>
+            ) : !checked ? null : opportunities.length === 0 ? (
+              <div className="rounded-2xl border border-[#c4d2e3] bg-white p-8 text-center">
+                <UserCheck className="mx-auto size-12 text-[#91a8c7]" />
+                <h3 className="mt-3 text-base font-bold text-[#082046]">
+                  No published notifications match yet
+                </h3>
+                <p className="mt-1 text-sm text-[#536780]">
+                  None of the open notifications on ApplyFields fit the details you entered. New
+                  notices are added as they are published.
+                </p>
+              </div>
+            ) : (
+              opportunities.map((item) => (
+                <HorizontalOpportunityCard
+                  key={item.slug}
+                  item={{
+                    ...item,
+                    type: item.type,
+                  }}
+                />
+              ))
+            )}
+
+            <div className="flex items-start gap-2.5 rounded-2xl border border-[#c4d2e3] bg-[#F8FBFF] p-4 text-xs text-[#435775]">
+              <ShieldCheck className="size-4 shrink-0 text-[#0e7bf4] mt-0.5" />
+              <p>
+                <strong>Truth in Data:</strong> Eligibility rules are extracted directly from
+                official recruitment notifications published by government commissions. Always
+                consult the official notification PDF linked on each opportunity before final form
+                submission.
               </p>
             </div>
-            <Link
-              href="/apply"
-              className="text-xs font-medium text-[#0e7bf4] hover:underline"
-            >
-              Explore all filters →
-            </Link>
           </div>
-
-          {loading ? (
-            <div className="rounded-2xl border border-[#c4d2e3] bg-white p-8 text-center text-sm text-[#536780]">
-              Checking criteria against open notifications...
-            </div>
-          ) : !checked ? null : opportunities.length === 0 ? (
-            <div className="rounded-2xl border border-[#c4d2e3] bg-white p-8 text-center">
-              <UserCheck className="mx-auto size-12 text-[#91a8c7]" />
-              <h3 className="mt-3 text-base font-bold text-[#082046]">No published notifications match yet</h3>
-              <p className="mt-1 text-sm text-[#536780]">
-                None of the open notifications on ApplyFields fit the details you entered. New notices are added as they are published.
-              </p>
-            </div>
-          ) : (
-            opportunities.map((item) => (
-              <HorizontalOpportunityCard
-                key={item.slug}
-                item={{
-                  ...item,
-                  type: item.type,
-                }}
-              />
-            ))
-          )}
-
-          <div className="flex items-start gap-2.5 rounded-2xl border border-[#c4d2e3] bg-[#F8FBFF] p-4 text-xs text-[#435775]">
-            <ShieldCheck className="size-4 shrink-0 text-[#0e7bf4] mt-0.5" />
-            <p>
-              <strong>Truth in Data:</strong> Eligibility rules are extracted directly from official recruitment notifications published by government commissions. Always consult the official notification PDF linked on each opportunity before final form submission.
-            </p>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );

@@ -266,7 +266,6 @@ export const translations = {
 
     // Extended Navbar & Actions
     nav_services: 'Services',
-    badge_new: 'New',
     nav_sign_in: 'Sign in',
     nav_search_short: 'Search',
     nav_profile_short: 'Profile',
@@ -821,7 +820,6 @@ export const translations = {
 
     // Extended Navbar & Actions
     nav_services: 'సేవలు',
-    badge_new: 'కొత్తది',
     nav_sign_in: 'లాగిన్',
     nav_search_short: 'వెతకండి',
     nav_profile_short: 'ప్రొఫైల్',
@@ -1376,7 +1374,6 @@ export const translations = {
 
     // Extended Navbar & Actions
     nav_services: 'सेवाएं',
-    badge_new: 'नया',
     nav_sign_in: 'साइन इन',
     nav_search_short: 'खोजें',
     nav_profile_short: 'प्रोफ़ाइल',
