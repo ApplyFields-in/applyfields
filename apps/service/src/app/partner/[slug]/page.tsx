@@ -25,6 +25,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { useCart, CartPartner } from '@/lib/cart-context';
+import { VIZAG_SAMPLE_CENTRES } from '@/lib/sample-centres';
 import { OpenStreetMap, MapCenterPin } from '@/components/open-street-map';
 
 interface ServiceDetail {
@@ -66,6 +67,8 @@ function calculateHaversineDistance(lat1: number, lon1: number, lat2: number, lo
 export default function PartnerStorefrontPage() {
   const params = useParams();
   const rawSlug = (params?.slug as string) || '';
+  // Demo centre (lib/sample-centres.ts): same page, labelled Sample, nothing can be booked.
+  const sample = VIZAG_SAMPLE_CENTRES.find((c) => c.slug === rawSlug);
 
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const { addItem, items, setIsCartOpen, totalQuantity, subtotal } = useCart();
@@ -103,6 +106,35 @@ export default function PartnerStorefrontPage() {
   useEffect(() => {
     let mounted = true;
     async function loadPartnerProfile() {
+      if (sample) {
+        setPartner({
+          ...emptyPartner,
+          id: sample.id,
+          name: sample.name,
+          type: sample.type,
+          address: sample.address,
+          city: sample.city,
+          district: sample.district,
+          lat: sample.lat ?? 0,
+          lng: sample.lng ?? 0,
+          openHours: sample.openHours,
+          pincode: sample.pincode,
+        });
+        setPartnerServices(
+          sample.rateCard.map((s, i) => ({
+            id: `${sample.id}-${i}`,
+            title: s.title,
+            category: 'meeseva',
+            categoryLabel: sample.typeLabel,
+            description: '',
+            price: s.price,
+            turnaround: s.turnaround,
+            requiredDocs: [],
+          })),
+        );
+        setLoadState('ok');
+        return;
+      }
       try {
         const res = await getPartnerBySlug(rawSlug);
         if (mounted && res.data) {
@@ -160,6 +192,7 @@ export default function PartnerStorefrontPage() {
     return () => {
       mounted = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rawSlug]);
 
   function handleEnableLocation() {
@@ -242,10 +275,12 @@ export default function PartnerStorefrontPage() {
         >
           ← Back to All Centers
         </Link>
-        <span className="text-[11px] text-zinc-900 font-mono font-bold flex items-center gap-1">
-          <Compass className="h-3.5 w-3.5" />
-          <span>OpenStreetMap Verified GPS Pin</span>
-        </span>
+        {!sample && (
+          <span className="text-[11px] text-zinc-900 font-mono font-bold flex items-center gap-1">
+            <Compass className="h-3.5 w-3.5" />
+            <span>OpenStreetMap Verified GPS Pin</span>
+          </span>
+        )}
       </div>
 
       {/* Partner Storefront Header Card — Claymorphic & Cut-Corner */}
@@ -256,9 +291,15 @@ export default function PartnerStorefrontPage() {
               <span className="cut-corner-badge rounded-md bg-zinc-100 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-zinc-900 border border-zinc-400/30">
                 MeeSeva &amp; CSC Digital Hub
               </span>
-              <span className="flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" /> ApplyFields Verified Center
-              </span>
+              {sample ? (
+                <span className="rounded-full border border-zinc-300 px-3 py-1 text-xs font-bold text-zinc-700">
+                  Sample centre · not bookable yet
+                </span>
+              ) : (
+                <span className="flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
+                  <ShieldCheck className="h-4 w-4 text-emerald-600" /> ApplyFields Verified Center
+                </span>
+              )}
               {distanceKm !== null ? (
                 <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-mono font-bold text-zinc-900">
                   {distanceKm} km from you
@@ -525,7 +566,11 @@ export default function PartnerStorefrontPage() {
                 </div>
 
                 <div className="mt-5 pt-3 border-t border-zinc-200">
-                  {inCart ? (
+                  {sample ? (
+                    <p className="py-2 text-center text-xs font-semibold text-zinc-500">
+                      Example price · booking opens when a real centre joins
+                    </p>
+                  ) : inCart ? (
                     <button
                       type="button"
                       onClick={() => setIsCartOpen(true)}
