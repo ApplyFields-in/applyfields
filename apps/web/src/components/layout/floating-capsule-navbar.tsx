@@ -290,7 +290,6 @@ export function FloatingCapsuleNavbar() {
               <Printer className="size-4 sm:size-4.5 text-[#0e7bf4]" />
               <span className="hidden max-sm:flex lg:flex items-center gap-1.5">
                 <span>{t('nav_services', 'Services')}</span>
-                <span className="max-sm:hidden text-[10px] font-black uppercase text-[#0e7bf4] bg-[#e0edfb] px-1.5 py-0.2 rounded-full">{t('badge_new', 'New')}</span>
               </span>
             </a>
           </div>

@@ -650,16 +650,12 @@ export default function ServicesHomePage() {
                         ) : (
                           <span />
                         )}
-                        {center.sample ? (
-                          <span className="text-sm text-zinc-500">Not bookable yet</span>
-                        ) : (
-                          <Link
-                            href={`/partner/${center.slug}`}
-                            className={`inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
-                          >
-                            See slots <ArrowRight className="size-4" aria-hidden="true" />
-                          </Link>
-                        )}
+                        <Link
+                          href={`/partner/${center.slug}`}
+                          className={`inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
+                        >
+                          {center.sample ? 'View centre' : 'See slots'} <ArrowRight className="size-4" aria-hidden="true" />
+                        </Link>
                       </div>
                     </article>
                   );

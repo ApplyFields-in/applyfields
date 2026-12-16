@@ -59,7 +59,6 @@ export function ModuleNav() {
               aria-current={on ? 'page' : undefined}
               className={cn(tab, on ? 'bg-[#DCE7F3] font-semibold text-[#082046]' : 'text-[#435775] hover:bg-[#F0F4F8] hover:text-[#082046]')}
             >
-              {i.icon}
               {i.label}
             </Link>
           );
