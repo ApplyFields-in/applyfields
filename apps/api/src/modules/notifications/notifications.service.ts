@@ -30,6 +30,7 @@ import { EXPO_BATCH, isExpoPushToken, sendExpoPushBatch } from './expo-push.js';
 import { getVapidKeys, sendWebPush, type PushResult } from './web-push.js';
 import { createPushQueue, PUSH_JOB_OPTS, type PushJob, type PushRow } from './push-queue.js';
 import { SseService } from './sse.service.js';
+import { careerUrl } from '../../common/career-url.js';
 import {
   DEFAULT_REMINDER_DAYS,
   MAX_REMINDER_DAYS,
@@ -1076,7 +1077,7 @@ export class NotificationsService implements OnModuleDestroy {
           body: careerSpotlight
             ? `Your first move starts here! Explore verified career pathways and salary roadmaps for ${careerSpotlight.title}.`
             : 'Your first move starts here! Explore verified career roadmaps, degree pathways, and exam syllabi.',
-          link: careerSpotlight ? `/career/${careerSpotlight.slug}` : '/career',
+          link: careerSpotlight ? `${careerUrl()}/${careerSpotlight.slug}` : careerUrl(),
         },
       };
     });

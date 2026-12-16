@@ -7,6 +7,7 @@ import { NotificationDigestService, type OpportunityDigest } from './notificatio
 import { SemanticCacheService } from './semantic-cache.service.js';
 import { ChatbotAnalyticsService } from './chatbot-analytics.service.js';
 import { GuidanceService } from '../guidance/guidance.service.js';
+import { careerUrl } from '../../common/career-url.js';
 
 /** Website path for an opportunity (the site has /jobs/x, /exams/x, … — there is no /apply/jobs/x). */
 const OPP_SECTION: Record<string, string> = { govt_job: 'jobs', exam: 'exams', scholarship: 'scholarships', admission: 'admissions' };
@@ -862,10 +863,10 @@ ApplyFields partners with certified CSC and MeeSeva kiosks across India to provi
 • **Technical / Engineering (if B.Tech/Diploma)**: GATE (PSU recruitment), RRB SSE/JE, ISRO/DRDO.
 • **Defense Services**: CDS, AFCAT, CAPF (Assistant Commandant).
 
-> Explore interactive milestone roadmaps and syllabus breakdowns in our **[Career Guidance Hub](/career)**.`,
+> Explore interactive milestone roadmaps and syllabus breakdowns in our **[Career Guidance Hub](${careerUrl()})**.`,
       actions: [
-        { label: 'Explore Career Roadmaps', action: 'navigate', url: '/career' },
-        { label: 'College & Degree Catalog', action: 'navigate', url: '/career/colleges' },
+        { label: 'Explore Career Roadmaps', action: 'navigate', url: careerUrl() },
+        { label: 'College & Degree Catalog', action: 'navigate', url: `${careerUrl()}/colleges` },
       ],
       related_queries: [
         'Which job has the highest starting salary?',
@@ -886,7 +887,7 @@ ApplyFields partners with certified CSC and MeeSeva kiosks across India to provi
       answer,
       actions: [
         { label: 'Browse Jobs & Deadlines', action: 'navigate', url: '/jobs' },
-        { label: 'Explore Careers', action: 'navigate', url: '/career' },
+        { label: 'Explore Careers', action: 'navigate', url: careerUrl() },
       ],
       related_queries: [
         'Which government exams are closing this week?',
@@ -917,7 +918,7 @@ ApplyFields partners with certified CSC and MeeSeva kiosks across India to provi
       ? sourceActions
       : [
           { label: 'Browse Jobs & Deadlines', action: 'navigate', url: '/jobs' },
-          { label: 'Explore Career Roadmaps', action: 'navigate', url: '/career' },
+          { label: 'Explore Career Roadmaps', action: 'navigate', url: careerUrl() },
         ];
 
     const groqKey = (process.env.GROQ_API_KEY || process.env.GROK_API_KEY)?.trim();
@@ -928,7 +929,7 @@ ApplyFields partners with certified CSC and MeeSeva kiosks across India to provi
           ? `OFFICIAL NOTIFICATION DIGEST (the only source of truth for this opportunity):\n${digestContext}`
           : sources.length
             ? `APPLYFIELDS PAGES MATCHING THE QUESTION (link them as [title](url) where useful):\n${sources.map((s) => `- [${s.title}](${s.url}) (${s.type})`).join('\n')}`
-            : 'No matching ApplyFields page was found. Point the user to /jobs, /exams, /scholarships, /admissions or /career when useful.';
+            : `No matching ApplyFields page was found. Point the user to /jobs, /exams, /scholarships or /admissions, or for careers, courses and colleges to ${careerUrl()}, when useful.`;
 
         const systemPrompt = `You are Fieldy, the ApplyFields assistant for students and job aspirants in India.
 
@@ -1018,7 +1019,7 @@ I am here to guide your educational journey and competitive exam strategy.
 *Try asking about specific exams, or click the suggested actions below to get started!*`,
       actions: [
         { label: 'Browse All Opportunities', action: 'navigate', url: '/jobs' },
-        { label: 'Explore Career Roadmaps', action: 'navigate', url: '/career' },
+        { label: 'Explore Career Roadmaps', action: 'navigate', url: careerUrl() },
         { label: 'Saved Workspace', action: 'navigate', url: '/saved' },
       ],
       related_queries: [

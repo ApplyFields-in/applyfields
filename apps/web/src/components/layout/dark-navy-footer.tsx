@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useLanguage } from '@/lib/i18n/language-context';
 import { CookiePreferencesTrigger } from '@/components/cookie-banner';
-import { PARTNER_PORTAL_URL } from '@/lib/urls';
+import { CAREER_PORTAL_URL, PARTNER_PORTAL_URL, goToCareerPortal } from '@/lib/urls';
 
 export function DarkNavyFooter() {
   const { t } = useLanguage();
@@ -13,7 +13,7 @@ export function DarkNavyFooter() {
   return (
     <footer className="mt-12 border-t border-white/10 bg-[#0B2240] text-[#c8d5e6]">
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-12">
+        <div className="grid grid-cols-1 gap-8 py-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-12">
           {/* Brand Column */}
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
@@ -60,33 +60,6 @@ export function DarkNavyFooter() {
             </ul>
           </div>
 
-          {/* Column 2: Career */}
-          <div className="space-y-2.5">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-white">{t('footer_career')}</p>
-            <ul className="space-y-1.5 text-xs text-[#c8d5e6]">
-              <li>
-                <Link href="/career" className="hover:text-white transition-colors">
-                  {t('footer_explore_careers')}
-                </Link>
-              </li>
-              <li>
-                <Link href="/career/courses" className="hover:text-white transition-colors">
-                  {t('footer_courses')}
-                </Link>
-              </li>
-              <li>
-                <Link href="/career/colleges" className="hover:text-white transition-colors">
-                  {t('footer_colleges')}
-                </Link>
-              </li>
-              <li>
-                <Link href="/career/skills" className="hover:text-white transition-colors">
-                  {t('footer_skills')}
-                </Link>
-              </li>
-            </ul>
-          </div>
-
           {/* Column 3: ApplyFields */}
           <div className="space-y-2.5">
             <p className="text-[10px] font-bold uppercase tracking-wider text-white">{t('footer_applyfields')}</p>
@@ -105,6 +78,11 @@ export function DarkNavyFooter() {
                 <Link href="/help" className="hover:text-white transition-colors">
                   {t('footer_contact')}
                 </Link>
+              </li>
+              <li>
+                <a href={CAREER_PORTAL_URL} onClick={(e) => void goToCareerPortal(e)} className="hover:text-white transition-colors">
+                  Career portal ↗
+                </a>
               </li>
               <li>
                 <Link href="/settings" className="hover:text-white transition-colors">

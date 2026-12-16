@@ -9,9 +9,9 @@ import { moduleOfPath, siteHref, siteOrigin } from '@/lib/sites';
 import { useInternalPathname, useSite } from '@/lib/site-context';
 
 /**
- * The Apply / Career section bar under the top navbar. On apply.applyfields.com and
- * career.applyfields.com it is that site's own navigation (on every page there, account pages too),
- * ending with a link back to the main site. Without subdomains it shows inside /apply… and /career….
+ * The Apply section bar under the top navbar. On apply.applyfields.com it is that site's own
+ * navigation (on every page there, account pages too), ending with a link back to the main site.
+ * Without subdomains it shows inside /apply…. Career is its own portal (apps/career).
  * Sections come from NAV in lib/nav.tsx.
  */
 export function ModuleNav() {
@@ -24,9 +24,9 @@ export function ModuleNav() {
     activeRef.current?.scrollIntoView({ inline: 'center', block: 'nearest' });
   }, [path]);
 
-  const onModuleSite = site === 'apply' || site === 'career';
+  const onModuleSite = site === 'apply';
   const mod = onModuleSite ? site : moduleOfPath(path);
-  const label = mod === 'apply' ? 'Apply' : 'Career';
+  const label = 'Apply';
   const items = NAV.find((g) => g.label === label)?.items;
   if (!mod || !items) return null;
 
@@ -40,7 +40,7 @@ export function ModuleNav() {
         {!onModuleSite && (
           <>
             <Link
-              href={siteHref(site, mod === 'apply' ? '/apply' : '/career')}
+              href={siteHref(site, '/apply')}
               aria-current={path === `/${mod}` ? 'page' : undefined}
               className="shrink-0 rounded-xl px-3 py-2 text-sm font-black tracking-tight text-[#082046]"
             >

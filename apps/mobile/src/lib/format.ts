@@ -48,9 +48,3 @@ export function rupees(amount: number | null | undefined): string {
   return `₹${amount.toLocaleString('en-IN')}`;
 }
 
-/** 48 → '4 years', 66 → '5.5 years', 18 → '18 months'. */
-export function courseDuration(months: number): string {
-  if (months < 12 || (months % 6 !== 0)) return `${months} months`;
-  const y = months / 12;
-  return `${y} ${y === 1 ? 'year' : 'years'}`;
-}

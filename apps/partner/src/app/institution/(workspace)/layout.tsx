@@ -104,9 +104,10 @@ export default function InstitutionWorkspaceLayout({
     setTimeout(() => setStatusToast(null), 3000);
   }
 
-  const MAIN_WEB_URL =
-    process.env.NEXT_PUBLIC_MAIN_WEB_URL ||
-    (process.env.NODE_ENV === 'production' ? 'https://applyfields.com' : 'http://localhost:3000');
+  // The college's public page is on the career site (apps/career).
+  const CAREER_URL =
+    process.env.NEXT_PUBLIC_CAREER_PORTAL_URL ||
+    (process.env.NODE_ENV === 'production' ? 'https://career.applyfields.com' : 'http://localhost:3005');
 
   const renderSidebarContent = (onNavigate?: () => void) => (
     <div className="flex h-full flex-col justify-between bg-[#F5F5F5] p-4 text-zinc-900">
@@ -284,7 +285,7 @@ export default function InstitutionWorkspaceLayout({
 
             {collegeSlug && (
               <a
-                href={`${MAIN_WEB_URL}/career/colleges/${collegeSlug}`}
+                href={`${CAREER_URL}/colleges/${collegeSlug}`}
                 target="_blank"
                 rel="noreferrer"
                 className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 transition"

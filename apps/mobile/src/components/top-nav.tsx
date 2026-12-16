@@ -1,5 +1,5 @@
 /**
- * Apply · Career · Services — the top navbar. These three are the app's modes,
+ * Apply · Services — the top navbar. These are the app's modes (Career is its own app),
  * so they sit under the header where a thumb reads them first; Saved,
  * Documents and Alerts live in the bottom bar.
  */
@@ -11,7 +11,6 @@ import { C, CHROME_FONT_SCALE, R, S, column } from '../theme';
 
 const MODES = [
   { href: '/', label: 'Apply', icon: 'briefcase-outline' },
-  { href: '/career', label: 'Career', icon: 'compass-outline' },
   { href: '/services', label: 'Services', icon: 'business-outline' },
 ] as const;
 
@@ -23,10 +22,9 @@ export function TopNav() {
     <View style={s.bar}>
       <View style={s.inner} accessibilityRole="tablist">
         {MODES.map((m) => {
-          const isCareer = m.href === '/career' && (pathname.includes('/career') || pathname.endsWith('career'));
           const isServices = m.href === '/services' && (pathname.includes('/services') || pathname.endsWith('services'));
-          const isApply = m.href === '/' && !isCareer && !isServices;
-          const active = isApply || isCareer || isServices;
+          const isApply = m.href === '/' && !isServices;
+          const active = isApply || isServices;
 
           return (
             <Pressable

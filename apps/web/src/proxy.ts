@@ -1,12 +1,20 @@
 import { NextResponse, userAgent, type NextRequest } from 'next/server';
 import { internalPath, moduleOfPath, safeNextPath, siteOfHost, siteOrigin, visiblePath, type Site } from '@/lib/sites';
+import { CAREER_PORTAL_URL } from '@/lib/urls';
 
-/** Set once per browser session on apply./career. after asking the main site for a sign-in. */
+/** Set once per browser session on apply. after asking the main site for a sign-in. */
 const SSO_CHECKED = 'af_sso_checked';
 
 export function proxy(request: NextRequest) {
   const { pathname, search, searchParams } = request.nextUrl;
   if (pathname.startsWith('/api/v1/')) return withClientIp(request);
+
+  // Career (and its /trajectories tool) moved to its own app (apps/career): keep old links and search results working.
+  // ponytail: 307 while the career domain may still change; make it 308 once CAREER_PORTAL_URL is final.
+  if (pathname === '/career' || pathname.startsWith('/career/')) {
+    return NextResponse.redirect(`${CAREER_PORTAL_URL}${pathname.slice('/career'.length) || '/'}${search}`, 307);
+  }
+  if (pathname === '/trajectories') return NextResponse.redirect(`${CAREER_PORTAL_URL}/trajectories${search}`, 307);
 
   // Subdomain sites (lib/sites.ts). Off until NEXT_PUBLIC_ROOT_DOMAIN is set: one path-based site.
   const site = siteOfHost(request.headers.get('host'));
@@ -20,7 +28,7 @@ export function proxy(request: NextRequest) {
   if (mod && mod !== site) return go(mod, visiblePath(mod, internal));
   if (site === 'main') return NextResponse.next();
 
-  // One address per page on this site (career.…/career/colleges → /colleges, apply.…/apply → /).
+  // One address per page on this site (apply.…/apply → /).
   if (mod === site && visiblePath(mod, internal) !== pathname) return go(site, visiblePath(mod, internal));
 
   // Sign-in and sign-up live on the main site, which hands the session back through /sso/out.

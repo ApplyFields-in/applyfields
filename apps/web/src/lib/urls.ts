@@ -24,6 +24,15 @@ export const ADMIN_PORTAL_URL =
   process.env.NEXT_PUBLIC_ADMIN_PORTAL_URL ||
   (isProd ? 'https://applyfields-admin.vercel.app' : 'http://localhost:3001');
 
+/**
+ * Career is its own website and app (apps/career). The citizen portal has no career pages: proxy.ts
+ * sends any old /career/... link here (/career/colleges/x → <CAREER_PORTAL_URL>/colleges/x).
+ */
+export const CAREER_PORTAL_URL = (
+  process.env.NEXT_PUBLIC_CAREER_PORTAL_URL ||
+  (isProd ? 'https://career.applyfields.com' : 'http://localhost:3005')
+).replace(/\/$/, '');
+
 export const RESUME_MAKER_URL =
   process.env.NEXT_PUBLIC_RESUME_MAKER_URL || '/resume';
 
@@ -73,6 +82,9 @@ export async function goToPortal(
 
 export const goToServicePortal = (e: PortalClickEvent) =>
   goToPortal(SERVICE_PORTAL_URL, e);
+
+export const goToCareerPortal = (e: PortalClickEvent, nextPath?: string) =>
+  goToPortal(CAREER_PORTAL_URL, e, nextPath);
 
 export const goToResumeMaker = (e: PortalClickEvent, nextPath?: string) =>
   goToPortal(RESUME_MAKER_URL, e, nextPath);

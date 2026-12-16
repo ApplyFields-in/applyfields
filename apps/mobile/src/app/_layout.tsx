@@ -62,10 +62,6 @@ export default function RootLayout() {
                 <Stack.Screen name="centres" options={{ title: 'Centres near you' }} />
                 <Stack.Screen name="bookings" options={{ title: 'My bookings' }} />
                 <Stack.Screen name="chat/[id]" options={{ title: 'Chat' }} />
-                <Stack.Screen name="career/[slug]" options={{ title: '' }} />
-                <Stack.Screen name="college/[slug]" options={{ title: '' }} />
-                <Stack.Screen name="course/[slug]" options={{ title: '' }} />
-                <Stack.Screen name="roadmap/[slug]" options={{ title: '' }} />
                 <Stack.Screen name="apply" options={{ title: 'Official application' }} />
                 <Stack.Screen name="profile" options={{ title: 'Profile' }} />
                 <Stack.Screen name="eligibility" options={{ title: 'Eligibility check' }} />

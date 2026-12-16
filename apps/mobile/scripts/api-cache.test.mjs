@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { cacheable, cacheFileName } from '../src/lib/cacheable.ts';
 
 test('public lists and detail pages are kept for offline opens', () => {
-  for (const p of ['/opportunities', '/opportunities?type=job&deadline=closing_soon', '/opportunities/ssc-cgl-2026', '/services', '/career', '/career?category=it', '/career/colleges?limit=50']) {
+  for (const p of ['/opportunities', '/opportunities?type=job&deadline=closing_soon', '/opportunities/ssc-cgl-2026', '/services']) {
     assert.ok(cacheable(p), p);
   }
 });

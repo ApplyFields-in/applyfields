@@ -21,9 +21,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const internal = useInternalPathname();
   // These pages draw their own full-width header band (Apply home style).
   const isCustomBleed =
-    ['/', '/apply', '/jobs', '/exams', '/scholarships', '/admissions', '/search'].includes(internal) ||
-    internal === '/career' ||
-    internal.startsWith('/career/');
+    ['/', '/apply', '/jobs', '/exams', '/scholarships', '/admissions', '/search'].includes(internal);
 
   return (
     <CompareProvider>

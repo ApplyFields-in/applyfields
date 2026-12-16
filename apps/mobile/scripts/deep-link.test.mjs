@@ -13,8 +13,8 @@ test('job, exam, scholarship and admission links open the opportunity screen', (
   assert.equal(go('applyfields://admissions/iit-jam'), '/opportunity/iit-jam');
 });
 
-test('college and service links', () => {
-  assert.equal(go('https://applyfields.com/career/colleges/jntu-kakinada'), '/college/jntu-kakinada');
+test('service links; career links stay on the web (career is its own app)', () => {
+  assert.equal(go('https://applyfields.com/career/colleges/jntu-kakinada'), '/');
   assert.equal(go('https://applyfields.com/services/passport'), '/service/passport');
 });
 

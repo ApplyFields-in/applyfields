@@ -55,7 +55,7 @@ function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawRedirect = searchParams.get('redirect') || searchParams.get('target') || searchParams.get('next');
-  // Paths on this site only: never another origin (open redirect). /sso/out hands the session to apply./career.
+  // Paths on this site only: never another origin (open redirect). /sso/out hands the session to apply.
   const redirectTarget = rawRedirect !== '/me' ? safeNextPath(rawRedirect) : '/';
 
   const [step, setStep] = useState<'form' | 'verify'>('form');

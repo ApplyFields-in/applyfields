@@ -8,10 +8,10 @@ import { Bookmark, Home, LogIn, Printer, Search, User } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/language-context';
 import { SERVICE_PORTAL_URL, goToServicePortal } from '@/lib/urls';
 
-/** Phones: Home · Search · Saved · Services portal · Sign in (Profile once signed in). Career/Apply sit in the top capsule. */
+/** Phones: Home · Search · Saved · Services portal · Sign in (Profile once signed in). Apply/Services also sit in the top capsule. */
 export function MobileBottomNav() {
   const site = useSite();
-  // Internal path: on apply./career. the visible "/" is that site's home, not the main Home.
+  // Internal path: on apply. the visible "/" is that site's home, not the main Home.
   const pathname = useInternalPathname();
   const { t } = useLanguage();
   const signedIn = useSignedIn();
@@ -49,7 +49,7 @@ export function MobileBottomNav() {
         <Link href="/saved" data-tour="saved" className={itemClass(isSaved)} aria-current={isSaved ? 'page' : undefined}>
           {inner(Bookmark, t('nav_saved', 'Saved'), isSaved)}
         </Link>
-        {/* The top bar hides its Services link on phones, so this is the phone route to the services portal (signed in via SSO). */}
+        {/* Services portal, signed in via SSO. */}
         <a href={SERVICE_PORTAL_URL} onClick={(e) => void goToServicePortal(e)} className={itemClass(false)}>
           {inner(Printer, t('nav_services', 'Services'), false)}
         </a>

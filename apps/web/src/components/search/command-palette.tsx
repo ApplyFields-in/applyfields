@@ -4,21 +4,16 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Search,
-  Building2,
   Briefcase,
-  Route,
-  BookOpen,
   ArrowRight,
   CornerDownLeft,
   X,
   Compass,
-  FileText,
 } from 'lucide-react';
-import { TOP_50_COLLEGES } from '@/lib/top-50-colleges-data';
 
 interface PaletteItem {
   id: string;
-  category: 'colleges' | 'jobs' | 'roadmaps' | 'courses';
+  category: 'jobs';
   categoryLabel: string;
   categoryIcon: React.ReactNode;
   title: string;
@@ -100,135 +95,12 @@ const STATIC_JOBS_AND_EXAMS: PaletteItem[] = [
   },
 ];
 
-const STATIC_ROADMAPS: PaletteItem[] = [
-  {
-    id: 'r-med-doc',
-    category: 'roadmaps',
-    categoryLabel: 'Roadmaps',
-    categoryIcon: <Route className="size-4 text-[#0e7bf4]" />,
-    title: 'Medical Specialist Trajectory (MBBS to MD / MS Specialist)',
-    subtitle: 'NEET-UG -> MBBS 4.5 Yrs -> 1 Yr Internship -> NEET-PG -> Residency',
-    href: '/career/roadmaps/medical-doctor-trajectory',
-    badge: 'Healthcare',
-  },
-  {
-    id: 'r-ai-ml',
-    category: 'roadmaps',
-    categoryLabel: 'Roadmaps',
-    categoryIcon: <Route className="size-4 text-[#0e7bf4]" />,
-    title: 'Artificial Intelligence & Machine Learning Architect',
-    subtitle: 'Python & Linear Algebra -> PyTorch -> LLMs & RAG -> Model Production',
-    href: '/career/roadmaps/ai-machine-learning-engineer',
-    badge: 'Tech',
-  },
-  {
-    id: 'r-cloud-dev',
-    category: 'roadmaps',
-    categoryLabel: 'Roadmaps',
-    categoryIcon: <Route className="size-4 text-[#0e7bf4]" />,
-    title: 'Full-Stack Cloud & Platform Engineer',
-    subtitle: 'TypeScript -> Next.js & Node -> Distributed SQL -> Kubernetes & DevOps',
-    href: '/career/roadmaps/full-stack-cloud-engineer',
-    badge: 'Software',
-  },
-  {
-    id: 'r-civil-serv',
-    category: 'roadmaps',
-    categoryLabel: 'Roadmaps',
-    categoryIcon: <Route className="size-4 text-[#0e7bf4]" />,
-    title: 'Civil Services Officer (IAS / IPS)',
-    subtitle: 'NCERT Foundations -> GS Mains & Optional -> Answer Writing -> Interview Board',
-    href: '/career/roadmaps/civil-services-ias-officer',
-    badge: 'Public Service',
-  },
-];
-
-const STATIC_COURSES: PaletteItem[] = [
-  {
-    id: 'c-mbbs',
-    category: 'courses',
-    categoryLabel: 'Courses',
-    categoryIcon: <BookOpen className="size-4 text-amber-700" />,
-    title: 'Bachelor of Medicine, Bachelor of Surgery (MBBS)',
-    subtitle: 'Undergraduate - 66 Months - NEET-UG Merit',
-    href: '/career/courses/mbbs',
-    badge: 'Medicine',
-  },
-  {
-    id: 'c-md-med',
-    category: 'courses',
-    categoryLabel: 'Courses',
-    categoryIcon: <BookOpen className="size-4 text-amber-700" />,
-    title: 'Doctor of Medicine (MD) in General Medicine',
-    subtitle: 'Postgraduate - 36 Months - NEET-PG Merit',
-    href: '/career/courses/md-general-medicine',
-    badge: 'PG Medical',
-  },
-  {
-    id: 'c-btech-cse',
-    category: 'courses',
-    categoryLabel: 'Courses',
-    categoryIcon: <BookOpen className="size-4 text-amber-700" />,
-    title: 'B.Tech in Computer Science & Engineering',
-    subtitle: 'Undergraduate - 48 Months - JoSAA / State Counseling',
-    href: '/career/courses/btech-computer-science',
-    badge: 'Engineering',
-  },
-  {
-    id: 'c-btech-ece',
-    category: 'courses',
-    categoryLabel: 'Courses',
-    categoryIcon: <BookOpen className="size-4 text-amber-700" />,
-    title: 'B.Tech in Electronics & Communication Engineering',
-    subtitle: 'Undergraduate - 48 Months - VLSI & Embedded Systems',
-    href: '/career/courses/btech-ece',
-    badge: 'Engineering',
-  },
-  {
-    id: 'c-mba',
-    category: 'courses',
-    categoryLabel: 'Courses',
-    categoryIcon: <BookOpen className="size-4 text-amber-700" />,
-    title: 'Master of Business Administration (MBA)',
-    subtitle: 'Postgraduate - 24 Months - CAT, XAT, MAT',
-    href: '/career/courses/master-of-business-administration',
-    badge: 'Management',
-  },
-  {
-    id: 'c-bpharm',
-    category: 'courses',
-    categoryLabel: 'Courses',
-    categoryIcon: <BookOpen className="size-4 text-amber-700" />,
-    title: 'Bachelor of Pharmacy (B.Pharm)',
-    subtitle: 'Undergraduate - 48 Months - PCI Approved',
-    href: '/career/courses/bachelor-of-pharmacy',
-    badge: 'Pharmacy',
-  },
-];
-
 export function CommandPalette() {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
-
-  // Convert TOP_50_COLLEGES to PaletteItems
-  const collegeItems = useMemo<PaletteItem[]>(() => {
-    return TOP_50_COLLEGES.map((c) => {
-      const isMed = c.accreditation?.nirf_category === 'Medical';
-      return {
-        id: `col-${c.slug}`,
-        category: 'colleges',
-        categoryLabel: 'Colleges',
-        categoryIcon: <Building2 className="size-4 text-[#76562d]" />,
-        title: c.name,
-        subtitle: `${c.city || 'India'}, ${c.state_code || ''} - ${c.accreditation?.nirf_rank ? `NIRF #${c.accreditation.nirf_rank}` : c.type}`,
-        href: `/career/colleges/${c.slug}`,
-        badge: isMed ? 'Medical' : 'Engineering',
-      };
-    });
-  }, []);
 
   // Global keydown listener for Ctrl+K / Cmd+K and Esc
   useEffect(() => {
@@ -278,18 +150,12 @@ export function CommandPalette() {
       );
     };
 
-    const colleges = collegeItems.filter(matches).slice(0, 5);
     const jobs = STATIC_JOBS_AND_EXAMS.filter(matches).slice(0, 5);
-    const roadmaps = STATIC_ROADMAPS.filter(matches).slice(0, 4);
-    const courses = STATIC_COURSES.filter(matches).slice(0, 4);
 
     return [
-      { key: 'colleges', label: 'Colleges and Universities', items: colleges },
       { key: 'jobs', label: 'Live Jobs and Entrance Exams', items: jobs },
-      { key: 'roadmaps', label: 'Career Roadmaps', items: roadmaps },
-      { key: 'courses', label: 'Courses and Degrees', items: courses },
     ].filter((g) => g.items.length > 0);
-  }, [query, collegeItems]);
+  }, [query]);
 
   // Flattened list for keyboard navigation
   const flatItems = useMemo(() => {
@@ -344,7 +210,7 @@ export function CommandPalette() {
               setSelectedIndex(0);
             }}
             onKeyDown={handleInputKeyDown}
-            placeholder="Search colleges, jobs, roadmaps, degrees..."
+            placeholder="Search jobs and exams..."
             // text-base on phones: iOS zooms the page into inputs smaller than 16px
             className="w-full bg-transparent text-base sm:text-sm font-semibold text-[#082046] placeholder:text-[#536780]/70 outline-none"
           />
