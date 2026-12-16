@@ -9,7 +9,7 @@ import { useAuth } from '@/lib/auth-context';
 import { MAIN_WEB_URL, goToMainSite } from '@/lib/urls';
 
 const SECTIONS = [
-  { href: '/', label: 'Explore careers', icon: Compass, exact: true },
+  { href: '/explore', label: 'Explore careers', icon: Compass, exact: false },
   { href: '/roadmaps', label: 'Roadmaps', icon: Route },
   { href: '/skills', label: 'Skills', icon: Lightbulb },
   { href: '/courses', label: 'Courses', icon: BookOpen },

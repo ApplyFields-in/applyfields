@@ -21,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     page('/', 1),
+    ...['/school', '/college', '/working', '/explore'].map((p) => page(p, 0.9)),
     ...['/courses', '/colleges', '/roadmaps', '/skills', '/trajectories'].map((p) => page(p, 0.8)),
     ...SKILL_GUIDES.map((g) => page(`/skills/${g.slug}`, 0.7, 'monthly')),
     ...(careers ?? []).map((c) => page(`/${c.slug}`, 0.7)),

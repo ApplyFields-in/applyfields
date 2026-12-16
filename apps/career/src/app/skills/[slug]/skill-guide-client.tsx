@@ -641,7 +641,7 @@ export function SkillGuideClient({ guide }: { guide: SkillGuide }) {
                       return (
                         <Link
                           key={careerSlug}
-                          href={`/?q=${encodeURIComponent(label)}`}
+                          href={`/explore?q=${encodeURIComponent(label)}`}
                           className="inline-flex items-center gap-1 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3 py-1.5 text-xs font-semibold text-[#082046] hover:bg-[#F4E8D1] transition-colors"
                         >
                           <span>{label}</span>

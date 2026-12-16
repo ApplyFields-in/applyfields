@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
     return [
       { source: '/career', destination: '/', permanent: true },
       { source: '/career/:path*', destination: '/:path*', permanent: true },
+      // The explorer moved from / to /explore; old search links (/?q=…) keep working. The query string carries over.
+      { source: '/', has: [{ type: 'query', key: 'q' }], destination: '/explore', permanent: false },
     ];
   },
   async rewrites() {

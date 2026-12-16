@@ -88,7 +88,7 @@ export default async function CareerDetailPage({ params }: PageProps) {
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-xs text-[#536780]">
             <Link href="/" className="inline-flex items-center gap-1 hover:text-[#082046]"><Home className="size-3.5" aria-hidden="true" /> Home</Link>
             <ChevronRight className="size-3" aria-hidden="true" />
-            <Link href="/" className="hover:text-[#082046]">Careers</Link>
+            <Link href="/explore" className="hover:text-[#082046]">Careers</Link>
             <ChevronRight className="size-3" aria-hidden="true" />
             <span className="font-semibold text-[#082046]">{career.title}</span>
           </nav>

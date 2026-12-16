@@ -8,7 +8,7 @@
     "start": "next start -p 3005",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --test scripts/shared-copies.test.mjs"
+    "test": "node --test scripts/shared-copies.test.mjs scripts/stages.test.mjs"
   },
   "dependencies": {
     "@applyfields/types": "workspace:*",

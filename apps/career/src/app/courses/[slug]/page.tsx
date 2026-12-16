@@ -362,7 +362,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
                 <Building className="size-3.5 text-[#0e7bf4]" /> Top Colleges
               </Link>
               <Link
-                href="/"
+                href="/explore"
                 className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#F4E8D1] px-3.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
               >
                 <Briefcase className="size-3.5 text-[#76562d]" /> Career Mode

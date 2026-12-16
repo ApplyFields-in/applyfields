@@ -22,6 +22,8 @@ const CATEGORY_NAMES_LOCALE: Record<string, { te: string; hi: string }> = {
 
 export interface CareerInitial {
   categories: CareerCategory[] | null;
+  /** The category the server loaded (from ?category=); defaults to the first. */
+  category?: string;
   careers: CareerSummary[] | null;
   detail: CareerDetail | null;
 }
@@ -30,7 +32,7 @@ export interface CareerInitial {
 export function CareerClient({ initial }: { initial: CareerInitial }) {
   const { t, language } = useLanguage();
   const categories = initial.categories ?? [];
-  const [selectedCategory, setSelectedCategory] = useState(categories[0]?.slug ?? '');
+  const [selectedCategory, setSelectedCategory] = useState(initial.category ?? categories[0]?.slug ?? '');
   const [careers, setCareers] = useState<CareerSummary[]>(initial.careers ?? []);
   const [activeCareer, setActiveCareer] = useState<CareerSummary | null>(initial.careers?.[0] ?? null);
   const [careerDetail, setCareerDetail] = useState<CareerDetail | null>(initial.detail);
@@ -78,7 +80,7 @@ export function CareerClient({ initial }: { initial: CareerInitial }) {
     return () => { cancelled = true; };
   }, [searched]);
 
-  // /career?q=… (e.g. from a skill's "Find careers that use this") opens with that search.
+  // /explore?q=… (e.g. from a skill's "Find careers that use this") opens with that search.
   useEffect(() => {
     let cancelled = false;
     queueMicrotask(() => {
