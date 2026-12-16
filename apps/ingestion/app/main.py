@@ -227,7 +227,11 @@ def run_scraper(source_key: str) -> dict[str, object]:
         deferred = max(0, len(documents) - settings.max_notices_per_run)
         documents = documents[: settings.max_notices_per_run]
 
-        for notice in documents:
+        cap = scraper.max_new_per_run
+        for index, notice in enumerate(documents):
+            if cap is not None and new_items + failed_items >= cap:
+                deferred += len(documents) - index  # the next run takes these; saved ones skip
+                break
             bundle = isro_bundles_by_pdf_url.get(notice.url)
             notice_title = bundle.recruitment_title if bundle is not None else notice.title
             try:

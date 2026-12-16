@@ -21,6 +21,10 @@ class BaseScraper(ABC):
     source_key: str
     list_url: str
     category: str | None = None  # None = the default in main.py
+    # Stop a run after this many new (or failed) documents; the rest wait for the next run. For
+    # sources whose PDFs are slow to read, so one run stays inside the host's request timeout.
+    # Already-saved documents don't count: they cost one download each, no extraction.
+    max_new_per_run: int | None = None
 
     @abstractmethod
     def find_notices(self, html: str) -> list[NoticeLink]:

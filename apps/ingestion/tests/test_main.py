@@ -483,6 +483,48 @@ def test_scrape_processes_only_the_newest_n_documents() -> None:
     assert processed == ["https://ssc.gov.in/files/4.pdf", "https://ssc.gov.in/files/3.pdf"]
 
 
+def test_scrape_stops_after_max_new_per_run() -> None:
+    """BPSC: already-saved PDFs don't count; the run stops after 3 new or failed ones."""
+    import datetime as dt
+
+    from app.scrapers.base import NoticeLink
+
+    notices = [
+        NoticeLink(
+            title=f"Advertisement {i}",
+            url=f"https://bpsc.bihar.gov.in/files/{i}.pdf",
+            published_on=dt.date(2026, 12, 10) - dt.timedelta(days=i),
+        )
+        for i in range(7)
+    ]
+    # Newest two are already saved, then one fails, then all new.
+    outcomes = iter(
+        [{"status": "duplicate"}, {"status": "duplicate"}, RuntimeError("bad pdf")]
+        + [{"inserted": True, "status": "saved"}] * 4
+    )
+
+    def process(**kw):
+        outcome = next(outcomes)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return {"url": kw["url"], **outcome}
+
+    with (
+        patch("app.main.settings.internal_service_token", "test-token"),
+        patch("app.main.get_active_source", return_value={**mock_source(), "key": "bpsc"}),
+        patch("app.main.start_scrape_run", return_value="run-test"),
+        patch("app.main.BPSCScraper.discover_notices", return_value=notices),
+        patch("app.main.process_pdf_notice", side_effect=process) as process_mock,
+        patch("app.main.finish_scrape_run"),
+    ):
+        response = client.post("/scrape/bpsc", headers={"X-Internal-Token": "test-token"})
+
+    body = response.json()
+    assert (body["duplicates"], body["failed_items"], body["new_items"]) == (2, 1, 2)
+    assert body["deferred"] == 2
+    assert process_mock.call_count == 5
+
+
 def test_scrape_downloads_cdsco_jsp_links() -> None:
     source = {**mock_source(), "key": "cdsco"}
     link = (
