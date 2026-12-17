@@ -44,7 +44,7 @@ jobs:
             keys=$(curl -fsS --max-time 60 -H "X-Internal-Token: $TOKEN" "$URL/sources/due" | jq -r '.keys[]')
           fi
           [ -z "$keys" ] && { echo "No sources due"; exit 0; }
-          failed=0
+          failed=0; ok=0
           for key in $keys; do
             echo "::group::$key"
             code=$(curl -sS --max-time 1500 -o out.json -w '%{http_code}' -X POST \
@@ -53,7 +53,11 @@ jobs:
             echo "::endgroup::"
             if [ "$code" != "200" ]; then
               echo "::warning::$key answered $code: $(jq -r '.detail // empty' out.json 2>/dev/null | head -c 400)"; failed=$((failed + 1))
-              [ "$code" = "429" ] && { echo "::error::Rate-limited; stopping this run"; break; }
+              [ "$code" = "429" ] && { echo "::error::Rate-limited; stopping this run"; exit 1; }
+            else
+              ok=$((ok + 1))
             fi
           done
-          [ "$failed" -eq 0 ] || exit 1
+          echo "$ok ok, $failed failed"
+          # One unreachable site (most block Render's foreign IPs) is a warning, not a red run.
+          [ "$ok" -gt 0 ] || { echo "::error::Every source failed"; exit 1; }
