@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from 'react';
 import { PayOnline } from '@/components/pay-online';
+import QRCode from 'qrcode';
+import { bookingQr } from '@applyfields/types/src/booking-qr';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import {
@@ -85,6 +87,7 @@ export default function BookingDetailsPage() {
   const bookingId = params?.id as string;
 
   const [booking, setBooking] = useState<StoredBooking | null>(null);
+  const [startQr, setStartQr] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [copied, setCopied] = useState(false);
   const [slipError, setSlipError] = useState<string | null>(null);
@@ -106,6 +109,17 @@ export default function BookingDetailsPage() {
   ]);
 
   const hasStartCode = Boolean(booking?.start_code);
+
+  useEffect(() => {
+    if (!booking?.id || !booking.start_code) return; // the QR shows only inside the start-code box
+    let live = true;
+    void QRCode.toDataURL(bookingQr(booking.id, booking.start_code), { margin: 1, width: 352 })
+      .then((url) => live && setStartQr(url))
+      .catch(() => live && setStartQr(null));
+    return () => {
+      live = false;
+    };
+  }, [booking?.id, booking?.start_code]);
   const [codeSent, setCodeSent] = useState(false);
 
   // Live polling for booking messages when chat drawer is opened
@@ -333,8 +347,12 @@ export default function BookingDetailsPage() {
               {booking.start_code}
             </p>
             <p className="mt-1 text-xs text-zinc-600">
-              When you reach the centre, tell them this code (or send it in the chat). They can only start your work with it.
+              When you reach the centre, show this QR or tell them the code (or send it in the chat). They can only start your work with it.
             </p>
+            {startQr && (
+              // eslint-disable-next-line @next/next/no-img-element -- a data: URL drawn on this device, not a remote image
+              <img src={startQr} alt="Booking QR for the centre to scan" width={176} height={176} className="mx-auto mt-3 rounded-lg bg-white p-2" />
+            )}
           </div>
         )}
 

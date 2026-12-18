@@ -230,6 +230,9 @@ export default function Booking() {
                 hint="Ask the citizen for the code in their ApplyFields booking (or check the chat). Work starts only with the right code."
               />
             ) : null}
+            {(booking.status === 'accepted' || booking.status === 'new') && booking.user_id ? (
+              <Button label="Scan their booking QR instead" icon="qr-code-outline" variant="secondary" onPress={() => router.push('/scan')} />
+            ) : null}
             {booking.status === 'in_progress' ? (
               <Field
                 label="Government acknowledgement number (optional)"

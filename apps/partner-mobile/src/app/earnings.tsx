@@ -1,8 +1,8 @@
 /** Earnings: completed bookings + payouts from ApplyFields (GET /partners/me/earnings). Owner only; same data as the website's Settlement page. */
 import type { PartnerEarningsSummary } from '@applyfields/types';
-import { StyleSheet, Text, View } from 'react-native';
+import { Share, StyleSheet, Text, View } from 'react-native';
 
-import { Badge, Card, Empty, ErrorNote, Loading, Muted, Page, SectionTitle, useCompact } from '@/components/ui';
+import { Badge, Button, Card, Empty, ErrorNote, Loading, Muted, Page, SectionTitle, useCompact } from '@/components/ui';
 import { rupees } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { C, S } from '@/theme';
@@ -18,6 +18,24 @@ const PAYOUT: Record<Payout['status'], { label: string; color: string }> = {
 
 const day = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+
+/** Same columns as the website's "Export payouts CSV". */
+export function payoutsCsv(payouts: Payout[]): string {
+  const rows = [
+    ['Period start', 'Period end', 'Gross (INR)', 'Commission (INR)', 'Net (INR)', 'Status', 'Paid on', 'Reference'],
+    ...payouts.map((p) => [
+      p.period_start,
+      p.period_end,
+      (p.gross_paise / 100).toFixed(2),
+      (p.commission_paise / 100).toFixed(2),
+      (p.net_paise / 100).toFixed(2),
+      p.status,
+      p.paid_at?.slice(0, 10) ?? '',
+      p.reference ?? '',
+    ]),
+  ];
+  return rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+}
 
 function Metric({ label, value, note, accent }: { label: string; value: string; note: string; accent?: boolean }) {
   const compact = useCompact();
@@ -124,6 +142,14 @@ export default function Earnings() {
           ))}
         </Card>
       )}
+      {data.payouts.length ? (
+        <Button
+          label="Share payouts (CSV)"
+          icon="share-outline"
+          variant="secondary"
+          onPress={() => void Share.share({ title: 'ApplyFields payouts', message: payoutsCsv(data.payouts) })}
+        />
+      ) : null}
     </Page>
   );
 }

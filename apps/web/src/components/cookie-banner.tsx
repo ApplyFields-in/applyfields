@@ -165,7 +165,7 @@ export function CookieConsentBanner() {
                   </Badge>
                 </div>
                 <p className="text-xs text-[#c8d5e6] leading-relaxed">
-                  Essential for secure login (<code className="text-[#93c5fd] font-mono text-[11px]">accessToken</code>, <code className="text-[#93c5fd] font-mono text-[11px]">refreshToken</code>), CSRF defense, and session persistence. These cookies do not store personally identifiable promotional tracking.
+                  Essential for secure login (<code className="text-[#93c5fd] font-mono text-[11px]">accessToken</code>, <code className="text-[#93c5fd] font-mono text-[11px]">refresh_token</code>), CSRF defense, and session persistence. These cookies do not store personally identifiable promotional tracking.
                 </p>
               </div>
 

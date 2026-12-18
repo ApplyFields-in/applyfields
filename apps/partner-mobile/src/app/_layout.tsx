@@ -88,6 +88,7 @@ function Navigator() {
         <Stack.Screen name="schedule" options={{ title: 'Operating schedule' }} />
         <Stack.Screen name="centre-profile" options={{ title: 'Centre details' }} />
         <Stack.Screen name="earnings" options={{ title: 'Earnings & payouts' }} />
+        <Stack.Screen name="scan" options={{ title: 'Scan booking QR' }} />
       </Stack.Protected>
 
       <Stack.Protected guard={status === 'institution'}>

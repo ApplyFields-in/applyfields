@@ -10,7 +10,7 @@
     "ios": "expo run:ios",
     "prebuild": "expo prebuild --clean",
     "typecheck": "tsc --noEmit",
-    "check": "node --no-warnings --experimental-strip-types src/lib/staff.check.ts"
+    "check": "node --no-warnings --experimental-strip-types src/lib/staff.check.ts && node --no-warnings --experimental-strip-types src/lib/opportunity.check.ts"
   },
   "dependencies": {
     "@applyfields/types": "workspace:*",

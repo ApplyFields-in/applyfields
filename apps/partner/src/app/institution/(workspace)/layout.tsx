@@ -107,7 +107,7 @@ export default function InstitutionWorkspaceLayout({
   // The college's public page is on the career site (apps/career).
   const CAREER_URL =
     process.env.NEXT_PUBLIC_CAREER_PORTAL_URL ||
-    (process.env.NODE_ENV === 'production' ? 'https://career.applyfields.com' : 'http://localhost:3005');
+    (process.env.NODE_ENV === 'production' ? 'https://applyfields-career.vercel.app' : 'http://localhost:3005');
 
   const renderSidebarContent = (onNavigate?: () => void) => (
     <div className="flex h-full flex-col justify-between bg-[#F5F5F5] p-4 text-zinc-900">

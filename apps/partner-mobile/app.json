@@ -45,6 +45,15 @@
           "photosPermission": "ApplyFields Partner opens your photos so you can pick a verification document."
         }
       ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "ApplyFields Partner uses the camera to scan the booking QR code a citizen shows at your counter.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
       "expo-secure-store",
       [
         "expo-splash-screen",
