@@ -23,7 +23,7 @@ export const API_URL = typeof window === 'undefined' ? BACKEND_API_URL : '/api/v
 const PROD = process.env.NODE_ENV === 'production';
 export const WEB_URL = process.env.NEXT_PUBLIC_WEB_URL ?? (PROD ? 'https://applyfields.com' : 'http://localhost:3000');
 /** The career site (apps/career): career pages are not on the citizen website any more. */
-export const CAREER_URL = process.env.NEXT_PUBLIC_CAREER_PORTAL_URL ?? (PROD ? 'https://career.applyfields.com' : 'http://localhost:3005');
+export const CAREER_URL = process.env.NEXT_PUBLIC_CAREER_PORTAL_URL ?? (PROD ? 'https://applyfields-career.vercel.app' : 'http://localhost:3005');
 export const SERVICE_URL =
   process.env.NEXT_PUBLIC_SERVICE_PORTAL_URL ?? (PROD ? 'https://service.applyfields.com' : 'http://localhost:3003');
 export const PARTNER_URL =

@@ -93,27 +93,27 @@ export default function CookiePolicyPage() {
                 <td className="px-3 py-3">
                   <Badge tone="teal" className="text-[10px]">Strictly Necessary</Badge>
                 </td>
-                <td className="px-3 py-3 whitespace-nowrap">15 Minutes</td>
+                <td className="px-3 py-3">365 days with &ldquo;Remember me&rdquo;; otherwise until you close the browser</td>
                 <td className="px-3 py-3 text-teal/80">
-                  Secure cryptographic JWT token that verifies authenticated citizen or partner identity. Guarded by <code className="font-mono text-[10px] bg-tea/40 px-1 py-0.5 rounded">HttpOnly; Secure; SameSite=Lax</code> to prevent cross-site scripting (XSS) extraction.
+                  Keeps you signed in. Marked <code className="font-mono text-[10px] bg-tea/40 px-1 py-0.5 rounded">HttpOnly; Secure</code>, so page scripts cannot read it.
                 </td>
               </tr>
 
               <tr>
-                <td className="px-4 py-3 font-mono font-bold text-teal">refreshToken</td>
+                <td className="px-4 py-3 font-mono font-bold text-teal">refresh_token</td>
                 <td className="px-3 py-3">
                   <Badge tone="teal" className="text-[10px]">Strictly Necessary</Badge>
                 </td>
-                <td className="px-3 py-3 whitespace-nowrap">30 Days</td>
+                <td className="px-3 py-3">365 days with &ldquo;Remember me&rdquo;; otherwise until you close the browser</td>
                 <td className="px-3 py-3 text-teal/80">
-                  Cryptographically hashed refresh token that renews expired access tokens automatically without requiring you to re-type passwords on every visit. Guarded by <code className="font-mono text-[10px] bg-tea/40 px-1 py-0.5 rounded">HttpOnly; Secure; SameSite=Lax</code>.
+                  Renews your sign-in safely, so you do not have to type your password on every visit. Marked <code className="font-mono text-[10px] bg-tea/40 px-1 py-0.5 rounded">HttpOnly; Secure</code>.
                 </td>
               </tr>
 
               <tr>
                 <td className="px-4 py-3 font-mono font-bold text-teal">cookie_consent_v1</td>
                 <td className="px-3 py-3">
-                  <Badge tone="tea" className="text-[10px]">Functional</Badge>
+                  <Badge tone="teal" className="text-[10px]">Strictly Necessary</Badge>
                 </td>
                 <td className="px-3 py-3 whitespace-nowrap">12 Months</td>
                 <td className="px-3 py-3 text-teal/80">
@@ -133,18 +133,22 @@ export default function CookiePolicyPage() {
               </tr>
 
               <tr>
-                <td className="px-4 py-3 font-mono font-bold text-teal">_af_analytics (Optional)</td>
+                <td className="px-4 py-3 font-mono font-bold text-teal">af_sso_checked</td>
                 <td className="px-3 py-3">
-                  <Badge tone="outline" className="text-[10px]">Analytics</Badge>
+                  <Badge tone="teal" className="text-[10px]">Strictly Necessary</Badge>
                 </td>
-                <td className="px-3 py-3 whitespace-nowrap">12 Months</td>
+                <td className="px-3 py-3">Until you close the browser</td>
                 <td className="px-3 py-3 text-teal/80">
-                  Stores an anonymous random session identifier used strictly for measuring aggregate search queries, error rates, and load performance. Only set if explicitly accepted in preferences.
+                  Signs you in once across the ApplyFields websites, so each site does not ask again.
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
+        <p className="text-xs text-teal/70 leading-relaxed">
+          We do not use analytics or advertising cookies today. If we add analytics, it will be listed here first and set
+          only if you turn on &ldquo;Analytics&rdquo; in Cookie Preferences.
+        </p>
       </Card>
 
       {/* Your Rights Under DPDP Act */}
@@ -208,10 +212,9 @@ export default function CookiePolicyPage() {
           For any questions regarding this Cookie Policy or to exercise your rights under the DPDP Act 2023, please reach out to:
         </p>
         <div className="rounded-2xl border border-line/60 bg-tea/30 p-4 text-xs space-y-1 text-teal">
-          <p className="font-bold">Grievance Officer: Arvind Kumar</p>
-          <p>ApplyFields Technologies Private Limited</p>
+          <p className="font-bold">Privacy &amp; Grievance contact</p>
           <p>Email: <a href="mailto:privacy@applyfields.com" className="font-bold underline text-teal">privacy@applyfields.com</a></p>
-          <p className="text-[11px] text-teal/70 pt-1">Response turnaround time: Within 48 business hours.</p>
+          <p className="text-[11px] text-teal/70 pt-1">We acknowledge every request within 24 hours.</p>
         </div>
       </Card>
     </div>

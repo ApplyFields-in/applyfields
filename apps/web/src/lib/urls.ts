@@ -30,7 +30,7 @@ export const ADMIN_PORTAL_URL =
  */
 export const CAREER_PORTAL_URL = (
   process.env.NEXT_PUBLIC_CAREER_PORTAL_URL ||
-  (isProd ? 'https://career.applyfields.com' : 'http://localhost:3005')
+  (isProd ? 'https://applyfields-career.vercel.app' : 'http://localhost:3005')
 ).replace(/\/$/, '');
 
 export const RESUME_MAKER_URL =
