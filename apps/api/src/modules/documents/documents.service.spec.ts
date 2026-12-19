@@ -41,6 +41,10 @@ describe('DocumentsService & Sensitive ID Masking', () => {
     const service = new DocumentsService(mockPrisma, mockStorage, vaultService);
     const userId = '11111111-1111-1111-1111-111111111111';
 
+    beforeAll(async () => {
+      await service.recordVaultConsent(userId, { accepted: true, isMinor: false });
+    });
+
     it('rejects unsupported file mime types', async () => {
       await expect(
         service.uploadDocument(userId, {
@@ -57,7 +61,7 @@ describe('DocumentsService & Sensitive ID Masking', () => {
         documentTypeCode: 'marksheet_10th',
         fileName: 'Class_10_Memo.pdf',
         mimeType: 'application/pdf',
-        fileBase64: Buffer.from('sample class 10 memo file content').toString('base64'),
+        fileBase64: Buffer.from('%PDF-1.4\nsample class 10 memo file content').toString('base64'),
         identifierNumber: '556677889900',
       });
 
@@ -113,13 +117,14 @@ describe('DocumentsService & Sensitive ID Masking', () => {
 
     it('keeps every custom named document instead of replacing the previous one', async () => {
       const u = '22222222-2222-2222-2222-222222222222';
+      await service.recordVaultConsent(u, { accepted: true, isMinor: false });
       const up = (title: string) =>
         service.uploadDocument(u, {
           documentTypeCode: 'other',
           title,
           fileName: `${title}.pdf`,
           mimeType: 'application/pdf',
-          fileBase64: Buffer.from(title).toString('base64'),
+          fileBase64: Buffer.from(`%PDF-1.4\n${title}`).toString('base64'),
         });
       await up('Income Certificate');
       await up('Experience Letter');
@@ -136,11 +141,12 @@ describe('DocumentsService & Sensitive ID Masking', () => {
       expect(codesForRequirement('Domicile / Residence Certificate')).toEqual([]); // "residence" is not an ID
 
       const u = '33333333-3333-3333-3333-333333333333';
+      await service.recordVaultConsent(u, { accepted: true, isMinor: false });
       await service.uploadDocument(u, {
         documentTypeCode: 'tenth_marksheet',
         fileName: 'ssc.pdf',
         mimeType: 'application/pdf',
-        fileBase64: Buffer.from('ssc').toString('base64'),
+        fileBase64: Buffer.from('%PDF-1.4\nssc').toString('base64'),
       });
       const readiness = await service.checkReadiness(u, 'test-slug');
       expect(readiness.required_documents.find((r) => r.name.startsWith('10th'))?.matched).toBe(true);
@@ -152,7 +158,7 @@ describe('DocumentsService & Sensitive ID Masking', () => {
         documentTypeCode: 'degree_certificate',
         fileName: 'BTech_Degree.pdf',
         mimeType: 'application/pdf',
-        fileBase64: Buffer.from('degree certificate').toString('base64'),
+        fileBase64: Buffer.from('%PDF-1.4\ndegree certificate').toString('base64'),
       });
 
       const readiness = await service.checkReadiness(userId, 'test-slug');
@@ -172,7 +178,7 @@ describe('DocumentsService & Sensitive ID Masking', () => {
     });
 
     it('encrypts new uploaded document and decrypts back to original bytes via getDecryptedFile', async () => {
-      const originalContent = 'CONFIDENTIAL: Aadhaar 1234 5678 9012 Marks 98%';
+      const originalContent = '%PDF-1.4\nCONFIDENTIAL: Aadhaar 1234 5678 9012 Marks 98%';
       const uploaded = await service.uploadDocument(userId, {
         documentTypeCode: 'id_proof',
         fileName: 'Aadhaar_Card.pdf',
