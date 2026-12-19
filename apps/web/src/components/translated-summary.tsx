@@ -82,7 +82,7 @@ export function TranslatedSummary({
       {/* AI Translation Badge */}
       {activeLang !== 'en' && (
         <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#0e7bf4] bg-[#F0F7FF] px-2.5 py-1 rounded-lg w-fit border border-[#0e7bf4]/20">
-          <span>{activeLang === 'te' ? 'AI ధృవీకరించిన అనువాదం' : 'AI सत्यापित अनुवाद'}</span>
+          <span>{activeLang === 'te' ? 'యంత్ర అనువాదం' : 'मशीन अनुवाद'}</span>
         </div>
       )}
 

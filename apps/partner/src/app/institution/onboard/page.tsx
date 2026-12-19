@@ -25,6 +25,8 @@ import {
 import type { InstitutionSummary } from '@applyfields/types';
 import { flashToast } from '@applyfields/ui';
 import { usePartnerAuth } from '@/lib/auth-context';
+import { INDIA_DISTRICTS, INDIAN_STATES } from '@/lib/india-districts';
+import { DistrictInput } from '@/components/district-input';
 import { Spinner } from '@applyfields/ui';
 import { SuccessCheck } from '@applyfields/ui';
 
@@ -159,28 +161,28 @@ export default function InstitutionOnboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] text-[#082046] py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#f5f5f5] text-[#18181b] py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
         {/* Back Link */}
         <Link
           href="/login"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[#536780] hover:text-[#0c6fdc] mb-6 transition"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[#52525b] hover:text-[#3f3f46] mb-6 transition"
         >
           <ArrowLeft className="h-4 w-4" /> Back to Sign In Desk
         </Link>
 
         {/* Header Banner */}
         <div className="flex items-center gap-4 mb-8">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#0e7bf4] to-[#0c6fdc] text-white font-black shadow-xl shadow-[#0e7bf4]/20">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#18181b] text-white">
             <Building2 className="h-7 w-7 text-white" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-extrabold text-[#082046] text-xl tracking-tight sm:text-2xl">
+              <span className="font-extrabold text-[#18181b] text-xl tracking-tight sm:text-2xl">
                 Institution Onboarding
               </span>
             </div>
-            <p className="text-xs text-[#536780] mt-1">
+            <p className="text-xs text-[#52525b] mt-1">
               Colleges, Universities &amp; Higher Education Institutions · Direct Admissions Desk
             </p>
           </div>
@@ -191,12 +193,12 @@ export default function InstitutionOnboardPage() {
           <div
             className={`rounded-xl p-3 border text-xs font-bold transition-all ${
               step === 1
-                ? 'border-[#0e7bf4] bg-[#e0edfb] text-[#0e7bf4] shadow-sm'
-                : 'border-[#d5deea] bg-[#F7F9FC] text-[#8a9bb3]'
+                ? 'border-[#18181b] bg-[#f4f4f5] text-[#18181b] shadow-sm'
+                : 'border-[#e4e4e7] bg-[#fafafa] text-[#71717a]'
             }`}
           >
             <div className="flex items-center gap-1.5">
-              <span className="h-5 w-5 rounded-full bg-[#e0edfb] flex items-center justify-center text-[10px]">
+              <span className="h-5 w-5 rounded-full bg-[#f4f4f5] flex items-center justify-center text-[10px]">
                 1
               </span>
               <span>Find College</span>
@@ -205,12 +207,12 @@ export default function InstitutionOnboardPage() {
           <div
             className={`rounded-xl p-3 border text-xs font-bold transition-all ${
               step === 2
-                ? 'border-[#0e7bf4] bg-[#e0edfb] text-[#0e7bf4] shadow-sm'
-                : 'border-[#d5deea] bg-[#F7F9FC] text-[#8a9bb3]'
+                ? 'border-[#18181b] bg-[#f4f4f5] text-[#18181b] shadow-sm'
+                : 'border-[#e4e4e7] bg-[#fafafa] text-[#71717a]'
             }`}
           >
             <div className="flex items-center gap-1.5">
-              <span className="h-5 w-5 rounded-full bg-[#e0edfb] flex items-center justify-center text-[10px]">
+              <span className="h-5 w-5 rounded-full bg-[#f4f4f5] flex items-center justify-center text-[10px]">
                 2
               </span>
               <span>Admissions Officer</span>
@@ -219,12 +221,12 @@ export default function InstitutionOnboardPage() {
           <div
             className={`rounded-xl p-3 border text-xs font-bold transition-all ${
               step === 3
-                ? 'border-[#0e7bf4] bg-[#e0edfb] text-[#0e7bf4] shadow-sm'
-                : 'border-[#d5deea] bg-[#F7F9FC] text-[#8a9bb3]'
+                ? 'border-[#18181b] bg-[#f4f4f5] text-[#18181b] shadow-sm'
+                : 'border-[#e4e4e7] bg-[#fafafa] text-[#71717a]'
             }`}
           >
             <div className="flex items-center gap-1.5">
-              <span className="h-5 w-5 rounded-full bg-[#e0edfb] flex items-center justify-center text-[10px]">
+              <span className="h-5 w-5 rounded-full bg-[#f4f4f5] flex items-center justify-center text-[10px]">
                 3
               </span>
               <span>Verification</span>
@@ -239,13 +241,13 @@ export default function InstitutionOnboardPage() {
         )}
 
         {/* Wizard Container */}
-        <div className="rounded-3xl border border-[#d5deea] bg-white p-6 sm:p-8 shadow-[0_1px_2px_rgba(8,32,70,0.04),0_12px_32px_-16px_rgba(8,32,70,0.18)] backdrop-blur-xl">
+        <div className="rounded-3xl border border-[#e4e4e7] bg-white p-6 sm:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-16px_rgba(0,0,0,0.18)] backdrop-blur-xl">
           {/* STEP 1: Search & Claim College */}
           {step === 1 && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-lg font-bold text-[#082046]">Find &amp; Claim Your Institution</h2>
-                <p className="text-xs text-[#536780] mt-1">
+                <h2 className="text-lg font-bold text-[#18181b]">Find &amp; Claim Your Institution</h2>
+                <p className="text-xs text-[#52525b] mt-1">
                   Search our directory of 13,000+ Indian colleges and universities.
                 </p>
               </div>
@@ -254,19 +256,19 @@ export default function InstitutionOnboardPage() {
                 <>
                   <form onSubmit={handleSearch} className="flex gap-2">
                     <div className="relative flex-1">
-                      <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#536780]" />
+                      <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#52525b]" />
                       <input
                         type="search"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search by college name, short code (e.g. IIT, CBIT, Osmania)..."
-                        className="w-full rounded-xl border border-[#c9d6e6] bg-white pl-10 pr-4 py-2.5 text-xs text-[#082046] placeholder-[#8a9bb3] focus:border-[#0e7bf4] focus:outline-none"
+                        className="w-full rounded-xl border border-[#d4d4d8] bg-white pl-10 pr-4 py-2.5 text-xs text-[#18181b] placeholder-[#71717a] focus:border-[#18181b] focus:outline-none"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={isSearching}
-                      className="rounded-xl bg-[#0e7bf4] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#0c6fdc] transition"
+                      className="rounded-xl bg-[#18181b] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#3f3f46] transition"
                     >
                       {isSearching ? <Spinner size={16} /> : 'Search'}
                     </button>
@@ -283,20 +285,20 @@ export default function InstitutionOnboardPage() {
                             onClick={() => handleSelectCollege(col)}
                             className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition ${
                               isSelected
-                                ? 'border-[#0e7bf4] bg-[#e0edfb] shadow-sm'
-                                : 'border-[#d5deea] bg-[#F7F9FC] hover:border-[#b8c7da]'
+                                ? 'border-[#18181b] bg-[#f4f4f5] shadow-sm'
+                                : 'border-[#e4e4e7] bg-[#fafafa] hover:border-[#d4d4d8]'
                             }`}
                           >
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="font-bold text-xs text-[#082046]">{col.name}</span>
+                                <span className="font-bold text-xs text-[#18181b]">{col.name}</span>
                                 {col.ranking_text && (
-                                  <span className="text-[10px] bg-[#e0edfb] text-[#0e7bf4] font-bold px-1.5 py-0.5 rounded">
+                                  <span className="text-[10px] bg-[#f4f4f5] text-[#18181b] font-bold px-1.5 py-0.5 rounded">
                                     {col.ranking_text}
                                   </span>
                                 )}
                               </div>
-                              <div className="flex items-center gap-3 text-[11px] text-[#536780] mt-1">
+                              <div className="flex items-center gap-3 text-[11px] text-[#52525b] mt-1">
                                 <span>{col.type?.toUpperCase()}</span>
                                 <span>•</span>
                                 <span>{col.city || col.district || 'India'}, {col.state_code}</span>
@@ -304,9 +306,9 @@ export default function InstitutionOnboardPage() {
                             </div>
                             <div className="shrink-0">
                               {isSelected ? (
-                                <CheckCircle2 className="h-5 w-5 text-[#0e7bf4]" />
+                                <CheckCircle2 className="h-5 w-5 text-[#18181b]" />
                               ) : (
-                                <span className="text-xs text-[#8a9bb3] font-medium">Select</span>
+                                <span className="text-xs text-[#71717a] font-medium">Select</span>
                               )}
                             </div>
                           </div>
@@ -316,15 +318,15 @@ export default function InstitutionOnboardPage() {
                   )}
 
                   {selectedCollege && (
-                    <div className="rounded-xl border border-[#00a884]/30 bg-[#00a884]/10 p-4 flex items-center justify-between">
+                    <div className="rounded-xl border border-[#18181b]/30 bg-[#18181b]/10 p-4 flex items-center justify-between">
                       <div>
-                        <div className="text-xs font-bold text-[#00876a]">Selected Institution:</div>
-                        <div className="text-sm font-extrabold text-[#082046] mt-0.5">{selectedCollege.name}</div>
-                        <div className="text-[11px] text-[#536780]">
+                        <div className="text-xs font-bold text-[#18181b]">Selected Institution:</div>
+                        <div className="text-sm font-extrabold text-[#18181b] mt-0.5">{selectedCollege.name}</div>
+                        <div className="text-[11px] text-[#52525b]">
                           {selectedCollege.city || selectedCollege.district}, {selectedCollege.state_code}
                         </div>
                       </div>
-                      <SuccessCheck size={24} className="text-[#00876a]" />
+                      <SuccessCheck size={24} className="text-[#18181b]" />
                     </div>
                   )}
 
@@ -332,7 +334,7 @@ export default function InstitutionOnboardPage() {
                     <button
                       type="button"
                       onClick={handleCustomToggle}
-                      className="text-xs font-semibold text-[#0e7bf4] hover:text-[#0c6fdc] underline"
+                      className="text-xs font-semibold text-[#18181b] hover:text-[#3f3f46] underline"
                     >
                       Cannot find your college? Click here to register a new institution
                     </button>
@@ -341,7 +343,7 @@ export default function InstitutionOnboardPage() {
               ) : (
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#243b5b]">
+                    <label className="block text-xs font-semibold text-[#3f3f46]">
                       Official College / University Name
                     </label>
                     <input
@@ -349,31 +351,53 @@ export default function InstitutionOnboardPage() {
                       value={customCollegeName}
                       onChange={(e) => setCustomCollegeName(e.target.value)}
                       placeholder="e.g. National Institute of Technology Warangal"
-                      className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-xs text-[#082046] placeholder-[#8a9bb3] focus:border-[#0e7bf4] focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-[#d4d4d8] bg-white px-4 py-2.5 text-xs text-[#18181b] placeholder-[#71717a] focus:border-[#18181b] focus:outline-none"
                       required
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#243b5b]">City / District</label>
+                      <label className="block text-xs font-semibold text-[#3f3f46]">State</label>
+                      <select
+                        value={stateCode}
+                        onChange={(e) => {
+                          const next = e.target.value;
+                          setStateCode(next);
+                          const valid = (INDIA_DISTRICTS[next] ?? []).some(
+                            (d) => d.toLowerCase() === district.trim().toLowerCase(),
+                          );
+                          if (!valid) setDistrict('');
+                        }}
+                        className="mt-1 w-full rounded-xl border border-[#d4d4d8] bg-white px-3.5 py-2.5 text-xs text-[#18181b] focus:border-[#18181b] focus:outline-none"
+                      >
+                        {INDIAN_STATES.map((st) => (
+                          <option key={st.code} value={st.code}>
+                            {st.name} ({st.code})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#3f3f46]">District</label>
+                      <DistrictInput
+                        stateCode={stateCode}
+                        value={district}
+                        onChange={(val) => {
+                          setDistrict(val);
+                          if (!city.trim()) setCity(val);
+                        }}
+                        className="mt-1 w-full rounded-xl border border-[#d4d4d8] bg-white px-3.5 py-2.5 text-xs text-[#18181b] placeholder-[#71717a] focus:border-[#18181b] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#3f3f46]">City / Town</label>
                       <input
                         type="text"
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
                         placeholder="e.g. Warangal"
-                        className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-xs text-[#082046] focus:border-[#0e7bf4] focus:outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-[#243b5b]">State (2-Letter Code)</label>
-                      <input
-                        type="text"
-                        value={stateCode}
-                        onChange={(e) => setStateCode(e.target.value.toUpperCase())}
-                        maxLength={2}
-                        placeholder="TS / AP / KA / MH"
-                        className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-xs text-[#082046] font-mono focus:border-[#0e7bf4] focus:outline-none"
+                        className="mt-1 w-full rounded-xl border border-[#d4d4d8] bg-white px-3.5 py-2.5 text-xs text-[#18181b] focus:border-[#18181b] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -382,7 +406,7 @@ export default function InstitutionOnboardPage() {
                     <button
                       type="button"
                       onClick={() => setIsCustomCollege(false)}
-                      className="text-xs text-[#536780] hover:text-[#082046]"
+                      className="text-xs text-[#52525b] hover:text-[#18181b]"
                     >
                       ← Back to search from existing directory
                     </button>
@@ -395,7 +419,7 @@ export default function InstitutionOnboardPage() {
                   type="button"
                   disabled={!selectedCollege && !customCollegeName.trim()}
                   onClick={() => setStep(2)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0e7bf4] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#0c6fdc] transition disabled:opacity-40"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#18181b] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#3f3f46] transition disabled:opacity-40"
                 >
                   Continue to Admissions Officer Info
                   <ArrowRight className="h-4 w-4" />
@@ -408,32 +432,32 @@ export default function InstitutionOnboardPage() {
           {step === 2 && (
             <div className="space-y-5">
               <div>
-                <h2 className="text-lg font-bold text-[#082046]">Admissions Officer &amp; Desk Details</h2>
-                <p className="text-xs text-[#536780] mt-1">
+                <h2 className="text-lg font-bold text-[#18181b]">Admissions Officer &amp; Desk Details</h2>
+                <p className="text-xs text-[#52525b] mt-1">
                   Designate the official officer who will review student inquiries and manage cutoffs.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#243b5b]">Officer Full Name</label>
+                  <label className="block text-xs font-semibold text-[#3f3f46]">Officer Full Name</label>
                   <input
                     type="text"
                     value={repName}
                     onChange={(e) => setRepName(e.target.value)}
                     placeholder="e.g. Dr. K. Venkatesh Rao"
-                    className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-xs text-[#082046] focus:border-[#0e7bf4] focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#d4d4d8] bg-white px-4 py-2.5 text-xs text-[#18181b] focus:border-[#18181b] focus:outline-none"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#243b5b]">Official Designation</label>
+                  <label className="block text-xs font-semibold text-[#3f3f46]">Official Designation</label>
                   <input
                     type="text"
                     value={designation}
                     onChange={(e) => setDesignation(e.target.value)}
                     placeholder="e.g. Dean of Admissions / Registrar"
-                    className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-xs text-[#082046] focus:border-[#0e7bf4] focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#d4d4d8] bg-white px-4 py-2.5 text-xs text-[#18181b] focus:border-[#18181b] focus:outline-none"
                     required
                   />
                 </div>
@@ -441,7 +465,7 @@ export default function InstitutionOnboardPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#243b5b]">
+                  <label className="block text-xs font-semibold text-[#3f3f46]">
                     Official Institutional Email
                   </label>
                   <input
@@ -449,15 +473,15 @@ export default function InstitutionOnboardPage() {
                     value={officialEmail}
                     onChange={(e) => setOfficialEmail(e.target.value)}
                     placeholder="admissions@college.ac.in"
-                    className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-xs text-[#082046] focus:border-[#0e7bf4] focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#d4d4d8] bg-white px-4 py-2.5 text-xs text-[#18181b] focus:border-[#18181b] focus:outline-none"
                     required
                   />
-                  <p className="text-[10px] text-[#8a9bb3] mt-1">
+                  <p className="text-[10px] text-[#71717a] mt-1">
                     Institutional domain (.edu / .ac.in) gives instant priority verification.
                   </p>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#243b5b]">
+                  <label className="block text-xs font-semibold text-[#3f3f46]">
                     Admissions Helpline Mobile Number
                   </label>
                   <input
@@ -465,14 +489,14 @@ export default function InstitutionOnboardPage() {
                     value={mobilePhone}
                     onChange={(e) => setMobilePhone(e.target.value)}
                     placeholder="10-digit mobile number"
-                    className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-xs text-[#082046] focus:border-[#0e7bf4] focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#d4d4d8] bg-white px-4 py-2.5 text-xs text-[#18181b] focus:border-[#18181b] focus:outline-none"
                     required
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#243b5b]">
+                <label className="block text-xs font-semibold text-[#3f3f46]">
                   Campus Admissions Office Address
                 </label>
                 <input
@@ -480,14 +504,50 @@ export default function InstitutionOnboardPage() {
                   value={campusAddress}
                   onChange={(e) => setCampusAddress(e.target.value)}
                   placeholder="e.g. Administrative Block, Room 104, Main Campus"
-                  className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-xs text-[#082046] focus:border-[#0e7bf4] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#d4d4d8] bg-white px-4 py-2.5 text-xs text-[#18181b] focus:border-[#18181b] focus:outline-none"
                 />
               </div>
 
-              {/* City + PIN: submit needs both, so they're asked here (city comes pre-filled from step 1) */}
+              {/* State + District + City + PIN */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="inst-city" className="block text-xs font-semibold text-[#243b5b]">
+                  <label htmlFor="inst-state" className="block text-xs font-semibold text-[#3f3f46]">
+                    Campus State
+                  </label>
+                  <select
+                    id="inst-state"
+                    value={stateCode}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setStateCode(next);
+                      const valid = (INDIA_DISTRICTS[next] ?? []).some(
+                        (d) => d.toLowerCase() === district.trim().toLowerCase(),
+                      );
+                      if (!valid) setDistrict('');
+                    }}
+                    className="mt-1 w-full rounded-xl border border-[#d4d4d8] bg-white px-4 py-2.5 text-xs text-[#18181b] focus:border-[#18181b] focus:outline-none"
+                  >
+                    {INDIAN_STATES.map((st) => (
+                      <option key={st.code} value={st.code}>
+                        {st.name} ({st.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="inst-district" className="block text-xs font-semibold text-[#3f3f46]">
+                    Campus District
+                  </label>
+                  <DistrictInput
+                    id="inst-district"
+                    stateCode={stateCode}
+                    value={district}
+                    onChange={setDistrict}
+                    className="mt-1 w-full rounded-xl border border-[#d4d4d8] bg-white px-4 py-2.5 text-xs text-[#18181b] placeholder-[#71717a] focus:border-[#18181b] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="inst-city" className="block text-xs font-semibold text-[#3f3f46]">
                     Campus City
                   </label>
                   <input
@@ -496,12 +556,12 @@ export default function InstitutionOnboardPage() {
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="e.g. Warangal"
-                    className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-xs text-[#082046] focus:border-[#0e7bf4] focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#d4d4d8] bg-white px-4 py-2.5 text-xs text-[#18181b] focus:border-[#18181b] focus:outline-none"
                     required
                   />
                 </div>
                 <div>
-                  <label htmlFor="inst-pincode" className="block text-xs font-semibold text-[#243b5b]">
+                  <label htmlFor="inst-pincode" className="block text-xs font-semibold text-[#3f3f46]">
                     Campus PIN Code
                   </label>
                   <input
@@ -512,7 +572,7 @@ export default function InstitutionOnboardPage() {
                     value={pincode}
                     onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
                     placeholder="6-digit PIN, e.g. 506004"
-                    className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-xs font-mono text-[#082046] focus:border-[#0e7bf4] focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#d4d4d8] bg-white px-4 py-2.5 text-xs font-mono text-[#18181b] focus:border-[#18181b] focus:outline-none"
                     required
                   />
                   {pincode.length > 0 && !PIN_RE.test(pincode) && (
@@ -525,7 +585,7 @@ export default function InstitutionOnboardPage() {
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="rounded-xl border border-[#d5deea] bg-[#F7F9FC] px-5 py-2.5 text-xs font-semibold text-[#536780] hover:text-[#082046]"
+                  className="rounded-xl border border-[#e4e4e7] bg-[#fafafa] px-5 py-2.5 text-xs font-semibold text-[#52525b] hover:text-[#18181b]"
                 >
                   ← Back
                 </button>
@@ -535,7 +595,7 @@ export default function InstitutionOnboardPage() {
                     !repName.trim() || !officialEmail.trim() || !mobilePhone.trim() || !city.trim() || !PIN_RE.test(pincode)
                   }
                   onClick={() => setStep(3)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0e7bf4] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#0c6fdc] transition disabled:opacity-40"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#18181b] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#3f3f46] transition disabled:opacity-40"
                 >
                   Continue to Verification
                   <ArrowRight className="h-4 w-4" />
@@ -548,18 +608,18 @@ export default function InstitutionOnboardPage() {
           {step === 3 && (
             <div className="space-y-5">
               <div>
-                <h2 className="text-lg font-bold text-[#082046]">Institutional Authorization &amp; Documents</h2>
-                <p className="text-xs text-[#536780] mt-1">
+                <h2 className="text-lg font-bold text-[#18181b]">Institutional Authorization &amp; Documents</h2>
+                <p className="text-xs text-[#52525b] mt-1">
                   Choose your accreditation. Documents are uploaded after you submit.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#243b5b]">Accreditation Body</label>
+                <label className="block text-xs font-semibold text-[#3f3f46]">Accreditation Body</label>
                 <select
                   value={accreditationType}
                   onChange={(e) => setAccreditationType(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-xs text-[#082046] focus:border-[#0e7bf4] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#d4d4d8] bg-white px-4 py-2.5 text-xs text-[#18181b] focus:border-[#18181b] focus:outline-none"
                 >
                   <option value="naac">NAAC Accredited (A++ / A+ / A)</option>
                   <option value="aicte">AICTE Approved Engineering / Tech Institute</option>
@@ -569,16 +629,16 @@ export default function InstitutionOnboardPage() {
                 </select>
               </div>
 
-              <div className="rounded-xl border border-[#0e7bf4]/30 bg-[#e0edfb]/60 p-4 text-xs text-[#243b5b]">
-                <span className="font-bold text-[#082046]">Next: your authorisation letter. </span>
+              <div className="rounded-xl border border-[#18181b]/30 bg-[#f4f4f5]/60 p-4 text-xs text-[#3f3f46]">
+                <span className="font-bold text-[#18181b]">Next: your authorisation letter. </span>
                 After you submit, download your ApplyFields authorisation letter (PDF), have the Principal sign and
                 stamp it, and upload it along with your AICTE / UGC approval. We review your desk once both are in.
               </div>
 
-              <div className="rounded-xl border border-[#d5deea] bg-[#F7F9FC] p-4 text-xs text-[#536780] flex items-start gap-3">
-                <ShieldCheck className="h-5 w-5 text-[#0e7bf4] shrink-0 mt-0.5" />
+              <div className="rounded-xl border border-[#e4e4e7] bg-[#fafafa] p-4 text-xs text-[#52525b] flex items-start gap-3">
+                <ShieldCheck className="h-5 w-5 text-[#18181b] shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-bold text-[#082046]">Trust &amp; Anti-Spam Guarantee: </span>
+                  <span className="font-bold text-[#18181b]">Trust &amp; Anti-Spam Guarantee: </span>
                   ApplyFields never sells student inquiries to brokers. Inquiries submitted on our platform are confidential and delivered strictly to verified institutional representatives.
                 </div>
               </div>
@@ -587,7 +647,7 @@ export default function InstitutionOnboardPage() {
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="rounded-xl border border-[#d5deea] bg-[#F7F9FC] px-5 py-2.5 text-xs font-semibold text-[#536780] hover:text-[#082046]"
+                  className="rounded-xl border border-[#e4e4e7] bg-[#fafafa] px-5 py-2.5 text-xs font-semibold text-[#52525b] hover:text-[#18181b]"
                 >
                   ← Back
                 </button>
@@ -595,7 +655,7 @@ export default function InstitutionOnboardPage() {
                   type="button"
                   disabled={submitting}
                   onClick={handleSubmit}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0e7bf4] px-7 py-3 text-sm font-bold text-white hover:bg-[#0c6fdc] shadow-xl shadow-[#0e7bf4]/20 transition disabled:opacity-40"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#18181b] px-7 py-3 text-sm font-bold text-white hover:bg-[#3f3f46] shadow-xl shadow-[#18181b]/20 transition disabled:opacity-40"
                 >
                   {submitting ? (
                     <>

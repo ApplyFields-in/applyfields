@@ -7,9 +7,9 @@ import { TopNav } from '@/components/top-nav';
 import { C, R } from '@/theme';
 
 /**
- * Header, then the Apply/Career/Services navbar, then whichever mode is open.
- * Fieldy floats bottom-right on these three screens, like the chat on the website's
- * apply and career pages.
+ * Header, then the Apply/Services navbar, then whichever mode is open.
+ * Fieldy floats bottom-right on these screens, like the chat on the website's
+ * apply pages.
  */
 export default function BrowseLayout() {
   const router = useRouter();

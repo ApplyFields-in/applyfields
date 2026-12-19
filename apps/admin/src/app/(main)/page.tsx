@@ -89,31 +89,27 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-7 pb-14">
-      {/* -------------------- Top Hero Banner (Olive Green Glassmorphic) -------------------- */}
-      <div className="relative overflow-hidden rounded-3xl border border-navy-700/30 bg-gradient-to-br from-navy-900 via-navy-800 to-navy-950 p-6 text-white shadow-xl sm:p-8">
-        {/* Soft decorative glow circles */}
-        <div className="pointer-events-none absolute -right-20 -top-20 size-72 rounded-full bg-navy-500/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 left-1/3 size-64 rounded-full bg-emerald-500/15 blur-3xl" />
-
-        <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+      {/* -------------------- Page header -------------------- */}
+      <div className="border-b border-zinc-200 pb-6">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur-md">
-              <span className={cn('size-2 rounded-full', apiDown ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse')} />
+            <div className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-[#F5F5F5] px-2.5 py-0.5 text-[11px] font-semibold text-zinc-600">
+              <span className={cn('size-1.5 rounded-full', apiDown ? 'bg-amber-500' : 'bg-emerald-500')} />
               <span>{apiDown ? 'Some data could not load' : 'All systems normal'}</span>
               {apiDown && (
-                <span className="rounded bg-amber-400/20 px-1.5 py-0.2 text-[10px] text-amber-300">
+                <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] text-amber-700">
                   API unreachable
                 </span>
               )}
             </div>
 
-            <h1 className="text-2xl font-black tracking-tight sm:text-3xl text-white">
+            <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
               Overview
             </h1>
-            <p className="text-xs sm:text-sm text-navy-100/85 leading-relaxed">
+            <p className="text-xs sm:text-sm text-zinc-500 leading-relaxed">
               What needs your attention today across the citizen site, services portal and partner desks.
             </p>
-            <p className="text-[11px] font-mono text-navy-300/80 pt-1">
+            <p className="text-[11px] font-mono text-zinc-400 pt-1">
               {dateFormatted}, {timeFormatted} IST
             </p>
           </div>
@@ -121,13 +117,13 @@ export default async function DashboardPage() {
           <div className="flex flex-wrap items-center gap-2.5 sm:self-start lg:self-center">
             <Link
               href="/audit"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all hover:bg-white/20 active:scale-95"
+              className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-900"
             >
               Activity log
             </Link>
             <Link
               href="/opportunities/new"
-              className="inline-flex items-center gap-2 rounded-xl border border-navy-400/40 bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-md transition-all hover:bg-emerald-500 active:scale-95"
+              className="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-zinc-800"
             >
               <Plus className="size-4" /> New opportunity
             </Link>

@@ -1,35 +1,27 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { usePartnerAuth } from '@/lib/auth-context';
 import { updatePartner } from '@/lib/api';
 import { ReviewGate } from '@/components/review-gate';
 import {
-  AlertCircle,
-  Building2,
   Calendar,
-  CheckCircle2,
-  Clock,
+  Camera,
   Compass,
   FileCheck2,
-  HelpCircle,
   Layers,
   LayoutDashboard,
   LogOut,
-  MapPin,
   Menu,
   MessageSquare,
-  Power,
-  Settings,
-  ShieldCheck,
-  User,
-  X,
-  Camera,
   Receipt,
+  Search,
+  Settings,
   Wallet,
-  Zap,
+  X,
 } from 'lucide-react';
 
 export default function PartnerDashboardLayout({
@@ -42,336 +34,309 @@ export default function PartnerDashboardLayout({
   const { user, partner, logout, setPartnerOptimistic, activeRole, switchRole } = usePartnerAuth();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [navSearch, setNavSearch] = useState('');
   const [updatingAvailability, setUpdatingAvailability] = useState(false);
   const [statusToast, setStatusToast] = useState<string | null>(null);
 
-  // Fallback partner details if still fetching or previewing
-  const centerName = partner?.business_name || 'Sri Balaji MeeSeva & Xerox Centre';
+  const centerName = partner?.business_name || 'Your Service Centre';
   const centerType = partner?.type || 'meeseva';
   const isAvailable = partner?.is_available ?? true;
   const isVerified = partner?.verification_status === 'verified';
 
   async function handleToggleAvailability(newState: boolean) {
     setUpdatingAvailability(true);
-    // Optimistic UI update
     setPartnerOptimistic((prev) => (prev ? { ...prev, is_available: newState } : null));
 
     try {
       await updatePartner({ is_available: newState });
       setStatusToast(
         newState
-          ? 'Center is now Online and accepting bookings.'
-          : 'Center marked as Offline / Closed for today.',
+          ? 'Centre is online and accepting bookings.'
+          : 'Centre marked offline.',
       );
       setTimeout(() => setStatusToast(null), 3000);
     } catch {
-      setStatusToast('Failed to update availability status.');
+      setStatusToast('Failed to update availability.');
     } finally {
       setUpdatingAvailability(false);
     }
   }
 
-  const navItems = [
-    {
-      name: 'Counter POS & Intake',
-      href: '/counter',
-      icon: Receipt,
-      badge: 'Walk-In',
-    },
-    {
-      name: 'Document Scanner & Resizer',
-      href: '/scanner',
-      icon: Camera,
-      badge: 'Assets',
-    },
-    {
-      name: activeRole === 'staff' ? 'Cash Drawer (Owner Only)' : 'Cash Drawer & Settlement',
-      href: '/settlement',
-      icon: Wallet,
-      badge: activeRole === 'staff' ? 'Locked' : 'Wallet',
-    },
-    {
-      name: 'Overview Dashboard',
-      href: '/dashboard',
-      icon: LayoutDashboard,
-    },
-    {
-      name: 'Online Bookings Desk',
-      href: '/bookings',
-      icon: FileCheck2,
-    },
-    {
-      name: 'Services & Rate Card',
-      href: '/services',
-      icon: Layers,
-    },
-    {
-      name: 'Operating Schedule',
-      href: '/schedule',
-      icon: Calendar,
-    },
-    {
-      name: 'Communication Desk',
-      href: '/messages',
-      icon: MessageSquare,
-    },
-    {
-      name: 'Center Settings & KYC',
-      href: '/settings',
-      icon: Settings,
-    },
-  ];
+  const navGroups = useMemo(
+    () => [
+      {
+        heading: 'Desk',
+        items: [
+          { name: 'Overview', href: '/dashboard', icon: LayoutDashboard, badge: undefined },
+          { name: 'Bookings', href: '/bookings', icon: FileCheck2, badge: undefined },
+          { name: 'Walk-in counter', href: '/counter', icon: Receipt, badge: undefined },
+          { name: 'Scanner', href: '/scanner', icon: Camera, badge: undefined },
+        ],
+      },
+      {
+        heading: 'Operations',
+        items: [
+          { name: 'Services & Rates', href: '/services', icon: Layers, badge: undefined },
+          { name: 'Schedule', href: '/schedule', icon: Calendar, badge: undefined },
+          { name: 'Messages', href: '/messages', icon: MessageSquare, badge: undefined },
+          {
+            name: activeRole === 'staff' ? 'Cash Drawer (Locked)' : 'Settlement',
+            href: '/settlement',
+            icon: Wallet,
+            badge: activeRole === 'staff' ? 'Owner' : undefined,
+          },
+        ],
+      },
+    ],
+    [activeRole],
+  );
 
-  return (
-    <div className="flex min-h-screen bg-slate-950 text-slate-100">
-      {/* Sidebar Desktop */}
-      <aside className="hidden lg:flex lg:w-72 lg:flex-col lg:border-r lg:border-slate-800 lg:bg-slate-900/80 lg:backdrop-blur-xl">
-        {/* Brand / Center Box */}
-        <div className="border-b border-slate-800 p-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 shadow-lg shadow-emerald-500/20">
-              <Zap className="size-5 text-slate-950 fill-slate-950" />
-            </div>
-            <div className="overflow-hidden">
-              <div className="flex items-center gap-1.5">
-                <span className="font-bold text-sm text-white tracking-tight">ApplyFields</span>
-                <span className="rounded bg-emerald-500/20 px-1.5 py-0.2 text-[10px] font-bold uppercase text-emerald-400">
-                  PARTNER
-                </span>
-              </div>
-              <p className="truncate text-xs font-medium text-slate-300 mt-0.5">{centerName}</p>
-            </div>
-          </div>
+  const q = navSearch.trim().toLowerCase();
+  const filteredGroups = navGroups
+    .map((group) => ({
+      ...group,
+      items: q ? group.items.filter((it) => it.name.toLowerCase().includes(q)) : group.items,
+    }))
+    .filter((group) => group.items.length > 0);
 
-          <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400">
-            <span className="rounded bg-slate-800 px-2 py-0.5 font-mono uppercase text-slate-300">
-              {centerType.replace('_', ' ')}
-            </span>
-            {isVerified ? (
-              <span className="flex items-center gap-1 text-emerald-400 font-semibold">
-                <CheckCircle2 className="h-3 w-3" /> Verified
-              </span>
-            ) : (
-              <span className="flex items-center gap-1 text-amber-400 font-semibold">
-                <Clock className="h-3 w-3" /> Under Review
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Navigation */}
-        <nav className="flex-1 space-y-1 p-4">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition ${
-                  isActive
-                    ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/10'
-                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <Icon className={`h-4 w-4 ${isActive ? 'text-slate-950' : 'text-slate-400 group-hover:text-emerald-400'}`} />
-                  <span>{item.name}</span>
-                </div>
-                {item.badge && (
-                  <span
-                    className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
-                      isActive
-                        ? 'bg-slate-950/20 text-slate-950'
-                        : 'bg-slate-800 text-slate-400'
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Footer info & Logout */}
-        <div className="border-t border-slate-800 p-4">
-          <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-3 text-xs mb-3 space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-slate-400">Desk Session</span>
-              <span className={`rounded px-1.5 py-0.2 text-[10px] font-bold uppercase ${
-                activeRole === 'owner'
-                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                  : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-              }`}>
-                {activeRole === 'owner' ? 'Owner Account' : 'Counter Operator'}
-              </span>
-            </div>
-            <div className="text-white font-medium truncate mt-0.5">
-              {partner?.owner_name || user?.email || 'Center Operator'}
-            </div>
-            <div className="text-[10px] text-slate-500 font-mono mt-0.5">
-              {partner?.phone || user?.phone || ''}
-            </div>
-
-            {/* Quick Role Switcher for Testing / Sub-account Simulation */}
-            <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between">
-              <span className="text-[10px] text-slate-500">Role View:</span>
-              <button
-                type="button"
-                onClick={() => switchRole(activeRole === 'owner' ? 'staff' : 'owner')}
-                className="text-[10px] font-semibold text-emerald-400 hover:text-emerald-300 underline"
-              >
-                {activeRole === 'owner' ? 'Switch to Staff View' : 'Switch to Owner View'}
-              </button>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => logout().then(() => router.push('/login'))}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-800 bg-slate-850 py-2.5 text-xs font-semibold text-slate-400 hover:bg-rose-500/10 hover:border-rose-500/30 hover:text-rose-300 transition"
-          >
-            <LogOut className="h-3.5 w-3.5" /> Sign Out of Desk
-          </button>
-        </div>
-      </aside>
-
-      {/* Main Column */}
-      <div className="flex flex-1 flex-col overflow-hidden">
-        {/* Top Operator Header */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-800 bg-slate-900/90 px-4 sm:px-6 lg:px-8 backdrop-blur-md">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-            <div className="hidden sm:block">
-              <div className="flex items-center gap-2">
-                <h1 className="text-sm font-bold text-white tracking-tight">{centerName}</h1>
-                <span className={`rounded px-1.5 py-0.2 text-[10px] font-bold uppercase ${
-                  activeRole === 'owner'
-                    ? 'bg-emerald-500/20 text-emerald-400'
-                    : 'bg-amber-500/20 text-amber-400'
-                }`}>
-                  [{activeRole === 'owner' ? 'Owner' : 'Counter Staff'}]
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-400">
-                {partner?.city || 'Ameerpet'}, {partner?.state_code || 'TS'} -{' '}
-                <span className="font-mono text-emerald-400">{partner?.pincode || '500016'}</span>
-              </p>
-            </div>
-          </div>
-
-          {/* Quick Actions & Live Availability Toggle */}
-          <div className="flex items-center gap-3 sm:gap-4">
-            {/* Availability Switch */}
-            <div className="flex items-center gap-2 rounded-2xl border border-slate-800 bg-slate-950 p-1">
-              <button
-                type="button"
-                onClick={() => handleToggleAvailability(true)}
-                disabled={updatingAvailability}
-                className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
-                  isAvailable
-                    ? 'bg-emerald-500 text-slate-950 shadow-sm'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                <span className="h-2 w-2 rounded-full bg-emerald-300 animate-pulse" />
-                Online
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleToggleAvailability(false)}
-                disabled={updatingAvailability}
-                className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
-                  !isAvailable
-                    ? 'bg-rose-500 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                <span className="h-2 w-2 rounded-full bg-rose-300" />
-                Offline
-              </button>
-            </div>
-
-            {/* View Citizen Storefront Preview */}
-            <a
-              href={`https://service.applyfields.com/partners/${partner?.slug || 'preview'}`}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-800/80 px-3.5 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-700 hover:text-white transition"
-            >
-              <Compass className="h-3.5 w-3.5 text-emerald-400" /> Storefront Preview
-            </a>
-          </div>
-        </header>
-
-        {/* Status Toast */}
-        {statusToast && (
-          <div className="bg-emerald-600 px-4 py-2 text-center text-xs font-semibold text-white transition-all">
-            {statusToast}
-          </div>
-        )}
-
-        {/* Mobile Navigation Drawer */}
-        {mobileMenuOpen && (
-          <div className="fixed inset-0 z-50 flex lg:hidden">
-            <div
-              className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm"
-              onClick={() => setMobileMenuOpen(false)}
+  const renderSidebarContent = (onNavigate?: () => void) => (
+    <div className="flex h-full flex-col justify-between bg-[#F5F5F5] p-4 text-zinc-900">
+      <div className="space-y-4">
+        {/* ApplyFields Brand + Menu Header */}
+        <div className="flex items-center justify-between gap-2 px-1 pb-2 border-b border-zinc-200">
+          <Link href="/dashboard" onClick={onNavigate} className="flex items-center gap-2 min-w-0">
+            <Image
+              src="/logo-mark.png"
+              alt="ApplyFields"
+              width={26}
+              height={26}
+              className="size-6.5 shrink-0 object-contain"
             />
-            <div className="relative flex w-full max-w-xs flex-1 flex-col bg-slate-900 border-r border-slate-800 p-5">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-800">
-                <div className="font-bold text-white text-sm">ApplyFields Partner</div>
-                <button
-                  type="button"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
+            <div className="min-w-0 leading-tight">
+              <span className="block text-sm font-bold tracking-tight text-zinc-900">
+                ApplyFields
+              </span>
+              <p className="truncate text-[11px] font-medium text-zinc-500">{centerName}</p>
+            </div>
+          </Link>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-zinc-600">
+            <span className={`size-1.5 rounded-full ${isVerified ? 'bg-zinc-900' : 'bg-zinc-400'}`} />
+            {isVerified ? 'Verified' : 'Pending'}
+          </span>
+        </div>
 
-              <nav className="mt-4 space-y-1">
-                {navItems.map((item) => {
+        
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
+          <input
+            type="text"
+            value={navSearch}
+            onChange={(e) => setNavSearch(e.target.value)}
+            placeholder="Search"
+            className="w-full rounded-lg border border-zinc-200/80 bg-white py-1.5 pl-8 pr-3 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-zinc-400 transition"
+          />
+        </div>
+
+        {/* Grouped Navigation */}
+        <nav className="space-y-5 pt-1">
+          {filteredGroups.map((group) => (
+            <div key={group.heading} className="space-y-1">
+              <p className="px-2.5 text-[11px] font-medium text-zinc-400">
+                {group.heading}
+              </p>
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
                   const Icon = item.icon;
                   const isActive = pathname === item.href;
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold ${
+                      onClick={onNavigate}
+                      className={`group flex items-center justify-between rounded-lg px-2.5 py-2 text-xs transition ${
                         isActive
-                          ? 'bg-emerald-500 text-slate-950 font-bold'
-                          : 'text-slate-300 hover:bg-slate-800'
+                          ? 'bg-[#E5E5E5] font-semibold text-zinc-900'
+                          : 'font-medium text-zinc-600 hover:bg-[#ECECEC] hover:text-zinc-900'
                       }`}
                     >
-                      <div className="flex items-center gap-3">
-                        <Icon className="h-4 w-4" />
-                        <span>{item.name}</span>
-                      </div>
+                      <span className="flex items-center gap-2.5 truncate">
+                        <Icon
+                          className={`h-4 w-4 shrink-0 ${
+                            isActive ? 'text-zinc-900' : 'text-zinc-500 group-hover:text-zinc-900'
+                          }`}
+                        />
+                        <span className="truncate">{item.name}</span>
+                      </span>
                       {item.badge && (
-                        <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
+                        <span
+                          className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                            isActive
+                              ? 'bg-white text-zinc-800'
+                              : 'bg-zinc-200/70 text-zinc-600'
+                          }`}
+                        >
                           {item.badge}
                         </span>
                       )}
                     </Link>
                   );
                 })}
-              </nav>
+              </div>
+            </div>
+          ))}
+        </nav>
+      </div>
+
+      {/* Bottom Pinned Account Section */}
+      <div className="space-y-2 border-t border-zinc-200 pt-3">
+        <div className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-[11px]">
+          <div className="flex items-center justify-between">
+            <span className="truncate font-medium text-zinc-800">
+              {partner?.owner_name || user?.email || 'Operator'}
+            </span>
+            <button
+              type="button"
+              onClick={() => switchRole(activeRole === 'owner' ? 'staff' : 'owner')}
+              className="shrink-0 text-[10px] font-semibold text-zinc-500 hover:text-zinc-900 underline"
+            >
+              {activeRole === 'owner' ? 'Owner' : 'Staff'}
+            </button>
+          </div>
+          <p className="mt-0.5 truncate text-[10px] capitalize text-zinc-400">
+            {centerType.replaceAll('_', ' ')} {partner?.phone ? `· ${partner.phone}` : ''}
+          </p>
+        </div>
+
+        <Link
+          href="/settings"
+          onClick={onNavigate}
+          className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs transition ${
+            pathname === '/settings'
+              ? 'bg-[#E5E5E5] font-semibold text-zinc-900'
+              : 'font-medium text-zinc-600 hover:bg-[#ECECEC] hover:text-zinc-900'
+          }`}
+        >
+          <Settings className="h-4 w-4 text-zinc-500" />
+          <span>Settings</span>
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => logout().then(() => router.push('/login'))}
+          className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-600 hover:bg-[#ECECEC] hover:text-zinc-900 transition"
+        >
+          <LogOut className="h-4 w-4 text-zinc-500" />
+          <span>Sign out</span>
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-screen bg-white text-zinc-900">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-zinc-200 lg:bg-[#F5F5F5]">
+        {renderSidebarContent()}
+      </aside>
+
+      {/* Main Column */}
+      <div className="flex flex-1 flex-col overflow-hidden bg-white">
+        {/* Minimalist Top Bar */}
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-zinc-200 bg-white px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="rounded-lg p-1.5 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 lg:hidden"
+              aria-label="Open menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <Link href="/dashboard" className="flex items-center gap-2 lg:hidden">
+              <Image src="/logo-mark.png" alt="ApplyFields" width={22} height={22} className="size-5.5 object-contain" />
+              <span className="text-xs font-bold text-zinc-900 truncate max-w-[140px]">{centerName}</span>
+            </Link>
+            <div className="hidden lg:flex items-center gap-2 text-xs">
+              <span className="font-semibold text-zinc-900">{centerName}</span>
+              <span className="text-zinc-300">·</span>
+              <span className="text-zinc-500">
+                {[partner?.city, partner?.state_code, partner?.pincode].filter(Boolean).join(', ') || 'Partner Desk'}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            {/* Monochrome Online / Offline Segmented Toggle */}
+            <div className="flex items-center rounded-lg border border-zinc-200 bg-[#F5F5F5] p-0.5">
+              <button
+                type="button"
+                onClick={() => handleToggleAvailability(true)}
+                disabled={updatingAvailability}
+                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                  isAvailable
+                    ? 'bg-zinc-900 text-white'
+                    : 'text-zinc-500 hover:text-zinc-900'
+                }`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${isAvailable ? 'bg-white' : 'bg-zinc-400'}`} />
+                Online
+              </button>
+              <button
+                type="button"
+                onClick={() => handleToggleAvailability(false)}
+                disabled={updatingAvailability}
+                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                  !isAvailable
+                    ? 'bg-zinc-900 text-white'
+                    : 'text-zinc-500 hover:text-zinc-900'
+                }`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${!isAvailable ? 'bg-white' : 'bg-zinc-400'}`} />
+                Offline
+              </button>
+            </div>
+
+            {partner?.slug && <a
+              href={`${process.env.NEXT_PUBLIC_SERVICE_PORTAL_URL || 'https://service.applyfields.com'}/partner/${partner.slug}`}
+              target="_blank"
+              rel="noreferrer"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 transition"
+            >
+              <Compass className="h-3.5 w-3.5 text-zinc-500" />
+              <span>Your public page</span>
+            </a>}
+          </div>
+        </header>
+
+        {statusToast && (
+          <div className="border-b border-zinc-200 bg-zinc-900 px-4 py-1.5 text-center text-xs font-medium text-white">
+            {statusToast}
+          </div>
+        )}
+
+        {/* Mobile Drawer */}
+        {mobileMenuOpen && (
+          <div className="fixed inset-0 z-50 flex lg:hidden">
+            <div
+              className="fixed inset-0 bg-black/25 backdrop-blur-[1px]"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+            <div className="relative flex w-full max-w-xs flex-1 flex-col border-r border-zinc-200 bg-[#F5F5F5]">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close menu"
+                className="absolute right-3 top-3 z-10 rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900"
+              >
+                <X className="h-4 w-4" />
+              </button>
+              {renderSidebarContent(() => setMobileMenuOpen(false))}
             </div>
           </div>
         )}
 
-        {/* Page Content Body */}
-        <main className="flex-1 overflow-y-auto bg-slate-950 p-4 sm:p-6 lg:p-8 flex flex-col justify-between">
+        {/* Workspace Body */}
+        <main className="flex-1 overflow-y-auto bg-white p-5 sm:p-7 lg:p-8 flex flex-col justify-between">
           <div className="flex-1">
             <ReviewGate
               banner="Citizens can't see or book your centre yet. Set up your services, prices and schedule now; you go live as soon as staff approve you."
@@ -381,11 +346,13 @@ export default function PartnerDashboardLayout({
               {children}
             </ReviewGate>
           </div>
-          <footer className="mt-12 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-            <span>ApplyFields Partner Operator Desk - Real-time Workspace</span>
+          <footer className="mt-10 pt-5 border-t border-zinc-200 flex items-center justify-between text-[11px] text-zinc-400">
+            <span>ApplyFields Partner Workspace</span>
+            <a href="mailto:partners@applyfields.com" className="hover:text-zinc-700 transition">
+              partners@applyfields.com
+            </a>
           </footer>
         </main>
-
       </div>
     </div>
   );

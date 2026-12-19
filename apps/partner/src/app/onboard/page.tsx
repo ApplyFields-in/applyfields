@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { apiGet, getMyPartner, registerPartner, uploadPartnerFile } from '@/lib/api';
 import { canUseDashboard, partnerHome, usePartnerAuth } from '@/lib/auth-context';
+import { INDIA_DISTRICTS, INDIAN_STATES } from '@/lib/india-districts';
+import { DistrictInput } from '@/components/district-input';
 import type { GovServiceList, PartnerRegistrationInput, PartnerType } from '@applyfields/types';
 import {
   AlertCircle,
@@ -103,22 +105,7 @@ const SHOP_SERVICES = [
 /** One ticked service; key = catalog id, or the name for shop work. Price in rupees as typed. */
 type PickedService = { name: string; service_id?: string; price: string };
 
-const STATES = [
-  { code: 'TS', name: 'Telangana' },
-  { code: 'AP', name: 'Andhra Pradesh' },
-  { code: 'KA', name: 'Karnataka' },
-  { code: 'MH', name: 'Maharashtra' },
-  { code: 'TN', name: 'Tamil Nadu' },
-  { code: 'DL', name: 'Delhi NCR' },
-  { code: 'UP', name: 'Uttar Pradesh' },
-  { code: 'WB', name: 'West Bengal' },
-  { code: 'GJ', name: 'Gujarat' },
-  { code: 'RJ', name: 'Rajasthan' },
-  { code: 'KL', name: 'Kerala' },
-  { code: 'MP', name: 'Madhya Pradesh' },
-  { code: 'BR', name: 'Bihar' },
-  { code: 'OR', name: 'Odisha' },
-];
+// Full list of Indian states and UTs imported from @/lib/india-districts
 
 export default function OnboardWizardPage() {
   const router = useRouter();
@@ -390,29 +377,29 @@ export default function OnboardWizardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] text-[#082046] selection:bg-[#38bdf8] selection:text-[#082046]">
+    <div className="min-h-screen bg-[#f5f5f5] text-[#18181b] selection:bg-[#a1a1aa] selection:text-[#18181b]">
       {/* Header */}
-      <header className="border-b border-[#d5deea] bg-white backdrop-blur-md">
+      <header className="border-b border-[#e4e4e7] bg-white backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
           <div className="flex items-center gap-4">
             <Link href="/" className="flex items-center gap-2" aria-label="ApplyFields Partners home">
               <Image src="/logo-mark.png" alt="" width={32} height={32} className="size-8 object-contain" />
-              <span className="hidden text-base font-black tracking-tight text-[#082046] sm:inline">
-                ApplyFields <span className="font-semibold text-[#435775]">Partners</span>
+              <span className="hidden text-base font-black tracking-tight text-[#18181b] sm:inline">
+                ApplyFields <span className="font-semibold text-[#52525b]">Partners</span>
               </span>
             </Link>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 border-l border-[#d5deea] pl-4 text-xs font-semibold text-[#536780] hover:text-[#082046] transition"
+              className="inline-flex items-center gap-1.5 border-l border-[#e4e4e7] pl-4 text-xs font-semibold text-[#52525b] hover:text-[#18181b] transition"
             >
               <ArrowLeft className="h-4 w-4" /> Cancel
             </Link>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-[#536780]">Step {step} of 5</span>
-            <div className="h-2 w-28 overflow-hidden rounded-full bg-[#eef3f9]">
+            <span className="text-xs text-[#52525b]">Step {step} of 5</span>
+            <div className="h-2 w-28 overflow-hidden rounded-full bg-[#f4f4f5]">
               <div
-                className="h-full bg-[#00a884] transition-all duration-300"
+                className="h-full bg-[#18181b] transition-all duration-300"
                 style={{ width: `${(step / 5) * 100}%` }}
               />
             </div>
@@ -427,7 +414,7 @@ export default function OnboardWizardPage() {
           <div className="flex items-center justify-between text-xs font-semibold">
             <div
               className={`flex items-center gap-1.5 ${
-                step >= 1 ? 'text-[#00876a]' : 'text-[#8a9bb3]'
+                step >= 1 ? 'text-[#18181b]' : 'text-[#71717a]'
               }`}
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-full border border-current text-[11px]">
@@ -435,10 +422,10 @@ export default function OnboardWizardPage() {
               </span>
               <span className="hidden sm:inline">Owner & Center</span>
             </div>
-            <div className="h-px flex-1 bg-[#eef3f9] mx-3" />
+            <div className="h-px flex-1 bg-[#f4f4f5] mx-3" />
             <div
               className={`flex items-center gap-1.5 ${
-                step >= 2 ? 'text-[#00876a]' : 'text-[#8a9bb3]'
+                step >= 2 ? 'text-[#18181b]' : 'text-[#71717a]'
               }`}
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-full border border-current text-[11px]">
@@ -446,10 +433,10 @@ export default function OnboardWizardPage() {
               </span>
               <span className="hidden sm:inline">Category & Services</span>
             </div>
-            <div className="h-px flex-1 bg-[#eef3f9] mx-3" />
+            <div className="h-px flex-1 bg-[#f4f4f5] mx-3" />
             <div
               className={`flex items-center gap-1.5 ${
-                step >= 3 ? 'text-[#00876a]' : 'text-[#8a9bb3]'
+                step >= 3 ? 'text-[#18181b]' : 'text-[#71717a]'
               }`}
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-full border border-current text-[11px]">
@@ -457,10 +444,10 @@ export default function OnboardWizardPage() {
               </span>
               <span className="hidden sm:inline">Address & GPS</span>
             </div>
-            <div className="h-px flex-1 bg-[#eef3f9] mx-3" />
+            <div className="h-px flex-1 bg-[#f4f4f5] mx-3" />
             <div
               className={`flex items-center gap-1.5 ${
-                step >= 4 ? 'text-[#00876a]' : 'text-[#8a9bb3]'
+                step >= 4 ? 'text-[#18181b]' : 'text-[#71717a]'
               }`}
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-full border border-current text-[11px]">
@@ -468,10 +455,10 @@ export default function OnboardWizardPage() {
               </span>
               <span className="hidden sm:inline">KYC & Storefront</span>
             </div>
-            <div className="h-px flex-1 bg-[#eef3f9] mx-3" />
+            <div className="h-px flex-1 bg-[#f4f4f5] mx-3" />
             <div
               className={`flex items-center gap-1.5 ${
-                step >= 5 ? 'text-[#00876a]' : 'text-[#8a9bb3]'
+                step >= 5 ? 'text-[#18181b]' : 'text-[#71717a]'
               }`}
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-full border border-current text-[11px]">
@@ -490,24 +477,24 @@ export default function OnboardWizardPage() {
           </div>
         )}
 
-        <div className="rounded-2xl border border-[#d5deea] bg-white p-6 sm:p-8 shadow-[0_1px_2px_rgba(8,32,70,0.04),0_12px_32px_-16px_rgba(8,32,70,0.18)] backdrop-blur-xl">
+        <div className="rounded-2xl border border-[#e4e4e7] bg-white p-6 sm:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-16px_rgba(0,0,0,0.18)] backdrop-blur-xl">
           {/* STEP 1: Basic Info */}
           {step === 1 && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-xl font-bold text-[#082046]">Owner & Business Profile</h2>
-                <p className="mt-1 text-xs text-[#536780]">
+                <h2 className="text-xl font-bold text-[#18181b]">Owner & Business Profile</h2>
+                <p className="mt-1 text-xs text-[#52525b]">
                   Enter your official center title and contact information for verification and citizen communication.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#243b5b]">
+                  <label className="block text-xs font-semibold text-[#3f3f46]">
                     Center / Shop Full Name *
                   </label>
                   <div className="relative mt-1">
-                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#8a9bb3]">
+                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#71717a]">
                       <Building2 className="h-4 w-4" />
                     </div>
                     <input
@@ -515,17 +502,17 @@ export default function OnboardWizardPage() {
                       value={businessName}
                       onChange={(e) => setBusinessName(e.target.value)}
                       placeholder="e.g. Sri Balaji MeeSeva & Xerox Centre"
-                      className="block w-full rounded-xl border border-[#c9d6e6] bg-white pl-10 pr-4 py-2.5 text-sm text-[#082046] placeholder-[#8a9bb3] focus:border-[#0e7bf4] focus:outline-none focus:ring-1 focus:ring-[#0e7bf4]/20"
+                      className="block w-full rounded-xl border border-[#d4d4d8] bg-white pl-10 pr-4 py-2.5 text-sm text-[#18181b] placeholder-[#71717a] focus:border-[#18181b] focus:outline-none focus:ring-1 focus:ring-[#18181b]/20"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#243b5b]">
+                  <label className="block text-xs font-semibold text-[#3f3f46]">
                     Owner / Manager Full Name *
                   </label>
                   <div className="relative mt-1">
-                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#8a9bb3]">
+                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#71717a]">
                       <User className="h-4 w-4" />
                     </div>
                     <input
@@ -533,17 +520,17 @@ export default function OnboardWizardPage() {
                       value={ownerName}
                       onChange={(e) => setOwnerName(e.target.value)}
                       placeholder="e.g. Ramesh Kumar"
-                      className="block w-full rounded-xl border border-[#c9d6e6] bg-white pl-10 pr-4 py-2.5 text-sm text-[#082046] placeholder-[#8a9bb3] focus:border-[#0e7bf4] focus:outline-none focus:ring-1 focus:ring-[#0e7bf4]/20"
+                      className="block w-full rounded-xl border border-[#d4d4d8] bg-white pl-10 pr-4 py-2.5 text-sm text-[#18181b] placeholder-[#71717a] focus:border-[#18181b] focus:outline-none focus:ring-1 focus:ring-[#18181b]/20"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#243b5b]">
+                  <label className="block text-xs font-semibold text-[#3f3f46]">
                     Mobile Phone (+91) *
                   </label>
                   <div className="relative mt-1">
-                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#8a9bb3]">
+                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#71717a]">
                       <Phone className="h-4 w-4" />
                     </div>
                     <input
@@ -552,28 +539,28 @@ export default function OnboardWizardPage() {
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="10-digit mobile number"
                       maxLength={10}
-                      className="block w-full rounded-xl border border-[#c9d6e6] bg-white pl-10 pr-4 py-2.5 text-sm text-[#082046] placeholder-[#8a9bb3] focus:border-[#0e7bf4] focus:outline-none focus:ring-1 focus:ring-[#0e7bf4]/20"
+                      className="block w-full rounded-xl border border-[#d4d4d8] bg-white pl-10 pr-4 py-2.5 text-sm text-[#18181b] placeholder-[#71717a] focus:border-[#18181b] focus:outline-none focus:ring-1 focus:ring-[#18181b]/20"
                     />
                   </div>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between">
-                    <label className="block text-xs font-semibold text-[#243b5b]">
+                    <label className="block text-xs font-semibold text-[#3f3f46]">
                       WhatsApp Business Number
                     </label>
-                    <label className="flex items-center gap-1.5 text-[11px] text-[#536780] cursor-pointer">
+                    <label className="flex items-center gap-1.5 text-[11px] text-[#52525b] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={sameAsPhone}
                         onChange={(e) => setSameAsPhone(e.target.checked)}
-                        className="rounded border-[#c9d6e6] text-[#00876a] focus:ring-[#0e7bf4]/20"
+                        className="rounded border-[#d4d4d8] text-[#18181b] focus:ring-[#18181b]/20"
                       />
                       Same as phone
                     </label>
                   </div>
                   <div className="relative mt-1">
-                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#8a9bb3]">
+                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#71717a]">
                       <Phone className="h-4 w-4" />
                     </div>
                     <input
@@ -582,17 +569,17 @@ export default function OnboardWizardPage() {
                       value={whatsapp}
                       onChange={(e) => setWhatsapp(e.target.value)}
                       placeholder="WhatsApp number"
-                      className="block w-full rounded-xl border border-[#c9d6e6] bg-white pl-10 pr-4 py-2.5 text-sm text-[#082046] placeholder-[#8a9bb3] focus:border-[#0e7bf4] focus:outline-none focus:ring-1 focus:ring-[#0e7bf4]/20 disabled:opacity-50"
+                      className="block w-full rounded-xl border border-[#d4d4d8] bg-white pl-10 pr-4 py-2.5 text-sm text-[#18181b] placeholder-[#71717a] focus:border-[#18181b] focus:outline-none focus:ring-1 focus:ring-[#18181b]/20 disabled:opacity-50"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#243b5b]">
+                  <label className="block text-xs font-semibold text-[#3f3f46]">
                     Business Email
                   </label>
                   <div className="relative mt-1">
-                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#8a9bb3]">
+                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#71717a]">
                       <Mail className="h-4 w-4" />
                     </div>
                     <input
@@ -600,7 +587,7 @@ export default function OnboardWizardPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="center@gmail.com"
-                      className="block w-full rounded-xl border border-[#c9d6e6] bg-white pl-10 pr-4 py-2.5 text-sm text-[#082046] placeholder-[#8a9bb3] focus:border-[#0e7bf4] focus:outline-none focus:ring-1 focus:ring-[#0e7bf4]/20"
+                      className="block w-full rounded-xl border border-[#d4d4d8] bg-white pl-10 pr-4 py-2.5 text-sm text-[#18181b] placeholder-[#71717a] focus:border-[#18181b] focus:outline-none focus:ring-1 focus:ring-[#18181b]/20"
                     />
                   </div>
                 </div>
@@ -613,8 +600,8 @@ export default function OnboardWizardPage() {
           {step === 2 && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-xl font-bold text-[#082046]">Hub Type & Service Menu</h2>
-                <p className="mt-1 text-xs text-[#536780]">
+                <h2 className="text-xl font-bold text-[#18181b]">Hub Type & Service Menu</h2>
+                <p className="mt-1 text-xs text-[#52525b]">
                   Select your primary operating classification and the main services you fulfill for citizens.
                 </p>
               </div>
@@ -630,35 +617,35 @@ export default function OnboardWizardPage() {
                       onClick={() => setCategory(cat.id)}
                       className={`flex items-start gap-3.5 rounded-xl border p-4 text-left transition ${
                         isSelected
-                          ? 'border-[#00a884] bg-[#00a884]/10 ring-1 ring-[#00a884]'
-                          : 'border-[#d5deea] bg-[#F7F9FC] hover:border-[#b8c7da] hover:bg-[#eef3f9]'
+                          ? 'border-[#18181b] bg-[#18181b]/10 ring-1 ring-[#18181b]'
+                          : 'border-[#e4e4e7] bg-[#fafafa] hover:border-[#d4d4d8] hover:bg-[#f4f4f5]'
                       }`}
                     >
                       <div
                         className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg ${
                           isSelected
-                            ? 'bg-[#00a884] text-white font-bold'
-                            : 'bg-[#dfe7f1] text-[#243b5b]'
+                            ? 'bg-[#18181b] text-white font-bold'
+                            : 'bg-[#dfe7f1] text-[#3f3f46]'
                         }`}
                       >
                         <Icon className="h-5 w-5" />
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center justify-between">
-                          <span className="text-sm font-bold text-[#082046]">{cat.title}</span>
-                          {isSelected && <Check className="h-4 w-4 text-[#00876a]" />}
+                          <span className="text-sm font-bold text-[#18181b]">{cat.title}</span>
+                          {isSelected && <Check className="h-4 w-4 text-[#18181b]" />}
                         </div>
-                        <p className="mt-1 text-xs text-[#536780] leading-relaxed">{cat.desc}</p>
+                        <p className="mt-1 text-xs text-[#52525b] leading-relaxed">{cat.desc}</p>
                       </div>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="pt-4 border-t border-[#d5deea] space-y-4">
+              <div className="pt-4 border-t border-[#e4e4e7] space-y-4">
                 <div>
-                  <h3 className="text-xs font-semibold text-[#243b5b]">Services you offer</h3>
-                  <p className="text-[11px] text-[#536780]">
+                  <h3 className="text-xs font-semibold text-[#3f3f46]">Services you offer</h3>
+                  <p className="text-[11px] text-[#52525b]">
                     Tick everything you do. Add your price now or later from your dashboard; citizens can book a
                     service online once it has a price.
                   </p>
@@ -671,7 +658,7 @@ export default function OnboardWizardPage() {
                   { title: 'Shop services', rows: SHOP_SERVICES.map((n) => ({ key: n, name: n, service_id: undefined })) },
                 ].map((group) => (
                   <fieldset key={group.title}>
-                    <legend className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#536780]">
+                    <legend className="mb-2 text-[11px] font-bold text-[#52525b]">
                       {group.title}
                     </legend>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -681,20 +668,20 @@ export default function OnboardWizardPage() {
                           <div
                             key={row.key}
                             className={`rounded-xl border px-3.5 py-2.5 text-xs transition ${
-                              sel ? 'border-[#00a884]/40 bg-[#00a884]/10' : 'border-[#d5deea] bg-[#F7F9FC]'
+                              sel ? 'border-[#18181b]/40 bg-[#18181b]/10' : 'border-[#e4e4e7] bg-[#fafafa]'
                             }`}
                           >
-                            <label className="flex cursor-pointer items-center gap-2.5 font-medium text-[#243b5b]">
+                            <label className="flex cursor-pointer items-center gap-2.5 font-medium text-[#3f3f46]">
                               <input
                                 type="checkbox"
                                 checked={Boolean(sel)}
                                 onChange={() => toggleService(row.key, { name: row.name, service_id: row.service_id })}
-                                className="size-4 rounded border-[#c9d6e6] text-[#00876a] focus:ring-[#0e7bf4]/20"
+                                className="size-4 rounded border-[#d4d4d8] text-[#18181b] focus:ring-[#18181b]/20"
                               />
                               <span>{row.name}</span>
                             </label>
                             {sel && (
-                              <label className="mt-2 flex items-center gap-2 pl-6 text-[11px] text-[#536780]">
+                              <label className="mt-2 flex items-center gap-2 pl-6 text-[11px] text-[#52525b]">
                                 Price ₹
                                 <input
                                   type="number"
@@ -703,7 +690,7 @@ export default function OnboardWizardPage() {
                                   value={sel.price}
                                   onChange={(e) => setPrice(row.key, e.target.value)}
                                   placeholder="optional"
-                                  className="w-24 rounded-lg border border-[#c9d6e6] bg-white px-2 py-1 text-xs text-[#082046] focus:border-[#0e7bf4] focus:outline-none"
+                                  className="w-24 rounded-lg border border-[#d4d4d8] bg-white px-2 py-1 text-xs text-[#18181b] focus:border-[#18181b] focus:outline-none"
                                 />
                               </label>
                             )}
@@ -721,20 +708,20 @@ export default function OnboardWizardPage() {
           {step === 3 && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-xl font-bold text-[#082046]">Center Location & GPS Geolocation</h2>
-                <p className="mt-1 text-xs text-[#536780]">
-                  Citizens on <span className="font-mono text-[#00876a]">service.applyfields.com</span> discover centers closest to them. GPS pinpointing maximizes your footfall.
+                <h2 className="text-xl font-bold text-[#18181b]">Center Location & GPS Geolocation</h2>
+                <p className="mt-1 text-xs text-[#52525b]">
+                  Citizens on <span className="font-mono text-[#18181b]">service.applyfields.com</span> discover centers closest to them. GPS pinpointing maximizes your footfall.
                 </p>
               </div>
 
               {/* GPS Detection Box */}
-              <div className="rounded-2xl border border-[#00a884]/30 bg-gradient-to-br from-[#00a884]/10 to-white p-5">
+              <div className="rounded-2xl border border-zinc-200 bg-[#fafafa] p-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <div className="flex items-center gap-2 font-bold text-[#00876a] text-sm">
+                    <div className="flex items-center gap-2 font-bold text-[#18181b] text-sm">
                       <MapPin className="h-4 w-4" /> Center GPS Coordinates
                     </div>
-                    <p className="mt-1 text-xs text-[#243b5b]">
+                    <p className="mt-1 text-xs text-[#3f3f46]">
                       Detect your current browser GPS location or use auto-detected coordinates.
                     </p>
                   </div>
@@ -742,7 +729,7 @@ export default function OnboardWizardPage() {
                     type="button"
                     onClick={handleDetectGps}
                     disabled={gpsStatus === 'locating'}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#00a884] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#009172] transition"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#18181b] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#3f3f46] transition"
                   >
                     <LocateFixed className="h-4 w-4" />
                     {gpsStatus === 'locating' ? 'Detecting GPS...' : 'Use Current GPS Pin'}
@@ -750,19 +737,19 @@ export default function OnboardWizardPage() {
                 </div>
 
                 {latitude && longitude ? (
-                  <div className="mt-4 flex flex-wrap items-center gap-3 pt-3 border-t border-[#00a884]/25 text-xs">
-                    <span className="rounded-md bg-[#00a884]/15 px-2.5 py-1 font-mono font-bold text-[#00876a]">
+                  <div className="mt-4 flex flex-wrap items-center gap-3 pt-3 border-t border-[#18181b]/25 text-xs">
+                    <span className="rounded-md bg-[#18181b]/15 px-2.5 py-1 font-mono font-bold text-[#18181b]">
                       LAT: {latitude}
                     </span>
-                    <span className="rounded-md bg-[#00a884]/15 px-2.5 py-1 font-mono font-bold text-[#00876a]">
+                    <span className="rounded-md bg-[#18181b]/15 px-2.5 py-1 font-mono font-bold text-[#18181b]">
                       LNG: {longitude}
                     </span>
-                    <span className="flex items-center gap-1 text-[#00876a] font-semibold">
+                    <span className="flex items-center gap-1 text-[#18181b] font-semibold">
                       <CheckCircle2 className="h-3.5 w-3.5" /> GPS Accuracy Confirmed
                     </span>
                   </div>
                 ) : (
-                  <div className="mt-3 text-xs text-[#536780]">
+                  <div className="mt-3 text-xs text-[#52525b]">
                     No GPS captured yet. Click &ldquo;Use Current GPS Pin&rdquo; to calibrate.
                   </div>
                 )}
@@ -771,7 +758,7 @@ export default function OnboardWizardPage() {
               {/* Physical Address Fields */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#243b5b]">
+                  <label className="block text-xs font-semibold text-[#3f3f46]">
                     Physical Address (Shop No., Building, Street, Landmark) *
                   </label>
                   <input
@@ -779,20 +766,27 @@ export default function OnboardWizardPage() {
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="e.g. Shop #12, Ground Floor, Opp. Metro Pillar 1042"
-                    className="mt-1 block w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-sm text-[#082046] placeholder-[#8a9bb3] focus:border-[#0e7bf4] focus:outline-none focus:ring-1 focus:ring-[#0e7bf4]/20"
+                    className="mt-1 block w-full rounded-xl border border-[#d4d4d8] bg-white px-4 py-2.5 text-sm text-[#18181b] placeholder-[#71717a] focus:border-[#18181b] focus:outline-none focus:ring-1 focus:ring-[#18181b]/20"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#243b5b]">
+                  <label className="block text-xs font-semibold text-[#3f3f46]">
                     State *
                   </label>
                   <select
                     value={stateCode}
-                    onChange={(e) => setStateCode(e.target.value)}
-                    className="mt-1 block w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-sm text-[#082046] focus:border-[#0e7bf4] focus:outline-none focus:ring-1 focus:ring-[#0e7bf4]/20"
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setStateCode(next);
+                      const valid = (INDIA_DISTRICTS[next] ?? []).some(
+                        (d) => d.toLowerCase() === district.trim().toLowerCase(),
+                      );
+                      if (!valid) setDistrict('');
+                    }}
+                    className="mt-1 block w-full rounded-xl border border-[#d4d4d8] bg-white px-4 py-2.5 text-sm text-[#18181b] focus:border-[#18181b] focus:outline-none focus:ring-1 focus:ring-[#18181b]/20"
                   >
-                    {STATES.map((st) => (
+                    {INDIAN_STATES.map((st) => (
                       <option key={st.code} value={st.code}>
                         {st.name} ({st.code})
                       </option>
@@ -801,20 +795,20 @@ export default function OnboardWizardPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#243b5b]">
+                  <label className="block text-xs font-semibold text-[#3f3f46]">
                     District *
                   </label>
-                  <input
-                    type="text"
+                  <DistrictInput
+                    stateCode={stateCode}
                     value={district}
-                    onChange={(e) => setDistrict(e.target.value)}
-                    placeholder="e.g. Hyderabad"
-                    className="mt-1 block w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-sm text-[#082046] placeholder-[#8a9bb3] focus:border-[#0e7bf4] focus:outline-none focus:ring-1 focus:ring-[#0e7bf4]/20"
+                    onChange={setDistrict}
+                    required
+                    className="mt-1 block w-full rounded-xl border border-[#d4d4d8] bg-white px-4 py-2.5 text-sm text-[#18181b] placeholder-[#71717a] focus:border-[#18181b] focus:outline-none focus:ring-1 focus:ring-[#18181b]/20"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#243b5b]">
+                  <label className="block text-xs font-semibold text-[#3f3f46]">
                     City / Mandal / Town *
                   </label>
                   <input
@@ -822,12 +816,12 @@ export default function OnboardWizardPage() {
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="e.g. Ameerpet"
-                    className="mt-1 block w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-sm text-[#082046] placeholder-[#8a9bb3] focus:border-[#0e7bf4] focus:outline-none focus:ring-1 focus:ring-[#0e7bf4]/20"
+                    className="mt-1 block w-full rounded-xl border border-[#d4d4d8] bg-white px-4 py-2.5 text-sm text-[#18181b] placeholder-[#71717a] focus:border-[#18181b] focus:outline-none focus:ring-1 focus:ring-[#18181b]/20"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#243b5b]">
+                  <label className="block text-xs font-semibold text-[#3f3f46]">
                     6-Digit Postal PIN Code *
                   </label>
                   <input
@@ -836,7 +830,7 @@ export default function OnboardWizardPage() {
                     onChange={(e) => setPincode(e.target.value)}
                     placeholder="500016"
                     maxLength={6}
-                    className="mt-1 block w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-sm font-mono text-[#082046] placeholder-[#8a9bb3] focus:border-[#0e7bf4] focus:outline-none focus:ring-1 focus:ring-[#0e7bf4]/20"
+                    className="mt-1 block w-full rounded-xl border border-[#d4d4d8] bg-white px-4 py-2.5 text-sm font-mono text-[#18181b] placeholder-[#71717a] focus:border-[#18181b] focus:outline-none focus:ring-1 focus:ring-[#18181b]/20"
                   />
                 </div>
               </div>
@@ -847,17 +841,17 @@ export default function OnboardWizardPage() {
           {step === 4 && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-xl font-bold text-[#082046]">KYC Verification & Storefront Upload</h2>
-                <p className="mt-1 text-xs text-[#536780]">
+                <h2 className="text-xl font-bold text-[#18181b]">KYC Verification & Storefront Upload</h2>
+                <p className="mt-1 text-xs text-[#52525b]">
                   Government Center Registration Code, License document, and a photo of your shop exterior front board.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#243b5b]">
+                <label className="block text-xs font-semibold text-[#3f3f46]">
                   Center Registration / License Code *
                 </label>
-                <p className="text-[11px] text-[#8a9bb3]">
+                <p className="text-[11px] text-[#71717a]">
                   CSC VLE ID, MeeSeva Center ID, Trade License, or Shop & Establishment Certificate Number.
                 </p>
                 <input
@@ -865,22 +859,22 @@ export default function OnboardWizardPage() {
                   value={regCode}
                   onChange={(e) => setRegCode(e.target.value)}
                   placeholder="e.g. CSC-VLE-849201"
-                  className="mt-1 block w-full rounded-xl border border-[#c9d6e6] bg-white px-4 py-2.5 text-sm font-mono text-[#082046] placeholder-[#8a9bb3] focus:border-[#0e7bf4] focus:outline-none focus:ring-1 focus:ring-[#0e7bf4]/20"
+                  className="mt-1 block w-full rounded-xl border border-[#d4d4d8] bg-white px-4 py-2.5 text-sm font-mono text-[#18181b] placeholder-[#71717a] focus:border-[#18181b] focus:outline-none focus:ring-1 focus:ring-[#18181b]/20"
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {/* Registration Certificate Upload */}
-                <div className="rounded-xl border border-dashed border-[#c9d6e6] bg-[#F7F9FC] p-5 text-center">
-                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg bg-[#00a884]/10 text-[#00876a]">
+                <div className="rounded-xl border border-dashed border-[#d4d4d8] bg-[#fafafa] p-5 text-center">
+                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg bg-[#18181b]/10 text-[#18181b]">
                     <FileText className="h-5 w-5" />
                   </div>
-                  <h3 className="mt-2 text-xs font-bold text-[#082046]">License Certificate (PDF/JPG) *</h3>
-                  <p className="mt-1 text-[11px] text-[#536780]">
+                  <h3 className="mt-2 text-xs font-bold text-[#18181b]">License Certificate (PDF/JPG) *</h3>
+                  <p className="mt-1 text-[11px] text-[#52525b]">
                     MeeSeva / CSC certificate or Trade license
                   </p>
                   <div className="mt-3">
-                    <label className="inline-flex items-center gap-1.5 rounded-lg bg-[#eef3f9] px-3 py-1.5 text-xs font-semibold text-[#082046] hover:bg-[#e3eaf3] cursor-pointer">
+                    <label className="inline-flex items-center gap-1.5 rounded-lg bg-[#f4f4f5] px-3 py-1.5 text-xs font-semibold text-[#18181b] hover:bg-[#e4e4e7] cursor-pointer">
                       <UploadCloud className="h-3.5 w-3.5" /> Browse File
                       <input
                         type="file"
@@ -891,7 +885,7 @@ export default function OnboardWizardPage() {
                     </label>
                   </div>
                   {certFileName && (
-                    <div className="mt-2 text-[11px] text-[#00876a] font-medium truncate flex items-center gap-1">
+                    <div className="mt-2 text-[11px] text-[#18181b] font-medium truncate flex items-center gap-1">
                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                       <span>{certFileName}</span>
                     </div>
@@ -899,16 +893,16 @@ export default function OnboardWizardPage() {
                 </div>
 
                 {/* Storefront Exterior Board Photo */}
-                <div className="rounded-xl border border-dashed border-[#c9d6e6] bg-[#F7F9FC] p-5 text-center">
-                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg bg-teal-500/10 text-[#00876a]">
+                <div className="rounded-xl border border-dashed border-[#d4d4d8] bg-[#fafafa] p-5 text-center">
+                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg bg-zinc-100 text-[#18181b]">
                     <ImageIcon className="h-5 w-5" />
                   </div>
-                  <h3 className="mt-2 text-xs font-bold text-[#082046]">Storefront Board Photo *</h3>
-                  <p className="mt-1 text-[11px] text-[#536780]">
+                  <h3 className="mt-2 text-xs font-bold text-[#18181b]">Storefront Board Photo *</h3>
+                  <p className="mt-1 text-[11px] text-[#52525b]">
                     Exterior view showing your center name board
                   </p>
                   <div className="mt-3">
-                    <label className="inline-flex items-center gap-1.5 rounded-lg bg-[#eef3f9] px-3 py-1.5 text-xs font-semibold text-[#082046] hover:bg-[#e3eaf3] cursor-pointer">
+                    <label className="inline-flex items-center gap-1.5 rounded-lg bg-[#f4f4f5] px-3 py-1.5 text-xs font-semibold text-[#18181b] hover:bg-[#e4e4e7] cursor-pointer">
                       <UploadCloud className="h-3.5 w-3.5" /> Choose Image
                       <input
                         type="file"
@@ -919,7 +913,7 @@ export default function OnboardWizardPage() {
                     </label>
                   </div>
                   {storefrontPreview && (
-                    <div className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-[#00876a] font-medium">
+                    <div className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-[#18181b] font-medium">
                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                       <span>Storefront image attached</span>
                     </div>
@@ -928,13 +922,13 @@ export default function OnboardWizardPage() {
               </div>
 
               {/* Owner ID */}
-              <div className="rounded-xl border border-dashed border-[#c9d6e6] bg-[#F7F9FC] p-5 text-center">
-                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg bg-[#00a884]/10 text-[#00876a]">
+              <div className="rounded-xl border border-dashed border-[#d4d4d8] bg-[#fafafa] p-5 text-center">
+                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg bg-[#18181b]/10 text-[#18181b]">
                   <Fingerprint className="h-5 w-5" />
                 </div>
-                <h3 className="mt-2 text-xs font-bold text-[#082046]">Owner Aadhaar or PAN *</h3>
-                <p className="mt-1 text-[11px] text-[#536780]">Photo or PDF. On Aadhaar, cover the first 8 digits.</p>
-                <label className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#eef3f9] px-3 py-1.5 text-xs font-semibold text-[#082046] hover:bg-[#e3eaf3] cursor-pointer">
+                <h3 className="mt-2 text-xs font-bold text-[#18181b]">Owner Aadhaar or PAN *</h3>
+                <p className="mt-1 text-[11px] text-[#52525b]">Photo or PDF. On Aadhaar, cover the first 8 digits.</p>
+                <label className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#f4f4f5] px-3 py-1.5 text-xs font-semibold text-[#18181b] hover:bg-[#e4e4e7] cursor-pointer">
                   <UploadCloud className="h-3.5 w-3.5" /> Choose File
                   <input
                     type="file"
@@ -944,7 +938,7 @@ export default function OnboardWizardPage() {
                   />
                 </label>
                 {ownerIdFile && (
-                  <div className="mt-2 flex items-center justify-center gap-1 text-[11px] font-medium text-[#00876a]">
+                  <div className="mt-2 flex items-center justify-center gap-1 text-[11px] font-medium text-[#18181b]">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate">{ownerIdFile.name}</span>
                   </div>
@@ -952,12 +946,12 @@ export default function OnboardWizardPage() {
               </div>
 
               {storefrontPreview && (
-                <div className="rounded-xl border border-[#d5deea] bg-white p-3">
-                  <div className="text-[11px] font-semibold text-[#536780] mb-2">Storefront Preview:</div>
+                <div className="rounded-xl border border-[#e4e4e7] bg-white p-3">
+                  <div className="text-[11px] font-semibold text-[#52525b] mb-2">Storefront Preview:</div>
                   <img
                     src={storefrontPreview}
                     alt="Storefront Preview"
-                    className="h-32 w-full object-cover rounded-lg border border-[#d5deea]"
+                    className="h-32 w-full object-cover rounded-lg border border-[#e4e4e7]"
                   />
                 </div>
               )}
@@ -968,53 +962,53 @@ export default function OnboardWizardPage() {
           {step === 5 && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-xl font-bold text-[#082046]">Review Center Application</h2>
-                <p className="mt-1 text-xs text-[#536780]">
+                <h2 className="text-xl font-bold text-[#18181b]">Review Center Application</h2>
+                <p className="mt-1 text-xs text-[#52525b]">
                   Please confirm your center details before submitting to the ApplyFields verification desk.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-[#d5deea] bg-[#F7F9FC] p-5 space-y-4 text-xs">
-                <div className="grid grid-cols-2 gap-3 pb-3 border-b border-[#d5deea]">
+              <div className="rounded-xl border border-[#e4e4e7] bg-[#fafafa] p-5 space-y-4 text-xs">
+                <div className="grid grid-cols-2 gap-3 pb-3 border-b border-[#e4e4e7]">
                   <div>
-                    <span className="text-[#536780]">Center Name:</span>
-                    <div className="font-bold text-[#082046] text-sm mt-0.5">{businessName}</div>
+                    <span className="text-[#52525b]">Center Name:</span>
+                    <div className="font-bold text-[#18181b] text-sm mt-0.5">{businessName}</div>
                   </div>
                   <div>
-                    <span className="text-[#536780]">Center Type:</span>
-                    <div className="font-bold text-[#00876a] mt-0.5 uppercase tracking-wide">
+                    <span className="text-[#52525b]">Center Type:</span>
+                    <div className="font-bold text-[#18181b] mt-0.5">
                       {category.replace('_', ' ')}
                     </div>
                   </div>
                   <div>
-                    <span className="text-[#536780]">Owner / Manager:</span>
-                    <div className="font-semibold text-[#082046] mt-0.5">{ownerName}</div>
+                    <span className="text-[#52525b]">Owner / Manager:</span>
+                    <div className="font-semibold text-[#18181b] mt-0.5">{ownerName}</div>
                   </div>
                   <div>
-                    <span className="text-[#536780]">Contact Mobile:</span>
-                    <div className="font-semibold text-[#082046] mt-0.5">+91 {phone}</div>
+                    <span className="text-[#52525b]">Contact Mobile:</span>
+                    <div className="font-semibold text-[#18181b] mt-0.5">+91 {phone}</div>
                   </div>
                 </div>
 
-                <div className="pb-3 border-b border-[#d5deea]">
-                  <span className="text-[#536780]">Physical Location & GPS:</span>
-                  <div className="font-medium text-[#082046] mt-0.5">
+                <div className="pb-3 border-b border-[#e4e4e7]">
+                  <span className="text-[#52525b]">Physical Location & GPS:</span>
+                  <div className="font-medium text-[#18181b] mt-0.5">
                     {address}, {city}, {district}, {stateCode} - {pincode}
                   </div>
                   {latitude && longitude && (
-                    <div className="mt-1.5 flex items-center gap-2 text-[#00876a] text-[11px] font-mono">
+                    <div className="mt-1.5 flex items-center gap-2 text-[#18181b] text-[11px] font-mono">
                       <MapPin className="h-3.5 w-3.5" /> LAT: {latitude}, LNG: {longitude}
                     </div>
                   )}
                 </div>
 
-                <div className="pb-3 border-b border-[#d5deea]">
-                  <span className="text-[#536780]">Services Offered ({selectedServices.length}):</span>
+                <div className="pb-3 border-b border-[#e4e4e7]">
+                  <span className="text-[#52525b]">Services Offered ({selectedServices.length}):</span>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {selectedServices.map((p) => (
                       <span
                         key={p.service_id ?? p.name}
-                        className="rounded-md bg-[#eef3f9] px-2.5 py-1 text-[11px] text-[#00876a] font-medium"
+                        className="rounded-md bg-[#f4f4f5] px-2.5 py-1 text-[11px] text-[#18181b] font-medium"
                       >
                         {p.name}
                         {p.price.trim() ? ` · ₹${p.price}` : ''}
@@ -1024,20 +1018,20 @@ export default function OnboardWizardPage() {
                 </div>
 
                 <div>
-                  <span className="text-[#536780]">KYC License Code:</span>
-                  <div className="font-mono text-[#082046] font-bold mt-0.5">{regCode || 'Add later'}</div>
+                  <span className="text-[#52525b]">KYC License Code:</span>
+                  <div className="font-mono text-[#18181b] font-bold mt-0.5">{regCode || 'Add later'}</div>
                 </div>
               </div>
 
               {/* Agreement */}
-              <label className="flex items-start gap-3 rounded-xl border border-[#d5deea] bg-white p-4 text-xs cursor-pointer">
+              <label className="flex items-start gap-3 rounded-xl border border-[#e4e4e7] bg-white p-4 text-xs cursor-pointer">
                 <input
                   type="checkbox"
                   checked={agreeTerms}
                   onChange={(e) => setAgreeTerms(e.target.checked)}
-                  className="mt-0.5 rounded border-[#c9d6e6] text-[#00876a] focus:ring-[#0e7bf4]/20"
+                  className="mt-0.5 rounded border-[#d4d4d8] text-[#18181b] focus:ring-[#18181b]/20"
                 />
-                <span className="text-[#243b5b] leading-relaxed">
+                <span className="text-[#3f3f46] leading-relaxed">
                   I solemnly declare that all information, registration credentials, and storefront documents provided are genuine and belong to my establishment. I agree to comply with the ApplyFields Partner Network Service Level Agreement (SLA).
                 </span>
               </label>
@@ -1045,13 +1039,13 @@ export default function OnboardWizardPage() {
           )}
 
           {/* Stepper Navigation Buttons */}
-          <div className="mt-8 flex items-center justify-between border-t border-[#d5deea] pt-6">
+          <div className="mt-8 flex items-center justify-between border-t border-[#e4e4e7] pt-6">
             {step > 1 ? (
               <button
                 type="button"
                 onClick={prevStep}
                 disabled={loading}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#c9d6e6] bg-[#eef3f9] px-5 py-2.5 text-xs font-semibold text-[#243b5b] hover:bg-[#e3eaf3] hover:text-[#082046] transition"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#d4d4d8] bg-[#f4f4f5] px-5 py-2.5 text-xs font-semibold text-[#3f3f46] hover:bg-[#e4e4e7] hover:text-[#18181b] transition"
               >
                 <ArrowLeft className="h-4 w-4" /> Previous
               </button>
@@ -1070,7 +1064,7 @@ export default function OnboardWizardPage() {
                       setStep(5);
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="text-xs font-semibold text-[#536780] underline hover:text-[#082046]"
+                    className="text-xs font-semibold text-[#52525b] underline hover:text-[#18181b]"
                   >
                     Skip for now
                   </button>
@@ -1078,7 +1072,7 @@ export default function OnboardWizardPage() {
                 <button
                   type="button"
                   onClick={nextStep}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#00a884] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#009172] transition"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#18181b] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#3f3f46] transition"
                 >
                   Continue <ArrowRight className="h-4 w-4" />
                 </button>
@@ -1088,7 +1082,7 @@ export default function OnboardWizardPage() {
                 type="button"
                 onClick={handleSubmit}
                 disabled={loading}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#00a884] px-8 py-3 text-sm font-bold text-white hover:bg-[#009172] transition shadow-lg shadow-[#00a884]/20 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#18181b] px-8 py-3 text-sm font-bold text-white hover:bg-[#3f3f46] transition shadow-lg shadow-[#18181b]/20 disabled:opacity-50"
               >
                 {loading ? 'Submitting Application...' : 'Submit Center Application'}
                 <Check className="h-4 w-4" />

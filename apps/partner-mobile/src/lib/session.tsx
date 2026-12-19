@@ -12,6 +12,7 @@ import { kycSubmitted } from '@applyfields/types/src/partner-documents';
 import { createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { api, hasStoredSession, saveSession, setToken } from './api';
+import { googleIdToken, googleSignOut } from './google';
 import { registerForPush, unregisterPush } from './push';
 import { clearSharedDocuments } from './shared-docs';
 
@@ -56,6 +57,8 @@ interface SessionValue {
   startLogin: (identifier: string, password: string) => Promise<{ error: string | null; sentTo?: string }>;
   /** First sign-in only: password + the one-time code → session. Returns an error string or null. */
   login: (identifier: string, password: string, code: string) => Promise<string | null>;
+  /** Google account picker → POST /auth/social-login, like the website. Error string, 'cancelled', or null. */
+  loginWithGoogle: () => Promise<string | null>;
   logout: () => Promise<void>;
   reload: () => Promise<void>;
   /** Replace the partner after a PATCH so the header/toggle update without a refetch. */
@@ -146,9 +149,23 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     [afterLogin],
   );
 
+  const loginWithGoogle = useCallback<SessionValue['loginWithGoogle']>(async () => {
+    const google = await googleIdToken();
+    if ('error' in google) return google.error;
+    const failure = await afterLogin(
+      await api.post<AuthResponse & { accessToken?: string; refreshToken?: string }>('/auth/social-login', {
+        provider: 'google',
+        idToken: google.idToken,
+      }),
+    );
+    if (failure) await googleSignOut();
+    return failure;
+  }, [afterLogin]);
+
   const logout = useCallback(async () => {
     clearSharedDocuments();
     await unregisterPush();
+    await googleSignOut();
     await api.post('/auth/logout');
     await setToken(null);
     setMe(null);
@@ -162,8 +179,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo<SessionValue>(
-    () => ({ status, me, partner, error, startLogin, login, logout, reload, setPartner }),
-    [status, me, partner, error, startLogin, login, logout, reload, setPartner],
+    () => ({ status, me, partner, error, startLogin, login, loginWithGoogle, logout, reload, setPartner }),
+    [status, me, partner, error, startLogin, login, loginWithGoogle, logout, reload, setPartner],
   );
 
   return <SessionContext value={value}>{children}</SessionContext>;

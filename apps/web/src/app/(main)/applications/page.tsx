@@ -42,6 +42,7 @@ import type {
 import { Badge, Card, buttonClass } from '@applyfields/ui';
 import { formatDate } from '@/lib/format';
 import { useLanguage } from '@/lib/i18n/language-context';
+import { CAREER_PORTAL_URL } from '@/lib/urls';
 
 const PIPELINE_STAGES: { id: ApplicationTrackerStatus; label: string; step: number; color: string }[] = [
   { id: 'saved', label: 'Saved', step: 1, color: 'bg-slate-100 text-slate-700 border-slate-300' },
@@ -638,7 +639,7 @@ export default function ApplicationsPage() {
                 {t('apps_enquiries_empty_desc', 'Explore verified universities, engineering institutes, and degree colleges on ApplyFields.')}
               </p>
               <Link
-                href="/career"
+                href={`${CAREER_PORTAL_URL}/colleges`}
                 className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#082046] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#061835]"
               >
                 {t('apps_enquiries_browse_btn', 'Explore Colleges & Degrees')}

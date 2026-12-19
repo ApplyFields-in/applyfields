@@ -3,12 +3,14 @@
 The PDF is read in memory and thrown away: only its text, SHA-256 and the extracted JSON are kept.
 """
 
+import re
 from datetime import date
 from typing import Any
 
 from app.db import get_engine
 from app.db.repository import (
     create_draft_for_document,
+    file_draft_as_update,
     find_extraction_by_hash,
     get_document_for_reextract,
     get_opportunity_id_for_scraped_document,
@@ -18,6 +20,33 @@ from app.db.repository import (
 )
 from app.downloader import download_pdf
 from app.extract.extractor import EXTRACTOR_VERSION, ExtractionError, extract, pdf_to_text
+
+# Link texts that announce something about a recruitment (results, merit lists, amendments,
+# corrigenda, extensions) rather than a new opening. Those become announcements, not jobs.
+_RESULT = re.compile(
+    r"\b(results?|merit list|selected candidates|shortlist(ed)?|provisional (selection|list))\b",
+    re.I,
+)
+_EXTENSION = re.compile(
+    r"\b(last date extended|date extended|extension of (the )?(last date|time))\b", re.I
+)
+_OTHER = re.compile(r"\b(corrigendum|addendum|amendment|postpone(d|ment)?)\b", re.I)
+_ANSWER_KEY = re.compile(r"\banswer key\b", re.I)
+_ADMIT_CARD = re.compile(r"\b(admit card|call letter|hall ticket)\b", re.I)
+
+
+def update_kind_for(title: str) -> str | None:
+    """The `update_kind` a notice title announces, or None for a (probable) new opening."""
+    for pattern, kind in (
+        (_ANSWER_KEY, "answer_key"),
+        (_ADMIT_CARD, "admit_card"),
+        (_RESULT, "result"),
+        (_EXTENSION, "extension"),
+        (_OTHER, "other"),
+    ):
+        if pattern.search(title):
+            return kind
+    return None
 
 
 def read_and_extract(
@@ -110,14 +139,31 @@ def process_pdf_notice(
             result=result,
             error=error,
         )
+        kind = update_kind_for(title)
+        filed_as_update = bool(
+            opportunity_id
+            and kind
+            and file_draft_as_update(
+                connection,
+                opportunity_id=opportunity_id,
+                document_id=str(document_id),
+                kind=kind,
+                title=title,
+                url=downloaded.url,
+                published_on=published_on,
+            )
+        )
 
     return {
         "url": downloaded.url,
         "title": title,
         "content_hash": downloaded.content_hash,
         "inserted": True,
+        "update_kind": kind if filed_as_update else None,
         "opportunity_id": opportunity_id,
-        "status": "draft_created" if opportunity_id else "saved",
+        "status": (
+            "update_draft" if filed_as_update else "draft_created" if opportunity_id else "saved"
+        ),
         "extracted": result is not None,
         "confidence": result["confidence"] if result else None,
         "error": error,

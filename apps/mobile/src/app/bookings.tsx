@@ -10,6 +10,9 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
+import { bookingQr } from '@applyfields/types/src/booking-qr';
+
+import { QrCode } from '@/components/qr-code';
 import { Badge, Button, Empty, Loading, Muted } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -77,8 +80,11 @@ function BookingRow({ b, senderName }: { b: BookingDetail; senderName: string })
           <Text style={s.codeLabel}>YOUR START CODE</Text>
           <Text style={s.code}>{b.start_code}</Text>
           <Muted style={s.codeHint}>
-            Tell the centre this code when you get there (or send it in the chat). They can only start your work with it.
+            Show this QR at the centre, or tell them the code (or send it in the chat). They can only start your work with it.
           </Muted>
+          <View style={s.qr}>
+            <QrCode value={bookingQr(b.id, b.start_code)} label="Booking QR for the centre to scan" />
+          </View>
           <Button
             label={sent ? 'Sent to the centre ✓' : sending ? 'Sending…' : 'Send in chat'}
             icon={sent ? 'checkmark-circle' : 'send'}
@@ -139,6 +145,7 @@ const s = StyleSheet.create({
   row: { padding: S.lg, gap: 4 },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: S.sm, justifyContent: 'space-between' },
   title: { flex: 1, color: C.navy, fontSize: 15, fontWeight: '800' },
+  qr: { alignSelf: 'center', marginVertical: S.sm },
   codeBox: {
     marginTop: S.md,
     padding: S.md,

@@ -111,6 +111,8 @@ export interface UpdateItem {
   organization: string;
   date: string; // YYYY-MM-DD
   opportunity_slug: string | null;
+  /** The official notice (PDF/page), when known. */
+  url?: string | null;
 }
 
 export interface UpdateList {
@@ -130,6 +132,8 @@ export interface HomeSummary {
   stats: HomeStat[];
   closing_soon: OpportunityCard[];
   popular: OpportunityCard[];
+  /** up to 6 open govt jobs, reputed organisations first (apps/api/src/modules/home/top-jobs.ts) */
+  top_jobs: OpportunityCard[];
   updates: UpdateItem[];
   popular_searches: string[];
   /** null when logged out */
@@ -708,7 +712,8 @@ export interface AdminUserList {
 
 // ---------- Saved items (GET /saved, PUT|DELETE /saved/:item_type/:slug) ----------
 
-export type SavedItemType = 'opportunity' | 'service' | 'institution';
+/** 'roadmap' = a starred career roadmap (career portal). GET /saved leaves roadmaps out unless ?type=roadmap. */
+export type SavedItemType = 'opportunity' | 'service' | 'institution' | 'roadmap';
 
 export interface SavedItem {
   item_type: SavedItemType;
@@ -721,6 +726,8 @@ export interface SavedItem {
   service: { slug: string; name: string } | null;
   /** set for colleges and universities */
   institution?: InstitutionSummary | null;
+  /** set for starred roadmaps (GET /saved?type=roadmap) */
+  roadmap?: { slug: string; title: string; career_title: string | null } | null;
 }
 
 export interface SavedList {
@@ -731,6 +738,26 @@ export interface SavedList {
 export interface SaveResult {
   saved: boolean;
   reminder_enabled: boolean;
+}
+
+/** GET /reminders — a reminder the user set for a time they picked (Set reminder button). */
+export interface UserReminder {
+  id: string;
+  /** The opportunity it is for. */
+  slug: string;
+  type: OpportunityType;
+  title: string;
+  application_end: string | null;
+  remind_at: string;
+  note: string | null;
+  status: 'pending' | 'sent' | 'cancelled' | 'failed';
+}
+
+/** POST /reminders (slug required) · PATCH /reminders/:id (edit or snooze; back to pending). */
+export interface ReminderInput {
+  slug?: string;
+  remind_at: string;
+  note?: string | null;
 }
 
 /** GET|PUT|DELETE /saved/opportunity/:slug/open-reminder — "remind me when applications open" (Plus only). */
@@ -1100,6 +1127,8 @@ export interface RoadmapSummary {
   career_id: string | null;
   career_slug?: string | null;
   career_title?: string | null;
+  category_slug?: string | null;
+  category_name?: string | null;
   title: string;
   description: string | null;
   for_stage: string | null;

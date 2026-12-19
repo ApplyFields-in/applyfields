@@ -24,7 +24,7 @@ function Stat({ label, value, note, href }: { label: string; value: string; note
   );
   const cls = 'block rounded-2xl border border-line bg-white p-4';
   return href ? (
-    <Link href={href} className={`${cls} transition hover:border-[#0e7bf4]`}>
+    <Link href={href} className={`${cls} transition hover:border-[#18181b]`}>
       {body}
     </Link>
   ) : (
@@ -139,7 +139,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                       </div>
                       <div className="mt-1 h-1.5 rounded-full bg-canvas">
                         <div
-                          className="h-1.5 rounded-full bg-[#0e7bf4]"
+                          className="h-1.5 rounded-full bg-[#18181b]"
                           style={{ width: `${(p.views / o.visits.top_pages[0].views) * 100}%` }}
                         />
                       </div>

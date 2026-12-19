@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { CAREER_RESULT_TYPES } from './career-types.js';
 import { searchQuerySchema, searchWords, suggestQuerySchema } from './search.service.js';
+
+describe('CAREER_RESULT_TYPES', () => {
+  it('keeps every career item type out of citizen search', () => {
+    expect([...CAREER_RESULT_TYPES].sort()).toEqual(['career', 'course', 'institution', 'roadmap']);
+  });
+});
 
 describe('searchWords', () => {
   it('keeps letters and digits only, lower-cased', () => {

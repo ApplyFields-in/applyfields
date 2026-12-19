@@ -27,6 +27,7 @@ import {
 import { PixelAvatar } from '@/components/pixel-avatars';
 import { showAppToast } from '@/components/toast-notification-provider';
 import type { PublicProfileResponse, UserCompetitiveExamScore } from '@applyfields/types';
+import { CAREER_PORTAL_URL } from '@/lib/urls';
 
 /** The server page loads the public profile; copy, share and print happen here. */
 export function ProfileClient({ handle, profile }: { handle: string; profile: PublicProfileResponse | null }) {
@@ -386,7 +387,7 @@ export function ProfileClient({ handle, profile }: { handle: string; profile: Pu
 
             <div className="text-left sm:text-right">
               <Link
-                href="/career/colleges"
+                href={`${CAREER_PORTAL_URL}/colleges`}
                 className="inline-flex items-center gap-1 text-xs font-bold text-[#0e7bf4] hover:underline"
               >
                 <span>Explore Top 50 Colleges & Cutoffs</span>

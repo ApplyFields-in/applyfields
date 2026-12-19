@@ -12,6 +12,7 @@ export async function generateMetadata({ params }: LayoutProps<'/u/[handle]'>): 
     .join(' · ');
   return {
     title: `${p.fullName} (@${p.handle})`,
+    alternates: { canonical: `/u/${p.handle}` },
     description: about ? `${p.fullName} on ApplyFields: ${about}.` : `${p.fullName}'s profile on ApplyFields.`,
   };
 }

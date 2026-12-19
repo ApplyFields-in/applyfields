@@ -12,6 +12,7 @@ export interface AuthenticatedUser {
   userId: string;
   email: string | null;
   phone: string | null;
+  sessionId?: string;
 }
 
 export interface AuthenticatedRequest extends Request {
@@ -47,6 +48,7 @@ export class AuthGuard implements CanActivate {
         userId: payload.sub,
         email: payload.email ?? null,
         phone: payload.phone ?? null,
+        sessionId: typeof payload.sid === 'string' ? payload.sid : undefined,
       };
       return true;
     } catch {

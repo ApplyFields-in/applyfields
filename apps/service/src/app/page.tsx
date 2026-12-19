@@ -2,28 +2,15 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { listDirectoryPartners, MAIN_WEB_URL } from '@/lib/api';
-import {
-  MapPin,
-  Clock,
-  ShieldCheck,
-  Star,
-  Phone,
-  ArrowRight,
-  Filter,
-  Search,
-  Calendar,
-  CheckCircle2,
-  AlertCircle,
-  Navigation,
-  Compass,
-  Layers,
-  LocateFixed,
-  ListFilter,
-  Train,
-} from 'lucide-react';
+import { listDirectoryPartners, listMyAddresses, MAIN_WEB_URL, PARTNER_PORTAL_URL } from '@/lib/api';
+import { useAuth } from '@/lib/auth-context';
+import type { SavedAddress } from '@applyfields/types';
+import { LocationPicker, readPicked } from '@/components/location-picker';
+import { MapPin, Star, Phone, ArrowRight, Search, LocateFixed, Plus } from 'lucide-react';
 import { useCart, CartPartner } from '@/lib/cart-context';
 import { OpenStreetMap, MapCenterPin } from '@/components/open-street-map';
+import { Lottie } from '@/components/lottie';
+import { isVisakhapatnam, VIZAG_SAMPLE_CENTRES } from '@/lib/sample-centres';
 
 export interface VerifiedCenter {
   id: string;
@@ -45,6 +32,8 @@ export interface VerifiedCenter {
   lat: number | null;
   lng: number | null;
   landmark?: string;
+  /** Demo listing (lib/sample-centres.ts): labelled, not bookable. */
+  sample?: boolean;
   rateCard: {
     title: string;
     price: number;
@@ -52,8 +41,6 @@ export interface VerifiedCenter {
   }[];
 }
 
-
-/** Slugs seeded by database/changes/2026-11-06_likhith_top10_citizen_services_ts_ap.sql */
 const POPULAR_GUIDES: [string, string][] = [
   ['pan-card', 'PAN Card'],
   ['passport', 'Passport'],
@@ -67,8 +54,26 @@ const POPULAR_GUIDES: [string, string][] = [
   ['aadhaar-address-update', 'Aadhaar Address Update'],
 ];
 
+/* Monochrome, in the partner portal's style. */
+const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900';
+const textLink = `inline-flex items-center gap-1.5 rounded text-zinc-900 underline-offset-4 hover:underline ${focusRing}`;
+
+const CATEGORIES = [
+  { id: 'all', label: 'All' },
+  { id: 'meeseva', label: 'MeeSeva & CSC' },
+  { id: 'xerox', label: 'Xerox & printing' },
+  { id: 'pan_aadhaar', label: 'PAN & Aadhaar' },
+  { id: 'exams', label: 'Exam forms' },
+];
+
+const VISIT_STEPS = [
+  { title: 'Compare prices', body: "See each centre's charges and turnaround before you go." },
+  { title: 'Book a slot', body: 'Choose a free time and send your details ahead.' },
+  { title: 'Give your start code', body: 'The centre starts your job only with the 4-digit code in your booking.' },
+];
+
 function calculateHaversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const R = 6371; // Earth's radius in km
+  const R = 6371;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
   const dLon = ((lon2 - lon1) * Math.PI) / 180;
   const a =
@@ -81,7 +86,6 @@ function calculateHaversineDistance(lat1: number, lon1: number, lat2: number, lo
   return Number((R * c).toFixed(1));
 }
 
-/** Distance from the user for centres with a map pin; centres without one sort last. */
 function withDistance(list: VerifiedCenter[], at: { lat: number; lng: number }): VerifiedCenter[] {
   return list
     .map((c) => ({
@@ -97,15 +101,33 @@ export default function ServicesHomePage() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
 
-  // Location detection states
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
-  const [isLocating, setIsLocating] = useState<boolean>(false);
-  const [locationNotice, setLocationNotice] = useState<string | null>(null);
   const [focusedCenter, setFocusedCenter] = useState<VerifiedCenter | null>(null);
   const [activeLocation, setActiveLocation] = useState<string>('Enable Location');
   const [showAllAnyway, setShowAllAnyway] = useState<boolean>(false);
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+  // 'locate' opens the picker and starts finding them straight away; 'pick' opens it to search.
+  const [pickerMode, setPickerMode] = useState<null | 'pick' | 'locate'>(null);
+  const [loaded, setLoaded] = useState(false);
 
+  const { isLoggedIn } = useAuth();
   const { addItem } = useCart();
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      queueMicrotask(() => setSavedAddresses([]));
+      return;
+    }
+    void listMyAddresses().then((r) => {
+      if (r.data) setSavedAddresses(r.data);
+    });
+    const onAddressesChange = (e: Event) => {
+      const next = (e as CustomEvent<SavedAddress[]>).detail;
+      if (Array.isArray(next)) setSavedAddresses(next);
+    };
+    window.addEventListener('applyfields:addresses-change', onAddressesChange);
+    return () => window.removeEventListener('applyfields:addresses-change', onAddressesChange);
+  }, [isLoggedIn]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -136,8 +158,9 @@ export default function ServicesHomePage() {
       if (detail?.coords) {
         const { lat, lng } = detail.coords;
         setUserLocation({ lat, lng });
+        setShowAllAnyway(false);
       } else {
-        setUserLocation(null); // a typed area, not GPS: no distance sorting
+        setUserLocation(null);
       }
     }
 
@@ -174,7 +197,6 @@ export default function ServicesHomePage() {
                   : p.type === 'xerox_printing'
                   ? 'Xerox & Print Desk'
                   : 'Cyber & Application Hub',
-              // Real partner data only; missing fields stay empty and the card hides them.
               rating: p.rating_avg ?? 0,
               reviewCount: p.rating_count ?? 0,
               distanceKm: null,
@@ -189,7 +211,6 @@ export default function ServicesHomePage() {
               lat: p.latitude ?? null,
               lng: p.longitude ?? null,
               landmark: p.district || undefined,
-              // Only services with a set price can go in the cart (the user must see the amount first).
               rateCard: (p.services ?? [])
                 .filter((s) => s.charge_paise != null)
                 .map((s) => ({
@@ -204,6 +225,8 @@ export default function ServicesHomePage() {
         }
       } catch (err) {
         console.warn('Could not load the centre directory:', err);
+      } finally {
+        if (mounted) setLoaded(true);
       }
     }
 
@@ -213,81 +236,53 @@ export default function ServicesHomePage() {
     };
   }, []);
 
-  function handleEnableLocation() {
-    setIsLocating(true);
-    setLocationNotice(null);
+  const loc = activeLocation.toLowerCase().trim();
+  const isSpecificLocation =
+    loc !== 'enable location' &&
+    loc !== 'all centers' &&
+    loc !== 'all centers (hyderabad metro)' &&
+    loc !== 'current location' &&
+    !loc.startsWith('gps:');
 
-    const fail = (msg: string) => {
-      setIsLocating(false);
-      setLocationNotice(msg);
-      setTimeout(() => setLocationNotice(null), 4000);
-    };
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      fail('Location is not available in this browser. Showing all centres.');
-      return;
-    }
+  const picked = loaded && isSpecificLocation ? readPicked() : null;
+  const pickedHere = picked && picked.area === activeLocation ? picked : null;
 
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        const label = 'GPS: Current location';
-        setUserLocation(coords);
-        setShowAllAnyway(false);
-        setActiveLocation(label);
-        setIsLocating(false);
-        setLocationNotice('Location on. Centres are sorted by distance from you.');
-        setTimeout(() => setLocationNotice(null), 5000);
-        localStorage.setItem('applyfields_service_location', label);
-        localStorage.setItem('applyfields_service_coords', JSON.stringify(coords));
-        window.dispatchEvent(new CustomEvent('applyfields:location-change', { detail: { location: label, coords } }));
-      },
-      () => fail('Location permission denied. Showing all centres.'),
-      { timeout: 8000, enableHighAccuracy: true },
-    );
-  }
+  // Visakhapatnam shows sample centres until a real one there is verified.
+  const showVizagSamples =
+    isSpecificLocation &&
+    isVisakhapatnam(`${activeLocation} ${pickedHere?.district ?? ''} ${pickedHere?.pincode ?? ''}`) &&
+    !centers.some((c) => isVisakhapatnam(`${c.city} ${c.district} ${c.pincode}`));
+  const listed = showVizagSamples ? [...centers, ...VIZAG_SAMPLE_CENTRES] : centers;
 
-  // Sorted by distance once we know where the user is; "far away" = the nearest pinned centre is > 30 km.
-  const sortedCenters = userLocation ? withDistance(centers, userLocation) : centers;
+  const sortedCenters = userLocation ? withDistance(listed, userLocation) : listed;
   const nearestKm = sortedCenters[0]?.distanceKm;
   const gpsFarAway = !showAllAnyway && nearestKm != null && nearestKm > 30;
 
-  const filteredCenters = sortedCenters.filter((c) => {
-    // If user's GPS is far away from all centers, show 0 centers
+  // Near the chosen place: by distance when we have coordinates, else by matching the place name.
+  const isNearby = (c: VerifiedCenter) => {
     if (gpsFarAway) return false;
+    if (!isSpecificLocation || userLocation) return true;
+    const tokens = loc.split(/[\s,/-]+/).filter((t) => t.length > 2);
+    return tokens.some(
+      (token) =>
+        c.city.toLowerCase().includes(token) ||
+        c.district.toLowerCase().includes(token) ||
+        c.address.toLowerCase().includes(token) ||
+        (c.landmark && c.landmark.toLowerCase().includes(token)) ||
+        c.pincode.includes(token),
+    );
+  };
 
-    // Check active location filter if specified and not default/all
-    const loc = activeLocation.toLowerCase().trim();
-    const isSpecificLocation =
-      loc !== 'enable location' &&
-      loc !== 'all centers' &&
-      loc !== 'all centers (hyderabad metro)' &&
-      !loc.startsWith('gps:');
-
-    let matchesActiveLocation = true;
-    if (isSpecificLocation) {
-      const tokens = loc.split(/[\s,/-]+/).filter((t) => t.length > 2);
-      matchesActiveLocation = tokens.some(
-        (token) =>
-          c.city.toLowerCase().includes(token) ||
-          c.district.toLowerCase().includes(token) ||
-          c.address.toLowerCase().includes(token) ||
-          (c.landmark && c.landmark.toLowerCase().includes(token)) ||
-          c.pincode.includes(token),
-      );
-    }
-
+  const q = searchQuery.toLowerCase().trim();
+  const matchesFilters = (c: VerifiedCenter) => {
     const matchesCategory =
       selectedCategory === 'all' ||
       (selectedCategory === 'meeseva' && (c.type === 'meeseva' || c.type === 'csc')) ||
       (selectedCategory === 'xerox' && c.type === 'xerox_printing') ||
       (selectedCategory === 'pan_aadhaar' &&
-        c.rateCard.some(
-          (s) => s.title.toLowerCase().includes('pan') || s.title.toLowerCase().includes('aadhaar'),
-        )) ||
+        c.rateCard.some((s) => s.title.toLowerCase().includes('pan') || s.title.toLowerCase().includes('aadhaar'))) ||
       (selectedCategory === 'exams' &&
         c.rateCard.some((s) => s.title.toLowerCase().includes('ssc') || s.title.toLowerCase().includes('upsc')));
-
-    const q = searchQuery.toLowerCase().trim();
     const matchesSearch =
       !q ||
       c.name.toLowerCase().includes(q) ||
@@ -295,382 +290,489 @@ export default function ServicesHomePage() {
       c.address.toLowerCase().includes(q) ||
       c.pincode.includes(q) ||
       c.rateCard.some((s) => s.title.toLowerCase().includes(q));
+    return matchesCategory && matchesSearch;
+  };
 
-    return matchesActiveLocation && matchesCategory && matchesSearch;
-  });
+  const nearbyCenters = sortedCenters.filter(isNearby);
+  const filteredCenters = nearbyCenters.filter(matchesFilters);
+
+  // For "No centres in …": the district reads better than a locality ("Vizianagaram", not "Vizianagaram Market").
+  const placeName = !isSpecificLocation ? null : pickedHere ? pickedHere.district || pickedHere.area : activeLocation;
 
   const mapPins: MapCenterPin[] = filteredCenters.flatMap((c) =>
     c.lat == null || c.lng == null
       ? []
-      : [{
-    id: c.id,
-    name: c.name,
-    slug: c.slug,
-    type: c.typeLabel,
-    address: c.address,
-    city: c.city,
-    lat: c.lat,
-    lng: c.lng,
-    distanceKm: c.distanceKm ?? undefined,
-    phone: c.phone,
-    rating: c.rating,
-    isOpen: c.isOpenToday,
-  }]);
+      : [
+          {
+            id: c.id,
+            name: c.name,
+            slug: c.slug,
+            type: c.typeLabel,
+            address: c.address,
+            city: c.city,
+            lat: c.lat,
+            lng: c.lng,
+            distanceKm: c.distanceKm ?? undefined,
+            phone: c.phone,
+            rating: c.rating,
+            isOpen: c.isOpenToday,
+          },
+        ],
+  );
+
+  function setSavedAddress(addr: SavedAddress) {
+    const coords = { lat: addr.lat, lng: addr.lng };
+    setUserLocation(coords);
+    setShowAllAnyway(false);
+    setActiveLocation(addr.area);
+    localStorage.setItem('applyfields_service_location', addr.area);
+    localStorage.setItem('applyfields_service_coords', JSON.stringify(coords));
+    window.dispatchEvent(new CustomEvent('applyfields:location-change', { detail: { location: addr.area, coords } }));
+  }
+
+  function showAllCentres() {
+    setActiveLocation('All Centers');
+    setShowAllAnyway(true);
+    setSearchQuery('');
+    setSelectedCategory('all');
+    localStorage.setItem('applyfields_service_location', 'All Centers');
+    window.dispatchEvent(new CustomEvent('applyfields:location-change', { detail: { location: 'All Centers' } }));
+  }
+
+  const count = filteredCenters.length;
 
   return (
-    <div className="space-y-10 pb-24 pt-6">
-      {/* Toast Notification */}
-      {locationNotice && (
-        <div className="fixed top-24 right-6 z-50 flex items-center gap-2 rounded-2xl border border-white bg-white/95 px-5 py-3 text-xs font-bold text-[#082046] shadow-2xl backdrop-blur-md animate-in fade-in">
-          <Navigation className="h-4 w-4 text-[#0e7bf4] shrink-0" />
-          <span>{locationNotice}</span>
-        </div>
-      )}
+    <div className="text-zinc-900">
+      {/* Hero: the promise and the search on the left, how a visit works on the right */}
+      <section className="mx-auto grid max-w-6xl gap-12 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[1fr_21rem] lg:items-end lg:pb-20 lg:pt-20">
+        <div>
+          <h1 className="max-w-[15ch] text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[3.5rem]">
+            Book a time at a centre near you.
+          </h1>
+          <p className="mt-6 max-w-[34rem] text-[17px] leading-[1.7] text-zinc-600">
+            Pick a free slot at a verified MeeSeva, CSC or xerox centre. See the price before you go, fill in your
+            details once, and skip the queue at the counter.
+          </p>
 
-      {/* Hero Section — Claymorphic Card Container */}
-      <section className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-[36px] border border-white bg-gradient-to-b from-white via-white to-[#F8FAFC] p-8 sm:p-12 lg:p-16 shadow-[8px_14px_32px_-12px_rgba(8,32,70,0.18),-8px_-8px_24px_rgba(255,255,255,0.95)]">
-          {/* Subtle Ambient Azure Aura */}
-          <div className="absolute top-0 right-0 -mr-20 -mt-20 h-96 w-96 rounded-full bg-gradient-to-br from-[#0e7bf4]/10 via-[#38bdf8]/15 to-transparent blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 -ml-20 -mb-20 h-96 w-96 rounded-full bg-gradient-to-tr from-[#e0edfb]/80 to-transparent blur-3xl pointer-events-none" />
+          <form
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              document.getElementById('centres')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className="mt-8 flex max-w-xl items-center gap-2 rounded-lg border border-zinc-300 bg-white p-1.5 focus-within:border-zinc-900"
+          >
+            <Search className="ml-2 size-4 shrink-0 text-zinc-500" aria-hidden="true" />
+            <label htmlFor="centre-search" className="sr-only">
+              Search centres
+            </label>
+            <input
+              id="centre-search"
+              type="search"
+              placeholder="PIN code, centre name or service, like PAN card"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full bg-transparent px-1 py-2 text-[15px] outline-none placeholder:text-zinc-400"
+            />
+            <button
+              type="submit"
+              className={`shrink-0 rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
+            >
+              Search
+            </button>
+          </form>
 
-          <div className="relative mx-auto max-w-3xl text-center space-y-6">
-            <h1 className="text-3xl font-black tracking-tight sm:text-5xl lg:text-6xl text-[#082046] leading-[1.1]">
-              Zero waiting lines at your{' '}
-              <span className="bg-gradient-to-r from-[#0e7bf4] via-[#082046] to-[#0e7bf4] bg-clip-text text-transparent">
-                local MeeSeva &amp; digital center.
-              </span>
-            </h1>
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+            <button type="button" onClick={() => setPickerMode('locate')} className={textLink}>
+              <LocateFixed className="size-4" />
+              {userLocation ? 'Update my location' : 'Use my location'}
+            </button>
+            <button type="button" onClick={() => setPickerMode('pick')} className={textLink}>
+              <MapPin className="size-4" />
+              {savedAddresses.length > 0 ? `Saved addresses (${savedAddresses.length})` : 'Pick an area'}
+            </button>
+          </div>
 
-            <p className="mx-auto max-w-2xl text-sm sm:text-base text-[#526987] leading-relaxed">
-              Reserve guaranteed 15-to-30 minute appointment slots at verified MeeSeva kiosks, CSC points, and Xerox desks. Arrive with pre-filled forms and get priority assistance.
-            </p>
-
-            {/* Search Box & GPS Locator Action */}
-            <div className="max-w-2xl mx-auto pt-2 space-y-3">
-              <div className="flex items-center rounded-2xl bg-[#edf2f8] p-2 shadow-clay-inset border border-white focus-within:ring-2 focus-within:ring-[#0e7bf4]/20 transition">
-                <div className="pl-3 text-[#526987]">
-                  <Search className="h-5 w-5 text-[#0e7bf4]" />
-                </div>
-                <input
-                  type="text"
-                  placeholder="Search by PIN code, center name, or service (e.g., MeeSeva, PAN Card, Xerox)..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-transparent px-3 py-2 text-xs sm:text-sm text-[#082046] placeholder:text-[#7896bc] outline-none font-medium"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    className="text-xs text-[#526987] hover:text-[#082046] px-2 font-bold"
-                  >
-                    Clear
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="cut-corner-btn shrink-0 rounded-xl bg-[#0e7bf4] px-5 py-2.5 text-xs font-bold text-white shadow-clay-btn-azure hover:bg-[#0c6fdc] transition"
-                >
-                  Search
-                </button>
-              </div>
-
-              {/* Enable Location Quick Action Button */}
-              <div className="flex items-center justify-center gap-3">
-                <button
-                  type="button"
-                  disabled={isLocating}
-                  onClick={handleEnableLocation}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-white border border-[#d5deea] px-4 py-2 text-xs font-bold text-[#082046] shadow-sm hover:border-[#0e7bf4] hover:text-[#0e7bf4] transition active:scale-95"
-                >
-                  <LocateFixed className={`h-4 w-4 text-[#0e7bf4] ${isLocating ? 'animate-spin' : ''}`} />
-                  <span>
-                    {isLocating
-                      ? 'Detecting GPS Location...'
-                      : userLocation
-                        ? 'GPS Location Active (Recalibrate)'
-                        : 'Enable Location to View Nearby Centers'}
-                  </span>
-                </button>
-              </div>
+          {isLoggedIn && (
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+              {savedAddresses.length > 0 ? (
+                <>
+                  {savedAddresses.map((addr) => {
+                    const isSelected = activeLocation === addr.area;
+                    return (
+                      <button
+                        key={addr.id}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => setSavedAddress(addr)}
+                        className={`inline-flex max-w-[16rem] items-center gap-1.5 rounded-full border px-3 py-1 ${focusRing} ${
+                          isSelected
+                            ? 'border-zinc-900 bg-zinc-900 text-white'
+                            : 'border-zinc-300 text-zinc-700 hover:border-zinc-900'
+                        }`}
+                      >
+                        <span className="font-medium">{addr.label}</span>
+                        <span className={`truncate ${isSelected ? 'text-zinc-300' : 'text-zinc-500'}`}>{addr.area}</span>
+                      </button>
+                    );
+                  })}
+                  <Link href="/profile" className={`${textLink} text-zinc-600`}>
+                    Manage
+                  </Link>
+                </>
+              ) : (
+                <Link href="/profile" className={`${textLink} text-zinc-600`}>
+                  Save an address in your profile to find centres in one tap
+                </Link>
+              )}
             </div>
+          )}
+        </div>
 
-            {/* Category Filter Tabs */}
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-3">
-              {[
-                { id: 'all', label: 'All Verified Centers' },
-                { id: 'meeseva', label: 'MeeSeva & CSC' },
-                { id: 'xerox', label: 'Xerox & Printing' },
-                { id: 'pan_aadhaar', label: 'PAN & Aadhaar' },
-                { id: 'exams', label: 'Exam Application Desks' },
-              ].map((cat) => (
+        <ol className="space-y-6 border-t border-zinc-200 pt-8 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+          {VISIT_STEPS.map((s, i) => (
+            <li key={s.title}>
+              <span className="text-sm tabular-nums text-zinc-500">Step {i + 1}</span>
+              <h2 className="mt-1 font-semibold">{s.title}</h2>
+              <p className="mt-1 text-[15px] leading-[1.6] text-zinc-600">{s.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* The directory: what people came for */}
+      <section id="centres" className="scroll-mt-16 border-t border-zinc-200" aria-labelledby="centres-heading">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 lg:py-16">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 id="centres-heading" className="text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">
+                Verified centres
+              </h2>
+              <p className="mt-1.5 text-[15px] text-zinc-600">
+                {count} {count === 1 ? 'centre' : 'centres'}
+                {userLocation && count > 0 ? ', nearest first' : ''}
+              </p>
+              {filteredCenters.some((c) => c.sample) && (
+                <p className="mt-1 text-sm text-zinc-500">
+                  Services haven&apos;t opened in Visakhapatnam yet. The centres marked Sample show how it will look.
+                </p>
+              )}
+            </div>
+            <div role="group" aria-label="Show centres as" className="inline-flex self-start rounded-lg border border-zinc-300 p-0.5 text-sm sm:self-auto">
+              {(['grid', 'map'] as const).map((m) => (
                 <button
-                  key={cat.id}
+                  key={m}
                   type="button"
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={`cut-corner-tab rounded-xl px-4 py-2 text-xs font-bold transition-all ${
-                    selectedCategory === cat.id
-                      ? 'bg-[#0e7bf4] text-white shadow-clay-btn-azure'
-                      : 'bg-white text-[#082046] border border-[#d5deea] shadow-sm hover:border-[#0e7bf4]'
+                  aria-pressed={viewMode === m}
+                  onClick={() => setViewMode(m)}
+                  className={`rounded-md px-3.5 py-1.5 ${focusRing} ${
+                    viewMode === m ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'
                   }`}
                 >
-                  {cat.label}
+                  {m === 'grid' ? 'List' : 'Map'}
                 </button>
               ))}
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Step-by-step guides (gov_services on the main portal) for the most-asked TS/AP services */}
-      <section className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8" aria-labelledby="guides-heading">
-        <h2 id="guides-heading" className="text-sm font-black text-[#082046]">
-          Step-by-step guides: do it yourself, or book a centre below
-        </h2>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {POPULAR_GUIDES.map(([slug, label]) => (
-            <a
-              key={slug}
-              href={`${MAIN_WEB_URL}/services/${slug}`}
-              className="rounded-full border border-[#d5deea] bg-white px-3 py-1.5 text-xs font-bold text-[#082046] hover:border-[#0e7bf4] hover:text-[#0e7bf4] transition"
-            >
-              {label}
-            </a>
-          ))}
-        </div>
-      </section>
-
-      {/* Directory Section with View Switcher (Grid vs OpenStreetMap) */}
-      <section className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#d5deea] pb-4">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-black text-[#082046] flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-[#0e7bf4]" />
-              Verified Digital Centers Near You
-            </h2>
-            <p className="text-xs text-[#526987] mt-0.5">
-              Showing {filteredCenters.length} active service centers matching your preferences.
-            </p>
-          </div>
-
-          {/* Mode View Switcher Capsule */}
-          <div className="flex items-center gap-2">
-            <div className="flex items-center rounded-2xl bg-[#edf2f8] p-1 shadow-[inset_2px_2px_5px_#d5deea,inset_-2px_-2px_5px_#ffffff] text-xs">
+          <div className="mt-6 flex gap-1 overflow-x-auto border-b border-zinc-200 text-sm" role="group" aria-label="Filter by kind">
+            {CATEGORIES.map((cat) => (
               <button
+                key={cat.id}
                 type="button"
-                onClick={() => setViewMode('grid')}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-bold transition ${
-                  viewMode === 'grid'
-                    ? 'bg-white text-[#0e7bf4] shadow-sm'
-                    : 'text-[#526987] hover:text-[#082046]'
+                aria-pressed={selectedCategory === cat.id}
+                onClick={() => setSelectedCategory(cat.id)}
+                className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2.5 ${focusRing} ${
+                  selectedCategory === cat.id
+                    ? 'border-zinc-900 font-medium text-zinc-900'
+                    : 'border-transparent text-zinc-500 hover:text-zinc-900'
                 }`}
               >
-                <ListFilter className="h-3.5 w-3.5" /> Cards Grid
+                {cat.label}
               </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('map')}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-bold transition ${
-                  viewMode === 'map'
-                    ? 'bg-white text-[#0e7bf4] shadow-sm'
-                    : 'text-[#526987] hover:text-[#082046]'
-                }`}
-              >
-                <Compass className="h-3.5 w-3.5" /> OpenStreetMap View
-              </button>
-            </div>
+            ))}
           </div>
-        </div>
 
-        {/* Dynamic Display based on viewMode */}
-        {filteredCenters.length === 0 ? (
-          <div className="rounded-3xl border border-white bg-white p-12 text-center shadow-[8px_10px_24px_-12px_rgba(8,32,70,0.12)] space-y-4 my-6">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#e0edfb] text-[#0e7bf4]">
-              <MapPin className="h-8 w-8 text-[#0e7bf4]" />
-            </div>
-            <h3 className="text-2xl font-black text-[#082046]">No nearby service centers found</h3>
-            <p className="text-sm text-[#526987] max-w-lg mx-auto leading-relaxed">
-              We currently do not have verified MeeSeva kiosks, CSC points, or Xerox centers listed within{' '}
-              <strong className="text-[#082046]">{activeLocation !== 'Enable Location' ? activeLocation : 'your detected location'}</strong>.
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveLocation('All Centers');
-                  setShowAllAnyway(true);
-                  setSearchQuery('');
-                  setSelectedCategory('all');
-                  if (typeof window !== 'undefined') {
-                    localStorage.setItem('applyfields_service_location', 'All Centers');
-                    window.dispatchEvent(
-                      new CustomEvent('applyfields:location-change', {
-                        detail: { location: 'All Centers' },
-                      }),
-                    );
-                  }
-                }}
-                className="rounded-2xl bg-[#0e7bf4] px-5 py-2.5 text-xs font-bold text-white shadow-clay-btn-azure hover:bg-[#0c6fdc] transition active:scale-95"
-              >
-                View All Centres
-              </button>
-            </div>
-          </div>
-        ) : viewMode === 'map' ? (
-          <div className="space-y-4">
-            <div className="rounded-[32px] border border-white bg-white p-3 shadow-clay-card">
-              <OpenStreetMap
-                pins={mapPins}
-                selectedPinId={focusedCenter?.id}
-                userLat={userLocation?.lat}
-                userLng={userLocation?.lng}
-                height="560px"
-              />
-            </div>
-          </div>
-        ) : (
-          /* Cards Grid with Claymorphic & Cut-Edge Styling */
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredCenters.map((center) => {
-              const partnerInfo: CartPartner = {
-                id: center.id,
-                name: center.name,
-                slug: center.slug,
-                type: center.type,
-                address: center.address,
-                city: center.city,
-                district: center.district,
-                phone: center.phone,
-              };
-
-              return (
-                <div
-                  key={center.id}
-                  className="group relative flex flex-col justify-between cut-corner-card rounded-[28px] border border-white bg-white p-6 shadow-clay-card transition-all hover:shadow-clay-card-hover hover:-translate-y-1"
+          <div className="mt-8">
+            {!loaded ? (
+              <p className="rounded-xl border border-zinc-200 px-6 py-14 text-center text-[15px] text-zinc-500">
+                Loading centres…
+              </p>
+            ) : count === 0 && nearbyCenters.length > 0 ? (
+              <div className="rounded-xl border border-zinc-200 px-6 py-14 text-center">
+                <h3 className="text-lg font-semibold">No centres match</h3>
+                <p className="mx-auto mt-2 max-w-md text-[15px] leading-[1.7] text-zinc-600">
+                  {q ? `Nothing near you matches “${searchQuery.trim()}”.` : 'No centre near you offers this yet.'} Try
+                  another search, or show every kind of centre.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSelectedCategory('all');
+                  }}
+                  className={`mt-6 rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
                 >
-                  <div className="space-y-4">
-                    {/* Top Row: Type Badge + Distance & Status */}
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="cut-corner-badge rounded-md bg-[#e0edfb] px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#0e7bf4] border border-[#38bdf8]/30">
-                        {center.typeLabel}
-                      </span>
-
-                      <div className="flex items-center gap-2">
-                        {center.isOpenToday ? (
-                          <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" /> Open Today
+                  Clear filters
+                </button>
+              </div>
+            ) : count === 0 ? (
+              <NoCentresHere
+                place={placeName}
+                nearestKm={gpsFarAway ? nearestKm : null}
+                canShowAll={centers.length > 0}
+                onShowAll={showAllCentres}
+                onChangePlace={() => setPickerMode('pick')}
+              />
+            ) : viewMode === 'map' ? (
+              <div className="overflow-hidden rounded-xl border border-zinc-200">
+                <OpenStreetMap
+                  pins={mapPins}
+                  selectedPinId={focusedCenter?.id}
+                  userLat={userLocation?.lat}
+                  userLng={userLocation?.lng}
+                  height="560px"
+                />
+              </div>
+            ) : (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredCenters.map((center) => {
+                  const partnerInfo: CartPartner = {
+                    id: center.id,
+                    name: center.name,
+                    slug: center.slug,
+                    type: center.type,
+                    address: center.address,
+                    city: center.city,
+                    district: center.district,
+                    phone: center.phone,
+                  };
+                  return (
+                    <article
+                      key={center.id}
+                      className="flex flex-col rounded-xl border border-zinc-200 bg-white p-5 transition-colors hover:border-zinc-400"
+                    >
+                      <div className="flex items-start justify-between gap-3 text-xs">
+                        <span className="text-zinc-500">
+                          {center.sample && (
+                            <span className="mr-1.5 rounded border border-zinc-300 px-1.5 py-0.5 font-medium text-zinc-700">Sample</span>
+                          )}
+                          {center.typeLabel}
+                        </span>
+                        <span className="flex shrink-0 items-center gap-2.5 text-zinc-700">
+                          {center.rating > 0 && (
+                            <span className="inline-flex items-center gap-1">
+                              <Star className="size-3 fill-zinc-900 text-zinc-900" aria-hidden="true" />
+                              {center.rating.toFixed(1)}
+                            </span>
+                          )}
+                          {center.distanceKm != null && <span className="tabular-nums">{center.distanceKm} km</span>}
+                          <span className={`inline-flex items-center gap-1 ${center.isOpenToday ? 'text-emerald-700' : 'text-zinc-400'}`}>
+                            <span className={`size-1.5 rounded-full ${center.isOpenToday ? 'bg-emerald-500' : 'bg-zinc-300'}`} />
+                            {center.isOpenToday ? 'Open' : 'Closed'}
                           </span>
+                        </span>
+                      </div>
+
+                      <h3 className="mt-2 text-lg font-semibold leading-snug tracking-[-0.01em]">
+                        {center.sample ? (
+                          center.name
                         ) : (
-                          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-500">
-                            Closed
-                          </span>
+                          <Link href={`/partner/${center.slug}`} className={`rounded underline-offset-4 hover:underline ${focusRing}`}>
+                            {center.name}
+                          </Link>
                         )}
-
-                        {center.distanceKm != null && (
-                          <span className="rounded-full bg-[#edf2f8] px-2 py-0.5 text-[10px] font-mono font-bold text-[#082046]">
-                            {center.distanceKm} km away
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Center Name & Address */}
-                    <div>
-                      <h3 className="text-base sm:text-lg font-black text-[#082046] group-hover:text-[#0e7bf4] transition">
-                        <Link href={`/partner/${center.slug}`}>{center.name}</Link>
                       </h3>
-                      <p className="mt-1 text-xs text-[#526987] flex items-start gap-1.5 leading-relaxed">
-                        <MapPin className="h-3.5 w-3.5 text-[#0e7bf4] shrink-0 mt-0.5" />
-                        <span>{[center.address, center.city].filter(Boolean).join(', ') || 'Address on the centre page'}</span>
+                      <p className="mt-1 text-sm leading-relaxed text-zinc-600">
+                        {[center.address, center.city].filter(Boolean).join(', ') || 'Address on the centre page'}
                       </p>
-                    </div>
-
-                    {/* Operational Timings */}
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-[#526987]">
-                      {center.openHours && (
-                        <div className="flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5 text-[#0e7bf4]" />
-                          <span>Hours: <strong className="text-[#082046]">{center.openHours}</strong></span>
-                        </div>
-                      )}
                       {center.phone && (
-                        <div className="flex items-center gap-1 font-mono text-[11px]">
-                          <Phone className="h-3.5 w-3.5 text-emerald-600" />
-                          <span>{center.phone}</span>
+                        <p className="mt-1 inline-flex items-center gap-1.5 text-sm tabular-nums text-zinc-600">
+                          <Phone className="size-3.5" aria-hidden="true" />
+                          {center.phone}
+                        </p>
+                      )}
+
+                      {center.rateCard.length > 0 && (
+                        <div className="mt-4 border-t border-zinc-100 pt-3">
+                          <p className="text-xs text-zinc-500">{center.sample ? 'Example prices' : 'Add a service to your visit'}</p>
+                          <ul className="mt-1 divide-y divide-zinc-100">
+                            {center.rateCard.slice(0, 4).map((svc, idx) => (
+                              <li key={idx}>
+                                {center.sample ? (
+                                  <span className="flex items-center justify-between gap-3 py-2 text-sm">
+                                    <span className="truncate">{svc.title}</span>
+                                    <span className="shrink-0 font-medium tabular-nums">₹{svc.price}</span>
+                                  </span>
+                                ) : (
+                                <button
+                                  type="button"
+                                  aria-label={`Add ${svc.title}, ₹${svc.price}, to your visit`}
+                                  onClick={() =>
+                                    addItem(
+                                      {
+                                        id: `${center.id}-s-${idx}`,
+                                        title: svc.title,
+                                        category: center.typeLabel,
+                                        price: svc.price,
+                                        turnaround: svc.turnaround,
+                                      },
+                                      partnerInfo,
+                                    )
+                                  }
+                                  className={`group flex w-full items-center justify-between gap-3 rounded py-2 text-left text-sm ${focusRing}`}
+                                >
+                                  <span className="truncate">{svc.title}</span>
+                                  <span className="flex shrink-0 items-center gap-2">
+                                    <span className="font-medium tabular-nums">₹{svc.price}</span>
+                                    <Plus className="size-4 text-zinc-400 group-hover:text-zinc-900" aria-hidden="true" />
+                                  </span>
+                                </button>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
                         </div>
                       )}
-                    </div>
 
-                    {/* Rate Card Quick Snippet (only priced services) */}
-                    {center.rateCard.length > 0 && (
-                    <div className="rounded-2xl bg-[#F0F4F8] p-3 space-y-2 border border-white shadow-[inset_2px_2px_5px_#d5deea,inset_-2px_-2px_5px_#ffffff]">
-                      <div className="flex items-center justify-between text-[11px] font-bold text-[#526987]">
-                        <span>Popular Services Offered</span>
-                        <span className="text-[#0e7bf4] text-[10px] font-mono">1-Click Add</span>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2">
-                        {center.rateCard.map((svc, idx) => (
+                      <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+                        {center.lat != null ? (
                           <button
-                            key={idx}
                             type="button"
-                            onClick={() =>
-                              addItem(
-                                {
-                                  id: `${center.id}-s-${idx}`,
-                                  title: svc.title,
-                                  category: center.typeLabel,
-                                  price: svc.price,
-                                  turnaround: svc.turnaround,
-                                },
-                                partnerInfo,
-                              )
-                            }
-                            className="flex flex-col text-left rounded-xl bg-white p-2 text-xs border border-[#d5deea] hover:border-[#0e7bf4] transition shadow-sm active:scale-95"
+                            onClick={() => {
+                              setFocusedCenter(center);
+                              setViewMode('map');
+                            }}
+                            className={`rounded text-sm text-zinc-600 underline-offset-4 hover:text-zinc-900 hover:underline ${focusRing}`}
                           >
-                            <span className="text-[#082046] truncate font-semibold text-[11px]">{svc.title}</span>
-                            <div className="flex items-center justify-between mt-1">
-                              <span className="font-mono font-black text-[#0e7bf4]">₹{svc.price}</span>
-                              <span className="text-[10px] text-[#526987] font-mono">{svc.turnaround}</span>
-                            </div>
+                            View on map
                           </button>
-                        ))}
+                        ) : (
+                          <span />
+                        )}
+                        <Link
+                          href={`/partner/${center.slug}`}
+                          className={`inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
+                        >
+                          {center.sample ? 'View centre' : 'See slots'} <ArrowRight className="size-4" aria-hidden="true" />
+                        </Link>
                       </div>
-                    </div>
-                    )}
-                  </div>
-
-                  {/* Actions Bar */}
-                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#d5deea] pt-4">
-                    {center.lat != null && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFocusedCenter(center);
-                        setViewMode('map');
-                      }}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#526987] hover:text-[#0e7bf4] transition"
-                    >
-                      <MapPin className="h-3.5 w-3.5 text-[#0e7bf4]" />
-                      <span>View on Map</span>
-                    </button>
-                    )}
-
-                    <Link
-                      href={`/partner/${center.slug}`}
-                      className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-[#0e7bf4] px-4 py-2 text-xs font-bold text-white shadow-clay-btn-azure hover:bg-[#0c6fdc] transition active:scale-95"
-                    >
-                      <span>Explore Center &amp; Slots</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </section>
+
+      {/* Do-it-yourself guides on the main site */}
+      <section className="border-t border-zinc-200" aria-labelledby="guides-heading">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 lg:py-16">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="guides-heading" className="text-2xl font-semibold tracking-[-0.025em]">
+                Rather do it yourself?
+              </h2>
+              <p className="mt-1.5 text-[15px] text-zinc-600">Step-by-step guides with the official links.</p>
+            </div>
+            <a href={`${MAIN_WEB_URL}/services`} className={`${textLink} font-medium`}>
+              All guides <ArrowRight className="size-4" aria-hidden="true" />
+            </a>
+          </div>
+          <ul className="mt-8 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+            {POPULAR_GUIDES.map(([slug, label]) => (
+              <li key={slug} className="border-t border-zinc-300">
+                <a
+                  href={`${MAIN_WEB_URL}/services/${slug}`}
+                  className={`group flex items-center justify-between py-3 text-[15px] hover:text-zinc-600 ${focusRing}`}
+                >
+                  {label}
+                  <ArrowRight className="size-4 text-zinc-400 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {pickerMode && (
+        <LocationPicker
+          autoLocate={pickerMode === 'locate'}
+          onClose={() => setPickerMode(null)}
+          onPicked={(label) => setActiveLocation(label)}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Nobody verified near them yet: say so plainly, and give them something useful to do instead. */
+function NoCentresHere({
+  place,
+  nearestKm,
+  canShowAll,
+  onShowAll,
+  onChangePlace,
+}: {
+  place: string | null;
+  nearestKm: number | null | undefined;
+  canShowAll: boolean;
+  onShowAll: () => void;
+  onChangePlace: () => void;
+}) {
+  return (
+    <div className="rounded-xl border border-zinc-200 px-6 py-12 sm:px-10">
+      {/* Frames have a white background (whitened from beige, see assets/animations/whiten.py). */}
+      <Lottie src="/lottie/no-services-found.json" stillFrame={120} className="mx-auto aspect-video w-full max-w-md" />
+      <h3 className="mx-auto mt-8 max-w-[24ch] text-center text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-3xl">
+        {place ? `Services haven't opened in ${place} yet` : "Services haven't opened near you yet"}
+      </h3>
+      <p className="mx-auto mt-3 max-w-xl text-center text-[15px] leading-[1.7] text-zinc-600">
+        We list a centre only after our staff check its documents, and none {place ? 'here' : 'near you'} has been
+        verified yet.
+        {nearestKm != null && ` The nearest verified centre is ${Math.round(nearestKm)} km away.`}
+      </p>
+
+      <div className="mt-8 grid gap-8 sm:grid-cols-2">
+        <div className="border-t border-zinc-200 pt-4">
+          <h4 className="font-semibold">Do it yourself</h4>
+          <p className="mt-1.5 text-[15px] leading-[1.6] text-zinc-600">
+            Step-by-step guides with the official links for PAN, Aadhaar, certificates and more.
+          </p>
+          <a href={`${MAIN_WEB_URL}/services`} className={`${textLink} mt-3 text-sm font-medium`}>
+            Open the guides <ArrowRight className="size-4" aria-hidden="true" />
+          </a>
+        </div>
+        <div className="border-t border-zinc-200 pt-4">
+          <h4 className="font-semibold">Run a centre {place ? `in ${place}` : 'nearby'}?</h4>
+          <p className="mt-1.5 text-[15px] leading-[1.6] text-zinc-600">
+            MeeSeva, CSC and xerox centres can register and start taking bookings once verified.
+          </p>
+          <a href={`${PARTNER_PORTAL_URL}/onboard`} className={`${textLink} mt-3 text-sm font-medium`}>
+            Register your centre <ArrowRight className="size-4" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+
+      <div className="mt-8 flex flex-wrap gap-3 border-t border-zinc-200 pt-6">
+        {canShowAll && (
+          <button
+            type="button"
+            onClick={onShowAll}
+            className={`rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
+          >
+            Show centres elsewhere
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onChangePlace}
+          className={`rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-50 ${focusRing}`}
+        >
+          Change location
+        </button>
+      </div>
     </div>
   );
 }

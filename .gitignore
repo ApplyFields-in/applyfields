@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+google-services.json
+*firebase-adminsdk*.json
 
 # ---------- Node / TypeScript ----------
 node_modules/
@@ -57,3 +59,6 @@ graphify-out/
 .codex/
 .DS_Store
 Thumbs.db
+
+# Brainstorm mockups (superpowers visual companion)
+.superpowers/

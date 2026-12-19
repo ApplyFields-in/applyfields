@@ -64,20 +64,27 @@ async function bootstrap() {
     'http://localhost:3001',
     'http://localhost:3002',
     'http://localhost:3003',
+    'http://localhost:3004',
     'http://127.0.0.1:3000',
     'http://127.0.0.1:3001',
     'http://127.0.0.1:3002',
     'http://127.0.0.1:3003',
+    'http://127.0.0.1:3004',
+    'http://localhost:3005',
+    'http://127.0.0.1:3005',
     'https://applyfields.com',
     'https://www.applyfields.com',
     'https://partners.applyfields.com',
     'https://service.applyfields.com',
     'https://admin.applyfields.com',
+    'https://resumemaker.applyfields.com',
+    'https://career.applyfields.com',
     // Our Vercel deployments, by name: anyone can host a site on *.vercel.app.
     'https://applyfields-web-two.vercel.app',
     'https://applyfields-4alm.vercel.app',
     'https://applyfields.vercel.app',
     'https://applyfields-admin.vercel.app',
+    'https://applyfields-career.vercel.app',
   ];
   const configuredOrigins = (process.env.CORS_ORIGINS ?? '')
     .split(',')

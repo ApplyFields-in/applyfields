@@ -17,12 +17,15 @@ from app.config import settings
 from app.db.repository import (
     finish_scrape_run,
     get_active_source,
+    list_due_source_keys,
     start_scrape_run,
     update_opportunity_related_links,
 )
 from app.fetcher import fetch
 from app.pipeline import process_pdf_notice, reextract_opportunity
+from app.scrapers.appolice import APPoliceScraper
 from app.scrapers.appsc import AppscScraper
+from app.scrapers.bpsc import BPSCScraper
 from app.scrapers.cdsco import CDSCOScraper
 from app.scrapers.generic import GenericPdfListScraper
 from app.scrapers.indiapost import IndiaPostScraper
@@ -32,6 +35,7 @@ from app.scrapers.isro import (
     group_related_pdf_links,
 )
 from app.scrapers.npcil import NPCILScraper
+from app.scrapers.sarkariresult import SarkariResultScraper
 from app.scrapers.ssc import SSCScraper
 from app.scrapers.upsc import UPSCScraper
 
@@ -46,6 +50,9 @@ SCRAPERS = {
     "indiapost": IndiaPostScraper,
     "npcil": NPCILScraper,
     "cdsco": CDSCOScraper,
+    "sarkariresult": SarkariResultScraper,
+    "ap-police": APPoliceScraper,
+    "bpsc": BPSCScraper,
 }
 
 
@@ -70,6 +77,18 @@ def require_internal_token(
 def health() -> dict[str, str]:
     """Basic service health check."""
     return {"status": "ok"}
+
+
+@app.get("/sources/due", dependencies=[Depends(require_internal_token)])
+def due_sources() -> dict[str, list[str]]:
+    """Keys the scheduled job (.github/workflows/scrape.yml) should run now."""
+    try:
+        return {"keys": list_due_source_keys()}
+    except SQLAlchemyError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Could not load scraper sources from the database",
+        ) from exc
 
 
 @app.post(
@@ -143,7 +162,7 @@ def run_scraper(source_key: str) -> dict[str, object]:
     isro_bundles_by_pdf_url: dict[str, RecruitmentPdfBundle] = {}
 
     try:
-        if source_key == "ssc":
+        if hasattr(scraper, "discover_notices"):
             notices = scraper.discover_notices()
         elif source_key == "isro":
             response = fetch(scraper.list_url)
@@ -208,7 +227,11 @@ def run_scraper(source_key: str) -> dict[str, object]:
         deferred = max(0, len(documents) - settings.max_notices_per_run)
         documents = documents[: settings.max_notices_per_run]
 
-        for notice in documents:
+        cap = scraper.max_new_per_run
+        for index, notice in enumerate(documents):
+            if cap is not None and new_items + failed_items >= cap:
+                deferred += len(documents) - index  # the next run takes these; saved ones skip
+                break
             bundle = isro_bundles_by_pdf_url.get(notice.url)
             notice_title = bundle.recruitment_title if bundle is not None else notice.title
             try:
@@ -302,7 +325,8 @@ def run_scraper(source_key: str) -> dict[str, object]:
 
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Scraping source '{source_key}' failed",
+            # Internal endpoint: the reason (timeout, 403, reset) goes back to the cron log.
+            detail=f"Scraping source '{source_key}' failed: {type(exc).__name__}: {str(exc)[:300]}",
         ) from exc
 
 

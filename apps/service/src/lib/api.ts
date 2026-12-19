@@ -18,6 +18,16 @@ export const MAIN_WEB_URL =
   process.env.NEXT_PUBLIC_MAIN_WEB_URL ||
   (process.env.NODE_ENV === 'production' ? 'https://applyfields-web-two.vercel.app' : 'http://localhost:3000');
 
+/** The career site (apps/career). */
+export const CAREER_PORTAL_URL =
+  process.env.NEXT_PUBLIC_CAREER_PORTAL_URL ||
+  (process.env.NODE_ENV === 'production' ? 'https://applyfields-career.vercel.app' : 'http://localhost:3005');
+
+/** Partner portal on Vercel (partners.applyfields.com has no DNS yet); localhost in dev. */
+export const PARTNER_PORTAL_URL =
+  process.env.NEXT_PUBLIC_PARTNER_PORTAL_URL ||
+  (process.env.NODE_ENV === 'production' ? 'https://applyfields.vercel.app' : 'http://localhost:3002');
+
 export interface ApiResponse<T> {
   data: T | null;
   error: string | null;
@@ -58,7 +68,8 @@ async function send(url: string, init: () => RequestInit): Promise<Response> {
 
 export async function apiGet<T>(path: string): Promise<ApiResponse<T>> {
   try {
-    const res = await send(`${API_URL}${path.startsWith('/') ? path : `/${path}`}`, () => ({
+    const url = `${API_URL}${path.startsWith('/') ? path : `/${path}`}`;
+    let res = await send(url, () => ({
       method: 'GET',
       cache: 'no-store',
       credentials: 'include',
@@ -67,6 +78,16 @@ export async function apiGet<T>(path: string): Promise<ApiResponse<T>> {
         ...getAuthHeader(),
       },
       signal: AbortSignal.timeout(20000),}));
+    // Session over but a dead token still sent: public pages (centre directory) load signed-out.
+    if (res.status === 401 && typeof window !== 'undefined' && !path.startsWith('/me')) {
+      res = await fetch(url, {
+        method: 'GET',
+        cache: 'no-store',
+        credentials: 'omit',
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(20000),
+      });
+    }
 
     if (!res.ok) {
       let errText = `Request failed (${res.status})`;

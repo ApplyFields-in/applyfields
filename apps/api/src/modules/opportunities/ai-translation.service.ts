@@ -27,7 +27,7 @@ export class AiTranslationService {
 
   /**
    * Main entrypoint: Translates an opportunity into Telugu and Hindi.
-   * Tries Gemini -> Claude -> OpenAI -> Free Neural Engine (100% Free) -> Fallback Indian Gov Lexicon.
+   * Tries Groq -> Gemini -> OpenAI -> Free Neural Engine (100% Free) -> Fallback Indian Gov Lexicon.
    */
   async translateOpportunity(
     item: TranslatableOpportunity,
@@ -37,17 +37,17 @@ export class AiTranslationService {
     }
 
     try {
-      // 1. Check for Gemini API key
-      const geminiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-      if (geminiKey) {
-        const res = await this.translateWithGemini(item, geminiKey);
+      // 1. Check for Groq API key
+      const groqKey = (process.env.GROQ_API_KEY || process.env.GROK_API_KEY)?.trim();
+      if (groqKey) {
+        const res = await this.translateWithGroq(item, groqKey);
         if (res) return res;
       }
 
-      // 2. Check for Anthropic API key
-      const anthropicKey = process.env.ANTHROPIC_API_KEY;
-      if (anthropicKey) {
-        const res = await this.translateWithAnthropic(item, anthropicKey);
+      // 2. Check for Gemini API key
+      const geminiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+      if (geminiKey) {
+        const res = await this.translateWithGemini(item, geminiKey);
         if (res) return res;
       }
 
@@ -230,25 +230,29 @@ Return ONLY valid JSON matching this exact structure:
   }
 
   /**
-   * Anthropic Claude Translation
+   * Groq LLM Translation
    */
-  private async translateWithAnthropic(
+  private async translateWithGroq(
     item: TranslatableOpportunity,
     apiKey: string,
   ): Promise<OpportunityTranslations | null> {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    const model = process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b';
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-        'content-type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'claude-3-5-haiku-20241022',
-        max_tokens: 1500,
-        system:
-          'You are an Indian government recruitment and education translation expert. Return valid JSON only with keys "te" and "hi".',
+        model,
+        temperature: 0.1,
+        response_format: { type: 'json_object' },
         messages: [
+          {
+            role: 'system',
+            content:
+              'You are an Indian government recruitment and education translation expert. Return valid JSON only with keys "te" and "hi".',
+          },
           {
             role: 'user',
             content: `Translate to Telugu (te) and Hindi (hi): ${JSON.stringify(item)}`,
@@ -260,7 +264,7 @@ Return ONLY valid JSON matching this exact structure:
 
     if (!res.ok) return null;
     const data = await res.json();
-    const content = data.content?.[0]?.text;
+    const content = data.choices?.[0]?.message?.content;
     if (content) {
       const cleaned = content.replace(/^```json/, '').replace(/```$/, '').trim();
       return JSON.parse(cleaned) as OpportunityTranslations;

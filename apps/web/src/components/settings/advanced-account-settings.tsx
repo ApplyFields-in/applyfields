@@ -8,10 +8,12 @@ import {
   LogOut,
   ShieldCheck,
   Smartphone,
+  Terminal,
   Trash2,
   AlertTriangle,
   X,
 } from 'lucide-react';
+import { HoldToConfirmButton } from '@applyfields/ui';
 import { showAppToast } from '@/components/toast-notification-provider';
 import { apiGet, apiPost, apiDelete } from '@/lib/api';
 import type { UserSessionItem, UserDataExport } from '@applyfields/types';
@@ -28,6 +30,29 @@ const DELETE_REASONS: { code: string; label: string }[] = [
   { code: 'other', label: 'Something else' },
 ];
 
+function formatSessionLastActive(value: string): string {
+  if (!value || value === 'Active Now') return 'Active Now';
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return parsed.toLocaleString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
+function renderSessionDeviceIcon(device: string, isCurrent: boolean) {
+  const tone = isCurrent ? 'text-emerald-600' : 'text-[#536780]';
+  if (/android|iphone|ipad|mobile|ios|applyfields app/i.test(device)) {
+    return <Smartphone className={`size-4 ${tone}`} />;
+  }
+  if (/curl|postman|cli|api client|insomnia/i.test(device)) {
+    return <Terminal className={`size-4 ${tone}`} />;
+  }
+  return <Laptop className={`size-4 ${tone}`} />;
+}
+
 export function AdvancedAccountSettings() {
   // -------------------------------------------------------------
   // A. Active Sessions & Cyber Cafe Auto-Logout State
@@ -36,10 +61,6 @@ export function AdvancedAccountSettings() {
   const [loadingSessions, setLoadingSessions] = useState(true);
   const [loggingOutSessions, setLoggingOutSessions] = useState(false);
   const [revokingSessionId, setRevokingSessionId] = useState<string | null>(null);
-
-  useEffect(() => {
-    loadSessions();
-  }, []);
 
   const loadSessions = async () => {
     setLoadingSessions(true);
@@ -54,6 +75,25 @@ export function AdvancedAccountSettings() {
       setLoadingSessions(false);
     }
   };
+
+  useEffect(() => {
+    let active = true;
+    apiGet<UserSessionItem[]>('/me/sessions')
+      .then((data) => {
+        if (active && Array.isArray(data)) {
+          setSessions(data);
+        }
+      })
+      .catch(() => {
+        // fallback
+      })
+      .finally(() => {
+        if (active) setLoadingSessions(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleLogoutOtherSessions = async () => {
     setLoggingOutSessions(true);
@@ -97,7 +137,6 @@ export function AdvancedAccountSettings() {
   // C. Data Portability & Account Deletion Modal
   // -------------------------------------------------------------
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [deleteConfirmationText, setDeleteConfirmationText] = useState('');
   const [deletePassword, setDeletePassword] = useState('');
   const [deleteError, setDeleteError] = useState<string | null>(null);
   // Optional "why are you leaving" — never required to delete (DPDP: erasure can't be made conditional)
@@ -139,7 +178,7 @@ export function AdvancedAccountSettings() {
   };
 
   const handleConfirmAccountDeletion = async () => {
-    if (deleteConfirmationText !== 'DELETE') return;
+    if (isDeleting) return;
     setIsDeleting(true);
     setDeleteError(null);
     try {
@@ -217,11 +256,7 @@ export function AdvancedAccountSettings() {
               >
                 <div className="flex items-start gap-3">
                   <div className="mt-0.5 rounded-md bg-white border border-slate-200 p-1.5 text-[#082046]">
-                    {sess.isCurrent ? (
-                      <Laptop className="size-4 text-emerald-600" />
-                    ) : (
-                      <Smartphone className="size-4 text-[#536780]" />
-                    )}
+                    {renderSessionDeviceIcon(sess.device, sess.isCurrent)}
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
@@ -233,7 +268,17 @@ export function AdvancedAccountSettings() {
                       )}
                     </div>
                     <p className="text-[11px] text-[#536780] mt-0.5">
-                      {sess.location} · IP: {sess.ip} · {sess.lastActive}
+                      {[
+                        sess.location,
+                        sess.ip && sess.ip !== 'Unknown'
+                          ? sess.ip.startsWith('IP:')
+                            ? sess.ip
+                            : `IP: ${sess.ip}`
+                          : null,
+                        formatSessionLastActive(sess.lastActive),
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                     </p>
                   </div>
                 </div>
@@ -412,29 +457,12 @@ export function AdvancedAccountSettings() {
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="delete-account-confirm" className="text-[11px] font-bold uppercase text-[#536780]">
-                To confirm, type <strong className="text-red-700">DELETE</strong> below:
-              </label>
-              <input
-                id="delete-account-confirm"
-                type="text"
-                value={deleteConfirmationText}
-                onChange={(e) => setDeleteConfirmationText(e.target.value)}
-                placeholder="Type DELETE"
-                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold tracking-wider text-[#082046] focus:border-red-600 focus-visible:ring-2 focus-visible:ring-red-400 focus:outline-none transition-all"
-              />
-              {deleteConfirmationText.length > 0 && deleteConfirmationText !== 'DELETE' && (
-                <p className="text-[11px] text-amber-700 font-medium">Please type DELETE in uppercase letters to enable the button.</p>
-              )}
-            </div>
 
             <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 flex-wrap">
               <button
                 type="button"
                 onClick={() => {
                   setShowDeleteModal(false);
-                  setDeleteConfirmationText('');
                   setDeletePassword('');
                   setDeleteError(null);
                   setDeleteReason('');
@@ -444,14 +472,15 @@ export function AdvancedAccountSettings() {
               >
                 Cancel
               </button>
-              <button
-                type="button"
-                disabled={deleteConfirmationText !== 'DELETE' || isDeleting}
-                onClick={handleConfirmAccountDeletion}
-                className="min-h-[44px] rounded-xl border border-red-600 bg-red-600 px-5 py-2 text-xs font-bold text-white hover:bg-red-700 focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:outline-none disabled:opacity-50 transition-colors"
+              <HoldToConfirmButton
+                disabled={isDeleting}
+                onConfirm={handleConfirmAccountDeletion}
+                holdingLabel="Keep holding to delete…"
+                fillClassName="bg-red-900/45"
+                className="min-h-[44px] rounded-xl border border-red-600 bg-red-600 px-5 py-2 text-xs font-bold text-white focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:outline-none disabled:opacity-50"
               >
-                {isDeleting ? 'Erasing Records...' : 'Confirm Permanent Deletion'}
-              </button>
+                {isDeleting ? 'Deleting your account…' : 'Hold to delete account'}
+              </HoldToConfirmButton>
             </div>
           </div>
         </div>

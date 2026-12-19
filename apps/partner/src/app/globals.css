@@ -8,14 +8,28 @@
 
 @layer base {
   body {
-    background-color: #F0F4F8;
-    color: #082046;
+    background-color: #f5f5f5;
+    color: #18181b;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
 
-/* Home page hero illustration: a slow float (only when the visitor allows motion). */
-@keyframes af-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+/* Partner approval celebration modal: one-shot smooth animations (no infinite flicker). */
+@keyframes afFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes afModalPop {
+  0% { opacity: 0; transform: scale(0.94) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes afRingOnce {
+  0% { transform: scale(0.9); opacity: 0.65; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+@keyframes afConfettiOnce {
+  0% { transform: translateY(-16px) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.95; }
+  80% { opacity: 0.85; }
+  100% { transform: translateY(280px) rotate(240deg); opacity: 0; }
 }

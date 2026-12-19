@@ -1,17 +1,20 @@
 'use client';
 
 import { Suspense, useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { flashToast } from '@applyfields/ui';
+import { flashToast, Turnstile } from '@applyfields/ui';
 import { apiPost } from '@/lib/api';
 import { usePartnerAuth } from '@/lib/auth-context';
 
+const TURNSTILE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+
 const input =
-  'block w-full rounded-xl border border-[#c9d6e6] bg-white px-3.5 py-2.5 text-sm text-[#082046] placeholder:text-[#8a9bb3] transition focus:border-[#0e7bf4] focus:outline-none focus:ring-4 focus:ring-[#0e7bf4]/15';
-const label = 'block text-[13px] font-semibold text-[#243b5b]';
+  'block w-full rounded-xl border border-[#d4d4d8] bg-white px-3.5 py-2.5 text-sm text-[#18181b] placeholder:text-[#71717a] transition focus:border-[#18181b] focus:outline-none focus:ring-4 focus:ring-[#18181b]/15';
+const label = 'block text-[13px] font-semibold text-[#3f3f46]';
 const primary =
-  'flex w-full items-center justify-center rounded-xl bg-[#0e7bf4] py-3 text-sm font-bold text-white transition hover:bg-[#0c6fdc] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0e7bf4]/30 disabled:opacity-50';
+  'flex w-full items-center justify-center rounded-xl bg-[#18181b] py-3 text-sm font-bold text-white transition hover:bg-[#3f3f46] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#18181b]/30 disabled:opacity-50';
 
 /**
  * Partner sign-up: create the account, confirm the code, sign in, then fill in the centre or college form.
@@ -26,11 +29,20 @@ function SignupForm() {
   const [fullName, setFullName] = useState('');
   const [contact, setContact] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [target, setTarget] = useState<string | null>(null); // set once the code is sent
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // Turnstile token: single-use, so clear it and reset the widget after every request that used one.
+  const [captcha, setCaptcha] = useState('');
+  const [captchaReset, setCaptchaReset] = useState(0);
+  const captchaMissing = Boolean(TURNSTILE_KEY?.trim()) && !captcha;
+  const captchaUsed = () => {
+    setCaptcha('');
+    setCaptchaReset((n) => n + 1);
+  };
 
   const contactValue = () => {
     const v = contact.trim();
@@ -53,8 +65,10 @@ function SignupForm() {
       fullName: fullName.trim(),
       ...c,
       password,
+      captchaToken: captcha || undefined,
     });
     setLoading(false);
+    captchaUsed();
     if (res.error || !res.data) return setError(res.error || 'Could not create the account. Try again.');
     setTarget(res.data.target);
     if (res.data.devOtp) setCode(res.data.devOtp);
@@ -91,7 +105,12 @@ function SignupForm() {
     if (!target) return;
     setError(null);
     const purpose = target.includes('@') ? 'verify_email' : 'verify_phone';
-    const res = await apiPost<{ devOtp?: string }>('/auth/otp/send', { target, purpose });
+    const res = await apiPost<{ devOtp?: string }>('/auth/otp/send', {
+      target,
+      purpose,
+      captchaToken: captcha || undefined,
+    });
+    captchaUsed();
     if (res.error) setError(res.error);
     else {
       flashToast('A new code was sent.');
@@ -100,24 +119,33 @@ function SignupForm() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] px-4 py-12">
-      <main className="mx-auto max-w-md rounded-3xl border border-[#d5deea] bg-white p-6 shadow-[0_12px_32px_-16px_rgba(8,32,70,0.18)] sm:p-8">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#0e7bf4]">
+    <div className="min-h-screen bg-[#f5f5f5] px-4 py-12">
+      <main className="mx-auto max-w-md rounded-3xl border border-[#e4e4e7] bg-white p-6 shadow-[0_12px_32px_-16px_rgba(0,0,0,0.18)] sm:p-8">
+        <p className="text-xs font-bold text-[#18181b]">
           {isCollege ? 'College partner' : 'Service centre partner'}
         </p>
-        <h1 className="mt-1 text-2xl font-extrabold text-[#082046]">
+        <h1 className="mt-1 text-2xl font-extrabold text-[#18181b]">
           {isCollege ? 'Register your college' : 'Register your centre'}
         </h1>
-        <p className="mt-2 text-sm text-[#435775]">
+        <p className="mt-2 text-sm text-[#52525b]">
           {isCollege
             ? 'Step 1 of 3: create your account. Next you pick your college and get your authorisation letter.'
             : 'Step 1 of 3: create your account. Next you add your shop details, services and ID for approval.'}
         </p>
 
         {error && (
-          <p role="alert" className="mt-4 rounded-xl bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800">
-            {error}
-          </p>
+          <div role="alert" className="mt-4 rounded-xl bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800">
+            <p>{error}</p>
+            {/already exists/i.test(error) && (
+              <p className="mt-1.5 text-xs text-rose-700">
+                Already have an ApplyFields Citizen / Services account with this email or phone?{' '}
+                <Link href="/login" className="font-semibold underline hover:text-rose-900">
+                  Sign in here
+                </Link>{' '}
+                to add your partner centre, or register with a separate partner email ID.
+              </p>
+            )}
+          </div>
         )}
 
         {!target ? (
@@ -145,27 +173,38 @@ function SignupForm() {
               <label htmlFor="password" className={label}>
                 Password
               </label>
-              <input
-                id="password"
-                type="password"
-                className={`${input} mt-1`}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 8 characters"
-                autoComplete="new-password"
-              />
+              <div className="relative mt-1">
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  className={`${input} pr-10`}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="At least 8 characters"
+                  autoComplete="new-password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[#52525b] hover:bg-slate-100 hover:text-[#18181b]"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
-            <label className="flex items-start gap-2.5 text-xs text-[#435775]">
+            <label className="flex items-start gap-2.5 text-xs text-[#52525b]">
               <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-4" />
               <span>I accept the ApplyFields Partner Terms and Privacy Policy.</span>
             </label>
-            <button type="submit" disabled={loading} className={primary}>
+            <Turnstile siteKey={TURNSTILE_KEY} onToken={setCaptcha} resetKey={captchaReset} />
+            <button type="submit" disabled={loading || captchaMissing} className={primary}>
               {loading ? 'Creating account…' : 'Create account'}
             </button>
           </form>
         ) : (
           <form onSubmit={verify} className="mt-6 space-y-4" noValidate>
-            <p className="text-sm text-[#243b5b]">
+            <p className="text-sm text-[#3f3f46]">
               We sent a 6-digit code to <strong>{target}</strong>.
             </p>
             <div>
@@ -185,15 +224,21 @@ function SignupForm() {
             <button type="submit" disabled={loading} className={primary}>
               {loading ? 'Checking…' : 'Confirm and continue'}
             </button>
-            <button type="button" onClick={() => void resend()} className="w-full text-xs font-semibold text-[#0e7bf4] hover:underline">
+            <button
+              type="button"
+              onClick={() => void resend()}
+              disabled={captchaMissing}
+              className="w-full text-xs font-semibold text-[#18181b] hover:underline disabled:opacity-50"
+            >
               Send a new code
             </button>
+            <Turnstile siteKey={TURNSTILE_KEY} onToken={setCaptcha} resetKey={captchaReset} />
           </form>
         )}
 
-        <p className="mt-6 text-center text-sm text-[#435775]">
+        <p className="mt-6 text-center text-sm text-[#52525b]">
           Already registered?{' '}
-          <Link href="/login" className="font-bold text-[#0e7bf4] hover:underline">
+          <Link href="/login" className="font-bold text-[#18181b] hover:underline">
             Sign in
           </Link>
         </p>
@@ -204,7 +249,7 @@ function SignupForm() {
 
 export default function SignupPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F0F4F8]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#f5f5f5]" />}>
       <SignupForm />
     </Suspense>
   );

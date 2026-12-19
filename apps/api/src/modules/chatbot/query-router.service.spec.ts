@@ -94,6 +94,20 @@ describe('QueryRouterService (Fast-Path Deterministic Engine & Dual-Path AI)', (
     expect(res.actions?.some((a) => a.action === 'save')).toBe(true);
   });
 
+  it('sends assisted-filing buttons to the services portal, not a citizen-site 404', async () => {
+    process.env.SERVICE_URL = 'https://services.example.test/';
+    // A question no other test asks, so the semantic cache can't serve an older answer.
+    const res = await service.handleQuery({
+      query: 'Book assisted CSC filing for me',
+      opportunity_slug: 'ssc-cgl-2026',
+    });
+    expect(res.intent).toBe('csc_booking');
+    const booking = res.actions?.filter((a) => a.action === 'book_service') ?? [];
+    expect(booking.length).toBeGreaterThan(0);
+    expect(booking.every((a) => a.url === 'https://services.example.test/')).toBe(true);
+    delete process.env.SERVICE_URL;
+  });
+
   it('resolves FEE intent with category-wise concessions', async () => {
     const res = await service.handleQuery({
       query: 'What is the application fee for General / SC / ST / OBC?',
@@ -229,7 +243,7 @@ describe('QueryRouterService (Fast-Path Deterministic Engine & Dual-Path AI)', (
       query: 'How should I structure my 6-month study timetable for civil services?',
     });
 
-    // 'fallback' when no ANTHROPIC_API_KEY: kept out of the cache so a restored key isn't masked for 12h.
+    // 'fallback' when no GROQ_API_KEY: kept out of the cache so a restored key isn't masked for 12h.
     expect(['llm', 'rag', 'fallback']).toContain(res.mode);
     if (res.mode === 'fallback') {
       expect(res.answer).toContain('ApplyFields AI Advisor');

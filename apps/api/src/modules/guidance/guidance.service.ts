@@ -65,7 +65,6 @@ export class GuidanceService {
   ): Promise<AskGuidanceResponse> {
     const question = dto.question.trim();
     const groqKey = (process.env.GROQ_API_KEY || process.env.GROK_API_KEY)?.trim();
-    const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
 
     // 1. Retrieve grounded internal ApplyFields sources
     const sources = await this.retrieveContext(question);
@@ -85,7 +84,7 @@ export class GuidanceService {
     let answer = '';
     let isFallback = false;
 
-    // 2. Call Groq / Grok or Anthropic API if an API key is present
+    // 2. Call Groq API if GROQ_API_KEY is present
     const systemPrompt = `You are the ApplyFields AI Career Guide, an empathetic, highly knowledgeable educational advisor for students in India.
 CRITICAL RULES:
 1. Base all guidance strictly on real, factual educational trajectories and official eligibility criteria in India. Never invent admission deadlines, examination dates, or fees.
@@ -125,36 +124,6 @@ ${JSON.stringify(sources, null, 2)}
       }
     }
 
-    if (!answer && apiKey) {
-      try {
-        const res = await fetch('https://api.anthropic.com/v1/messages', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-api-key': apiKey,
-            'anthropic-version': '2023-06-01',
-          },
-          body: JSON.stringify({
-            model: 'claude-haiku-5-5',
-            max_tokens: 1024,
-            output_config: { effort: 'low' },
-            system: systemPrompt,
-            messages: [{ role: 'user', content: question }],
-          }),
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          // content[0] can be a thinking block; take the text block.
-          answer = data.content?.find((b: { type: string }) => b.type === 'text')?.text || '';
-        } else {
-          console.warn('[GuidanceService] Anthropic API returned status:', res.status);
-        }
-      } catch (err: any) {
-        console.warn('[GuidanceService] Anthropic API call failed:', err.message);
-      }
-    }
-
     if (!answer) {
       answer = this.generateGroundedResponse(question, sources);
       isFallback = true;
@@ -183,7 +152,7 @@ ${JSON.stringify(sources, null, 2)}
   }
 
   /**
-   * High-quality grounded fallback synthesizer when ANTHROPIC_API_KEY is not configured
+   * High-quality grounded fallback synthesizer when GROQ_API_KEY is not configured
    */
   private generateGroundedResponse(
     question: string,
@@ -195,18 +164,18 @@ ${JSON.stringify(sources, null, 2)}
 
     if (q.includes('pcb') || q.includes('neet') || q.includes('biology')) {
       text += `If you completed **12th PCB** and prefer pathways outside or alongside MBBS/NEET, you have several high-potential career tracks in healthcare, life sciences, and regulatory biotechnology:\n\n`;
-      text += `1. **Biotechnology & Bioinformatics**: Pursue degrees like [B.Tech / B.Sc Biotechnology](/career/courses/btech-cse) focusing on genetic research, pharmaceuticals, and diagnostics.\n`;
+      text += `1. **Biotechnology & Bioinformatics**: Pursue degrees like [B.Tech / B.Sc Biotechnology](/courses/btech-cse) focusing on genetic research, pharmaceuticals, and diagnostics.\n`;
       text += `2. **Allied Healthcare & Medicine**: Specialisations in Clinical Diagnostics, Radiology, or Hospital Administration.\n`;
       text += `3. **Pharmacy & Drug Formulation**: B.Pharm degrees leading to clinical research associate roles in top pharma companies.\n\n`;
     } else if (q.includes('software') || q.includes('coding') || q.includes('tech') || q.includes('developer')) {
       text += `To build a high-velocity career as a **Software Development Engineer**, follow this milestone trajectory:\n\n`;
-      text += `1. **Academic Foundation**: Complete [B.Tech in Computer Science & Engineering](/career/courses/btech-cse) or BCA, focusing on Data Structures, Algorithms, and DBMS.\n`;
-      text += `2. **Hands-on Roadmaps**: Follow the step-by-step milestones in the [Software Engineer Milestone Roadmap](/career/roadmaps/software-engineer-roadmap).\n`;
+      text += `1. **Academic Foundation**: Complete [B.Tech in Computer Science & Engineering](/courses/btech-cse) or BCA, focusing on Data Structures, Algorithms, and DBMS.\n`;
+      text += `2. **Hands-on Roadmaps**: Follow the step-by-step milestones in the [Software Engineer Milestone Roadmap](/roadmaps/software-engineer-roadmap).\n`;
       text += `3. **Practical Projects**: Ship fullstack applications, contribute to open-source, and solve standard DSA problems.\n\n`;
     } else if (q.includes('ias') || q.includes('upsc') || q.includes('civil')) {
       text += `For **UPSC Civil Services (IAS/IPS)**:\n\n`;
       text += `1. **Eligibility**: Graduation in any discipline from a recognised university.\n`;
-      text += `2. **Roadmap**: Start with NCERT foundations and follow the [UPSC Civil Services (IAS) Roadmap](/career/roadmaps/ias-civil-services-roadmap).\n`;
+      text += `2. **Roadmap**: Start with NCERT foundations and follow the [UPSC Civil Services (IAS) Roadmap](/roadmaps/ias-civil-services-roadmap).\n`;
       text += `3. **Next Steps**: Focus on general studies, daily current affairs, and answer writing.\n\n`;
     } else {
       text += `Based on your query, here is how you can evaluate your career direction:\n\n`;
@@ -221,7 +190,7 @@ ${JSON.stringify(sources, null, 2)}
         text += `- **[${s.title}](${s.url})** (${s.type})\n`;
       }
     } else {
-      text += `Explore our full directory of [Careers](/career), [Roadmaps](/career/roadmaps), [Courses](/career/courses), and [Colleges](/career/colleges).\n`;
+      text += `Explore our full directory of [Careers](/), [Roadmaps](/roadmaps), [Courses](/courses), and [Colleges](/colleges).\n`;
     }
 
     return text;

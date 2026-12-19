@@ -33,7 +33,7 @@ export function DailyBars({ title, data, unit }: { title: string; data: Array<{ 
               role="img"
               aria-label={`${title}: ${total} ${unit} over ${data.length} days, highest ${max} in a day`}
             >
-              <line x1="0" y1={H} x2={data.length * W} y2={H} stroke="#c9d6e6" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
+              <line x1="0" y1={H} x2={data.length * W} y2={H} stroke="#e4e4e7" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
               {data.map((d, i) => {
                 const h = (d.count / max) * (H - 4);
                 return (
@@ -48,7 +48,7 @@ export function DailyBars({ title, data, unit }: { title: string; data: Array<{ 
                         width={W - 2}
                         height={h}
                         rx="1"
-                        fill="#0e7bf4"
+                        fill="#18181b"
                         className="transition-opacity group-hover:opacity-70"
                       />
                     )}

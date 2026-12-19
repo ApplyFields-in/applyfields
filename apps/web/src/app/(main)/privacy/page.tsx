@@ -2,7 +2,8 @@ import React from 'react';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy — ApplyFields',
+  alternates: { canonical: '/privacy' },
+  title: 'Privacy Policy',
   description: 'ApplyFields privacy policy and citizen data protection principles.',
 };
 

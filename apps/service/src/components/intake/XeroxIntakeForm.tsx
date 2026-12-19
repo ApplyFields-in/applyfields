@@ -119,31 +119,31 @@ export function XeroxIntakeForm({
   }
 
   return (
-    <div className="space-y-5 cut-corner-card rounded-[28px] border border-white bg-white p-6 shadow-clay-card text-[#082046]">
+    <div className="space-y-5 cut-corner-card rounded-2xl border border-white bg-white p-6 shadow-clay-card text-zinc-900">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-zinc-100 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="cut-corner-badge bg-[#E0EDFB] px-2.5 py-1 text-[11px] font-bold text-[#0E7BF4]">
+            <span className="cut-corner-badge bg-zinc-100 px-2.5 py-1 text-[11px] font-bold text-zinc-900">
               High-Speed Xerox &amp; Print Desk
             </span>
-            <span className="text-xs text-slate-500 font-medium">Zero-Wait Counter Token</span>
+            <span className="text-xs text-zinc-500 font-medium">Zero-Wait Counter Token</span>
           </div>
-          <h3 className="text-base font-black text-[#082046] mt-1.5 tracking-tight">Printing &amp; Finishing Specifications</h3>
+          <h3 className="text-base font-semibold text-zinc-900 mt-1.5 tracking-tight">Printing &amp; Finishing Specifications</h3>
         </div>
 
-        <div className="inline-flex items-center gap-1.5 cut-corner-badge bg-[#082046] text-[#38BDF8] px-3.5 py-1.5 text-xs font-bold shadow-sm">
-          <Calculator className="h-3.5 w-3.5 text-[#38BDF8]" />
+        <div className="inline-flex items-center gap-1.5 cut-corner-badge bg-zinc-900 text-zinc-400 px-3.5 py-1.5 text-xs font-bold shadow-sm">
+          <Calculator className="h-3.5 w-3.5 text-zinc-400" />
           <span>Estimated: ₹{estimatedCost} ({totalOriginalPages * copies} pages)</span>
         </div>
       </div>
 
       {/* Drag & Drop File Upload Area */}
       <div>
-        <label className="block text-xs font-bold text-[#082046] mb-1.5">
+        <label className="block text-xs font-bold text-zinc-900 mb-1.5">
           Upload PDF / Document Files for Printing <span className="text-rose-500">*</span>
         </label>
-        <div className="relative border-2 border-dashed border-[#0E7BF4]/30 hover:border-[#0E7BF4] transition-all rounded-2xl p-6 text-center bg-[#F0F4F8] shadow-clay-inset group">
+        <div className="relative border-2 border-dashed border-zinc-900/30 hover:border-zinc-900 transition-all rounded-2xl p-6 text-center bg-zinc-100 shadow-clay-inset group">
           <input
             type="file"
             multiple
@@ -152,14 +152,14 @@ export function XeroxIntakeForm({
             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
           />
           <div className="flex flex-col items-center justify-center space-y-2">
-            <div className="h-11 w-11 rounded-2xl bg-white text-[#0E7BF4] shadow-sm flex items-center justify-center group-hover:scale-105 transition-transform">
+            <div className="h-11 w-11 rounded-2xl bg-white text-zinc-900 shadow-sm flex items-center justify-center group-hover:scale-105 transition-transform">
               <UploadCloud className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xs font-bold text-[#082046]">
+              <p className="text-xs font-bold text-zinc-900">
                 Click or drag &amp; drop PDF documents here
               </p>
-              <p className="text-[11px] text-slate-500 mt-0.5 font-medium">
+              <p className="text-[11px] text-zinc-500 mt-0.5 font-medium">
                 Pick the files to estimate the cost, then enter each file&apos;s page count. Bring them on a pen drive or share them below from your Document Locker.
               </p>
             </div>
@@ -172,12 +172,12 @@ export function XeroxIntakeForm({
             {files.map((file) => (
               <div
                 key={file.id}
-                className="flex items-center justify-between rounded-xl border border-slate-200 bg-[#F0F4F8] px-3.5 py-2 text-xs shadow-sm"
+                className="flex items-center justify-between rounded-xl border border-zinc-200 bg-zinc-100 px-3.5 py-2 text-xs shadow-sm"
               >
                 <div className="flex items-center gap-2.5 overflow-hidden">
-                  <FileText className="h-4 w-4 text-[#0E7BF4] shrink-0" />
-                  <span className="font-semibold text-[#082046] truncate max-w-xs">{file.name}</span>
-                  <label className="flex items-center gap-1 text-[10px] text-slate-600 font-medium">
+                  <FileText className="h-4 w-4 text-zinc-900 shrink-0" />
+                  <span className="font-semibold text-zinc-900 truncate max-w-xs">{file.name}</span>
+                  <label className="flex items-center gap-1 text-[10px] text-zinc-600 font-medium">
                     <input
                       type="number"
                       min={1}
@@ -185,7 +185,7 @@ export function XeroxIntakeForm({
                       value={file.pageCount}
                       onChange={(e) => setPages(file.id, Number(e.target.value))}
                       aria-label={`Pages in ${file.name}`}
-                      className="w-14 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 font-mono"
+                      className="w-14 rounded-md border border-zinc-200 bg-white px-1.5 py-0.5 font-mono"
                     />
                     pages · {file.sizeMb} MB
                   </label>
@@ -193,7 +193,7 @@ export function XeroxIntakeForm({
                 <button
                   type="button"
                   onClick={() => removeFile(file.id)}
-                  className="text-slate-400 hover:text-rose-600 p-1 transition-colors"
+                  className="text-zinc-400 hover:text-rose-600 p-1 transition-colors"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -206,7 +206,7 @@ export function XeroxIntakeForm({
       {/* Print Mode & Paper Size */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-bold text-[#082046] mb-1.5">
+          <label className="block text-xs font-bold text-zinc-900 mb-1.5">
             Colour Mode
           </label>
           <div className="grid grid-cols-2 gap-2.5">
@@ -223,12 +223,12 @@ export function XeroxIntakeForm({
                 }}
                 className={`flex flex-col text-left p-3 rounded-xl cut-corner-btn text-xs transition-all ${
                   printMode === mode.id
-                    ? 'bg-gradient-to-r from-[#0E7BF4] to-[#082046] text-white shadow-clay-btn-azure'
-                    : 'bg-[#F0F4F8] text-[#082046] border border-slate-200 hover:border-[#0E7BF4]/40'
+                    ? 'bg-zinc-900 text-white'
+                    : 'bg-zinc-100 text-zinc-900 border border-zinc-200 hover:border-zinc-900/40'
                 }`}
               >
                 <span className="font-bold">{mode.label}</span>
-                <span className={`text-[11px] font-semibold mt-0.5 ${printMode === mode.id ? 'text-[#38BDF8]' : 'text-[#0E7BF4]'}`}>
+                <span className={`text-[11px] font-semibold mt-0.5 ${printMode === mode.id ? 'text-zinc-400' : 'text-zinc-900'}`}>
                   {mode.price}
                 </span>
               </button>
@@ -237,7 +237,7 @@ export function XeroxIntakeForm({
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#082046] mb-1.5">
+          <label className="block text-xs font-bold text-zinc-900 mb-1.5">
             Paper Size &amp; Format
           </label>
           <div className="grid grid-cols-3 gap-2">
@@ -255,12 +255,12 @@ export function XeroxIntakeForm({
                 }}
                 className={`flex flex-col text-left p-2.5 rounded-xl cut-corner-btn text-xs transition-all ${
                   paperSize === size.id
-                    ? 'bg-gradient-to-r from-[#0E7BF4] to-[#082046] text-white shadow-clay-btn-azure'
-                    : 'bg-[#F0F4F8] text-[#082046] border border-slate-200 hover:border-[#0E7BF4]/40'
+                    ? 'bg-zinc-900 text-white'
+                    : 'bg-zinc-100 text-zinc-900 border border-zinc-200 hover:border-zinc-900/40'
                 }`}
               >
                 <span className="font-bold">{size.label}</span>
-                <span className={`text-[10px] mt-0.5 ${paperSize === size.id ? 'text-[#E0EDFB]' : 'text-slate-500 font-medium'}`}>
+                <span className={`text-[10px] mt-0.5 ${paperSize === size.id ? 'text-zinc-100' : 'text-zinc-500 font-medium'}`}>
                   {size.desc}
                 </span>
               </button>
@@ -272,7 +272,7 @@ export function XeroxIntakeForm({
       {/* Sides, Copies, Finishing */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
-          <label className="block text-xs font-bold text-[#082046] mb-1">
+          <label className="block text-xs font-bold text-zinc-900 mb-1">
             Print Sides
           </label>
           <select
@@ -282,7 +282,7 @@ export function XeroxIntakeForm({
               setSides(val);
               broadcast({ sides: val });
             }}
-            className="w-full rounded-xl border border-slate-200 bg-[#F0F4F8] px-3 py-2 text-xs text-[#082046] font-medium shadow-clay-inset focus:border-[#0E7BF4] focus:outline-none focus:ring-2 focus:ring-[#0E7BF4]/20"
+            className="w-full rounded-xl border border-zinc-200 bg-zinc-100 px-3 py-2 text-xs text-zinc-900 font-medium shadow-clay-inset focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/20"
           >
             <option value="single_sided">Single-Sided (One page per sheet)</option>
             <option value="double_sided">Double-Sided / Duplex (Paper saver)</option>
@@ -290,7 +290,7 @@ export function XeroxIntakeForm({
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#082046] mb-1">
+          <label className="block text-xs font-bold text-zinc-900 mb-1">
             Number of Complete Copies
           </label>
           <input
@@ -303,12 +303,12 @@ export function XeroxIntakeForm({
               setCopies(val);
               broadcast({ copies: val });
             }}
-            className="w-full rounded-xl border border-slate-200 bg-[#F0F4F8] px-3.5 py-2 text-xs text-[#082046] font-medium shadow-clay-inset focus:border-[#0E7BF4] focus:outline-none focus:ring-2 focus:ring-[#0E7BF4]/20"
+            className="w-full rounded-xl border border-zinc-200 bg-zinc-100 px-3.5 py-2 text-xs text-zinc-900 font-medium shadow-clay-inset focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/20"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#082046] mb-1">
+          <label className="block text-xs font-bold text-zinc-900 mb-1">
             Finishing &amp; Binding
           </label>
           <select
@@ -318,7 +318,7 @@ export function XeroxIntakeForm({
               setFinishing(val);
               broadcast({ finishing: val });
             }}
-            className="w-full rounded-xl border border-slate-200 bg-[#F0F4F8] px-3 py-2 text-xs text-[#082046] font-medium shadow-clay-inset focus:border-[#0E7BF4] focus:outline-none focus:ring-2 focus:ring-[#0E7BF4]/20"
+            className="w-full rounded-xl border border-zinc-200 bg-zinc-100 px-3 py-2 text-xs text-zinc-900 font-medium shadow-clay-inset focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/20"
           >
             <option value="none">No Binding (Loose sheets)</option>
             <option value="corner_staple">Corner Staple (Free)</option>

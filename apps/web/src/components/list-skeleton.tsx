@@ -26,6 +26,34 @@ export function ListSkeleton() {
   );
 }
 
+/** Jobs, exams, scholarships, admissions: same band + rows as OpportunityListPage (full width, no shell padding). */
+export function BandListSkeleton() {
+  return (
+    <div>
+      <div className="border-y border-[#c4d2e3] bg-[#DCE7F3]">
+        <div className="mx-auto max-w-[1360px] space-y-5 px-4 pt-8 pb-7 sm:px-6 sm:pt-10 sm:pb-8 lg:px-8">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-56 rounded-lg" />
+            <Skeleton className="h-4 w-96 max-w-full rounded-lg" />
+          </div>
+          <Skeleton className="h-12 max-w-3xl rounded-xl" />
+          <div className="flex flex-wrap gap-2">
+            <Skeleton className="h-10 w-36 rounded-lg" />
+            <Skeleton className="h-10 w-40 rounded-lg" />
+            <Skeleton className="h-10 w-36 rounded-lg" />
+          </div>
+          <Skeleton className="h-10 w-full rounded-lg" />
+        </div>
+      </div>
+      <div className="mx-auto max-w-[1360px] space-y-3 px-4 pt-6 sm:px-6 lg:px-8">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Skeleton key={i} className="h-24 rounded-2xl" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** Reusable skeleton for detail pages (job detail, exam detail, etc.) */
 export function DetailSkeleton() {
   return (

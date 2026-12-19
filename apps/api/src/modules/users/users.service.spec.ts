@@ -2,9 +2,14 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import * as argon2 from 'argon2';
 import { createHash } from 'node:crypto';
+import * as shared from '@applyfields/types';
 import { UsersService } from './users.service.js';
-import type { UsersStore } from './users.store.js';
+import { UsersStore } from './users.store.js';
 import type { StorageService } from '../../common/storage.service.js';
+import {
+  RESUME_EDUCATION_LEVELS,
+  RESUME_TEMPLATE_IDS,
+} from './dto/resume.dto.js';
 
 describe('UsersService', () => {
   let service: UsersService;
@@ -36,6 +41,8 @@ describe('UsersService', () => {
       saveOtp: vi.fn(),
       updateUser: vi.fn(),
       exportUserData: vi.fn(),
+      saveUserResumeDocument: vi.fn(),
+      getUserResumeDocument: vi.fn(),
     };
 
     mockStorageService = {
@@ -269,5 +276,236 @@ describe('UsersService', () => {
         email: 'new@example.com',
       }));
     });
+  });
+
+  describe('Resume Upload & Builder Persistence', () => {
+    const validBuilder: shared.ResumeBuilderData = {
+      version: 1,
+      template: 'classic',
+      personal: {
+        full_name: 'Karthik Rao',
+        headline: 'B.Tech CSE Graduate',
+        email: 'karthik@example.com',
+        phone: '+919876543210',
+        city: 'Hyderabad',
+        state_code: 'TS',
+        pin_code: '500016',
+        date_of_birth: '2001-05-10',
+        gender: 'male',
+        linkedin: 'https://linkedin.com/in/karthik',
+        github: '',
+        portfolio: '',
+      },
+      summary: 'Final year CS student targeting PSU and software roles.',
+      experience: [],
+      education: [
+        {
+          id: 'edu-1',
+          level: 'graduate',
+          degree: 'B.Tech',
+          stream: 'Computer Science',
+          institution_name: 'JNTU Hyderabad',
+          board_or_university: 'JNTUH',
+          year_of_passing: 2025,
+          score: 8.6,
+          score_type: 'cgpa',
+          status: 'completed',
+        },
+      ],
+      projects: [],
+      certifications: [],
+      skills: ['TypeScript', 'SQL'],
+      languages: ['English', 'Telugu'],
+    };
+
+    it('keeps API resume template IDs matching @applyfields/types', () => {
+      expect([...RESUME_TEMPLATE_IDS]).toEqual([...shared.RESUME_TEMPLATE_IDS]);
+      expect(RESUME_EDUCATION_LEVELS).toContain('graduate');
+    });
+
+    it('stores and returns builder JSON when uploaded with valid builder data', async () => {
+      mockStore.findUserById.mockResolvedValue({ id: 'u-1', email: 'karthik@example.com' });
+      mockStorageService.upload.mockResolvedValue('resumes/u-1/Karthik_Rao_Resume.pdf');
+      mockStore.saveUserResumeDocument.mockImplementation(async (_uid: string, payload: any) => ({
+        id: 'doc-res-1',
+        user_id: 'u-1',
+        document_type_code: 'resume',
+        ...payload,
+        created_at: '2026-11-30T10:00:00Z',
+        updated_at: '2026-11-30T10:00:00Z',
+      }));
+
+      const pdfBytes = Buffer.from('%PDF-1.7 sample').toString('base64');
+      const res = await service.uploadAndExtractResume('u-1', {
+        fileName: 'Karthik_Rao_Resume.pdf',
+        mimeType: 'application/pdf',
+        fileBase64: `data:application/pdf;base64,${pdfBytes}`,
+        builder: validBuilder,
+      });
+
+      expect(res.success).toBe(true);
+      expect(res.builder).toEqual(validBuilder);
+      expect(res.resume?.details?.builder).toEqual(validBuilder);
+      expect(res.qualifications).toHaveLength(1);
+      expect(res.qualifications?.[0].level).toBe('graduate');
+      expect(res.profile?.full_name).toBe('Karthik Rao');
+      expect(mockStore.saveUserResumeDocument).toHaveBeenCalledWith(
+        'u-1',
+        expect.objectContaining({
+          details: expect.objectContaining({
+            builder: validBuilder,
+          }),
+        }),
+      );
+
+      mockStore.getUserResumeDocument.mockResolvedValue({
+        id: 'doc-res-1',
+        user_id: 'u-1',
+        document_type_code: 'resume',
+        title: 'Resume - Karthik_Rao_Resume.pdf',
+        file_name: 'Karthik_Rao_Resume.pdf',
+        storage_path: 'resumes/u-1/Karthik_Rao_Resume.pdf',
+        mime_type: 'application/pdf',
+        size_bytes: 15,
+        details: { builder: validBuilder },
+        created_at: '2026-11-30T10:00:00Z',
+        updated_at: '2026-11-30T10:00:00Z',
+      });
+      const fetched = await service.getResume('u-1');
+      expect(fetched?.details?.builder).toEqual(validBuilder);
+    });
+
+    it('uploads and parses plain resume normally without builder', async () => {
+      mockStore.findUserById.mockResolvedValue({ id: 'u-1', email: 'karthik@example.com' });
+      mockStorageService.upload.mockResolvedValue('resumes/u-1/plain.txt');
+      mockStore.saveUserResumeDocument.mockImplementation(async (_uid: string, payload: any) => ({
+        id: 'doc-res-2',
+        user_id: 'u-1',
+        document_type_code: 'resume',
+        ...payload,
+        created_at: '2026-11-30T10:00:00Z',
+        updated_at: '2026-11-30T10:00:00Z',
+      }));
+
+      const plain = 'Karthik Rao\nB.Tech Computer Science 2024 85%\nSkills: Python, SQL';
+      const res = await service.uploadAndExtractResume('u-1', {
+        fileName: 'plain.txt',
+        mimeType: 'text/plain',
+        fileBase64: Buffer.from(plain).toString('base64'),
+      });
+
+      expect(res.success).toBe(true);
+      expect(res.builder).toBeNull();
+      expect(res.resume?.details?.builder).toBeUndefined();
+    });
+
+    it('rejects invalid builder payloads before uploading', async () => {
+      mockStore.findUserById.mockResolvedValue({ id: 'u-1', email: 'karthik@example.com' });
+
+      await expect(
+        service.uploadAndExtractResume('u-1', {
+          fileName: 'bad.pdf',
+          mimeType: 'application/pdf',
+          fileBase64: Buffer.from('%PDF-1.7').toString('base64'),
+          builder: { ...validBuilder, template: 'unknown_template' as any },
+        }),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(mockStorageService.upload).not.toHaveBeenCalled();
+      expect(mockStore.saveUserResumeDocument).not.toHaveBeenCalled();
+    });
+
+    it('rejects builder payloads exceeding 100 KB before uploading', async () => {
+      mockStore.findUserById.mockResolvedValue({ id: 'u-1', email: 'karthik@example.com' });
+      const oversized: shared.ResumeBuilderData = {
+        ...validBuilder,
+        summary: 'a'.repeat(110 * 1024),
+      };
+
+      await expect(
+        service.uploadAndExtractResume('u-1', {
+          fileName: 'huge.pdf',
+          mimeType: 'application/pdf',
+          fileBase64: Buffer.from('%PDF-1.7').toString('base64'),
+          builder: oversized,
+        }),
+      ).rejects.toThrow('100 KB');
+
+      expect(mockStorageService.upload).not.toHaveBeenCalled();
+      expect(mockStore.saveUserResumeDocument).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe('UsersStore session management & deduplication', () => {
+  it('collapses duplicate sessions for the same device+IP, preserves currentSessionId, and revokes siblings safely', async () => {
+    const store = new UsersStore();
+    const future = new Date(Date.now() + 86_400_000).toISOString();
+
+    await store.createSession({
+      id: 'sess-win-old',
+      user_id: 'u-dedupe',
+      refresh_token_hash: 'h1',
+      expires_at: future,
+      user_agent:
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36',
+      ip_address: '10.0.0.1',
+    });
+    await store.createSession({
+      id: 'sess-win-curr',
+      user_id: 'u-dedupe',
+      refresh_token_hash: 'h2',
+      expires_at: future,
+      user_agent:
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36',
+      ip_address: '10.0.0.1',
+    });
+    await store.createSession({
+      id: 'sess-mobile',
+      user_id: 'u-dedupe',
+      refresh_token_hash: 'h3',
+      expires_at: future,
+      user_agent: 'Expo/1.0.0 Android okhttp/4.12.0',
+      ip_address: '10.0.0.2',
+    });
+
+    const visibleBefore = await store.listSessionsForUser('u-dedupe', 'sess-win-curr');
+    expect(visibleBefore).toHaveLength(2);
+    expect(visibleBefore[0]).toMatchObject({
+      id: 'sess-win-curr',
+      device: 'Chrome on Windows',
+      location: 'Web Browser',
+      ip: '10.0.0.1',
+      isCurrent: true,
+    });
+    expect(visibleBefore[1]).toMatchObject({
+      id: 'sess-mobile',
+      device: 'ApplyFields App (Android)',
+      location: 'Mobile App',
+      ip: '10.0.0.2',
+      isCurrent: false,
+    });
+
+    // Ownership guard prevents another user from revoking a session
+    await store.revokeSession('sess-mobile', 'other-user');
+    expect(await store.findActiveSessionByTokenHash('h3')).toBeTruthy();
+
+    // Revoking current device session also revokes duplicate sibling rows on same device+IP
+    await store.revokeSession('sess-win-curr', 'u-dedupe');
+    expect(await store.findActiveSessionByTokenHash('h1')).toBeFalsy();
+    expect(await store.findActiveSessionByTokenHash('h2')).toBeFalsy();
+    expect(await store.findActiveSessionByTokenHash('h3')).toBeTruthy();
+  });
+
+  it('endSession ends only that session, not other portals on the same device+IP', async () => {
+    const store = new UsersStore();
+    const future = new Date(Date.now() + 86_400_000).toISOString();
+    const chrome = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/121.0.0.0 Safari/537.36';
+    await store.createSession({ id: 's1', user_id: 'u', refresh_token_hash: 'tok1', expires_at: future, user_agent: chrome, ip_address: '192.168.1.5' });
+    await store.createSession({ id: 's2', user_id: 'u', refresh_token_hash: 'tok2', expires_at: future, user_agent: chrome, ip_address: '192.168.1.5' });
+
+    await store.endSession('s1');
+    expect(await store.findActiveSessionByTokenHash('tok1')).toBeFalsy();
+    expect(await store.findActiveSessionByTokenHash('tok2')).toBeTruthy();
   });
 });

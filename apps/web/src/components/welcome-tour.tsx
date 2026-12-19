@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { useInternalPathname } from '@/lib/site-context';
 import { X } from 'lucide-react';
 import { getStoredConsent } from '@/lib/cookies/use-cookie-consent';
 import { ONBOARDED_KEY, TOUR_DONE_KEY, currentUserId, isOnboarded } from '@/components/onboarding/onboarded';
@@ -25,11 +25,6 @@ const STEPS: { target?: string; title: string; body: string }[] = [
     target: 'apply',
     title: 'Apply',
     body: 'Government jobs, exams, scholarships and admissions with deadlines, eligibility and the official apply link.',
-  },
-  {
-    target: 'career',
-    title: 'Career',
-    body: 'Explore careers, follow step-by-step roadmaps, compare colleges and ask the AI career guide.',
   },
   {
     target: 'services',
@@ -61,7 +56,7 @@ function findTarget(key?: string): HTMLElement | null {
 }
 
 export function WelcomeTour() {
-  const pathname = usePathname();
+  const pathname = useInternalPathname();
   const [step, setStep] = useState<number | null>(null);
   const [box, setBox] = useState<Box | null>(null);
   const nextRef = useRef<HTMLButtonElement>(null);

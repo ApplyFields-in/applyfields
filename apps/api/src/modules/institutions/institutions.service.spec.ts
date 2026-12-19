@@ -204,3 +204,26 @@ describe('InstitutionsService Integration Logic', () => {
     expect(result.items[0].response).toContain('Cutoff is rank 650');
   });
 });
+
+describe('compareInstitutions', () => {
+  it('skips unknown non-UUID slugs instead of casting them (was a 500) and caps the list', async () => {
+    const mockPrisma = { $queryRaw: vi.fn() };
+    const service = new InstitutionsService(mockPrisma as any);
+    const bySlug = vi.spyOn(service, 'getInstitutionBySlug').mockRejectedValue(new Error('not found'));
+
+    const many = Array.from({ length: 50 }, (_, i) => `x${i}`);
+    await expect(service.compareInstitutions([`' OR '1'='1`, 'abc', ...many])).resolves.toEqual([]);
+    expect(mockPrisma.$queryRaw).not.toHaveBeenCalled();
+    expect(bySlug).toHaveBeenCalledTimes(10);
+  });
+
+  it('still looks up a real UUID', async () => {
+    const id = '0b9e3c1a-8f4d-4c2b-9a7e-1d2f3a4b5c6d';
+    const mockPrisma = { $queryRaw: vi.fn().mockResolvedValue([]) };
+    const service = new InstitutionsService(mockPrisma as any);
+    vi.spyOn(service, 'getInstitutionBySlug').mockRejectedValue(new Error('not found'));
+
+    await service.compareInstitutions([id]);
+    expect(mockPrisma.$queryRaw).toHaveBeenCalledTimes(1);
+  });
+});

@@ -5,13 +5,10 @@ import type { AgeRelaxation, CategoryCode, QualificationLevel } from '@applyfiel
 import { Badge, buttonClass, Card, cn } from '@applyfields/ui';
 import { trackEvent } from '@/lib/analytics/tracker';
 import {
-  Bell,
   Bookmark,
-  Calendar,
   Check,
   CheckCircle2,
   Copy,
-  ExternalLink,
   HelpCircle,
   Share2,
   UserCheck,
@@ -40,113 +37,6 @@ export function ShareButton({
       buttonClassName={className}
       category="Opportunity"
     />
-  );
-}
-
-/* ------------------------------------------------------------------ Reminder Button */
-
-export function ReminderButton({
-  title,
-  deadline,
-  className,
-}: {
-  title: string;
-  deadline: string | null;
-  className?: string;
-}) {
-  const [open, setOpen] = useState(false);
-
-  if (!deadline) return null;
-
-  const targetDate = new Date(`${deadline}T23:59:59`);
-  const googleCalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
-    `Deadline: ${title}`,
-  )}&dates=${deadline.replace(/-/g, '')}T180000Z/${deadline.replace(/-/g, '')}T183000Z&details=${encodeURIComponent(
-    `Last date to apply for ${title}. Complete and submit your application on the official portal before deadline.`,
-  )}`;
-
-  const downloadIcs = () => {
-    const icsContent = `BEGIN:VCALENDAR
-VERSION:2.0
-PRODID:-//ApplyFields//Application Reminder//EN
-BEGIN:VEVENT
-UID:${Date.now()}@applyfields.com
-DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z
-DTSTART:${deadline.replace(/-/g, '')}T090000
-DTEND:${deadline.replace(/-/g, '')}T180000
-SUMMARY:Last date to apply: ${title}
-DESCRIPTION:Last date to apply for ${title}. Submit your application on the official portal before the deadline.
-STATUS:CONFIRMED
-END:VEVENT
-END:VCALENDAR`;
-
-    const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-    const link = document.createElement('a');
-    link.href = window.URL.createObjectURL(blob);
-    link.setAttribute('download', `reminder-${deadline}.ics`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setOpen(false);
-  };
-
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className={cn(buttonClass({ variant: 'secondary', size: 'md' }), className)}
-        title="Set a calendar reminder for the application deadline"
-      >
-        <Bell className="size-4" aria-hidden="true" />
-        <span>Set reminder</span>
-      </button>
-
-      {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-teal/40 p-4 backdrop-blur-sm animate-in fade-in">
-          <Card className="w-full max-w-sm p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2 font-bold text-teal">
-                <Calendar className="size-5" />
-                <span>Add deadline reminder</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="rounded-full p-1 text-teal/60 hover:bg-tea/50 hover:text-teal"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
-            <p className="mt-2 text-xs text-teal/80">
-              Deadline: <strong className="text-teal">{deadline}</strong>
-            </p>
-            <p className="mt-1 text-xs text-teal/80">
-              Never miss a closing date. Sync with your preferred calendar:
-            </p>
-
-            <div className="mt-5 space-y-2.5">
-              <a
-                href={googleCalUrl}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => setOpen(false)}
-                className={cn(buttonClass({ variant: 'primary', size: 'md' }), 'w-full justify-center')}
-              >
-                <ExternalLink className="size-4" /> Add to Google Calendar
-              </a>
-              <button
-                type="button"
-                onClick={downloadIcs}
-                className={cn(buttonClass({ variant: 'secondary', size: 'md' }), 'w-full justify-center')}
-              >
-                <Calendar className="size-4" /> Download .ICS (Apple / Outlook)
-              </button>
-            </div>
-          </Card>
-        </div>
-      )}
-    </>
   );
 }
 

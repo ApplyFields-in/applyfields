@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import type {
   AdminPartnerItem,
   AdminPartnerVerifyInput,
@@ -49,6 +50,7 @@ export function CollegesDeskClient({
   currentStatus,
   currentQuery,
 }: CollegesDeskClientProps) {
+  const router = useRouter();
   const [items, setItems] = useState<AdminPartnerItem[]>(initialItems);
   const [searchQuery, setSearchQuery] = useState(currentQuery || '');
   const [statusFilter, setStatusFilter] = useState<string>(currentStatus || 'all');
@@ -136,9 +138,13 @@ export function CollegesDeskClient({
       }
 
       if (selectedCollege) {
-        setSelectedCollege((prev) =>
-          prev ? { ...prev, verification_status: status, is_listed: isListed } : null,
-        );
+        if (status === 'verified' || status === 'rejected') {
+          handleCloseInspect();
+        } else {
+          setSelectedCollege((prev) =>
+            prev ? { ...prev, verification_status: status, is_listed: isListed } : null,
+          );
+        }
       }
 
       setFeedback({
@@ -150,6 +156,7 @@ export function CollegesDeskClient({
             : 'Institution status updated.',
         success: true,
       });
+      router.refresh();
     } catch {
       setFeedback({ text: 'Could not reach the API.', success: false });
     } finally {

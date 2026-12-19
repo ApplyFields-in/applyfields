@@ -84,6 +84,25 @@ export function PartnerKycInspectorClient({ partner: initialPartner }: PartnerKy
   };
 
 
+  const navigateBackToList = () => {
+    const fallback =
+      partner.type === 'college' || partner.type === 'university'
+        ? '/partners/colleges'
+        : '/partners';
+    setTimeout(() => {
+      router.refresh();
+      if (
+        typeof window !== 'undefined' &&
+        window.history.length > 1 &&
+        document.referrer.startsWith(window.location.origin)
+      ) {
+        router.back();
+      } else {
+        router.push(fallback);
+      }
+    }, 650);
+  };
+
   // One-Click: Approve & Issue Verified Kiosk Seal
   const handleApprovePartner = async () => {
     setIsPending(true);
@@ -101,7 +120,8 @@ export function PartnerKycInspectorClient({ partner: initialPartner }: PartnerKy
     setIsPending(false);
     if (res.ok) {
       setPartner((prev) => ({ ...prev, verification_status: 'verified', is_listed: true }));
-      showToast('Partner center approved! Verified Kiosk Seal has been issued.');
+      showToast('Partner center approved! Returning to list…');
+      navigateBackToList();
     } else {
       showToast(res.error || 'Failed to approve partner', false);
     }
@@ -127,6 +147,7 @@ export function PartnerKycInspectorClient({ partner: initialPartner }: PartnerKy
     if (res.ok) {
       setPartner((prev) => ({ ...prev, verification_status: 'rejected', is_listed: false }));
       showToast(`Partner rejected: ${selectedReason}`, false);
+      navigateBackToList();
     } else {
       showToast(res.error || 'Failed to reject partner', false);
     }

@@ -114,6 +114,16 @@ export async function apiGet<T>(path: string): Promise<ApiResponse<T>> {
           signal: AbortSignal.timeout(20000),
         });
       }
+      // Session over but a dead token still sent: public lookups (college search) load signed-out.
+      if (res.status === 401 && !path.startsWith('/me') && !path.startsWith('/partners/me')) {
+        res = await fetch(`${API_URL}${path.startsWith('/') ? path : `/${path}`}`, {
+          method: 'GET',
+          cache: 'no-store',
+          credentials: 'omit',
+          headers: { Accept: 'application/json' },
+          signal: AbortSignal.timeout(20000),
+        });
+      }
     }
 
     if (!res.ok) {

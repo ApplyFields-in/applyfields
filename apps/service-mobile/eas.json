@@ -9,6 +9,7 @@
       "distribution": "internal",
       "env": {
         "EXPO_PUBLIC_API_URL": "http://10.0.2.2:4000/api/v1",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "407738224731-f6q4i8ib370tf1au389jr9n00j4kih1t.apps.googleusercontent.com",
         "EXPO_PUBLIC_SERVICE_URL": "https://applyfields-4alm.vercel.app"
       }
     },
@@ -19,6 +20,7 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://applyfields.onrender.com/api/v1",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "407738224731-f6q4i8ib370tf1au389jr9n00j4kih1t.apps.googleusercontent.com",
         "EXPO_PUBLIC_SERVICE_URL": "https://applyfields-4alm.vercel.app"
       }
     },
@@ -29,6 +31,7 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://applyfields.onrender.com/api/v1",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "407738224731-f6q4i8ib370tf1au389jr9n00j4kih1t.apps.googleusercontent.com",
         "EXPO_PUBLIC_SERVICE_URL": "https://service.applyfields.com"
       }
     }

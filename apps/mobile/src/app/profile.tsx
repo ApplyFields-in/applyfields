@@ -30,6 +30,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ToolLinks } from '@/components/tool-links';
 import { NotificationRules } from '@/components/notification-rules';
 import { Badge, Button, Card, Loading, Muted, SectionTitle } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -104,6 +105,7 @@ export default function Profile() {
           Sign in to check eligibility, save opportunities and get reminders.
         </Muted>
         <Button label="Sign in" onPress={() => router.replace('/login')} style={s.gateButton} />
+        <ToolLinks />
         <LanguageCard />
         <MascotIconCard />
       </ScrollView>
@@ -397,6 +399,7 @@ export default function Profile() {
 
       <MascotIconCard />
 
+      <ToolLinks />
       <Button label="My bookings" icon="calendar-outline" variant="secondary" onPress={() => router.push('/bookings')} />
       <Button
         label="View full web profile"

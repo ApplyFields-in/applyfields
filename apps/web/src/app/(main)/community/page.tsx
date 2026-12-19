@@ -3,7 +3,8 @@ import { CommunityDiscussionSection } from '@/components/community-discussion-se
 import { CommunityPageHeader } from '@/components/community-page-header';
 
 export const metadata: Metadata = {
-  title: 'Candidate Community & Q&A Discussions · ApplyFields',
+  alternates: { canonical: '/community' },
+  title: 'Candidate Community & Q&A Discussions',
   description:
     'Join real discussions with peer candidates and mentors on government jobs, entrance exams, admit cards, preparation tips, and counseling.',
 };

@@ -3,7 +3,6 @@ import type {
   BookingDetail,
   GovServiceCard,
   GovServiceList,
-  HomeSummary,
   InstitutionEnquiry,
   OpportunityCard,
   OpportunityList,
@@ -12,7 +11,6 @@ import type {
   SearchResponse,
   SearchResult,
   SearchResultType,
-  UpdateItem,
 } from '@applyfields/types';
 
 /* ------------------------------------------------------------------ OPPORTUNITIES */
@@ -954,49 +952,6 @@ export function getMockPartnerSummaries(params: { q?: string; type?: string } = 
   }
   return list;
 }
-
-/* ------------------------------------------------------------------ HOME SUMMARY */
-
-export const MOCK_HOME_SUMMARY: HomeSummary = {
-  generated_at: '2026-10-24T12:00:00Z',
-  stats: [
-    { key: 'open_jobs', label: 'Central & State Govt Jobs', value: 2450, hint: '+140 this week' },
-    { key: 'exams_this_month', label: 'Entrance & Competitive Exams', value: 120, hint: 'Active notices' },
-    { key: 'scholarships_open', label: 'Scholarships & Grants', value: 480, hint: 'All categories' },
-    { key: 'closing_this_week', label: 'Closing This Week', value: 36, hint: 'Deadlines approaching' },
-  ],
-  closing_soon: MOCK_OPPORTUNITIES.slice(0, 6),
-  popular: MOCK_OPPORTUNITIES.slice(0, 4),
-  updates: [
-    {
-      id: 'up-1',
-      kind: 'date_change',
-      title: 'SSC CGL 2026 Tier-1 tentative dates released',
-      organization: 'Staff Selection Commission (SSC)',
-      date: '2026-10-24',
-      opportunity_slug: 'ssc-cgl-2026-recruitment',
-    },
-    {
-      id: 'up-2',
-      kind: 'correction_window',
-      title: 'APPSC Group-2 Application Form Correction Window Open',
-      organization: 'Andhra Pradesh Public Service Commission (APPSC)',
-      date: '2026-10-23',
-      opportunity_slug: 'appsc-group-2-services-2026',
-    },
-    {
-      id: 'up-3',
-      kind: 'admit_card',
-      title: 'NEET UG 2027 City Intimation Slip & Admit Card Schedule',
-      organization: 'National Testing Agency (NTA)',
-      date: '2026-10-22',
-      opportunity_slug: 'neet-ug-2027-entrance-exam',
-    },
-  ],
-  popular_searches: ['SSC CGL', 'UPSC Prelims', 'NEET UG', 'APPSC Group 2', 'NSP Scholarship', 'IIT Madras BS'],
-  personal: null,
-  sample: false,
-};
 
 /* ------------------------------------------------------------------ UNIVERSAL SEARCH ------------------------------------------------------------------ */
 

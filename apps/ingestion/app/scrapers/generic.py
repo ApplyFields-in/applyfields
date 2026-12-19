@@ -54,6 +54,13 @@ class GenericConfig(BaseModel):
 
 
 _DATE = re.compile(r"\b(\d{1,2})[./-](\d{1,2})[./-](\d{4})\b")
+# A bare "&name=" in a link is a query parameter, not an entity (HTML5 rule for attributes), but
+# html.parser decodes "&para" in "?param1=x&param2=y" to "¶" (WBPSC). Escape those first.
+_BARE_QUERY_AMP = re.compile(r"&(?=[A-Za-z][A-Za-z0-9_]*=)")
+
+
+def _soup(html: str) -> BeautifulSoup:
+    return BeautifulSoup(_BARE_QUERY_AMP.sub("&amp;", html), "html.parser")
 _DEFAULT_DETAIL_PAGES = 10  # each detail page is one more polite fetch
 
 
@@ -110,7 +117,7 @@ class GenericPdfListScraper(BaseScraper):
         hosts = self._hosts()
         links: list[str] = []
 
-        for anchor in BeautifulSoup(html, "html.parser").find_all("a", href=True):
+        for anchor in _soup(html).find_all("a", href=True):
             parts = urlsplit(urljoin(self.list_url, anchor["href"].strip()).split("#", 1)[0])
             if parts.hostname not in hosts or detail_part not in parts.path.lower():
                 continue
@@ -129,7 +136,7 @@ class GenericPdfListScraper(BaseScraper):
         words = [w.lower() for w in self.config.title_words]
         skip = [w.lower() for w in self.config.skip_words]
 
-        soup = BeautifulSoup(html, "html.parser")
+        soup = _soup(html)
         page_title = _page_title(soup) if from_detail else ""
         notices: list[NoticeLink] = []
         seen: set[str] = set()
@@ -144,6 +151,11 @@ class GenericPdfListScraper(BaseScraper):
             if from_detail and len(title) < 15:
                 title = page_title or title
 
+            # A list row's "Click Here" / "Notification" link is named by its row (AP High Court).
+            row = anchor.find_parent(["tr", "li"])
+            if row and (len(title) < 15 or title.lower().startswith("click here")):
+                title = row.get_text(" ", strip=True)[:200] or title
+
             if not title or url in seen:
                 continue
             if parts.scheme not in {"http", "https"} or parts.hostname not in hosts:
@@ -157,7 +169,6 @@ class GenericPdfListScraper(BaseScraper):
 
             # ponytail: first date in the link text, else in its table row / list item. It may be
             # a last date, not the publish date; it only orders newest-first.
-            row = anchor.find_parent(["tr", "li"])
             published_on = first_date(title) or (first_date(row.get_text(" ")) if row else None)
 
             seen.add(url)

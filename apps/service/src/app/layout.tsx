@@ -35,7 +35,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-[#F0F4F8] font-sans text-[#082046] antialiased selection:bg-[#38bdf8] selection:text-[#082046]">
+      <body className="min-h-screen bg-white font-sans text-zinc-900 antialiased">
         <LanguageProvider>
           <AuthProvider>
             <CartProvider>

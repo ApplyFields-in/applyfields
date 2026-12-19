@@ -46,6 +46,11 @@ export function TopNavAuth() {
     const { data: me, status: meStatus } = await apiGetWithStatus<MeResponse>('/me');
     if (me && me.user) {
       setUser(me.user);
+      const cachedName = me.profile?.full_name?.trim();
+      localStorage.setItem(
+        'currentUser',
+        JSON.stringify({ ...me.user, ...(cachedName ? { full_name: cachedName } : {}) }),
+      );
       if (me.profile?.avatar_url) {
         setAvatarId(me.profile.avatar_url);
       }
@@ -116,7 +121,7 @@ export function TopNavAuth() {
     }
 
     flashAppToast('Logged out successfully.');
-    router.push('/account');
+    router.push('/');
   }
 
   // Before client mount and initial check, render default buttons to avoid hydration mismatch

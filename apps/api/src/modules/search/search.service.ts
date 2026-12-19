@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { locationLabel, todayIst } from '../opportunities/opportunities.service.js';
+import { CAREER_RESULT_TYPES } from './career-types.js';
 import { TypesenseService } from './typesense.service.js';
 
 /** How far ahead each deadline filter reaches, in days (same values as GET /opportunities). */
@@ -72,7 +73,11 @@ export class SearchService {
       >`
         select display_term, category, related_terms
         from search_terms
-        where term ilike ${`${norm}%`} or similarity(term, ${norm}) > 0.2
+        -- 'general' = raw text people typed (record_search_term). Never shown to others: anyone
+        -- could otherwise plant spam or links in everyone's suggestions. Titles, organisations
+        -- and curated terms carry a real category.
+        where category <> 'general'
+          and (term ilike ${`${norm}%`} or similarity(term, ${norm}) > 0.2)
         order by (term ilike ${`${norm}%`}) desc, search_count desc
         limit ${f.limit}
       `;
@@ -176,6 +181,7 @@ export class SearchService {
       left join opportunities o on s.item_type = 'opportunity' and o.id = s.item_id
       where ${Prisma.join(matches, ' and ')}
         and (s.deadline is null or s.deadline >= ${today}::date)
+        and ${type} not in (${Prisma.join([...CAREER_RESULT_TYPES])})
         ${f.type ? Prisma.sql`and ${type} = ${f.type}` : Prisma.empty}
         ${f.state ? Prisma.sql`and s.state_codes && array[${f.state}, 'ALL']::text[]` : Prisma.empty}
         ${f.qualification ? Prisma.sql`and exists (select 1 from opportunity_eligibility e where e.opportunity_id = s.item_id and e.qualification_level = ${f.qualification})` : Prisma.empty}

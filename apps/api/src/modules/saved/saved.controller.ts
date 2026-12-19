@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, Put, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, Put, Query, Req, UseGuards } from '@nestjs/common';
 import type { OpenReminderStatus, SavedItem, SavedItemType, SavedList, SaveResult } from '@applyfields/types';
 import { z } from 'zod';
 import { ZodPipe } from '../../common/zod.pipe.js';
@@ -8,10 +8,12 @@ import { AuthGuard, type AuthenticatedRequest } from '../auth/auth.guard.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { OpportunitiesService, todayIst } from '../opportunities/opportunities.service.js';
 
-const ITEM_TYPES: SavedItemType[] = ['opportunity', 'service', 'institution'];
+const ITEM_TYPES: SavedItemType[] = ['opportunity', 'service', 'institution', 'roadmap'];
+/** What GET /saved returns without ?type=: the web/app Saved pages only know these. Roadmaps are the career portal's stars. */
+const LIST_TYPES: SavedItemType[] = ['opportunity', 'service', 'institution'];
 const saveSchema = z.object({ reminder_enabled: z.boolean().optional() }).default({});
 
-/** Saved jobs, exams, scholarships, admissions, colleges and government services. */
+/** Saved jobs, exams, scholarships, admissions, colleges, government services and starred roadmaps. */
 @Controller('saved')
 @UseGuards(AuthGuard)
 export class SavedController {
@@ -30,7 +32,7 @@ export class SavedController {
     const [plus, row] = await Promise.all([
       this.notifications.isUserSubscribed(req.user.userId),
       this.prisma.reminders.findFirst({
-        where: { user_id: req.user.userId, item_type: 'opportunity', item_id: opp.id, status: 'pending' },
+        where: { user_id: req.user.userId, item_type: 'opportunity', item_id: opp.id, status: 'pending', kind: 'opens' },
         select: { id: true },
       }),
     ]);
@@ -47,7 +49,7 @@ export class SavedController {
     if (!opp.application_start || opp.application_start <= todayIst()) {
       throw new BadRequestException('Applications are already open (or the opening date is not announced yet).');
     }
-    const key = { user_id: userId, item_type: 'opportunity' as const, item_id: opp.id, status: 'pending' as const };
+    const key = { user_id: userId, item_type: 'opportunity' as const, item_id: opp.id, status: 'pending' as const, kind: 'opens' };
     const existing = await this.prisma.reminders.findFirst({ where: key, select: { id: true } });
     if (!existing) {
       await this.prisma.reminders.create({
@@ -61,7 +63,7 @@ export class SavedController {
   async clearOpenReminder(@Req() req: AuthenticatedRequest, @Param('slug') slug: string): Promise<OpenReminderStatus> {
     const opp = await this.opportunityForReminder(slug);
     await this.prisma.reminders.updateMany({
-      where: { user_id: req.user.userId, item_type: 'opportunity', item_id: opp.id, status: 'pending' },
+      where: { user_id: req.user.userId, item_type: 'opportunity', item_id: opp.id, status: 'pending', kind: 'opens' },
       data: { status: 'cancelled', updated_at: new Date() },
     });
     const plus = await this.notifications.isUserSubscribed(req.user.userId);
@@ -77,11 +79,12 @@ export class SavedController {
     return opp;
   }
 
-  /** GET /saved — newest first; the web page filters by type */
+  /** GET /saved — newest first; the web page filters by type. ?type=roadmap lists starred roadmaps instead. */
   @Get()
-  async list(@Req() req: AuthenticatedRequest): Promise<SavedList> {
+  async list(@Req() req: AuthenticatedRequest, @Query('type') type?: string): Promise<SavedList> {
+    if (type === 'roadmap') return this.listRoadmaps(req.user.userId);
     const rows = await this.prisma.saved_items.findMany({
-      where: { user_id: req.user.userId, item_type: { in: ITEM_TYPES } },
+      where: { user_id: req.user.userId, item_type: { in: LIST_TYPES } },
       orderBy: { created_at: 'desc' },
       take: 500,
     });
@@ -125,6 +128,28 @@ export class SavedController {
     return { total: items.length, items };
   }
 
+  private async listRoadmaps(userId: string): Promise<SavedList> {
+    const rows = await this.prisma.$queryRaw<Array<{ slug: string; title: string; career_title: string | null; saved_at: Date }>>`
+      select r.slug, r.title, c.title as career_title, s.created_at as saved_at
+      from saved_items s
+      join roadmaps r on r.id = s.item_id and r.status = 'published'
+      left join careers c on c.id = r.career_id
+      where s.user_id = ${userId}::uuid and s.item_type = 'roadmap'
+      order by s.created_at desc
+      limit 500
+    `;
+    const items: SavedItem[] = rows.map((r) => ({
+      item_type: 'roadmap',
+      slug: r.slug,
+      saved_at: r.saved_at.toISOString(),
+      reminder_enabled: false,
+      card: null,
+      service: null,
+      roadmap: { slug: r.slug, title: r.title, career_title: r.career_title },
+    }));
+    return { total: items.length, items };
+  }
+
   /** PUT /saved/:item_type/:slug — save (or change the reminder switch). Saving twice is fine. */
   @Put(':itemType/:slug')
   async save(
@@ -136,7 +161,8 @@ export class SavedController {
     const key = { user_id: req.user.userId, ...(await this.resolve(itemType, slug)) };
     const row = await this.prisma.saved_items.upsert({
       where: { user_id_item_type_item_id: key },
-      create: { ...key, reminder_enabled: body.reminder_enabled ?? true },
+      // Roadmap stars have nothing to remind about.
+      create: { ...key, reminder_enabled: body.reminder_enabled ?? key.item_type !== 'roadmap' },
       update: body.reminder_enabled === undefined ? {} : { reminder_enabled: body.reminder_enabled },
       select: { reminder_enabled: true },
     });
@@ -169,6 +195,9 @@ export class SavedController {
         select id::text as id from institutions where slug = ${slug} and status in ('published', 'closed') limit 1
       `;
       row = instRows && instRows.length > 0 ? instRows[0] : null;
+    } else if (itemType === 'roadmap') {
+      // A star only: it never creates user_roadmaps rows, so starring doesn't mark the roadmap as started.
+      row = await this.prisma.roadmaps.findFirst({ where: { slug, status: 'published' }, select: { id: true } });
     }
     if (!row) throw new NotFoundException(`Nothing to save at ${itemType}/${slug}`);
     return { item_type: itemType as SavedItemType, item_id: row.id };

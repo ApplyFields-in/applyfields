@@ -45,4 +45,14 @@ Internal Portal  → reviewer checks + publishes  (not this app)
 - The scraper runs with the `ingestion_writer` login, which can only write **drafts**.
 - **Be polite to government sites:** respect robots.txt, wait `CRAWL_DELAY_SECONDS` between requests, identify with `USER_AGENT`.
 - Never bypass CAPTCHAs or logins — add those notices manually instead.
-- Only government / official sources. Don't scrape private job portals.
+- Only government / official sources. Don't scrape private job portals' content.
+  One exception, `scrapers/sarkariresult.py`, is a **radar**: it reads Sarkari Result's RSS feed only
+  to learn that a new opening exists, then drafts the **official** PDF linked from the post. None of
+  their text is stored, links still on an aggregator host are dropped, and drafts get the placeholder
+  organisation "Organisation not set (fix in review)": set the real one before publishing.
+
+## Schedule
+`.github/workflows/scrape.yml` runs every 3 hours: wakes this service, asks `GET /sources/due`
+(active sources whose `interval_hours` passed) and calls `POST /scrape/<key>` for each.
+Repo secrets: `INGESTION_URL`, `INTERNAL_SERVICE_TOKEN`. Run one source by hand: Actions →
+"Scrape notifications" → Run workflow → source key.

@@ -60,7 +60,15 @@ export function AdminShell({
     router.push(DEPARTMENTS[dept].homePath);
   };
 
-  const navGroups = useMemo(() => getNavForDepartment(activeDepartment), [activeDepartment]);
+  const [navSearch, setNavSearch] = useState('');
+  const navGroups = useMemo(() => {
+    const q = navSearch.trim().toLowerCase();
+    const groups = getNavForDepartment(activeDepartment);
+    if (!q) return groups;
+    return groups
+      .map((g) => ({ ...g, items: g.items.filter((it) => it.label.toLowerCase().includes(q)) }))
+      .filter((g) => g.items.length > 0);
+  }, [activeDepartment, navSearch]);
   const currentDeptMeta = DEPARTMENTS[activeDepartment] || DEPARTMENTS.super_admin;
 
   // The API enforces the same mapping; this just shows a clear page instead of empty 403 widgets.
@@ -73,6 +81,19 @@ export function AdminShell({
         <Sidebar
           groups={navGroups}
           subtitle={currentDeptMeta.name}
+          search={
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-zinc-400" aria-hidden="true" />
+              <input
+                type="search"
+                value={navSearch}
+                onChange={(e) => setNavSearch(e.target.value)}
+                placeholder="Search menu"
+                aria-label="Search menu"
+                className="w-full rounded-lg border border-zinc-200 bg-white py-1.5 pl-8 pr-3 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400"
+              />
+            </div>
+          }
           footer={<SidebarFooter department={currentDeptMeta} />}
         />
       }
@@ -88,17 +109,17 @@ export function AdminShell({
     >
       {isRestricted && userScopedDepartment ? (
         <div className="mx-auto max-w-xl py-16 text-center space-y-5">
-          <div className="mx-auto grid size-16 place-items-center rounded-2xl bg-amber-500/10 text-amber-600 border border-amber-500/20">
+          <div className="mx-auto grid size-14 place-items-center rounded-xl border border-zinc-200 bg-[#F5F5F5] text-zinc-700">
             <ShieldAlert className="size-8" />
           </div>
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-700 border border-amber-500/20">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white text-zinc-600 border border-zinc-200">
               <Lock className="size-3.5" /> Department Boundary Enforced
             </div>
-            <h2 className="text-xl font-black text-navy-950">
+            <h2 className="text-lg font-bold text-zinc-900">
               Access Restricted to {DEPARTMENTS[userScopedDepartment].name} Staff
             </h2>
-            <p className="text-xs text-navy-700/80 leading-relaxed max-w-md mx-auto">
+            <p className="text-xs text-zinc-500 leading-relaxed max-w-md mx-auto">
               Your account can open <strong>{DEPARTMENTS[userScopedDepartment].name}</strong> pages only. Ask an admin
               if you need access to this page.
             </p>
@@ -121,17 +142,17 @@ export function AdminShell({
 
 function SidebarFooter({ department }: { department: typeof DEPARTMENTS.super_admin }) {
   return (
-    <div className="flex flex-col gap-2 rounded-2xl bg-white/10 p-3 text-xs text-cream/90 backdrop-blur-xs border border-white/10">
+    <div className="flex flex-col gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-700">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 font-bold text-white">
-          <ShieldCheck className="size-4 shrink-0 text-emerald-400" aria-hidden="true" />
+        <div className="flex items-center gap-1.5 font-semibold text-zinc-900">
+          <ShieldCheck className="size-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
           <span>{department.shortLabel}</span>
         </div>
-        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/15 text-white/90">
+        <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-600">
           {department.badge}
         </span>
       </div>
-      <p className="text-[11px] text-cream/75 leading-relaxed">
+      <p className="text-[11px] leading-relaxed text-zinc-500">
         {department.description}
       </p>
     </div>
@@ -147,11 +168,11 @@ const DEPARTMENT_TABS: Record<DepartmentType, string> = {
 };
 
 const DEPARTMENT_ICONS: Record<DepartmentType, ReactNode> = {
-  super_admin: <Crown className="size-3.5 text-amber-300" />,
-  partners: <Store className="size-3.5 text-emerald-400" />,
-  services: <HandHelping className="size-3.5 text-blue-400" />,
-  apply: <Inbox className="size-3.5 text-indigo-400" />,
-  career: <Building className="size-3.5 text-rose-400" />,
+  super_admin: <Crown className="size-3.5" />,
+  partners: <Store className="size-3.5" />,
+  services: <HandHelping className="size-3.5" />,
+  apply: <Inbox className="size-3.5" />,
+  career: <Building className="size-3.5" />,
 };
 
 interface TopbarProps {
@@ -190,32 +211,30 @@ function Topbar({ staff, activeDepartment, departments, onSwitchDepartment }: To
     <>
       {/* Search Input */}
       <form action="/opportunities" role="search" className="relative hidden max-w-xs flex-1 md:block">
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-navy-700/60" aria-hidden="true" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-zinc-400" aria-hidden="true" />
         <input
           name="q"
           type="search"
           aria-label="Search the portal"
           placeholder="Search records, users, IDs…"
-          className="h-9 w-full rounded-full border border-navy-200/80 bg-white/90 pl-9 pr-9 text-xs text-navy-950 placeholder:text-navy-700/50 outline-none transition-all focus:border-navy-600 focus:bg-white focus:ring-2 focus:ring-navy-600/15"
+          className="h-8 w-full rounded-lg border border-zinc-200 bg-[#F5F5F5] pl-8 pr-8 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-400 focus:bg-white"
         />
-        <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded border border-navy-200 bg-navy-50/70 px-1.5 py-0.5 text-[10px] font-semibold text-navy-800/70">
+        <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-zinc-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-zinc-500">
           /
         </kbd>
       </form>
 
       {/* DEPARTMENT SWITCHER (only the user's own departments) OR LOCKED BADGE */}
       {departments.length > 1 ? (
-        <div className="hidden lg:flex items-center gap-1 rounded-full border border-navy-200/80 bg-white/90 p-1 shadow-xs backdrop-blur-md">
+        <div className="hidden lg:flex items-center rounded-lg border border-zinc-200 bg-[#F5F5F5] p-0.5">
           {departments.map((dept) => (
             <button
               key={dept}
               type="button"
               onClick={() => onSwitchDepartment(dept)}
               aria-pressed={activeDepartment === dept}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition-all ${
-                activeDepartment === dept
-                  ? 'bg-navy-800 text-white shadow-xs'
-                  : 'text-navy-700 hover:text-navy-950 hover:bg-navy-50'
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                activeDepartment === dept ? 'bg-zinc-900 text-white' : 'text-zinc-500 hover:text-zinc-900'
               }`}
             >
               {DEPARTMENT_ICONS[dept]}
@@ -224,10 +243,10 @@ function Topbar({ staff, activeDepartment, departments, onSwitchDepartment }: To
           ))}
         </div>
       ) : (
-        <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-navy-50 border border-navy-200 text-xs font-bold text-navy-900">
-          <ShieldCheck className="size-3.5 text-emerald-600" />
+        <div className="hidden sm:inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-[#F5F5F5] px-2.5 py-1 text-xs font-semibold text-zinc-900">
+          <ShieldCheck className="size-3.5 text-zinc-500" />
           <span>{DEPARTMENTS[activeDepartment].name}</span>
-          <span className="text-[10px] font-mono text-navy-600 bg-white px-2 py-0.5 rounded border border-navy-200">
+          <span className="rounded border border-zinc-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-zinc-500">
             {DEPARTMENTS[activeDepartment].badge}
           </span>
         </div>
@@ -236,30 +255,30 @@ function Topbar({ staff, activeDepartment, departments, onSwitchDepartment }: To
       <div className="ml-auto flex items-center gap-1.5">
         {/* Other portals: one menu instead of three pills */}
         <details className="group relative hidden md:block">
-          <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-navy-800 transition-colors hover:bg-navy-100/70 [&::-webkit-details-marker]:hidden">
-            <LayoutGrid className="size-3.5 text-navy-600" aria-hidden="true" />
+          <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-900 [&::-webkit-details-marker]:hidden">
+            <LayoutGrid className="size-3.5 text-zinc-500" aria-hidden="true" />
             Portals
-            <ChevronDown className="size-3 text-navy-500 transition-transform group-open:rotate-180" aria-hidden="true" />
+            <ChevronDown className="size-3 text-zinc-400 transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>
-          <div className="absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl border border-navy-200/80 bg-white p-1.5 shadow-xl">
+          <div className="absolute right-0 top-full z-50 mt-2 w-64 rounded-xl border border-zinc-200 bg-white p-1 shadow-lg shadow-black/5">
             {[
-              { href: WEB_URL, icon: <Globe className="size-4 text-navy-600" />, name: 'Citizen website', hint: 'Jobs, exams, careers' },
-              { href: SERVICE_URL, icon: <Zap className="size-4 text-amber-600" />, name: 'Services portal', hint: 'PAN, Aadhaar, MeeSeva bookings' },
-              { href: PARTNER_URL, icon: <Store className="size-4 text-emerald-600" />, name: 'Partner portal', hint: 'Centres and institutions' },
+              { href: WEB_URL, icon: <Globe className="size-4" />, name: 'Citizen website', hint: 'Jobs, exams, careers' },
+              { href: SERVICE_URL, icon: <Zap className="size-4" />, name: 'Services portal', hint: 'PAN, Aadhaar, MeeSeva bookings' },
+              { href: PARTNER_URL, icon: <Store className="size-4" />, name: 'Partner portal', hint: 'Centres and institutions' },
             ].map((p) => (
               <a
                 key={p.name}
                 href={p.href}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-navy-50"
+                className="flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-[#F5F5F5]"
               >
-                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-navy-50">{p.icon}</span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-zinc-200 bg-white text-zinc-600">{p.icon}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-bold text-navy-950">{p.name}</span>
-                  <span className="block truncate text-[11px] text-navy-700/70">{p.hint}</span>
+                  <span className="block text-xs font-semibold text-zinc-900">{p.name}</span>
+                  <span className="block truncate text-[11px] text-zinc-500">{p.hint}</span>
                 </span>
-                <ExternalLink className="size-3 shrink-0 text-navy-400" aria-hidden="true" />
+                <ExternalLink className="size-3 shrink-0 text-zinc-400" aria-hidden="true" />
               </a>
             ))}
           </div>
@@ -267,7 +286,7 @@ function Topbar({ staff, activeDepartment, departments, onSwitchDepartment }: To
 
         <Link
           href="/notifications"
-          className="rounded-full p-2 text-navy-800/80 transition-colors hover:bg-navy-100/80 hover:text-navy-950"
+          className="rounded-lg p-2 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
           title="Notifications"
           aria-label="Notifications"
         >
@@ -278,35 +297,35 @@ function Topbar({ staff, activeDepartment, departments, onSwitchDepartment }: To
           /* Account menu: name + role + log out in one place */
           <details className="group relative">
             <summary
-              className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-navy-200/80 bg-white/90 py-1 pl-1 pr-2.5 shadow-xs transition-colors hover:border-navy-300 [&::-webkit-details-marker]:hidden"
+              className="flex cursor-pointer list-none items-center gap-2 rounded-lg border border-zinc-200 bg-white py-1 pl-1 pr-2 transition-colors hover:bg-zinc-50 [&::-webkit-details-marker]:hidden"
               aria-label={`Account menu for ${displayName}`}
             >
-              <span className="flex size-7 items-center justify-center rounded-full bg-navy-800 text-[11px] font-bold text-white">
+              <span className="flex size-6 items-center justify-center rounded-md bg-zinc-900 text-[10px] font-bold text-white">
                 {initials}
               </span>
               <span className="hidden flex-col text-left sm:flex">
-                <span className="max-w-[140px] truncate text-xs font-bold leading-tight text-navy-950">{displayName}</span>
-                <span className="text-[10px] capitalize leading-none text-navy-700/80">{primaryRole}</span>
+                <span className="max-w-[140px] truncate text-xs font-semibold leading-tight text-zinc-900">{displayName}</span>
+                <span className="text-[10px] capitalize leading-none text-zinc-500">{primaryRole}</span>
               </span>
-              <ChevronDown className="size-3 text-navy-500 transition-transform group-open:rotate-180" aria-hidden="true" />
+              <ChevronDown className="size-3 text-zinc-400 transition-transform group-open:rotate-180" aria-hidden="true" />
             </summary>
-            <div className="absolute right-0 top-full z-50 mt-2 w-60 rounded-2xl border border-navy-200/80 bg-white p-1.5 shadow-xl">
-              <div className="border-b border-navy-100 px-3 pb-2.5 pt-2">
-                <p className="truncate text-xs font-bold text-navy-950">{displayName}</p>
-                {staff.email && <p className="truncate text-[11px] text-navy-700/70">{staff.email}</p>}
+            <div className="absolute right-0 top-full z-50 mt-2 w-60 rounded-xl border border-zinc-200 bg-white p-1 shadow-lg shadow-black/5">
+              <div className="border-b border-zinc-100 px-3 pb-2.5 pt-2">
+                <p className="truncate text-xs font-semibold text-zinc-900">{displayName}</p>
+                {staff.email && <p className="truncate text-[11px] text-zinc-500">{staff.email}</p>}
                 <div className="mt-1.5 flex flex-wrap gap-1">
                   {staff.roles.map((r) => (
-                    <span key={r} className="rounded-full bg-navy-50 px-2 py-0.5 text-[10px] font-semibold capitalize text-navy-800">
+                    <span key={r} className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium capitalize text-zinc-700">
                       {r.replace(/_/g, ' ')}
                     </span>
                   ))}
                 </div>
               </div>
-              <StaffLogoutButton className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-50 disabled:opacity-50" />
+              <StaffLogoutButton className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:bg-[#F5F5F5] hover:text-zinc-900 disabled:opacity-50" />
             </div>
           </details>
         ) : (
-          <Link href="/login" className={buttonClass({ size: 'sm', className: 'bg-navy-800 hover:bg-navy-900 text-white shadow-xs' })}>
+          <Link href="/login" className={buttonClass({ size: 'sm', className: 'bg-zinc-900 hover:bg-zinc-800 text-white' })}>
             <LogIn aria-hidden="true" className="size-3.5" /> Staff log in
           </Link>
         )}
@@ -317,12 +336,12 @@ function Topbar({ staff, activeDepartment, departments, onSwitchDepartment }: To
 
 function Footer() {
   return (
-    <footer className="flex flex-col gap-3 border-t border-navy-200/60 bg-white/60 px-4 py-4 text-xs text-navy-900/80 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+    <footer className="flex flex-col gap-3 border-t border-zinc-200 bg-white px-4 py-4 text-[11px] text-zinc-400 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-semibold text-navy-950">ApplyFields Admin</span>
+        <span>ApplyFields Admin Workspace</span>
       </div>
       <div className="flex items-center gap-4">
-        <ScrollToTopButton className="text-navy-700 hover:text-navy-950 border-navy-200/80 hover:border-navy-400" />
+        <ScrollToTopButton className="text-zinc-500 hover:text-zinc-900 border-zinc-200 hover:border-zinc-400" />
         <ApiStatus />
       </div>
     </footer>

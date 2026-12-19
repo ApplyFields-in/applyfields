@@ -28,7 +28,7 @@ export function Highlight({ text, query }: { text: string; query: string }) {
   const words = query.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu); // same words the API searches for
   if (!words) return text;
   const parts = text.split(new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])(${words.join('|')})`, 'giu'));
-  return parts.map((p, i) => (i % 2 ? <mark key={i} className="rounded bg-celadon/70 px-0.5 text-teal">{p}</mark> : p));
+  return parts.map((p, i) => (i % 2 ? <mark key={i} className="rounded-sm bg-[#DCE7F3] px-0.5 font-semibold text-[#082046]">{p}</mark> : p));
 }
 
 export const ELIGIBILITY_META: Record<

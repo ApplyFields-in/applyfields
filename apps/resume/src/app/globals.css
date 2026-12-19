@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+/* ApplyFields palette + tokens */
+@import "../../../../packages/ui/src/theme.css";
+
+/* Let Tailwind see class names inside shared components */
+@source "../../../../packages/ui/src";
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: #F0F4F8;
+    color: #082046;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    word-spacing: 0.04em;
+    -webkit-font-smoothing: antialiased;
+  }
+}

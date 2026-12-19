@@ -8,7 +8,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AvailabilityCard } from '@/components/availability';
 import { BookingCard } from '@/components/booking-card';
 import { PartnerHeader } from '@/components/partner-header';
-import { Card, ErrorNote, Muted, Page, SectionTitle } from '@/components/ui';
+import { Button, Card, ErrorNote, Muted, Page, SectionTitle } from '@/components/ui';
 import { useCitizens } from '@/lib/citizens';
 import { rupees } from '@/lib/format';
 import { useSession } from '@/lib/session';
@@ -67,6 +67,7 @@ export default function Home() {
       <PartnerHeader />
       <Page refreshing={refreshing} onRefresh={refresh} bottomInset={false}>
         <AvailabilityCard />
+        <Button label="Scan citizen’s booking QR" icon="qr-code-outline" onPress={go('/scan')} />
         <ErrorNote text={data ? null : error} />
 
         <View style={st.grid}>

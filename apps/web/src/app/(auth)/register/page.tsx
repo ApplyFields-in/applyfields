@@ -1,5 +1,6 @@
 'use client';
 
+import { safeNextPath } from '@/lib/sites';
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -20,6 +21,9 @@ import {
   validatePassword,
 } from '@/components/auth-ui';
 import type { UserSummary } from '@applyfields/types';
+import { Turnstile } from '@applyfields/ui';
+
+const TURNSTILE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 import { flashAppToast } from '@/components/toast-notification-provider';
 
 function Steps({ step }: { step: 'form' | 'verify' }) {
@@ -51,7 +55,8 @@ function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawRedirect = searchParams.get('redirect') || searchParams.get('target') || searchParams.get('next');
-  const redirectTarget = rawRedirect && rawRedirect !== '/me' ? rawRedirect : '/';
+  // Paths on this site only: never another origin (open redirect). /sso/out hands the session to apply.
+  const redirectTarget = rawRedirect !== '/me' ? safeNextPath(rawRedirect) : '/';
 
   const [step, setStep] = useState<'form' | 'verify'>('form');
   const [fullName, setFullName] = useState('');
@@ -73,6 +78,14 @@ function RegisterForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  // Turnstile token: single-use, so clear it and reset the widget after every request that used one.
+  const [captcha, setCaptcha] = useState('');
+  const [captchaReset, setCaptchaReset] = useState(0);
+  const captchaMissing = Boolean(TURNSTILE_KEY?.trim()) && !captcha;
+  const captchaUsed = () => {
+    setCaptcha('');
+    setCaptchaReset((n) => n + 1);
+  };
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
@@ -121,9 +134,11 @@ function RegisterForm() {
         email: signupWith === 'email' ? cleanEmail : undefined,
         phone: signupWith === 'phone' ? cleanPhone : undefined,
         password,
+        captchaToken: captcha || undefined,
       },
     );
     setLoading(false);
+    captchaUsed();
 
     if (res.error || !res.data) {
       setError(res.error || 'Failed to register. Please check your details and try again.');
@@ -197,8 +212,10 @@ function RegisterForm() {
     const res = await apiPost<{ success: boolean; message: string; devOtp?: string }>('/auth/otp/send', {
       target,
       purpose,
+      captchaToken: captcha || undefined,
     });
     setLoading(false);
+    captchaUsed();
 
     if (res.error) {
       setError(res.error);
@@ -252,10 +269,16 @@ function RegisterForm() {
               <ArrowLeft className="size-4" aria-hidden="true" />
               Back to details
             </button>
-            <button type="button" onClick={handleResendOtp} disabled={loading} className={`${TEXT_BTN} disabled:opacity-50`}>
+            <button
+              type="button"
+              onClick={handleResendOtp}
+              disabled={loading || captchaMissing}
+              className={`${TEXT_BTN} disabled:opacity-50`}
+            >
               Send the code again
             </button>
           </div>
+          <Turnstile siteKey={TURNSTILE_KEY} onToken={setCaptcha} resetKey={captchaReset} />
         </form>
       </div>
     );
@@ -391,15 +414,24 @@ function RegisterForm() {
 
         <div className="space-y-2.5 pt-1">
           <Checkbox checked={agreeTerms} onChange={setAgreeTerms}>
-            I agree to the <span className="font-semibold text-teal underline">Terms of Service</span>
+            I agree to the{' '}
+            <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-teal underline">
+              Terms of Service
+            </a>
           </Checkbox>
           <Checkbox checked={agreePrivacy} onChange={setAgreePrivacy}>
-            I agree to the <span className="font-semibold text-teal underline">Privacy Policy</span> (as required
+            I agree to the{' '}
+            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold text-teal underline">
+              Privacy Policy
+            </a>{' '}
+            (as required
             under DPDP Act 2023)
           </Checkbox>
         </div>
 
-        <button type="submit" disabled={loading} className={PRIMARY}>
+        <Turnstile siteKey={TURNSTILE_KEY} onToken={setCaptcha} resetKey={captchaReset} />
+
+        <button type="submit" disabled={loading || captchaMissing} className={PRIMARY}>
           {loading ? 'Creating account...' : 'Create account'}
           {!loading && <ArrowRight className="size-4" aria-hidden="true" />}
         </button>

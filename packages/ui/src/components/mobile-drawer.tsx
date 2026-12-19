@@ -27,7 +27,7 @@ export function MobileDrawer({ children }: { children: ReactNode }) {
         onClick={() => setOpen(true)}
         aria-label="Open menu"
         aria-expanded={open}
-        className="clay-press grid size-10 place-items-center rounded-full bg-cream text-teal shadow-clay"
+        className="grid size-9 place-items-center rounded-lg text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
       >
         <Menu className="size-5" />
       </button>
@@ -38,15 +38,15 @@ export function MobileDrawer({ children }: { children: ReactNode }) {
             type="button"
             aria-label="Close menu"
             onClick={() => setOpen(false)}
-            className="absolute inset-0 bg-teal/40"
+            className="absolute inset-0 bg-black/25"
           />
-          <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw] shadow-card">
+          <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw]">
             {children}
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close menu"
-              className="absolute right-3 top-6 grid size-9 place-items-center rounded-full bg-cream/10 text-cream"
+              className="absolute right-3 top-4 grid size-8 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900"
             >
               <X className="size-5" />
             </button>

@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
+import { useInternalPathname } from '@/lib/site-context';
 import {
   ArrowRight,
   BadgeCheck,
@@ -193,7 +194,7 @@ function renderMarkdown(content: string) {
 }
 
 export function FloatingAiAssistant() {
-  const pathname = usePathname();
+  const pathname = useInternalPathname();
   const router = useRouter();
   const { openPip } = usePipApply();
   const [feedbackMap, setFeedbackMap] = useState<Record<string, 'helpful' | 'unhelpful'>>({});
@@ -272,7 +273,6 @@ export function FloatingAiAssistant() {
     /\/(jobs|exams|scholarships|admissions|apply\/(?:jobs|exams|scholarships|admissions))\/([^/?#]+)/,
   );
   const currentOpportunitySlug = oppSlugMatch ? oppSlugMatch[2] : undefined;
-  const isCareerRoute = pathname?.startsWith('/career');
 
   // Sync auth status and wave Fieldy on launcher mount before switching to resting loop
   useEffect(() => {
@@ -407,34 +407,18 @@ export function FloatingAiAssistant() {
           query: 'How to book assisted filing at a partner MeeSeva/CSC kiosk?',
         },
       ]
-    : isCareerRoute
-      ? [
-          {
-            label: '🧭 Which jobs match my degree?',
-            query: 'Which government jobs match my graduate degree?',
-          },
-          {
-            label: '📈 Career path & salary growth',
-            query: 'What is the career progression and starting salary in central services?',
-          },
-          {
-            label: '📚 Top exams for graduates',
-            query: 'What are the top competitive exams for graduates in India?',
-          },
-          { label: '⏳ Exams closing this week', query: 'Which exams are closing this week?' },
-        ]
-      : [
-          { label: '⏳ What exams close this week?', query: 'Which exams are closing this week?' },
-          {
-            label: '📈 Top government jobs open now',
-            query: 'What are the top government recruitments open now?',
-          },
-          { label: '⭐ Check my saved applications', query: 'Show my saved applications' },
-          {
-            label: '🏪 Find MeeSeva/CSC partner centers',
-            query: 'How can I get help filing my application at a CSC kiosk?',
-          },
-        ];
+    : [
+        { label: '⏳ What exams close this week?', query: 'Which exams are closing this week?' },
+        {
+          label: '📈 Top government jobs open now',
+          query: 'What are the top government recruitments open now?',
+        },
+        { label: '⭐ Check my saved applications', query: 'Show my saved applications' },
+        {
+          label: '🏪 Find MeeSeva/CSC partner centers',
+          query: 'How can I get help filing my application at a CSC kiosk?',
+        },
+      ];
 
   async function handleSend(queryText: string) {
     const q = queryText.trim();
@@ -495,7 +479,7 @@ export function FloatingAiAssistant() {
       const payload: ChatbotQueryInput = {
         query: q,
         opportunity_slug: currentOpportunitySlug,
-        page_type: isCareerRoute ? 'career' : 'apply',
+        page_type: 'apply',
         history: messages.slice(-4).map((m) => ({
           role: m.sender === 'user' ? 'user' : 'assistant',
           content: m.text,
@@ -706,7 +690,7 @@ export function FloatingAiAssistant() {
           style={{ height: 'min(620px, calc(100vh - 6rem))' }}
         >
           {/* Header Bar */}
-          <header className="flex items-center justify-between border-b border-white/10 bg-gradient-to-r from-[#082046] via-[#0b2d62] to-[#0e7bf4] px-5 py-3.5 text-white">
+          <header className="flex items-center justify-between border-b border-white/10 bg-[#082046] px-5 py-3.5 text-white">
             <div className="flex items-center gap-3">
               {/* Live Fieldy: mirrors the conversation once it has started (the welcome card shows him before that) */}
               <button
@@ -794,10 +778,10 @@ export function FloatingAiAssistant() {
           {/* Chat Message Scrollable Container */}
           <div
             ref={scrollRef}
-            className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-gradient-to-b from-[#f8fafc] to-white text-xs"
+            className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-[#f8fafc] text-xs"
           >
             {/* Friendly Welcome Card */}
-            <div className="flex items-start gap-3 rounded-2xl border border-blue-100/80 bg-gradient-to-br from-blue-50/60 via-white to-blue-50/30 p-3.5 shadow-2xs">
+            <div className="flex items-start gap-3 rounded-2xl border border-blue-100/80 bg-blue-50/60 p-3.5 shadow-2xs">
               {messages.length === 0 && (
                 <button
                   type="button"
@@ -864,7 +848,7 @@ export function FloatingAiAssistant() {
                 <div
                   className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 shadow-2xs ${
                     m.sender === 'user'
-                      ? 'bg-gradient-to-r from-[#082046] to-[#0e7bf4] text-white rounded-br-xs font-medium'
+                      ? 'bg-[#082046] text-white rounded-br-xs font-medium'
                       : 'bg-white border border-[#e2e8f0] text-[#082046] rounded-bl-xs'
                   }`}
                 >
@@ -992,7 +976,7 @@ export function FloatingAiAssistant() {
 
             {/* Premium Upgrade Gate Card (Shown when quota is exhausted) */}
             {quota.limit_reached && (
-              <div className="rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 via-white to-orange-50/50 p-4 space-y-3 shadow-md animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 space-y-3 shadow-md animate-in fade-in slide-in-from-bottom-2 duration-300">
                 <div className="flex items-center gap-2">
                   <div className="flex size-7 items-center justify-center rounded-xl bg-amber-400 text-slate-950 font-black shadow-xs">
                     <Crown className="size-4" />
@@ -1013,7 +997,7 @@ export function FloatingAiAssistant() {
                     <span className="text-emerald-600 font-black">₹50 / month</span>
                   </div>
                   <ul className="text-[10px] space-y-0.5 text-slate-600 pt-1">
-                    <li>✓ Unlimited AI queries for all 5,000+ recruitments</li>
+                    <li>✓ Unlimited questions about every listed job and exam</li>
                     <li>✓ In-depth syllabus, negative marking &amp; stage breakdowns</li>
                     <li>✓ Instant Admit Card &amp; Answer Key SMS/Push alerts</li>
                     <li>✓ Priority MeeSeva &amp; CSC assisted filing support</li>
@@ -1022,7 +1006,7 @@ export function FloatingAiAssistant() {
 
                 <Link
                   href="/account"
-                  className="flex items-center justify-center gap-2 w-full rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2 text-xs font-black text-white hover:from-amber-600 hover:to-orange-600 shadow-md shadow-orange-500/20 transition active:scale-95"
+                  className="flex items-center justify-center gap-2 w-full rounded-xl bg-amber-500 px-4 py-2 text-xs font-black text-white hover:bg-amber-600 shadow-md shadow-orange-500/20 transition active:scale-95"
                 >
                   <Crown className="size-3.5" />
                   <span>Upgrade to ApplyFields Plus (₹50/mo)</span>

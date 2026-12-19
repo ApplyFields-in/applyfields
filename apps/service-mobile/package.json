@@ -10,7 +10,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@react-native-google-signin/google-signin": "~17.0.0",
     "expo": "~58.0.22",
+    "expo-constants": "~58.0.14",
+    "expo-device": "~58.0.5",
+    "expo-notifications": "~58.1.7",
     "expo-splash-screen": "~58.0.12",
     "expo-status-bar": "~58.0.4",
     "react": "19.3.0",
@@ -23,4 +27,3 @@
     "typescript": "^6.0.0"
   }
 }
-

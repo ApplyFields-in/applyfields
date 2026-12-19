@@ -5,7 +5,7 @@
  * searches or the "eligible for me" filter, which would grow without bound
  * or carry personal results.
  */
-const PUBLIC = /^\/(opportunities|services|career|institutions)(\/[^/?]+)?(\?|$)/;
+const PUBLIC = /^\/(opportunities|services)(\/[^/?]+)?(\?|$)/;
 const PERSONAL_QUERY = /[?&](q|eligible)=/;
 
 export function cacheable(path: string): boolean {

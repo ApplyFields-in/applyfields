@@ -83,15 +83,15 @@ export function SlotPicker({
   ] as const;
 
   return (
-    <div className="space-y-6 cut-corner-card rounded-[28px] border border-white bg-white p-6 shadow-clay-card">
+    <div className="space-y-6 cut-corner-card rounded-2xl border border-white bg-white p-6 shadow-clay-card">
       {/* Date Header */}
       <div>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-[#0e7bf4]" />
-            <h3 className="text-sm font-black text-[#082046]">Select Appointment Date</h3>
+            <Calendar className="h-4 w-4 text-zinc-900" />
+            <h3 className="text-sm font-semibold text-zinc-900">Select Appointment Date</h3>
           </div>
-          <span className="text-[11px] text-[#526987] font-semibold">Operating: Mon – Sat (09:00 – 19:30)</span>
+          <span className="text-[11px] text-zinc-600 font-semibold">Operating: Mon – Sat (09:00 – 19:30)</span>
         </div>
 
         {/* 7-Day Horizontal Scroller */}
@@ -105,17 +105,17 @@ export function SlotPicker({
                 onClick={() => onSelectDate(day.dateStr)}
                 className={`cut-corner-tab flex flex-col items-center justify-center p-2.5 rounded-xl transition-all ${
                   isSelected
-                    ? 'bg-[#0e7bf4] text-white shadow-clay-btn-azure font-bold'
-                    : 'bg-[#edf2f8] text-[#526987] hover:text-[#082046] shadow-[inset_1px_1px_3px_#d5deea,inset_-1px_-1px_3px_#ffffff]'
+                    ? 'bg-zinc-900 text-white font-bold'
+                    : 'bg-zinc-100 text-zinc-600 hover:text-zinc-900'
                 }`}
               >
-                <span className={`text-[10px] font-bold uppercase ${isSelected ? 'text-white' : 'text-[#526987]'}`}>
+                <span className={`text-[10px] font-bold uppercase ${isSelected ? 'text-white' : 'text-zinc-600'}`}>
                   {day.dayName}
                 </span>
-                <span className={`text-base font-black my-0.5 ${isSelected ? 'text-white' : 'text-[#082046]'}`}>
+                <span className={`text-base font-semibold my-0.5 ${isSelected ? 'text-white' : 'text-zinc-900'}`}>
                   {day.dayNumber}
                 </span>
-                <span className={`text-[10px] font-semibold ${isSelected ? 'text-white/80' : 'text-[#7896bc]'}`}>
+                <span className={`text-[10px] font-semibold ${isSelected ? 'text-white/80' : 'text-zinc-500'}`}>
                   {day.monthName}
                 </span>
               </button>
@@ -125,15 +125,15 @@ export function SlotPicker({
       </div>
 
       {/* Slots Section */}
-      <div className="space-y-5 border-t border-[#d5deea] pt-4">
+      <div className="space-y-5 border-t border-zinc-200 pt-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Clock className="h-4 w-4 text-[#0e7bf4]" />
-            <h3 className="text-sm font-black text-[#082046]">Open time slots</h3>
+            <Clock className="h-4 w-4 text-zinc-900" />
+            <h3 className="text-sm font-semibold text-zinc-900">Open time slots</h3>
           </div>
 
           {/* Legend */}
-          <div className="flex items-center gap-3 text-[10px] text-[#526987] font-semibold">
+          <div className="flex items-center gap-3 text-[10px] text-zinc-600 font-semibold">
             <span className="inline-flex items-center gap-1">
               <span className="h-2 w-2 rounded-full bg-emerald-500" /> Available
             </span>
@@ -141,17 +141,17 @@ export function SlotPicker({
               <span className="h-2 w-2 rounded-full bg-amber-500" /> Fast Filling
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-slate-300" /> Booked Out
+              <span className="h-2 w-2 rounded-full bg-zinc-300" /> Booked Out
             </span>
           </div>
         </div>
 
         {!partnerId ? (
-          <p className="rounded-xl bg-[#edf2f8] p-3 text-xs font-medium text-[#526987]">
+          <p className="rounded-xl bg-zinc-100 p-3 text-xs font-medium text-zinc-600">
             Choose a centre first to see its open times.
           </p>
         ) : loading ? (
-          <p className="text-xs font-medium text-[#526987]">Loading {partnerName}&apos;s open times…</p>
+          <p className="text-xs font-medium text-zinc-600">Loading {partnerName}&apos;s open times…</p>
         ) : centreGone ? (
           <div className="flex flex-col gap-3 rounded-xl bg-amber-50 p-3 text-xs font-medium text-amber-800 sm:flex-row sm:items-center sm:justify-between">
             <span className="flex items-start gap-2">
@@ -161,7 +161,7 @@ export function SlotPicker({
             <Link
               href="/"
               onClick={clearCart}
-              className="shrink-0 rounded-lg bg-[#082046] px-3 py-2 text-center text-xs font-bold text-white hover:bg-[#0e7bf4]"
+              className="shrink-0 rounded-lg bg-zinc-900 px-3 py-2 text-center text-xs font-bold text-white hover:bg-zinc-900"
             >
               Empty cart &amp; choose a centre
             </Link>
@@ -171,13 +171,13 @@ export function SlotPicker({
             Couldn&apos;t load open times right now. Please try again in a minute.
           </p>
         ) : data.isClosed || slots.length === 0 ? (
-          <p className="rounded-xl bg-[#edf2f8] p-3 text-xs font-medium text-[#526987]">
+          <p className="rounded-xl bg-zinc-100 p-3 text-xs font-medium text-zinc-600">
             {data.closedReason || `${partnerName} has no open times on this day.`} Please pick another day.
           </p>
         ) : (
           PERIODS.filter((p) => slots.some((sl) => sl.period === p.id)).map((p) => (
             <div key={p.id} className="space-y-2">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#526987]">{p.label}</div>
+              <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-600">{p.label}</div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {slots
                   .filter((slot) => slot.period === p.id)
@@ -209,9 +209,9 @@ function SlotCard({
 }) {
   if (!slot.isAvailable) {
     return (
-      <div className="flex items-center justify-between p-2.5 rounded-xl border border-slate-100 bg-[#edf2f8] opacity-50 cursor-not-allowed text-xs">
-        <span className="font-mono text-slate-400 font-semibold">{slot.time.split('–')[0].trim()}</span>
-        <span className="text-[10px] text-slate-400 font-bold uppercase">Booked</span>
+      <div className="flex items-center justify-between p-2.5 rounded-xl border border-zinc-100 bg-zinc-100 opacity-50 cursor-not-allowed text-xs">
+        <span className="font-mono text-zinc-400 font-semibold">{slot.time.split('–')[0].trim()}</span>
+        <span className="text-[10px] text-zinc-400 font-bold uppercase">Booked</span>
       </div>
     );
   }
@@ -222,12 +222,12 @@ function SlotCard({
       onClick={onSelect}
       className={`cut-corner-btn flex items-center justify-between p-2.5 rounded-xl border text-xs transition-all active:scale-95 ${
         isSelected
-          ? 'border-[#0e7bf4] bg-[#e0edfb] text-[#0e7bf4] shadow-sm font-black ring-2 ring-[#0e7bf4]/20'
-          : 'border-[#d5deea] bg-white text-[#082046] hover:border-[#0e7bf4] shadow-sm font-semibold'
+          ? 'border-zinc-900 bg-zinc-100 text-zinc-900 shadow-sm font-semibold ring-2 ring-zinc-900/20'
+          : 'border-zinc-200 bg-white text-zinc-900 hover:border-zinc-900 shadow-sm font-semibold'
       }`}
     >
       <div className="flex items-center gap-1.5 font-mono">
-        <Clock className="h-3 w-3 text-[#0e7bf4]" />
+        <Clock className="h-3 w-3 text-zinc-900" />
         <span>{slot.time.split('–')[0].trim()}</span>
       </div>
 
@@ -241,7 +241,7 @@ function SlotCard({
             {slot.remainingCapacity} slots
           </span>
         )}
-        {isSelected && <Check className="h-3.5 w-3.5 text-[#0e7bf4]" />}
+        {isSelected && <Check className="h-3.5 w-3.5 text-zinc-900" />}
       </div>
     </button>
   );

@@ -25,10 +25,10 @@ import { SourceDisclaimer, TranslatedSummary } from './translated-summary';
 import { CommunityDiscussionSection } from './community-discussion-section';
 import {
   CheckEligibilityButton,
-  ReminderButton,
   ShareButton,
 } from './opportunity-actions';
 import { OpenReminderButton, SaveButton } from './save-button';
+import { ReminderButton } from './reminder-button';
 import { CompareToggleButton } from './opportunity-compare/compare-button';
 import { ReportWrongInfoButton } from './report-wrong-info-modal';
 import { OpportunityAnalyticsTracker, ExternalApplyLink } from './analytics-tracker';
@@ -220,7 +220,7 @@ export async function OpportunityDetailView({ item }: { item: OpportunityDetail 
           )}
           <SaveButton itemType="opportunity" slug={item.slug} title={item.title} initial={saved} />
           {opensLater && <OpenReminderButton slug={item.slug} opensOn={opensLater} initial={openReminder} />}
-          <ReminderButton title={item.title} deadline={item.application_end} />
+          <ReminderButton slug={item.slug} title={item.title} deadline={item.application_end} />
           <ShareButton title={item.title} />
           <QuickSummaryModal type="opportunity" opportunityData={item} buttonLabel="Quick Summary" />
           <CompareToggleButton

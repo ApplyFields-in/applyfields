@@ -19,10 +19,10 @@ const DESK_WORK: Record<Persona, string[]> = {
 };
 
 const input =
-  'block w-full rounded-xl border border-[#c9d6e6] bg-white px-3.5 py-2.5 text-sm text-[#082046] placeholder:text-[#8a9bb3] transition focus:border-[#0e7bf4] focus:outline-none focus:ring-4 focus:ring-[#0e7bf4]/15';
-const label = 'block text-[13px] font-semibold text-[#243b5b]';
+  'block w-full rounded-xl border border-[#d4d4d8] bg-white px-3.5 py-2.5 text-sm text-[#18181b] placeholder:text-[#71717a] transition focus:border-[#18181b] focus:outline-none focus:ring-4 focus:ring-[#18181b]/15';
+const label = 'block text-[13px] font-semibold text-[#3f3f46]';
 const primary =
-  'flex w-full items-center justify-center rounded-xl bg-[#0e7bf4] py-3 text-sm font-bold text-white transition hover:bg-[#0c6fdc] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0e7bf4]/30 disabled:opacity-50';
+  'flex w-full items-center justify-center rounded-xl bg-[#18181b] py-3 text-sm font-bold text-white transition hover:bg-[#3f3f46] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#18181b]/30 disabled:opacity-50';
 
 function LoginFormContent() {
   const router = useRouter();
@@ -131,27 +131,27 @@ function LoginFormContent() {
 
   const isInst = persona === 'institution';
   const rememberBox = (
-    <label className="flex items-center gap-2.5 text-[13px] font-medium text-[#435775]">
+    <label className="flex items-center gap-2.5 text-[13px] font-medium text-[#52525b]">
       <input
         type="checkbox"
         checked={rememberMe}
         onChange={(e) => setRememberMe(e.target.checked)}
-        className="size-4 rounded accent-[#0e7bf4]"
+        className="size-4 rounded accent-[#18181b]"
       />
       Keep me signed in on this device
     </label>
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F0F4F8] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+    <div className="flex min-h-screen flex-col bg-[#f5f5f5] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       {/* The counter: Fieldy at an arched service window. One mascot for every screen size. */}
-      <aside className="relative overflow-hidden bg-[#082046] px-4 pb-6 pt-5 text-white lg:order-last lg:m-4 lg:flex lg:flex-col lg:items-center lg:justify-center lg:rounded-[2.5rem] lg:p-10">
+      <aside className="relative overflow-hidden border-b border-zinc-200 bg-[#F5F5F5] px-4 pb-6 pt-5 text-zinc-900 lg:order-last lg:border-0 lg:m-4 lg:flex lg:flex-col lg:items-center lg:justify-center lg:rounded-[2.5rem] lg:p-10">
         {/* Concentric arches echo the window; quiet, decorative only */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden items-end justify-center lg:flex">
           {[150, 118, 88].map((w) => (
             <div
               key={w}
-              className="absolute bottom-[-6%] rounded-t-full border border-white/[0.06]"
+              className="absolute bottom-[-6%] rounded-t-full border border-black/[0.05]"
               style={{ width: `${w}%`, aspectRatio: '1 / 1.15' }}
             />
           ))}
@@ -161,23 +161,22 @@ function LoginFormContent() {
           {/* Signboard */}
           <div className="order-2 lg:order-none lg:mb-5 lg:flex lg:flex-col lg:items-center">
             <div className="hidden h-5 w-24 justify-between px-3 lg:flex" aria-hidden="true">
-              <span className="w-px bg-white/30" />
-              <span className="w-px bg-white/30" />
+              <span className="w-px bg-zinc-300" />
+              <span className="w-px bg-zinc-300" />
             </div>
-            <div className="rounded-2xl bg-[#e0edfb] px-4 py-2.5 text-[#082046] lg:px-6 lg:py-3 lg:text-center">
+            <div className="rounded-2xl border border-zinc-200 bg-white px-4 py-2.5 text-[#18181b] lg:px-6 lg:py-3 lg:text-center">
               <p className="flex items-center gap-2 text-sm font-extrabold lg:justify-center lg:text-base">
                 <span className="relative flex size-2.5">
-                  <span className="absolute inline-flex size-full rounded-full bg-[#00a884] opacity-60 motion-safe:animate-ping" />
-                  <span className="relative inline-flex size-2.5 rounded-full bg-[#00a884]" />
+                                    <span className="relative inline-flex size-2.5 rounded-full bg-[#18181b]" />
                 </span>
                 {isInst ? 'Admissions desk' : 'Partner desk'} open
               </p>
-              <p className="text-xs font-medium text-[#435775]">ApplyFields partner network</p>
+              <p className="text-xs font-medium text-[#52525b]">ApplyFields partner network</p>
             </div>
           </div>
 
           {/* Arched window */}
-          <div className="order-1 shrink-0 rounded-t-full border-[6px] border-[#0e7bf4] bg-[#0e7bf4] p-0 shadow-[0_0_0_6px_rgba(224,237,251,0.12)] lg:order-none lg:border-[10px]">
+          <div className="order-1 shrink-0 rounded-t-full border-[6px] border-[#18181b] bg-[#18181b] p-0 lg:order-none lg:border-[10px]">
             <FieldyMascot
               mood={mood}
               className="h-24 w-20 rounded-t-full sm:h-28 sm:w-24 lg:h-[min(46vh,380px)] lg:w-[min(36vh,300px)]"
@@ -186,15 +185,15 @@ function LoginFormContent() {
 
           {/* Counter ledge with the work this desk does */}
           <div className="hidden w-[min(52vh,440px)] flex-col items-center lg:flex">
-            <div className="h-3.5 w-full rounded-full bg-[#e0edfb]" aria-hidden="true" />
+            <div className="h-3.5 w-full rounded-full bg-zinc-300" aria-hidden="true" />
             <ul className="mt-6 flex flex-wrap justify-center gap-2" aria-label="What this desk handles">
               {DESK_WORK[persona].map((w) => (
-                <li key={w} className="rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-[13px] font-semibold text-[#e0edfb]">
+                <li key={w} className="rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-[13px] font-medium text-zinc-700">
                   {w}
                 </li>
               ))}
             </ul>
-            <p className="mt-6 max-w-sm text-center text-sm leading-relaxed text-[#b9cbe3]">
+            <p className="mt-6 max-w-sm text-center text-sm leading-relaxed text-zinc-600">
               {isInst
                 ? 'Students reach you through ApplyFields. Answer their enquiries and keep your campus details current.'
                 : 'Citizens book a slot on ApplyFields and arrive with their documents. You serve them and close the request here.'}
@@ -205,24 +204,24 @@ function LoginFormContent() {
 
       {/* The form */}
       <main className="flex flex-1 flex-col px-4 py-6 sm:px-10 lg:px-14 lg:py-8">
-        <Link href="/" className="inline-flex w-fit items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0e7bf4]/20">
+        <Link href="/" className="inline-flex w-fit items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#18181b]/20">
           <Image src="/logo-mark.png" alt="" width={36} height={36} className="size-9 object-contain" />
-          <span className="text-lg font-black tracking-tight text-[#082046]">
-            ApplyFields <span className="font-semibold text-[#435775]">Partners</span>
+          <span className="text-lg font-black tracking-tight text-[#18181b]">
+            ApplyFields <span className="font-semibold text-[#52525b]">Partners</span>
           </span>
         </Link>
 
         <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center py-8">
-          <h1 className="text-4xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[#082046] sm:text-5xl">
+          <h1 className="text-4xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[#18181b] sm:text-5xl">
             Welcome back
           </h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-[#435775]">
+          <p className="mt-3 text-[15px] leading-relaxed text-[#52525b]">
             {isInst ? 'Sign in to answer admission enquiries.' : "Sign in to see today's bookings at your centre."}
           </p>
 
-          <div className="mt-8 rounded-3xl border border-[#d5deea] bg-white p-6 shadow-[0_1px_2px_rgba(8,32,70,0.04),0_12px_32px_-16px_rgba(8,32,70,0.18)] sm:p-8">
+          <div className="mt-8 rounded-3xl border border-[#e4e4e7] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-16px_rgba(0,0,0,0.18)] sm:p-8">
             {/* Who is signing in */}
-            <div role="radiogroup" aria-label="I run a" className="grid grid-cols-2 gap-2 rounded-2xl bg-[#F0F4F8] p-1.5">
+            <div role="radiogroup" aria-label="I run a" className="grid grid-cols-2 gap-2 rounded-2xl bg-[#f5f5f5] p-1.5">
               {(
                 [
                   ['kiosk', 'Service centre', Store],
@@ -238,11 +237,11 @@ function LoginFormContent() {
                     setPersona(value);
                     setError(null);
                   }}
-                  className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-bold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0e7bf4]/20 ${
-                    persona === value ? 'bg-white text-[#082046] shadow-sm' : 'text-[#536780] hover:text-[#082046]'
+                  className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-bold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#18181b]/20 ${
+                    persona === value ? 'bg-white text-[#18181b] shadow-sm' : 'text-[#52525b] hover:text-[#18181b]'
                   }`}
                 >
-                  <Icon className={`size-4 ${persona === value ? (value === 'kiosk' ? 'text-[#00a884]' : 'text-[#0e7bf4]') : ''}`} />
+                  <Icon className={`size-4 ${persona === value ? (value === 'kiosk' ? 'text-[#18181b]' : 'text-[#18181b]') : ''}`} />
                   {text}
                 </button>
               ))}
@@ -255,7 +254,7 @@ function LoginFormContent() {
                 </p>
               )}
               {success && (
-                <p className="mb-4 rounded-xl border border-[#00a884]/25 bg-[#00a884]/[0.07] px-3.5 py-2.5 text-[13px] font-medium text-[#006b54]">
+                <p className="mb-4 rounded-xl border border-[#18181b]/25 bg-[#18181b]/[0.07] px-3.5 py-2.5 text-[13px] font-medium text-[#18181b]">
                   {success}
                 </p>
               )}
@@ -296,7 +295,7 @@ function LoginFormContent() {
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#8a9bb3] transition hover:text-[#082046] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e7bf4]/40"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#71717a] transition hover:text-[#18181b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181b]/40"
                     >
                       {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                     </button>
@@ -326,7 +325,7 @@ function LoginFormContent() {
                           setCode('');
                           setSuccess(null);
                         }}
-                        className="text-[#536780] hover:text-[#082046]"
+                        className="text-[#52525b] hover:text-[#18181b]"
                       >
                         Change details
                       </button>
@@ -334,7 +333,7 @@ function LoginFormContent() {
                         type="button"
                         disabled={loading}
                         onClick={() => void handlePasswordLogin(undefined, true)}
-                        className="text-[#0e7bf4] hover:text-[#0c6fdc] disabled:opacity-50"
+                        className="text-[#18181b] hover:text-[#3f3f46] disabled:opacity-50"
                       >
                         Send a new code
                       </button>
@@ -350,8 +349,8 @@ function LoginFormContent() {
 
             {process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && (
               <div className="mt-6">
-                <div className="mb-4 flex items-center gap-3 text-xs font-medium text-[#8a9bb3]" aria-hidden="true">
-                  <span className="h-px flex-1 bg-[#e3eaf3]" /> or <span className="h-px flex-1 bg-[#e3eaf3]" />
+                <div className="mb-4 flex items-center gap-3 text-xs font-medium text-[#71717a]" aria-hidden="true">
+                  <span className="h-px flex-1 bg-[#e4e4e7]" /> or <span className="h-px flex-1 bg-[#e4e4e7]" />
                 </div>
                 <GoogleButton
                   clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}
@@ -362,11 +361,11 @@ function LoginFormContent() {
             )}
           </div>
 
-          <p className="mt-6 text-center text-sm text-[#435775]">
+          <p className="mt-6 text-center text-sm text-[#52525b]">
             {isInst ? 'Your college isn’t on ApplyFields yet? ' : 'New to ApplyFields? '}
             <Link
               href={isInst ? '/signup?type=college' : '/signup?type=centre'}
-              className="font-bold text-[#0e7bf4] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:underline"
+              className="font-bold text-[#18181b] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:underline"
             >
               {isInst ? 'Register your college' : 'Register your centre'}
             </Link>
@@ -379,7 +378,7 @@ function LoginFormContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F0F4F8]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#f5f5f5]" />}>
       <LoginFormContent />
     </Suspense>
   );

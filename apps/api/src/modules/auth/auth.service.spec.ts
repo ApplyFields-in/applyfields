@@ -114,6 +114,22 @@ describe('AuthService', () => {
       ).rejects.toThrow();
     });
 
+    it('keeps other portals signed in on the same browser through login, refresh and logout', async () => {
+      await authService.register({ email: 'multi@example.com', password: 'Password123!' });
+      await markVerified('multi@example.com');
+      const browser = { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/121.0.0.0', ipAddress: '10.0.0.7' };
+      const creds = { identifier: 'multi@example.com', password: 'Password123!' };
+
+      const web = session(await authService.login(creds, browser));
+      const services = session(await authService.login(creds, browser)); // same device + IP, other portal
+
+      const webNext = await authService.refreshTokens(web.refreshToken, browser);
+      await authService.logout(webNext.newRefreshToken);
+
+      // services never noticed web logging in, refreshing or signing out
+      await expect(authService.refreshTokens(services.refreshToken, browser)).resolves.toBeDefined();
+    });
+
     it('should log in using phone number with and without country code', async () => {
       await authService.register({
         phone: '+919876543210',
@@ -374,9 +390,9 @@ describe('AuthService', () => {
       expect(await store.findUserByEmail('stranger@gmail.com')).toBeUndefined();
     });
 
-    it('refuses providers we cannot verify yet', async () => {
-      await expect(authService.socialLogin({ provider: 'apple', idToken: 'a.b.c' })).rejects.toThrow(
-        'not available yet',
+    it('refuses unsupported social providers', async () => {
+      await expect(authService.socialLogin({ provider: 'apple' as any, idToken: 'a.b.c' })).rejects.toThrow(
+        'Only Google sign-in is supported',
       );
     });
 

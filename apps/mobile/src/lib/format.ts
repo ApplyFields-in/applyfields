@@ -47,3 +47,4 @@ export function rupees(amount: number | null | undefined): string {
   if (amount === null || amount === undefined) return '';
   return `₹${amount.toLocaleString('en-IN')}`;
 }
+

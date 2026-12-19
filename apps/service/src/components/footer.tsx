@@ -1,144 +1,70 @@
-'use client';
-
-import React from 'react';
-import Link from 'next/link';
-import {
-  Compass,
-  Building2,
-  ShieldCheck,
-  Phone,
-  Printer,
-  ArrowUpRight,
-  ExternalLink,
-} from 'lucide-react';
 import Image from 'next/image';
-import { MAIN_WEB_URL } from '@/lib/api';
+import { CAREER_PORTAL_URL, MAIN_WEB_URL, PARTNER_PORTAL_URL as PARTNER_URL } from '@/lib/api';
+
+/* Quiet footer in the partner portal's style. Only links and facts that are true today. */
+const link = 'rounded text-zinc-600 hover:text-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900';
 
 export function Footer() {
-  // Live partner portal on Vercel (partners.applyfields.com has no DNS yet); localhost in dev.
-  const PARTNER_URL =
-    process.env.NEXT_PUBLIC_PARTNER_PORTAL_URL ||
-    (process.env.NODE_ENV === 'production' ? 'https://applyfields.vercel.app' : 'http://localhost:3002');
+  const columns: { title: string; links: [string, string][] }[] = [
+    {
+      title: 'Services',
+      links: [
+        ['Find a centre', '/'],
+        ['My bookings', '/my-bookings'],
+        ['Step-by-step guides', `${MAIN_WEB_URL}/services`],
+      ],
+    },
+    {
+      title: 'ApplyFields',
+      links: [
+        ['Home', MAIN_WEB_URL],
+        ['Apply', `${MAIN_WEB_URL}/apply`],
+        ['Career', CAREER_PORTAL_URL],
+      ],
+    },
+    {
+      title: 'For centres',
+      links: [['Register your centre', `${PARTNER_URL}/onboard`]],
+    },
+  ];
 
   return (
-    <footer className="border-t border-[#0d2a58] bg-[#082046] text-[#e0edfb] py-14 text-xs mt-20">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 md:grid-cols-4">
-          {/* Brand Info */}
-          <div className="space-y-4">
-            <div className="flex items-center gap-2.5">
-              <Image
-                src="/logo-mark.png"
-                alt="ApplyFields Logo"
-                width={32}
-                height={32}
-                className="size-8 object-contain"
-              />
-              <span className="text-base font-black tracking-tight text-white">
-                ApplyFields Services
-              </span>
-            </div>
-            <p className="text-[#a8c1de] text-xs leading-relaxed">
-              India’s first online reservation and convenience platform connecting citizens directly with local verified MeeSeva, CSC, and Xerox kiosks with zero waiting lines.
-            </p>
-            <div className="flex items-center gap-2 pt-1 text-[11px] font-bold text-[#38bdf8]">
-              <ShieldCheck className="h-4 w-4" />
-              <span>Government Portal Verified Facilitation</span>
-            </div>
+    <footer className="mt-20 border-t border-zinc-200 bg-white text-sm">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 sm:px-8 md:grid-cols-4">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <Image src="/logo-mark.png" alt="" width={24} height={24} className="size-6 object-contain" />
+            <span className="font-semibold tracking-tight text-zinc-900">ApplyFields Services</span>
           </div>
-
-          {/* Citizen Services */}
-          <div className="space-y-3">
-            <h4 className="text-white font-extrabold uppercase tracking-wider text-[11px]">
-              Citizen Services
-            </h4>
-            <ul className="space-y-2 text-xs text-[#a8c1de]">
-              <li>
-                <Link href="/?category=meeseva" className="hover:text-white transition">
-                  MeeSeva Caste &amp; Income Certificates
-                </Link>
-              </li>
-              <li>
-                <Link href="/?category=aadhaar" className="hover:text-white transition">
-                  UIDAI Aadhaar PVC Smart Cards &amp; Updates
-                </Link>
-              </li>
-              <li>
-                <Link href="/?category=pan" className="hover:text-white transition">
-                  Instant e-PAN &amp; NSDL Physical Cards
-                </Link>
-              </li>
-              <li>
-                <Link href="/?category=xerox" className="hover:text-white transition">
-                  Laser Xerox &amp; Spiral Binding Desk
-                </Link>
-              </li>
-              <li>
-                <Link href="/?category=exams" className="hover:text-white transition">
-                  SSC, UPSC, NEET &amp; EAMCET Form Filing
-                </Link>
-              </li>
+          <p className="mt-3 max-w-[16rem] leading-relaxed text-zinc-600">
+            Book a time at a verified MeeSeva, CSC or xerox centre near you.
+          </p>
+        </div>
+        {columns.map((c) => (
+          <div key={c.title}>
+            <h2 className="font-medium text-zinc-900">{c.title}</h2>
+            <ul className="mt-3 space-y-2">
+              {c.links.map(([label, href]) => (
+                <li key={label}>
+                  <a href={href} className={link}>
+                    {label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
-
-          {/* Ecosystem Links */}
-          <div className="space-y-3">
-            <h4 className="text-white font-extrabold uppercase tracking-wider text-[11px]">
-              Ecosystem Portals
-            </h4>
-            <ul className="space-y-2 text-xs text-[#a8c1de]">
-              <li>
-                <a href={MAIN_WEB_URL} className="hover:text-white transition inline-flex items-center gap-1">
-                  <span>Main ApplyFields Portal</span>
-                  <ArrowUpRight className="h-3 w-3 text-[#38bdf8]" />
-                </a>
-              </li>
-              <li>
-                <a href={`${MAIN_WEB_URL}/career`} className="hover:text-white transition">
-                  Career Explorer &amp; Roadmaps
-                </a>
-              </li>
-              <li>
-                <a href={`${MAIN_WEB_URL}/jobs`} className="hover:text-white transition">
-                  Government Job Alerts &amp; Results
-                </a>
-              </li>
-              <li>
-                <a href={`${MAIN_WEB_URL}/exams`} className="hover:text-white transition">
-                  Entrance Exams &amp; Cutoff Scores
-                </a>
-              </li>
-              <li>
-                <a href={`${MAIN_WEB_URL}/scholarships`} className="hover:text-white transition">
-                  National &amp; State Scholarships
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Centres: one small sign-up link only — this portal is for citizens */}
-          <div className="space-y-3">
-            <h4 className="text-white font-extrabold uppercase tracking-wider text-[11px]">More</h4>
-            <a
-              href={`${PARTNER_URL}/onboard`}
-              className="inline-flex items-center gap-1 text-xs text-[#a8c1de] hover:text-white transition"
-            >
-              Become a Partner <span className="text-[10px] text-[#7896bc]">(MeeSeva/CSC)</span>
-              <ArrowUpRight className="h-3 w-3" />
-            </a>
+        ))}
+      </div>
+      <div className="border-t border-zinc-200">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-6 text-[13px] text-zinc-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <p>© {new Date().getFullYear()} ApplyFields</p>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <a href={`${MAIN_WEB_URL}/help`} className={link}>Help</a>
+            <a href={`${MAIN_WEB_URL}/privacy`} className={link}>Privacy</a>
+            <a href={`${MAIN_WEB_URL}/terms`} className={link}>Terms</a>
+            <a href={`${MAIN_WEB_URL}/refund-policy`} className={link}>Refunds</a>
           </div>
         </div>
-
-        {/* Bottom bar */}
-        <div className="pt-8 border-t border-[#0d2a58] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#7896bc]">
-          <p>© 2026 ApplyFields Technologies Inc. · Dedicated Citizen Services Portal (`service.applyfields.com`)</p>
-          <div className="flex items-center gap-4">
-            <a href={`${MAIN_WEB_URL}/help`} className="hover:text-white transition">Help &amp; FAQs</a>
-            <a href={`${MAIN_WEB_URL}/privacy`} className="hover:text-white transition">Privacy Policy</a>
-            <a href={`${MAIN_WEB_URL}/terms`} className="hover:text-white transition">Terms of Service</a>
-          </div>
-        </div>
-
       </div>
     </footer>
   );

@@ -11,10 +11,17 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
-import { createHash, randomBytes, randomInt } from 'node:crypto';
+import { createHash, randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { jwtAccessSecret } from '../../common/jwt-secret.js';
-import { UsersStore } from '../users/users.store.js';
+import { claimReplayToken } from '../../common/redis.js';
+import { UsersStore, parseDeviceName } from '../users/users.store.js';
+
+export type SessionMeta = {
+  userAgent?: string;
+  ipAddress?: string;
+  previousRefreshToken?: string;
+};
 import type { RegisterDto } from './dto/register.dto.js';
 import type {
   LoginDto,
@@ -38,7 +45,8 @@ type LoginResult = { user: UserSummary; accessToken: string; refreshToken: strin
 export type VerificationRequired = { verificationRequired: true; channel: 'email' | 'sms'; sentTo: string };
 
 /** Refresh sessions slide: every refresh starts a new window, so an active user stays signed in until they sign out. */
-export const SESSION_DAYS = 180;
+/** Sliding: every refresh starts a fresh window, so anyone who visits within a year stays signed in until they log out. */
+export const SESSION_DAYS = 365;
 
 const ARGON2_OPTIONS = {
   type: argon2.argon2id,
@@ -321,7 +329,7 @@ export class AuthService {
   /** Step 2: password and code are checked together, so there is no half-logged-in state to store. */
   async verifyPasswordLogin(
     dto: LoginDto & { code: string },
-    meta: { userAgent?: string; ipAddress?: string } = {},
+    meta: SessionMeta = {},
   ): Promise<LoginResult> {
     const user = await this.checkPassword(dto.identifier, dto.password);
     await this.verifyOtp({ target: this.codeTarget(dto.identifier, user), purpose: 'login', code: dto.code });
@@ -351,7 +359,7 @@ export class AuthService {
    */
   async login(
     dto: LoginDto,
-    meta: { userAgent?: string; ipAddress?: string } = {},
+    meta: SessionMeta = {},
   ): Promise<LoginResult | VerificationRequired> {
     const user = await this.checkPassword(dto.identifier, dto.password);
     if (!user.email_verified_at && !user.phone_verified_at) {
@@ -413,7 +421,7 @@ export class AuthService {
     dto: SocialLoginDto,
   ): Promise<{ email: string; name?: string; picture?: string }> {
     if (dto.provider !== 'google') {
-      throw new BadRequestException(`${dto.provider} sign-in is not available yet`);
+      throw new BadRequestException('Only Google sign-in is supported');
     }
     const clientIds = (process.env.GOOGLE_CLIENT_ID ?? '').split(',').map((s) => s.trim()).filter(Boolean);
     if (clientIds.length === 0) {
@@ -447,7 +455,7 @@ export class AuthService {
 
   async socialLogin(
     dto: SocialLoginDto,
-    meta: { userAgent?: string; ipAddress?: string } = {},
+    meta: SessionMeta = {},
   ): Promise<LoginResult> {
     // Never trust an email sent by the browser: only an identity Google has verified for our client ID.
     const google = await this.verifyGoogleToken(dto);
@@ -526,8 +534,8 @@ export class AuthService {
       throw new UnauthorizedException('Invalid or expired refresh token');
     }
 
-    // Token rotation: revoke old session
-    await this.store.revokeSession(session.id);
+    // Token rotation: end only this session (other portals in the same browser keep theirs)
+    await this.store.endSession(session.id);
 
     const user = await this.store.findUserById(session.user_id);
     if (!user || user.status !== 'active') {
@@ -536,7 +544,11 @@ export class AuthService {
       );
     }
 
-    const tokens = await this.issueTokens(user, meta, rawRefreshToken.startsWith('m.'));
+    const tokens = await this.issueTokens(
+      user,
+      meta,
+      rawRefreshToken.startsWith('m.'),
+    );
     return {
       accessToken: tokens.accessToken,
       newRefreshToken: tokens.refreshToken,
@@ -548,10 +560,14 @@ export class AuthService {
       const tokenHash = this.hashToken(rawRefreshToken);
       const session = await this.store.findActiveSessionByTokenHash(tokenHash);
       if (session) {
-        await this.store.revokeSession(session.id);
+        await this.store.endSession(session.id);
       }
     }
     return { success: true };
+  }
+
+  async logoutSessionById(sessionId: string, userId: string): Promise<void> {
+    await this.store.revokeSession(sessionId, userId);
   }
 
   async logoutAllForUser(userId: string): Promise<void> {
@@ -612,17 +628,20 @@ export class AuthService {
       throw new UnauthorizedException('This sign-in link expired. Please sign in.');
     }
     if (p.typ !== 'handoff' || !p.sub || !p.jti) throw new UnauthorizedException('Invalid sign-in link.');
-    const now = Date.now();
-    for (const [id, exp] of this.spentHandoffs) if (exp < now) this.spentHandoffs.delete(id);
-    if (this.spentHandoffs.has(p.jti)) throw new UnauthorizedException('This sign-in link was already used.');
-    this.spentHandoffs.set(p.jti, (p.exp ?? 0) * 1000);
+    const claimed = await claimReplayToken(
+      'handoff',
+      p.jti,
+      (p.exp ?? 0) * 1000,
+      this.spentHandoffs,
+    );
+    if (!claimed) throw new UnauthorizedException('This sign-in link was already used.');
     return this.sessionFor(p.sub, meta, false);
   }
 
   /** Session for a user another sign-in method has already proven (passkeys). Refuses inactive accounts. */
   async sessionFor(
     userId: string,
-    meta: { userAgent?: string; ipAddress?: string },
+    meta: SessionMeta,
     mfa: boolean,
   ): Promise<LoginResult> {
     const user = await this.store.findUserById(userId);
@@ -639,13 +658,16 @@ export class AuthService {
   /** `mfa` = signed in with password + code, or a verified Google account. StaffGuard requires it. */
   private async issueTokens(
     user: { id: string; email: string | null; phone: string | null },
-    meta: { userAgent?: string; ipAddress?: string },
+    meta: SessionMeta,
     mfa = false,
   ): Promise<{ accessToken: string; refreshToken: string }> {
+    const sessionId = randomUUID();
+    const deviceName = parseDeviceName(meta.userAgent);
     const payload = {
       sub: user.id,
       email: user.email,
       phone: user.phone,
+      sid: sessionId,
       ...(mfa ? { mfa: true } : {}),
     };
 
@@ -656,7 +678,7 @@ export class AuthService {
       expiresIn: accessTtl as any,
     });
 
-    // Refresh token: 30 days random crypto token, stored only as a hash in user_sessions
+    // Refresh token: random, SESSION_DAYS long, stored only as a hash in user_sessions
     // The "m." prefix carries mfa through refresh; only the hash is stored, so it can't be forged.
     const refreshToken = (mfa ? 'm.' : '') + randomBytes(40).toString('hex');
     const refresh_token_hash = this.hashToken(refreshToken);
@@ -665,12 +687,23 @@ export class AuthService {
     ).toISOString();
 
     await this.store.createSession({
+      id: sessionId,
       user_id: user.id,
       refresh_token_hash,
       expires_at,
+      device_name: deviceName,
       user_agent: meta.userAgent ?? null,
       ip_address: meta.ipAddress ?? null,
     });
+
+    if (meta.previousRefreshToken) {
+      const prevSession = await this.store.findActiveSessionByTokenHash(
+        this.hashToken(meta.previousRefreshToken),
+      );
+      if (prevSession && prevSession.id !== sessionId) {
+        await this.store.endSession(prevSession.id);
+      }
+    }
 
     return { accessToken, refreshToken };
   }

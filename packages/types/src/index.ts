@@ -7,3 +7,6 @@ export * from './schedule.js';
 export * from './partner-documents.js';
 export * from './preferences.js';
 export * from './fees.js';
+export * from './resume.js';
+export * from './india-locations.js';
+export * from './image-fit.js';

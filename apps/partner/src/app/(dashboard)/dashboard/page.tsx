@@ -1,318 +1,240 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePartnerAuth } from '@/lib/auth-context';
 import { listPartnerBookings } from '@/lib/api';
-import {
-  AlertCircle,
-  ArrowRight,
-  Award,
-  Building2,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  Compass,
-  FileCheck2,
-  Layers,
-  MapPin,
-  MessageSquare,
-  Phone,
-  Power,
-  ShieldCheck,
-  TrendingUp,
-  Users,
-} from 'lucide-react';
+import type { BookingDetail } from '@applyfields/types';
+import { kycSubmitted } from '@applyfields/types/src/partner-documents';
+
+const STATUS_LABEL: Record<string, string> = {
+  new: 'New',
+  accepted: 'Accepted',
+  in_progress: 'In progress',
+  needs_fix: 'Needs fix',
+  completed: 'Done',
+  rejected: 'Declined',
+  cancelled: 'Cancelled',
+};
+
+/** Calendar day in the operator's own timezone (an ISO slice would be the UTC day). */
+const localDay = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString('en-CA') : '');
+
+const applicantName = (b: BookingDetail) =>
+  b.user_note?.match(/(?:Name|Applicant):\s*([^;]+)/i)?.[1]?.trim() || 'Citizen';
+
+const rupees = (paise: number) => `₹${Math.round(paise / 100).toLocaleString('en-IN')}`;
+
+const timeLabel = (b: BookingDetail) =>
+  b.appointment_at
+    ? new Date(b.appointment_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
+    : 'Walk-in';
+
+const bookingHref = (b: BookingDetail) => `/bookings?booking=${b.id}`;
 
 export default function PartnerDashboardPage() {
   const { partner, user } = usePartnerAuth();
-  const [todayCount, setTodayCount] = useState<number>(0);
-  const [totalRevenue, setTotalRevenue] = useState<number>(0);
+  const [bookings, setBookings] = useState<BookingDetail[] | null>(null);
 
   useEffect(() => {
-    async function loadStats() {
-      try {
-        const res = await listPartnerBookings();
-        if (res.data?.items) {
-          const items = res.data.items;
-          const todayIso = new Date().toISOString().slice(0, 10);
-          const todays = items.filter(
-            (b) =>
-              (b.appointment_at && b.appointment_at.slice(0, 10) === todayIso) ||
-              (b.created_at && b.created_at.slice(0, 10) === todayIso),
-          );
-          setTodayCount(todays.length);
-
-          // This month's completed work only (accepted/in-progress jobs aren't earned yet).
-          const monthIso = todayIso.slice(0, 7);
-          const rev = items.reduce((acc, b) => {
-            if (b.status === 'completed' && b.completed_at?.slice(0, 7) === monthIso) {
-              return acc + (b.final_paise ?? b.quoted_paise ?? 0) / 100;
-            }
-            return acc;
-          }, 0);
-          setTotalRevenue(rev);
-        }
-      } catch {}
-    }
-
-    loadStats();
+    listPartnerBookings()
+      .then((res) => setBookings(res.data?.items ?? []))
+      .catch(() => setBookings([]));
   }, []);
 
-  const businessName = partner?.business_name || 'Your centre';
-  const ownerName = partner?.owner_name || user?.email?.split('@')[0] || 'Center Operator';
-  const category = partner?.type || 'meeseva';
-  const isAvailable = partner?.is_available ?? true;
+  const today = localDay(new Date().toISOString());
+  const month = today.slice(0, 7);
+  const all = bookings ?? [];
+
+  // Today's desk: booked for today, or walked in today. Earliest slot first, walk-ins last.
+  const todays = all
+    .filter((b) => localDay(b.appointment_at ?? b.created_at) === today)
+    .filter((b) => b.status !== 'cancelled' && b.status !== 'rejected')
+    .sort((a, b) => (a.appointment_at ?? '9').localeCompare(b.appointment_at ?? '9'));
+  const open = todays.filter((b) => b.status !== 'completed');
+  const nextUp = open[0] ?? null;
+  const earnedThisMonth = all
+    .filter((b) => b.status === 'completed' && localDay(b.completed_at).slice(0, 7) === month)
+    .reduce((sum, b) => sum + (b.final_paise ?? b.quoted_paise ?? 0), 0);
+
   const isVerified = partner?.verification_status === 'verified';
-  const stateCode = partner?.state_code || '';
-  // Only the centre's own details; gaps say so instead of showing an invented address.
-  const district = partner?.district || '';
-  const city = partner?.city || '';
-  const pincode = partner?.pincode || '';
-  const phone = partner?.phone || user?.phone || 'Not added yet';
-  const address = partner?.address || 'Address not added yet';
-  const lat = partner?.latitude ?? null;
-  const lng = partner?.longitude ?? null;
+  const place = [partner?.city, partner?.district, partner?.state_code].filter(Boolean).join(', ');
+  const dateLine = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  // What stands between this centre and its first booking. Hidden once everything is done.
+  const setup = partner
+    ? [
+        { label: 'Set your opening hours', done: Object.keys(partner.working_hours ?? {}).length > 0, href: '/schedule' },
+        { label: 'Add services and prices to your rate card', done: partner.services.some((s) => s.is_active), href: '/services' },
+        { label: 'Place your centre on the map', done: partner.latitude != null, href: '/settings' },
+        { label: 'Upload your verification documents', done: kycSubmitted(partner), href: '/under-review' },
+        { label: 'Get approved by ApplyFields', done: isVerified, href: null },
+      ]
+    : [];
+  const setupLeft = setup.filter((s) => !s.done).length;
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/40 p-6 sm:p-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>Operator Command Workspace</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Welcome back, {ownerName}!
+    <div className="mx-auto max-w-6xl">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-200 pb-6">
+        <div className="min-w-0">
+          <p className="text-sm text-zinc-500">{dateLine}</p>
+          {bookings === null ? (
+            <h1 className="mt-1 text-3xl font-semibold tracking-[-0.02em] text-zinc-900">Today</h1>
+          ) : nextUp ? (
+            <h1 className="mt-1 text-3xl font-semibold tracking-[-0.02em] text-zinc-900">
+              <span className="text-zinc-500">Next up: </span>
+              <Link href={bookingHref(nextUp)} className="underline-offset-4 hover:underline">
+                {nextUp.appointment_at ? `${timeLabel(nextUp)} ` : 'Walk-in, '}
+                {nextUp.service_name || 'Service request'}
+              </Link>
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-              Your center <span className="font-semibold text-emerald-400">{businessName}</span> is{' '}
-              {isAvailable ? (
-                <span className="font-semibold text-emerald-300">Online & ready for bookings</span>
-              ) : (
-                <span className="font-semibold text-rose-300">currently Offline</span>
-              )}
-              . Citizens reserving slots on <span className="font-mono text-emerald-300">service.applyfields.com</span> arrive with pre-filled forms.
+          ) : (
+            <h1 className="mt-1 text-3xl font-semibold tracking-[-0.02em] text-zinc-900">Nobody waiting</h1>
+          )}
+          {nextUp && (
+            <p className="mt-1 text-sm text-zinc-500">
+              {applicantName(nextUp)}
+              {open.length > 1 && `, then ${open.length - 1} more today`}
             </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-            <Link
-              href="/schedule"
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition shadow-md shadow-emerald-500/20"
-            >
-              <Calendar className="h-4 w-4" /> Set Operating Hours
-            </Link>
-            <Link
-              href="/services"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition"
-            >
-              <Layers className="h-4 w-4" /> Rate Card
-            </Link>
-          </div>
+          )}
+        </div>
+        <div className="flex gap-2">
+          <Link
+            href="/counter"
+            className="rounded-lg border border-zinc-300 px-3.5 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-50"
+          >
+            Add a walk-in
+          </Link>
+          <Link href="/bookings" className="rounded-lg bg-zinc-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-zinc-700">
+            All bookings
+          </Link>
         </div>
       </div>
 
-      {/* 4 Metric KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {/* KPI 1 */}
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-xs text-slate-400 font-medium">
-            <span>Today&apos;s Bookings</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
-              <FileCheck2 className="h-4 w-4" />
-            </div>
-          </div>
-          <div className="mt-3 text-3xl font-black text-white">{todayCount}</div>
-          <div className="mt-1 text-[11px] text-slate-400">
-            {todayCount > 0 ? `${todayCount} citizen appointments queued` : 'Awaiting citizen appointments today'}
-          </div>
-        </div>
-
-        {/* KPI 2 */}
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-xs text-slate-400 font-medium">
-            <span>Earned This Month</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500/10 text-teal-400">
-              <TrendingUp className="h-4 w-4" />
-            </div>
-          </div>
-          <div className="mt-3 text-3xl font-black text-white">
-            ₹{totalRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-          </div>
-          <div className="mt-1 text-[11px] text-slate-400">Completed bookings this month</div>
-        </div>
-
-        {/* KPI 3 */}
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-xs text-slate-400 font-medium">
-            <span>Center Availability</span>
-            <div
-              className={`flex h-8 w-8 items-center justify-center rounded-lg ${
-                isAvailable ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'
-              }`}
-            >
-              <Power className="h-4 w-4" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-center gap-2 text-2xl font-black text-white">
-            <span
-              className={`h-3 w-3 rounded-full ${
-                isAvailable ? 'bg-emerald-400 animate-pulse' : 'bg-rose-400'
-              }`}
-            />
-            {isAvailable ? 'Online' : 'Offline'}
-          </div>
-          <div className="mt-1 text-[11px] text-slate-400">Toggle anytime in top header</div>
-        </div>
-
-        {/* KPI 4 */}
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-xs text-slate-400 font-medium">
-            <span>Customer Rating</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400">
-              <Award className="h-4 w-4" />
-            </div>
-          </div>
-          <div className="mt-3 text-3xl font-black text-amber-300">
-            {partner?.rating_avg && partner.rating_avg > 0 ? `${partner.rating_avg.toFixed(1)} / 5.0` : 'No ratings yet'}
-          </div>
-          <div className="mt-1 text-[11px] text-slate-400">
-            {partner?.verification_status === 'verified' ? 'Verified Partner Badge active' : 'Badge shows once verified'}
-          </div>
-        </div>
-      </div>
-
-      {/* Main Grid: Details & Features */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Left Column (2 Cols): Center Details & Next Sessions Preview */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Location & GPS Discovery Card */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-              <div>
-                <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-emerald-400" />
-                  Center Location & GPS Coordinates
-                </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Used by the citizen discovery engine on <span className="font-mono text-emerald-300">service.applyfields.com</span>
-                </p>
-              </div>
-              <Link
-                href="/settings"
-                className="text-xs font-semibold text-emerald-400 hover:text-emerald-300"
-              >
-                Edit Location →
-              </Link>
-            </div>
-
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-              <div className="rounded-xl border border-slate-800 bg-slate-950 p-4">
-                <span className="text-slate-500 uppercase tracking-wider text-[10px] font-bold">
-                  Physical Address
+      {setupLeft > 0 && (
+        <section aria-labelledby="setup-heading" className="border-b border-zinc-200 py-6">
+          <h2 id="setup-heading" className="text-sm font-semibold text-zinc-900">
+            {setupLeft === 1 ? 'One step' : `${setupLeft} steps`} before citizens can book you
+          </h2>
+          <ol className="mt-3 grid gap-x-8 gap-y-2 sm:grid-cols-2">
+            {setup.map((s) => (
+              <li key={s.label} className="flex items-center gap-3 text-sm">
+                <span
+                  aria-hidden
+                  className={`grid size-5 shrink-0 place-items-center rounded-full border text-[11px] ${
+                    s.done ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-300'
+                  }`}
+                >
+                  {s.done ? '✓' : ''}
                 </span>
-                <p className="mt-1 font-medium text-slate-200 leading-relaxed">{address}</p>
-                <p className="text-slate-400 mt-0.5">
-                  {[city, district, stateCode].filter(Boolean).join(', ')}{pincode ? ` - ${pincode}` : ''}
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-slate-800 bg-slate-950 p-4">
-                <span className="text-slate-500 uppercase tracking-wider text-[10px] font-bold">
-                  GPS Pinpoint Coordinates
-                </span>
-                {lat != null && lng != null ? (
-                  <>
-                    <div className="mt-2 space-y-1 font-mono text-xs">
-                      <div className="text-emerald-400">LAT: {lat}</div>
-                      <div className="text-emerald-400">LNG: {lng}</div>
-                    </div>
-                    <div className="mt-2 flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold">
-                      <CheckCircle2 className="h-3 w-3" /> Citizens nearby can find you
-                    </div>
-                  </>
-                ) : (
-                  <p className="mt-2 text-[11px] text-amber-300">
-                    No location pinned yet. Set it in Settings so nearby citizens can find you.
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        {/* Right Column (1 Col): Verification & Contact Card */}
-        <div className="space-y-6">
-          {/* KYC Status Card */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-emerald-400" />
-              KYC & Compliance Status
-            </h2>
-
-            <div className="mt-4 space-y-3 text-xs">
-              <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950 p-3">
-                <span className="text-slate-400">Verification:</span>
-                {isVerified ? (
-                  <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 font-bold text-emerald-400 text-[11px]">
-                    Verified Center
+                {s.done || !s.href ? (
+                  <span className={s.done ? 'text-zinc-400 line-through' : 'text-zinc-900'}>
+                    {s.label}
+                    {!s.done && !s.href && <span className="text-zinc-500">, usually within two working days</span>}
                   </span>
                 ) : (
-                  <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 font-bold text-amber-400 text-[11px]">
-                    Under Review
-                  </span>
+                  <Link href={s.href} className="text-zinc-900 underline underline-offset-4">
+                    {s.label}
+                  </Link>
                 )}
-              </div>
+                <span className="sr-only">{s.done ? '(done)' : '(to do)'}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
-              <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950 p-3">
-                <span className="text-slate-400">Storefront Listing:</span>
-                <span className="text-slate-200 font-semibold">
-                  {partner?.is_listed ? 'Public on service.applyfields.com' : 'Internal Preview Only'}
-                </span>
-              </div>
+      <dl className="grid grid-cols-2 gap-y-6 border-b border-zinc-200 py-6 lg:grid-cols-4">
+        <Figure label="Booked today" value={bookings === null ? '–' : String(todays.length)} />
+        <Figure label="Earned this month" value={bookings === null ? '–' : rupees(earnedThisMonth)} />
+        <Figure label="Desk" value={partner?.is_available === false ? 'Offline' : 'Online'} />
+        <Figure label="Rating" value={partner?.rating_avg ? `${partner.rating_avg.toFixed(1)} of 5` : 'No ratings yet'} />
+      </dl>
 
-              <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950 p-3">
-                <span className="text-slate-400">Center Classification:</span>
-                <span className="font-bold text-emerald-400 uppercase">
-                  {category.replace('_', ' ')}
-                </span>
-              </div>
+      <div className="grid gap-10 pt-8 lg:grid-cols-[1.5fr_1fr]">
+        <section aria-labelledby="queue-heading">
+          <h2 id="queue-heading" className="text-sm font-semibold text-zinc-900">
+            Today&apos;s queue
+          </h2>
+          {bookings === null ? (
+            <p className="mt-4 text-sm text-zinc-500">Loading bookings…</p>
+          ) : todays.length === 0 ? (
+            <div className="mt-4 rounded-xl border border-dashed border-zinc-300 px-6 py-10">
+              <p className="font-medium text-zinc-900">No bookings for today.</p>
+              <p className="mt-1 max-w-sm text-sm leading-6 text-zinc-500">
+                Citizens book from the hours you set. Keep your schedule and rate card current so your centre shows
+                up in search.
+              </p>
             </div>
+          ) : (
+            <ul className="mt-3 divide-y divide-zinc-200 border-y border-zinc-200">
+              {todays.map((b) => {
+                const done = b.status === 'completed';
+                return (
+                  <li key={b.id}>
+                    <Link
+                      href={bookingHref(b)}
+                      className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-4 px-3 py-3.5 hover:bg-zinc-50"
+                    >
+                      <span className="text-sm tabular-nums text-zinc-500">{timeLabel(b)}</span>
+                      <span className="min-w-0">
+                        <span className={`block truncate text-sm font-medium ${done ? 'text-zinc-400 line-through' : 'text-zinc-900'}`}>
+                          {b.service_name || 'Service request'}
+                        </span>
+                        <span className="block truncate text-sm text-zinc-500">
+                          {applicantName(b)}, {rupees(b.final_paise ?? b.quoted_paise ?? 0)}
+                        </span>
+                      </span>
+                      <span className="text-xs text-zinc-500">{STATUS_LABEL[b.status] ?? b.status}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
 
-            <div className="mt-5 border-t border-slate-800 pt-4">
-              <Link
-                href="/settings"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-800 py-2.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition"
-              >
-                View Documents & Settings <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Quick Help Card */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
-            <h2 className="text-sm font-bold text-white flex items-center gap-2">
-              <Phone className="h-4 w-4 text-emerald-400" />
-              Partner Support
+        <aside aria-labelledby="centre-heading">
+          <div className="flex items-baseline justify-between">
+            <h2 id="centre-heading" className="text-sm font-semibold text-zinc-900">
+              {partner?.business_name || 'Your centre'}
             </h2>
-            <p className="mt-2 text-xs text-slate-400 leading-relaxed">
-              Need assistance with equipment, software configuration, or slot scheduling? Email the partner desk and we will get back to you.
-            </p>
-            <div className="mt-4 flex flex-col gap-2">
-              <a
-                href="mailto:support@applyfields.com?subject=Partner%20desk%20help"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600/20 border border-emerald-500/30 py-2.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-600/30 transition"
-              >
-                <MessageSquare className="h-3.5 w-3.5" /> Email support@applyfields.com
-              </a>
-            </div>
+            <Link href="/settings" className="text-sm text-zinc-500 underline underline-offset-4 hover:text-zinc-900">
+              Edit
+            </Link>
           </div>
-        </div>
+          <dl className="mt-3 space-y-2 text-sm">
+            <Row label="Address" value={[partner?.address, place, partner?.pincode].filter(Boolean).join(', ') || 'Not added'} />
+            <Row label="Phone" value={partner?.phone || user?.phone || 'Not added'} />
+            <Row label="Map pin" value={partner?.latitude != null ? 'Set' : 'Not set'} />
+            <Row label="Verification" value={isVerified ? 'Verified' : 'Under review'} />
+          </dl>
+          <p className="mt-6 text-sm text-zinc-500">
+            Need help?{' '}
+            <a href="mailto:partners@applyfields.com?subject=Partner%20desk%20help" className="text-zinc-900 underline underline-offset-4">
+              partners@applyfields.com
+            </a>
+          </p>
+        </aside>
       </div>
+    </div>
+  );
+}
+
+function Figure({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="pr-4">
+      <dt className="text-sm text-zinc-500">{label}</dt>
+      <dd className="mt-1 text-2xl font-semibold tracking-[-0.01em] text-zinc-900 tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between gap-4">
+      <dt className="shrink-0 text-zinc-500">{label}</dt>
+      <dd className="text-right text-zinc-900">{value}</dd>
     </div>
   );
 }

@@ -4,7 +4,7 @@
  */
 export function GET() {
   const appID = process.env.IOS_APP_ID?.trim();
-  const paths = ['/jobs/*', '/exams/*', '/scholarships/*', '/admissions/*', '/career/colleges/*', '/services/*'];
+  const paths = ['/jobs/*', '/exams/*', '/scholarships/*', '/admissions/*', '/services/*'];
   return Response.json(
     { applinks: { details: appID ? [{ appIDs: [appID], components: paths.map((p) => ({ '/': p })) }] : [] } },
     { headers: { 'Cache-Control': 'public, max-age=3600' } },

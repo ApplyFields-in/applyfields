@@ -5,7 +5,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  Briefcase,
   Home,
   LogOut,
   Send,
@@ -18,15 +17,17 @@ import {
   MessageSquare,
   Building2,
   Printer,
+  FilePenLine,
 } from 'lucide-react';
 import { apiGetWithStatus, apiPost } from '@/lib/api';
 import type { MeResponse, UserSummary } from '@applyfields/types';
 import { useLanguage } from '@/lib/i18n/language-context';
-import { SERVICE_PORTAL_URL, goToServicePortal } from '@/lib/urls';
-import { openCommandPalette } from '@/components/search/command-palette';
+import { RESUME_MAKER_URL, SERVICE_PORTAL_URL, goToResumeMaker, goToServicePortal } from '@/lib/urls';
 import { flashAppToast } from '@/components/toast-notification-provider';
 import { extractNameParts } from '@/lib/name-utils';
-import { BellIcon } from '@applyfields/ui';
+import { BellIcon, GLIDE_PILL_CLASS, useGlide } from '@applyfields/ui';
+import { moduleOfPath, siteHref } from '@/lib/sites';
+import { signOutEverywhere, useInternalPathname, useSite } from '@/lib/site-context';
 
 export function FloatingCapsuleNavbar() {
   const pathname = usePathname();
@@ -39,18 +40,18 @@ export function FloatingCapsuleNavbar() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [searchVal, setSearchVal] = useState('');
   const menuRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const isCareer = pathname.startsWith('/career');
-  const isApply =
-    pathname.startsWith('/apply') ||
-    pathname.startsWith('/jobs') ||
-    pathname.startsWith('/exams') ||
-    pathname.startsWith('/scholarships') ||
-    pathname.startsWith('/admissions') ||
-    pathname.startsWith('/services');
-  const isHome = pathname === '/';
+  // apply.applyfields.com: this navbar belongs to that site (lib/sites.ts). Career is its own portal (CAREER_PORTAL_URL).
+  const site = useSite();
+  const onModuleSite = site === 'apply';
+  const internal = useInternalPathname();
+  const isApply = site === 'apply' || (!onModuleSite && moduleOfPath(internal) === 'apply');
+  const isHome = !onModuleSite && pathname === '/';
   const isCommunity = pathname.startsWith('/community');
   const isDocuments = pathname.startsWith('/documents');
+  // Home / Community / Documents: one white pill glides to the current (or just-tapped) link.
+  const { pill: glidePill, lit: glideLit, press: glidePress } = useGlide(isHome ? '/' : isCommunity ? '/community' : isDocuments ? '/documents' : null, pathname);
 
   const syncAuth = useCallback(async () => {
     if (typeof window === 'undefined') return;
@@ -107,7 +108,9 @@ export function FloatingCapsuleNavbar() {
   }, []);
 
   useEffect(() => {
-    syncAuth();
+    queueMicrotask(() => {
+      void syncAuth();
+    });
 
     function handleAuthEvent() {
       syncAuth();
@@ -122,12 +125,27 @@ export function FloatingCapsuleNavbar() {
     }
     document.addEventListener('mousedown', handleClickOutside);
 
+    function handleKeyDown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const input = searchInputRef.current;
+        if (input && input.offsetParent !== null) {
+          input.focus();
+          input.select();
+        } else {
+          router.push('/search');
+        }
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+
     return () => {
       window.removeEventListener('auth-changed', handleAuthEvent);
       window.removeEventListener('storage', handleAuthEvent);
+      window.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [syncAuth]);
+  }, [syncAuth, router]);
 
   async function handleLogout() {
     setUser(null);
@@ -153,14 +171,14 @@ export function FloatingCapsuleNavbar() {
     }
 
     flashAppToast('Logged out successfully.');
-    router.push('/account');
+    if (site) signOutEverywhere(site, '/');
+    else router.push('/');
   }
 
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (searchVal.trim()) {
-      router.push(`/search?q=${encodeURIComponent(searchVal.trim())}`);
-    }
+    const trimmed = searchVal.trim();
+    router.push(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : '/search');
   }
 
   return (
@@ -169,7 +187,7 @@ export function FloatingCapsuleNavbar() {
       <div className="flex items-center justify-between gap-1.5 sm:gap-3.5 lg:gap-4 w-full xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         {/* Left: Brand + Home, Community, Resources */}
         <div className="flex h-12 sm:h-14 shrink-0 items-center gap-2 sm:gap-3 rounded-full border border-white bg-[#F0F4F8] px-3 sm:px-4 xl:justify-self-start shadow-[10px_14px_32px_-10px_rgba(8,32,70,0.20),-8px_-8px_24px_rgba(255,255,255,0.95)]">
-          <Link href="/" className="flex items-center gap-2 group shrink-0" aria-label="ApplyFields Home">
+          <Link href="/" className="flex items-center gap-2 group shrink-0" aria-label={onModuleSite ? 'ApplyFields Apply home' : 'ApplyFields Home'}>
             {/* ApplyFields Logo */}
             <Image
               src="/logo-mark.png"
@@ -181,49 +199,77 @@ export function FloatingCapsuleNavbar() {
             />
             <span className="hidden sm:inline whitespace-nowrap text-lg font-black tracking-tight text-[#082046]">
               Apply<span className="text-[#0e7bf4]">Fields</span>
+              {onModuleSite && (
+                <span className="ml-2 border-l border-[#d3ddeb] pl-2 font-extrabold text-[#0e7bf4]">
+                  Apply
+                </span>
+              )}
             </span>
           </Link>
 
           {/* Primary Navigation: Home, Community, Resources (icons only until 2xl so the side capsules stay balanced) */}
-          <nav className="hidden xl:flex items-center gap-1 pl-3 border-l border-[#d3ddeb] text-[13px] font-bold text-[#435775]">
+          <nav className="relative hidden xl:flex items-center gap-1 pl-3 border-l border-[#d3ddeb] text-[13px] font-bold text-[#435775]">
+            <span ref={glidePill} aria-hidden="true" className={`${GLIDE_PILL_CLASS} h-full rounded-full bg-white/80 shadow-xs`} />
+            {onModuleSite ? (
+              <a
+                href={siteHref(site, '/')}
+                title="ApplyFields main website"
+                className="flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 transition-colors hover:bg-white hover:text-[#082046]"
+              >
+                <Home className="size-4.5" />
+                <span className="hidden 2xl:inline">Main website</span>
+              </a>
+            ) : (
+            <>
             <Link
+              data-glide="/"
               href="/"
+              onClick={() => glidePress('/')}
+              aria-current={isHome ? 'page' : undefined}
               title={t('nav_home', 'Home')}
-              className={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 transition-colors ${
-                isHome ? 'text-[#0e7bf4] bg-white/80 shadow-xs font-black' : 'hover:bg-white hover:text-[#082046]'
+              className={`relative flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 transition-colors ${
+                glideLit === '/' ? 'text-[#0e7bf4] font-black' : 'hover:bg-white hover:text-[#082046]'
               }`}
             >
               <Home className="size-4.5" />
               <span className="hidden 2xl:inline">{t('nav_home', 'Home')}</span>
             </Link>
             <Link
+              data-glide="/community"
               href="/community"
+              onClick={() => glidePress('/community')}
+              aria-current={isCommunity ? 'page' : undefined}
               title={t('nav_community', 'Community')}
-              className={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 transition-colors ${
-                isCommunity ? 'text-[#0e7bf4] bg-white/80 shadow-xs font-black' : 'hover:bg-white hover:text-[#082046]'
+              className={`relative flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 transition-colors ${
+                glideLit === '/community' ? 'text-[#0e7bf4] font-black' : 'hover:bg-white hover:text-[#082046]'
               }`}
             >
               <MessageSquare className="size-4.5" />
               <span className="hidden 2xl:inline">{t('nav_community', 'Community')}</span>
             </Link>
             <Link
+              data-glide="/documents"
               href="/documents"
+              onClick={() => glidePress('/documents')}
+              aria-current={isDocuments ? 'page' : undefined}
               title={t('nav_documents', 'Documents')}
-              className={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 transition-colors ${
-                isDocuments ? 'text-[#0e7bf4] bg-white/80 shadow-xs font-black' : 'hover:bg-white hover:text-[#082046]'
+              className={`relative flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 transition-colors ${
+                glideLit === '/documents' ? 'text-[#0e7bf4] font-black' : 'hover:bg-white hover:text-[#082046]'
               }`}
             >
               <FolderOpen className="size-4.5" />
               <span className="hidden 2xl:inline">{t('nav_documents', 'Documents')}</span>
             </Link>
+            </>
+            )}
           </nav>
         </div>
 
-        {/* Center: Apply / Career / Services Mode Switcher Capsule (phones: Apply + Career with labels) */}
+        {/* Center: Apply / Services Mode Switcher Capsule (phones too, with labels) */}
         <div className="flex sm:hidden md:flex h-12 sm:h-14 shrink-0 items-center rounded-full border border-white bg-[#F0F4F8] px-1.5 shadow-[10px_14px_32px_-10px_rgba(8,32,70,0.20),-8px_-8px_24px_rgba(255,255,255,0.95)]">
           <div className="flex items-center gap-1 rounded-full bg-[#edf2f8] p-1 shadow-[inset_2px_2px_5px_#d8e0eb,inset_-2px_-2px_5px_#ffffff]">
             <Link
-              href="/apply"
+              href={siteHref(site, '/apply')}
               data-tour="apply"
               className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 lg:px-4 text-[14px] font-extrabold transition-all ${
                 isApply
@@ -234,29 +280,16 @@ export function FloatingCapsuleNavbar() {
               <Send className="size-4 sm:size-4.5 text-[#0e7bf4]" />
               <span className="hidden max-sm:inline lg:inline">{t('nav_apply', 'Apply')}</span>
             </Link>
-            <Link
-              href="/career"
-              data-tour="career"
-              className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 lg:px-4 text-[14px] font-extrabold transition-all ${
-                isCareer
-                  ? 'bg-[#F0F4F8] text-[#0e7bf4] shadow-[2px_2px_6px_#d8e0eb,-2px_-2px_6px_#ffffff]'
-                  : 'text-[#082046] hover:text-[#0e7bf4]'
-              }`}
-            >
-              <Briefcase className="size-4 sm:size-4.5 text-[#0e7bf4]" />
-              <span className="hidden max-sm:inline lg:inline">{t('nav_career', 'Career')}</span>
-            </Link>
             <a
               href={SERVICE_PORTAL_URL}
               onClick={(e) => void goToServicePortal(e)}
               data-tour="services"
-              className="max-sm:hidden flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 lg:px-4 text-[14px] font-extrabold transition-all text-[#082046] hover:text-[#0e7bf4] relative group"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 lg:px-4 text-[14px] font-extrabold transition-all text-[#082046] hover:text-[#0e7bf4] relative group"
               title="Citizen Services: MeeSeva, CSC, PAN, Aadhaar & Xerox"
             >
               <Printer className="size-4 sm:size-4.5 text-[#0e7bf4]" />
-              <span className="hidden lg:flex items-center gap-1.5">
+              <span className="hidden max-sm:flex lg:flex items-center gap-1.5">
                 <span>{t('nav_services', 'Services')}</span>
-                <span className="text-[10px] font-black uppercase text-[#0e7bf4] bg-[#e0edfb] px-1.5 py-0.2 rounded-full">{t('badge_new', 'New')}</span>
               </span>
             </a>
           </div>
@@ -264,23 +297,33 @@ export function FloatingCapsuleNavbar() {
 
         {/* Right: Search + Notifications + Saved + Settings + User Avatar / Sign In */}
         <div className="flex h-12 sm:h-14 min-w-0 max-w-full items-center justify-end gap-1 sm:gap-2 rounded-full border border-white bg-[#F0F4F8] px-2 sm:px-3.5 xl:justify-self-end shadow-[10px_14px_32px_-10px_rgba(8,32,70,0.20),-8px_-8px_24px_rgba(255,255,255,0.95)]">
-          {/* Search: always-open bar, sized so this capsule balances the left one; shrinks (down to an icon) when space is tight */}
-          <button
-            type="button"
-            onClick={openCommandPalette}
+          {/* Inline search bar inside the navbar (navigates within page to /search, no popup overlay) */}
+          <form
+            onSubmit={handleSearchSubmit}
             data-tour="search"
-            className="max-sm:hidden flex h-9 sm:h-10 min-h-[44px] w-auto max-w-[120px] sm:max-w-none sm:w-64 min-w-[44px] shrink items-center overflow-hidden rounded-full border border-[#cad7e7] bg-[#edf3f9] px-2.5 sm:px-[11px] shadow-[inset_2px_2px_4px_#d4dfec,inset_-2px_-2px_4px_#ffffff] transition-colors hover:bg-[#e2ecf7] focus-visible:ring-2 focus-visible:ring-[#0e7bf4] focus-visible:outline-none cursor-pointer"
-            title="Search everything (Ctrl + K)"
-            aria-label="Search everything (Ctrl + K)"
+            className="max-sm:hidden flex h-9 sm:h-10 min-h-[44px] w-auto max-w-[140px] sm:max-w-none sm:w-64 min-w-[44px] shrink items-center overflow-hidden rounded-full border border-[#cad7e7] bg-[#edf3f9] px-2.5 sm:px-[11px] shadow-[inset_2px_2px_4px_#d4dfec,inset_-2px_-2px_4px_#ffffff] transition-colors focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0e7bf4]"
           >
-            <Search className="size-4 shrink-0 text-[#0e7bf4]" />
-            <span className="ml-1.5 sm:ml-2 min-w-0 flex-1 truncate text-left text-xs sm:text-[13px] font-medium text-[#486284]">
-              {t('nav_explore', 'Search opportunities, exams, colleges...')}
-            </span>
+            <button
+              type="submit"
+              aria-label="Search ApplyFields"
+              title="Search ApplyFields"
+              className="shrink-0 text-[#0e7bf4] hover:text-[#082046] focus:outline-none"
+            >
+              <Search className="size-4" />
+            </button>
+            <input
+              ref={searchInputRef}
+              type="search"
+              value={searchVal}
+              onChange={(e) => setSearchVal(e.target.value)}
+              placeholder={t('nav_explore', 'Explore')}
+              aria-label={t('nav_explore', 'Search opportunities, exams, colleges...')}
+              className="ml-1.5 sm:ml-2 min-w-0 flex-1 bg-transparent text-xs sm:text-[13px] font-medium text-[#082046] placeholder:text-[#486284] outline-none"
+            />
             <kbd className="ml-1.5 hidden shrink-0 items-center rounded-md border border-[#c4d2e3] bg-white px-1.5 py-0.5 text-[10px] font-mono font-bold text-[#486284] shadow-2xs 2xl:inline-flex">
               Ctrl+K
             </kbd>
-          </button>
+          </form>
 
           {/* Notifications */}
           <Link
@@ -344,6 +387,16 @@ export function FloatingCapsuleNavbar() {
                   <Link href="/profile" onClick={() => setDropdownOpen(false)} className="flex items-center gap-2.5 px-4 py-2.5 text-[#334a69] hover:bg-[#f4f7fb]">
                     <User className="size-4 text-[#536780]" /> {t('nav_profile', 'My Profile')}
                   </Link>
+                  <a
+                    href={RESUME_MAKER_URL}
+                    onClick={(e) => {
+                      setDropdownOpen(false);
+                      void goToResumeMaker(e);
+                    }}
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-[#334a69] hover:bg-[#f4f7fb]"
+                  >
+                    <FilePenLine className="size-4 text-[#0e7bf4]" /> Resume Maker
+                  </a>
                   <Link href="/community" onClick={() => setDropdownOpen(false)} className="flex items-center gap-2.5 px-4 py-2.5 text-[#334a69] hover:bg-[#f4f7fb]">
                     <MessageSquare className="size-4 text-[#536780]" /> {t('nav_community', 'Community Discussions')}
                   </Link>

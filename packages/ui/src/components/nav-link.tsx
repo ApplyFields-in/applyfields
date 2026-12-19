@@ -27,11 +27,13 @@ export function NavLink({
       href={href}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex items-center gap-3 rounded-2xl px-3 py-2 text-sm font-medium transition-all duration-200',
-        active ? 'bg-cream text-teal shadow-clay' : 'text-cream/85 hover:translate-x-0.5 hover:bg-cream/10 hover:text-cream',
+        'group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs transition-colors',
+        active ? 'bg-[#E5E5E5] font-semibold text-zinc-900' : 'font-medium text-zinc-600 hover:bg-[#ECECEC] hover:text-zinc-900',
       )}
     >
-      <span className="grid size-5 place-items-center [&>svg]:size-[18px]">{icon}</span>
+      <span className={cn('grid size-4 place-items-center [&>svg]:size-4', active ? 'text-zinc-900' : 'text-zinc-500 group-hover:text-zinc-900')}>
+        {icon}
+      </span>
       <span className="flex-1 truncate">{label}</span>
       {badge}
     </Link>

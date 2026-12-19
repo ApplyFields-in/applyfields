@@ -25,6 +25,22 @@ def get_active_source(source_key: str) -> dict[str, Any] | None:
         return dict(row) if row else None
 
 
+def list_due_source_keys() -> list[str]:
+    """Active sources whose interval has passed (same rule as the API's scraper scheduler)."""
+    query = text(
+        """
+        SELECT key FROM scrape_sources
+        WHERE is_active = TRUE
+          AND (last_run_at IS NULL
+               OR last_run_at <= now() - make_interval(hours => COALESCE(interval_hours, 6)))
+        ORDER BY last_run_at NULLS FIRST
+        """
+    )
+
+    with get_engine().connect() as connection:
+        return list(connection.execute(query).scalars())
+
+
 def start_scrape_run(source_id: str) -> str:
     """Create a run record and return its UUID."""
     query = text(
@@ -794,3 +810,49 @@ def _fill_draft(
                 ),
                 {**d, "id": opportunity_id},
             )
+
+
+def file_draft_as_update(
+    connection: Connection,
+    *,
+    opportunity_id: str,
+    document_id: str,
+    kind: str,
+    title: str,
+    url: str,
+    published_on: Any = None,
+) -> bool:
+    """A scraped result/amendment/extension: draft announcement instead of a draft job.
+
+    Only a still-draft opportunity is archived (never a published one that a later PDF matched).
+    The update stays linked to that row: the DB requires every update to belong to an item.
+    Reviewers publish it from the admin Announcements queue. Returns False when nothing changed.
+    """
+    archived = connection.execute(
+        text(
+            """
+            UPDATE opportunities SET status = 'archived', updated_at = now()
+            WHERE id = CAST(:id AS uuid) AND status = 'draft'
+            RETURNING id
+            """
+        ),
+        {"id": opportunity_id},
+    ).scalar_one_or_none()
+    if archived is None:
+        return False
+    update_id = connection.execute(
+        text(
+            """
+            INSERT INTO updates (opportunity_id, kind, title, date, url, source_url, status)
+            VALUES (CAST(:id AS uuid), CAST(:kind AS update_kind), :title, :date,
+                    :url, :url, 'draft')
+            RETURNING id
+            """
+        ),
+        {"id": opportunity_id, "kind": kind, "title": title, "date": published_on, "url": url},
+    ).scalar_one()
+    connection.execute(
+        text("UPDATE scraped_documents SET update_id = :u WHERE id = CAST(:d AS uuid)"),
+        {"u": update_id, "d": document_id},
+    )
+    return True

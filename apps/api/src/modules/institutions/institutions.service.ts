@@ -494,12 +494,15 @@ export class InstitutionsService {
 
   /** Side-by-Side Comparison of 2-4 institutions */
   async compareInstitutions(slugsOrIds: string[]): Promise<InstitutionDetail[]> {
+    // Capped: each item costs a lookup, so an unbounded list is a cheap way to load the DB.
     const results = await Promise.all(
-      slugsOrIds.map(async (item) => {
+      slugsOrIds.slice(0, 10).map(async (item) => {
         try {
           return await this.getInstitutionBySlug(item);
         } catch {
-          // try ID lookup
+          // Unknown slug: try it as an ID, but only if it is one (a ::uuid cast of any other text
+          // makes Postgres throw, which surfaced as a 500).
+          if (!UUID_TEXT.test(item)) return null;
           const row = await this.prisma.$queryRaw<Array<{ slug: string }>>`
             select slug from institutions where id = ${item}::uuid limit 1
           `;

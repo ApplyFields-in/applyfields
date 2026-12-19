@@ -7,6 +7,7 @@ import { NotificationDigestService, type OpportunityDigest } from './notificatio
 import { SemanticCacheService } from './semantic-cache.service.js';
 import { ChatbotAnalyticsService } from './chatbot-analytics.service.js';
 import { GuidanceService } from '../guidance/guidance.service.js';
+import { careerUrl } from '../../common/career-url.js';
 
 /** Website path for an opportunity (the site has /jobs/x, /exams/x, … — there is no /apply/jobs/x). */
 const OPP_SECTION: Record<string, string> = { govt_job: 'jobs', exam: 'exams', scholarship: 'scholarships', admission: 'admissions' };
@@ -14,11 +15,18 @@ export function oppPath(type: string, slug: string): string {
   return `/${OPP_SECTION[type] ?? 'jobs'}/${slug}`;
 }
 
+/**
+ * Assisted filing lives on the separate services portal (pick a nearby centre, then a service);
+ * a relative /service/... link opened the citizen site's 404. Same SERVICE_URL as booking emails.
+ */
+export function servicePortalUrl(): string {
+  return `${(process.env.SERVICE_URL ?? 'https://service.applyfields.com').replace(/\/$/, '')}/`;
+}
+
 const logger = new Logger('QueryRouterService');
 
 /** Free chats per calendar month (IST). The API still calls it `daily_limit` so installed apps keep working. */
 export const FREE_MONTHLY_LIMIT = 3;
-const LLM_MODEL = 'claude-haiku-5-5';
 
 /** Whole-word/phrase match, so "fee" doesn't hit "coffee" and "cost" doesn't hit "costume". */
 function hasAny(q: string, terms: string[]): boolean {
@@ -196,7 +204,7 @@ export class QueryRouterService {
    * Hybrid AI Query Router:
    * 1. Enforces 3 chats/month limit for free users (resets on the 1st, 12:00 AM IST)
    * 2. Fast-Path (<80ms, 0 tokens) for deterministic queries
-   * 3. 1-Page Notification Digest RAG + Claude LLM synthesis for deep reasoning
+   * 3. 1-Page Notification Digest RAG + Groq LLM synthesis for deep reasoning
    */
   async handleQuery(
     input: ChatbotQueryInput,
@@ -251,7 +259,7 @@ export class QueryRouterService {
     const cacheKey = cacheScope || (input.qualification ? `qual:${input.qualification}` : undefined);
 
     // Check semantic response cache first (<20ms, zero DB and zero LLM cost)
-    const cachedResponse = useCache ? this.cacheService.get(cacheKey, input.query) : null;
+    const cachedResponse = useCache ? await this.cacheService.getAsync(cacheKey, input.query) : null;
     if (cachedResponse) {
       const latency = Date.now() - startTime;
       await this.analyticsService.logQuery({
@@ -478,7 +486,7 @@ export class QueryRouterService {
     actions.push({
       label: '🏪 Book Assisted Center Filing',
       action: 'book_service',
-      url: `/service/checkout?service=application-filing&ref=${opp.slug}`,
+      url: servicePortalUrl(),
     });
 
     // Assisted CSC/MeeSeva Booking Intent
@@ -491,7 +499,7 @@ export class QueryRouterService {
           {
             label: '🏪 Book Assisted CSC / MeeSeva Filing (₹50)',
             action: 'book_service',
-            url: `/service/checkout?service=application-filing&opportunity=${opp.slug}`,
+            url: servicePortalUrl(),
             item_slug: opp.slug,
             item_type: 'service',
           },
@@ -829,9 +837,8 @@ ApplyFields partners with certified CSC and MeeSeva kiosks across India to provi
         {
           label: '🏪 Book Assisted Center Filing',
           action: 'book_service',
-          url: '/service/checkout?service=application-filing',
+          url: servicePortalUrl(),
         },
-        { label: 'Find Nearby CSC Centers', action: 'navigate', url: '/service/centers' },
       ],
       related_queries: ['What documents are required to apply?', 'How to apply online?'],
     };
@@ -856,10 +863,10 @@ ApplyFields partners with certified CSC and MeeSeva kiosks across India to provi
 • **Technical / Engineering (if B.Tech/Diploma)**: GATE (PSU recruitment), RRB SSE/JE, ISRO/DRDO.
 • **Defense Services**: CDS, AFCAT, CAPF (Assistant Commandant).
 
-> Explore interactive milestone roadmaps and syllabus breakdowns in our **[Career Guidance Hub](/career)**.`,
+> Explore interactive milestone roadmaps and syllabus breakdowns in our **[Career Guidance Hub](${careerUrl()})**.`,
       actions: [
-        { label: 'Explore Career Roadmaps', action: 'navigate', url: '/career' },
-        { label: 'College & Degree Catalog', action: 'navigate', url: '/career/colleges' },
+        { label: 'Explore Career Roadmaps', action: 'navigate', url: careerUrl() },
+        { label: 'College & Degree Catalog', action: 'navigate', url: `${careerUrl()}/colleges` },
       ],
       related_queries: [
         'Which job has the highest starting salary?',
@@ -880,7 +887,7 @@ ApplyFields partners with certified CSC and MeeSeva kiosks across India to provi
       answer,
       actions: [
         { label: 'Browse Jobs & Deadlines', action: 'navigate', url: '/jobs' },
-        { label: 'Explore Careers', action: 'navigate', url: '/career' },
+        { label: 'Explore Careers', action: 'navigate', url: careerUrl() },
       ],
       related_queries: [
         'Which government exams are closing this week?',
@@ -911,19 +918,18 @@ ApplyFields partners with certified CSC and MeeSeva kiosks across India to provi
       ? sourceActions
       : [
           { label: 'Browse Jobs & Deadlines', action: 'navigate', url: '/jobs' },
-          { label: 'Explore Career Roadmaps', action: 'navigate', url: '/career' },
+          { label: 'Explore Career Roadmaps', action: 'navigate', url: careerUrl() },
         ];
 
     const groqKey = (process.env.GROQ_API_KEY || process.env.GROK_API_KEY)?.trim();
-    const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
 
-    if (groqKey || apiKey) {
+    if (groqKey) {
       try {
         const context = digestContext
           ? `OFFICIAL NOTIFICATION DIGEST (the only source of truth for this opportunity):\n${digestContext}`
           : sources.length
             ? `APPLYFIELDS PAGES MATCHING THE QUESTION (link them as [title](url) where useful):\n${sources.map((s) => `- [${s.title}](${s.url}) (${s.type})`).join('\n')}`
-            : 'No matching ApplyFields page was found. Point the user to /jobs, /exams, /scholarships, /admissions or /career when useful.';
+            : `No matching ApplyFields page was found. Point the user to /jobs, /exams, /scholarships or /admissions, or for careers, courses and colleges to ${careerUrl()}, when useful.`;
 
         const systemPrompt = `You are Fieldy, the ApplyFields assistant for students and job aspirants in India.
 
@@ -942,91 +948,43 @@ ${context}`;
         const recent = (history ?? []).slice(-4).map((m) => ({ role: m.role, content: m.content.slice(0, 500) }));
         while (recent.length && recent[0].role !== 'user') recent.shift();
 
-        // 1. Try Groq / Grok (high-speed LPU inference)
-        if (groqKey) {
-          try {
-            const groqModel = process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b';
-            const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${groqKey}`,
-              },
-              body: JSON.stringify({
-                model: groqModel,
-                temperature: 0.2,
-                max_tokens: 1024,
-                messages: [
-                  { role: 'system', content: systemPrompt },
-                  ...recent,
-                  { role: 'user', content: query },
-                ],
-              }),
-            });
+        const groqModel = process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b';
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${groqKey}`,
+          },
+          body: JSON.stringify({
+            model: groqModel,
+            temperature: 0.2,
+            max_tokens: 1024,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              ...recent,
+              { role: 'user', content: query },
+            ],
+          }),
+        });
 
-            if (res.ok) {
-              const data = (await res.json()) as {
-                choices?: Array<{ message?: { content?: string } }>;
-              };
-              const text = data.choices?.[0]?.message?.content?.trim();
-              if (text) {
-                return {
-                  mode: 'llm',
-                  intent: 'general_ai',
-                  answer: text,
-                  actions,
-                  related_queries: digestContext
-                    ? ['When is the final deadline?', 'What is the application fee?', 'Am I eligible?']
-                    : ['Which exams are closing this week?', 'What exams can I write after graduation?'],
-                };
-              }
-            } else {
-              logger.warn(`Groq API responded with status ${res.status}`);
-            }
-          } catch (err: any) {
-            logger.warn(`Groq call failed, attempting fallback: ${err.message}`);
-          }
-        }
-
-        // 2. Try Anthropic Claude if available
-        if (apiKey) {
-          const res = await fetch('https://api.anthropic.com/v1/messages', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-api-key': apiKey,
-              'anthropic-version': '2023-06-01',
-            },
-            body: JSON.stringify({
-              model: LLM_MODEL,
-              max_tokens: 1024,
-              output_config: { effort: 'low' },
-              system: systemPrompt,
-              messages: [...recent, { role: 'user', content: query }],
-            }),
-          });
-
-          if (res.ok) {
-            const data = (await res.json()) as {
-              stop_reason?: string;
-              content?: Array<{ type: string; text?: string }>;
+        if (res.ok) {
+          const data = (await res.json()) as {
+            choices?: Array<{ message?: { content?: string } }>;
+          };
+          const text = data.choices?.[0]?.message?.content?.trim();
+          if (text) {
+            return {
+              mode: 'llm',
+              intent: 'general_ai',
+              answer: text,
+              actions,
+              related_queries: digestContext
+                ? ['When is the final deadline?', 'What is the application fee?', 'Am I eligible?']
+                : ['Which exams are closing this week?', 'What exams can I write after graduation?'],
             };
-            // content[0] can be a thinking block; take the text block.
-            const text = data.content?.find((b) => b.type === 'text')?.text?.trim();
-            if (text && data.stop_reason !== 'refusal') {
-              return {
-                mode: 'llm',
-                intent: 'general_ai',
-                answer: text,
-                actions,
-                related_queries: digestContext
-                  ? ['When is the final deadline?', 'What is the application fee?', 'Am I eligible?']
-                  : ['Which exams are closing this week?', 'What exams can I write after graduation?'],
-              };
-            }
-          } else {
-            logger.warn(`Anthropic API responded with status ${res.status}`);
           }
+        } else {
+          logger.warn(`Groq API responded with status ${res.status}`);
         }
       } catch (err: any) {
         logger.warn(`LLM synthesis failed, using grounded fallback: ${err.message}`);
@@ -1061,7 +1019,7 @@ I am here to guide your educational journey and competitive exam strategy.
 *Try asking about specific exams, or click the suggested actions below to get started!*`,
       actions: [
         { label: 'Browse All Opportunities', action: 'navigate', url: '/jobs' },
-        { label: 'Explore Career Roadmaps', action: 'navigate', url: '/career' },
+        { label: 'Explore Career Roadmaps', action: 'navigate', url: careerUrl() },
         { label: 'Saved Workspace', action: 'navigate', url: '/saved' },
       ],
       related_queries: [

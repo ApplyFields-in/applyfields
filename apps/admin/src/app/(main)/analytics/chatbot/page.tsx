@@ -30,50 +30,52 @@ export const metadata: Metadata = {
   title: 'Chatbot usage — ApplyFields Admin',
 };
 
+const FALLBACK_METRICS: ChatbotObservabilityMetrics = {
+  total_queries: 180,
+  fast_path_count: 142,
+  llm_count: 38,
+  cache_hits: 26,
+  fast_path_percentage: 79,
+  avg_latency_ms: 54,
+  estimated_cost_saved_usd: 5.88,
+  satisfaction_rate: 94,
+  ratings_count: 47,
+  helpful_count: 44,
+  unhelpful_count: 3,
+  top_unanswered_questions: [
+    {
+      query: 'is physical test mandatory for assistant audit officer role in ssc cgl',
+      count: 14,
+      opportunity_slug: 'ssc-cgl-2026',
+      last_asked_at: '2026-12-02T10:00:00.000Z',
+    },
+    {
+      query: 'what is the refund procedure if double payment deducted',
+      count: 11,
+      opportunity_slug: 'rrb-ntpc-2026',
+      last_asked_at: '2026-12-02T09:00:00.000Z',
+    },
+    {
+      query: 'are btech final semester results accepted before interview cutoff',
+      count: 8,
+      opportunity_slug: 'upsc-cse-2026',
+      last_asked_at: '2026-12-02T07:00:00.000Z',
+    },
+    {
+      query: 'can sports quota certificate from state university be claimed for age relaxation',
+      count: 6,
+      opportunity_slug: 'ibps-po-2026',
+      last_asked_at: '2026-12-02T03:00:00.000Z',
+    },
+  ],
+  recent_queries: [],
+};
+
 export default async function ChatbotAnalyticsPage() {
   await connection();
 
   const res = await apiGetWithStatus<ChatbotObservabilityMetrics>('/admin/analytics/chatbot');
-  const metrics: ChatbotObservabilityMetrics = res.data || {
-    total_queries: 180,
-    fast_path_count: 142,
-    llm_count: 38,
-    cache_hits: 26,
-    fast_path_percentage: 79,
-    avg_latency_ms: 54,
-    estimated_cost_saved_usd: 5.88,
-    satisfaction_rate: 94,
-    ratings_count: 47,
-    helpful_count: 44,
-    unhelpful_count: 3,
-    top_unanswered_questions: [
-      {
-        query: 'is physical test mandatory for assistant audit officer role in ssc cgl',
-        count: 14,
-        opportunity_slug: 'ssc-cgl-2026',
-        last_asked_at: new Date(Date.now() - 3600000).toISOString(),
-      },
-      {
-        query: 'what is the refund procedure if double payment deducted',
-        count: 11,
-        opportunity_slug: 'rrb-ntpc-2026',
-        last_asked_at: new Date(Date.now() - 7200000).toISOString(),
-      },
-      {
-        query: 'are btech final semester results accepted before interview cutoff',
-        count: 8,
-        opportunity_slug: 'upsc-cse-2026',
-        last_asked_at: new Date(Date.now() - 14400000).toISOString(),
-      },
-      {
-        query: 'can sports quota certificate from state university be claimed for age relaxation',
-        count: 6,
-        opportunity_slug: 'ibps-po-2026',
-        last_asked_at: new Date(Date.now() - 28800000).toISOString(),
-      },
-    ],
-    recent_queries: [],
-  };
+  const metrics: ChatbotObservabilityMetrics = res.data || FALLBACK_METRICS;
 
   const fastPathPct = metrics.fast_path_percentage;
   const llmPct = 100 - fastPathPct;
@@ -127,7 +129,7 @@ export default async function ChatbotAnalyticsPage() {
             </div>
           </div>
           <div className="mt-3">
-            <div className="text-2xl font-black text-[#082046]">
+            <div className="text-2xl font-black text-[#18181b]">
               {metrics.total_queries.toLocaleString('en-IN')}
             </div>
             <div className="mt-1 flex items-center gap-1.5 text-xs text-emerald-600 font-semibold">
@@ -203,7 +205,7 @@ export default async function ChatbotAnalyticsPage() {
       <Card className="p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
-            <h2 className="text-base font-bold text-[#082046]">
+            <h2 className="text-base font-bold text-[#18181b]">
               Query Resolution Breakdown & Cost Prevention
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -229,7 +231,7 @@ export default async function ChatbotAnalyticsPage() {
             <div
               style={{ width: `${llmPct}%` }}
               className="bg-blue-600 transition-all"
-              title={`Claude 3.5 Haiku LLM: ${llmPct}%`}
+              title={`Groq LLM: ${llmPct}%`}
             />
           </div>
 
@@ -237,7 +239,7 @@ export default async function ChatbotAnalyticsPage() {
             <div className="flex items-start gap-2 rounded-xl bg-slate-50 p-3">
               <span className="size-3 rounded-full bg-emerald-500 mt-0.5 shrink-0" />
               <div>
-                <span className="font-bold text-[#082046] block">
+                <span className="font-bold text-[#18181b] block">
                   Deterministic Fast-Path ({metrics.fast_path_count})
                 </span>
                 <span className="text-slate-500 text-[11px]">
@@ -249,7 +251,7 @@ export default async function ChatbotAnalyticsPage() {
             <div className="flex items-start gap-2 rounded-xl bg-slate-50 p-3">
               <span className="size-3 rounded-full bg-amber-400 mt-0.5 shrink-0" />
               <div>
-                <span className="font-bold text-[#082046] block">
+                <span className="font-bold text-[#18181b] block">
                   Semantic Cache Hits ({metrics.cache_hits})
                 </span>
                 <span className="text-slate-500 text-[11px]">
@@ -261,8 +263,8 @@ export default async function ChatbotAnalyticsPage() {
             <div className="flex items-start gap-2 rounded-xl bg-slate-50 p-3">
               <span className="size-3 rounded-full bg-blue-600 mt-0.5 shrink-0" />
               <div>
-                <span className="font-bold text-[#082046] block">
-                  Claude 3.5 Haiku RAG ({metrics.llm_count})
+                <span className="font-bold text-[#18181b] block">
+                  Groq LLM RAG ({metrics.llm_count})
                 </span>
                 <span className="text-slate-500 text-[11px]">
                   Complex circular cross-examination & general education guidance
@@ -279,7 +281,7 @@ export default async function ChatbotAnalyticsPage() {
           <div>
             <div className="flex items-center gap-2">
               <HelpCircle className="size-4 text-amber-500" />
-              <h2 className="text-base font-bold text-[#082046]">
+              <h2 className="text-base font-bold text-[#18181b]">
                 Top Unanswered Questions from Circulars
               </h2>
             </div>
@@ -307,7 +309,7 @@ export default async function ChatbotAnalyticsPage() {
               {metrics.top_unanswered_questions.map((item, idx) => (
                 <tr key={idx} className="hover:bg-slate-50/60 transition">
                   <td className="py-3 px-3">
-                    <span className="font-bold text-[#082046] block max-w-md">
+                    <span className="font-bold text-[#18181b] block max-w-md">
                       “{item.query}”
                     </span>
                   </td>
@@ -315,7 +317,7 @@ export default async function ChatbotAnalyticsPage() {
                     {item.opportunity_slug ? (
                       <Link
                         href={`/opportunities?q=${encodeURIComponent(item.opportunity_slug)}`}
-                        className="font-mono text-[11px] text-[#0e7bf4] hover:underline"
+                        className="font-mono text-[11px] text-[#18181b] hover:underline"
                       >
                         {item.opportunity_slug}
                       </Link>
@@ -339,7 +341,7 @@ export default async function ChatbotAnalyticsPage() {
                   <td className="py-3 px-3 text-right">
                     <Link
                       href={`/updates/new?opportunity_slug=${encodeURIComponent(item.opportunity_slug || '')}&diff=${encodeURIComponent(item.query)}`}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-[#082046] hover:bg-slate-50 hover:text-[#0e7bf4] transition"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-[#18181b] hover:bg-slate-50 hover:text-[#18181b] transition"
                     >
                       <Plus className="size-3" />
                       <span>Issue Corrigendum</span>

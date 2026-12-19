@@ -1,5 +1,6 @@
 'use client';
 
+import { safeNextPath } from '@/lib/sites';
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -22,6 +23,9 @@ import {
   validatePassword,
 } from '@/components/auth-ui';
 import type { AuthResponse } from '@applyfields/types';
+import { Turnstile } from '@applyfields/ui';
+
+const TURNSTILE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 import { flashAppToast } from '@/components/toast-notification-provider';
 
 function LoginForm() {
@@ -29,7 +33,8 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const verifiedNotice = searchParams.get('verified') === 'true';
   const rawRedirect = searchParams.get('redirect') || searchParams.get('target') || searchParams.get('next');
-  const redirectTarget = rawRedirect && rawRedirect !== '/me' ? rawRedirect : '/';
+  // Paths on this site only: never another origin (open redirect). /sso/out hands the session to apply.
+  const redirectTarget = rawRedirect !== '/me' ? safeNextPath(rawRedirect) : '/';
 
   // Sign in = Google or email/phone + password. Codes only for sign-up and forgot password.
   const [mode, setMode] = useState<'password' | 'forgot'>('password');
@@ -52,6 +57,9 @@ function LoginForm() {
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotOtpSent, setForgotOtpSent] = useState(false);
   const [forgotOtp, setForgotOtp] = useState('');
+  // Turnstile token for "Send code" (single-use; the widget resets after each send).
+  const [captcha, setCaptcha] = useState('');
+  const [captchaReset, setCaptchaReset] = useState(0);
   const [newPassword, setNewPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);
 
@@ -139,8 +147,11 @@ function LoginForm() {
     const res = await apiPost<{ success: boolean; message: string; devOtp?: string }>('/auth/otp/send', {
       target,
       purpose: 'reset_password',
+      captchaToken: captcha || undefined,
     });
     setLoading(false);
+    setCaptcha('');
+    setCaptchaReset((n) => n + 1);
 
     if (res.error) {
       setError(res.error);
@@ -357,12 +368,18 @@ function LoginForm() {
                 )}
               </div>
               {!forgotOtpSent && (
-                <button type="button" onClick={handleSendForgotOtp} disabled={loading} className={SIDE_BTN}>
+                <button
+                  type="button"
+                  onClick={handleSendForgotOtp}
+                  disabled={loading || (Boolean(TURNSTILE_KEY?.trim()) && !captcha)}
+                  className={SIDE_BTN}
+                >
                   Send code
                 </button>
               )}
             </div>
           </div>
+          {!forgotOtpSent && <Turnstile siteKey={TURNSTILE_KEY} onToken={setCaptcha} resetKey={captchaReset} />}
 
           {forgotOtpSent && (
             <>

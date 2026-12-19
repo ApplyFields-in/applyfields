@@ -15,7 +15,7 @@ import Link from 'next/link';
 import { connection } from 'next/server';
 import { ApiOffline } from '@/components/admin-shell';
 import { StatusBadge } from '@/components/opportunities-ui';
-import { apiGet, WEB_URL } from '@/lib/api';
+import { apiGet, CAREER_URL } from '@/lib/api';
 import { SECTIONS } from '@/lib/sections';
 
 export const metadata = { title: SECTIONS.careers.title };
@@ -66,7 +66,7 @@ export default async function CareersAdminPage({
               </Badge>
             )}
             <a
-              href={`${WEB_URL}/career/roadmaps`}
+              href={`${CAREER_URL}/roadmaps`}
               target="_blank"
               rel="noopener noreferrer"
               className={buttonClass({ variant: 'secondary', size: 'sm' })}
@@ -74,7 +74,7 @@ export default async function CareersAdminPage({
               <Compass className="size-3.5 mr-1" aria-hidden="true" /> Roadmaps
             </a>
             <a
-              href={`${WEB_URL}/career/courses`}
+              href={`${CAREER_URL}/courses`}
               target="_blank"
               rel="noopener noreferrer"
               className={buttonClass({ variant: 'secondary', size: 'sm' })}
@@ -82,7 +82,7 @@ export default async function CareersAdminPage({
               <BookOpen className="size-3.5 mr-1" aria-hidden="true" /> Courses
             </a>
             <a
-              href={`${WEB_URL}/career/colleges`}
+              href={`${CAREER_URL}/colleges`}
               target="_blank"
               rel="noopener noreferrer"
               className={buttonClass({ variant: 'secondary', size: 'sm' })}
@@ -90,7 +90,7 @@ export default async function CareersAdminPage({
               <Building className="size-3.5 mr-1" aria-hidden="true" /> Colleges
             </a>
             <a
-              href={`${WEB_URL}/career`}
+              href={CAREER_URL}
               target="_blank"
               rel="noopener noreferrer"
               className={buttonClass({ variant: 'primary', size: 'sm' })}
@@ -187,7 +187,7 @@ export default async function CareersAdminPage({
                           <span className="font-bold text-teal line-clamp-1">
                             {item.title}
                           </span>
-                          <span className="font-mono text-xs text-teal/60">/career/{item.slug}</span>
+                          <span className="font-mono text-xs text-teal/60">/{item.slug}</span>
                         </td>
                         <td className="px-3 py-3.5">
                           <Badge tone="tea" className="text-[11px]">
@@ -211,7 +211,7 @@ export default async function CareersAdminPage({
                         </td>
                         <td className="px-4 py-3.5 text-right">
                           <a
-                            href={`${WEB_URL}/career/${item.slug}`}
+                            href={`${CAREER_URL}/${item.slug}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className={buttonClass({ variant: 'secondary', size: 'sm' })}

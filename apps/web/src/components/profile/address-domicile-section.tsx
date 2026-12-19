@@ -6,16 +6,15 @@ import {
   Pencil,
   X,
   AlertCircle,
-  ShieldCheck,
-  CheckCircle2,
   Check,
   Info,
-  } from 'lucide-react';
+} from 'lucide-react';
 import type { UserProfile } from '@applyfields/types';
 import { apiPut } from '@/lib/api';
 import { showAppToast } from '@/components/toast-notification-provider';
 import { INDIAN_STATES } from '@/app/(main)/profile/page';
 import { DistrictInput } from '@/components/district-input';
+import { INDIA_DISTRICTS } from '@/lib/india-districts';
 import { Spinner } from '@applyfields/ui';
 
 interface AddressDomicileSectionProps {
@@ -40,15 +39,26 @@ export function AddressDomicileSection({
   const [district, setDistrict] = useState(profile?.district || '');
   const [pinCode, setPinCode] = useState(initialPincode);
   const [domicileStateCode, setDomicileStateCode] = useState(profile?.domicile_state_code || '');
+  const [sameAsCurrentState, setSameAsCurrentState] = useState(
+    !profile?.domicile_state_code || profile.domicile_state_code === profile?.state_code,
+  );
 
   const stateName = INDIAN_STATES.find((s) => s.code === (profile?.state_code || ''))?.name;
   const domicileName = INDIAN_STATES.find((s) => s.code === (profile?.domicile_state_code || ''))?.name;
+  const statesMatch = Boolean(
+    profile?.state_code &&
+      (!profile?.domicile_state_code || profile.state_code === profile.domicile_state_code),
+  );
 
   const handleStartEdit = () => {
-    setStateCode(profile?.state_code || '');
+    const currentSt = profile?.state_code || '';
+    const domSt = profile?.domicile_state_code || '';
+    const matches = !domSt || domSt === currentSt;
+    setStateCode(currentSt);
     setDistrict(profile?.district || '');
     setPinCode(initialPincode);
-    setDomicileStateCode(profile?.domicile_state_code || '');
+    setSameAsCurrentState(matches);
+    setDomicileStateCode(domSt || currentSt);
     setError(null);
     setFieldErrors({});
     setEditing(true);
@@ -63,6 +73,7 @@ export function AddressDomicileSection({
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const errors: Record<string, string> = {};
+    const effectiveDomicile = sameAsCurrentState ? stateCode : domicileStateCode;
 
     if (!stateCode) {
       errors.stateCode = 'Please select your current residence state.';
@@ -73,7 +84,7 @@ export function AddressDomicileSection({
     if (pinCode.trim() && !/^\d{6}$/.test(pinCode.trim())) {
       errors.pinCode = 'PIN code must be exactly 6 numerical digits.';
     }
-    if (!domicileStateCode) {
+    if (!effectiveDomicile) {
       errors.domicileStateCode = 'State of domicile is mandatory for reservation quota eligibility.';
     }
 
@@ -96,7 +107,7 @@ export function AddressDomicileSection({
     const payload = {
       state_code: stateCode || undefined,
       district: district.trim() || undefined,
-      domicile_state_code: domicileStateCode || undefined,
+      domicile_state_code: effectiveDomicile || undefined,
       special_conditions: filtered,
     };
 
@@ -122,7 +133,7 @@ export function AddressDomicileSection({
           <div className="flex items-center gap-2 flex-wrap">
             <MapPin className="size-5 text-[#0E7BF4]" />
             <h3 className="text-lg font-bold text-slate-900 tracking-tight">
-              Address & State Domicile
+              Address &amp; State Domicile
             </h3>
             {savedJustNow && (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -169,11 +180,18 @@ export function AddressDomicileSection({
       {/* VIEW MODE */}
       {!editing ? (
         <div className="mt-5 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className={`grid grid-cols-1 gap-4 ${statesMatch ? 'sm:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-4'}`}>
             <div className="p-3.5 rounded-2xl bg-[#F8FBFF] border border-[#c4d2e3]/60">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
-                Current Residence State
-              </span>
+              <div className="flex items-center justify-between gap-2 mb-0.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  {statesMatch ? 'State & Domicile' : 'Current Residence State'}
+                </span>
+                {statesMatch && (
+                  <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[9px] font-bold text-[#0E7BF4] border border-blue-200/80">
+                    Native Domicile
+                  </span>
+                )}
+              </div>
               <span className="text-sm font-bold text-slate-900 block">
                 {stateName || <span className="text-slate-400 italic">Not set</span>}
               </span>
@@ -197,14 +215,16 @@ export function AddressDomicileSection({
               </span>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 block mb-0.5">
-                State of Domicile (Native)
-              </span>
-              <span className="text-sm font-bold text-amber-950 block">
-                {domicileName || <span className="text-amber-600/70 italic">Not set (Action required)</span>}
-              </span>
-            </div>
+            {!statesMatch && (
+              <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 block mb-0.5">
+                  State of Domicile (Native)
+                </span>
+                <span className="text-sm font-bold text-amber-950 block">
+                  {domicileName || <span className="text-amber-600/70 italic">Not set (Action required)</span>}
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-2.5 text-xs text-slate-600">
@@ -217,16 +237,24 @@ export function AddressDomicileSection({
       ) : (
         /* EDIT FORM MODE */
         <form onSubmit={handleSave} className="mt-5 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label htmlFor="address-state" className="block text-xs font-semibold text-slate-700 mb-1">
-                Current State <span className="text-rose-500">*</span>
+                Current Residence State <span className="text-rose-500">*</span>
               </label>
               <select
                 id="address-state"
                 value={stateCode}
                 onChange={(e) => {
-                  setStateCode(e.target.value);
+                  const nextState = e.target.value;
+                  setStateCode(nextState);
+                  if (sameAsCurrentState) {
+                    setDomicileStateCode(nextState);
+                  }
+                  const validDistricts = INDIA_DISTRICTS[nextState] ?? [];
+                  if (district && validDistricts.length > 0 && !validDistricts.includes(district)) {
+                    setDistrict('');
+                  }
                   if (fieldErrors.stateCode) setFieldErrors((prev) => ({ ...prev, stateCode: '' }));
                 }}
                 className={`w-full min-h-[44px] rounded-xl border px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:border-[#0E7BF4] focus-visible:ring-2 focus-visible:ring-[#0E7BF4]/25 transition-all ${
@@ -261,7 +289,7 @@ export function AddressDomicileSection({
                   setDistrict(v);
                   if (fieldErrors.district) setFieldErrors((prev) => ({ ...prev, district: '' }));
                 }}
-                className={`w-full min-h-[44px] rounded-xl border px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0E7BF4] focus-visible:ring-2 focus-visible:ring-[#0E7BF4]/25 transition-all ${
+                className={`w-full min-h-[44px] rounded-xl border px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:border-[#0E7BF4] focus-visible:ring-2 focus-visible:ring-[#0E7BF4]/25 transition-all ${
                   fieldErrors.district ? 'border-rose-400 bg-rose-50/20' : 'border-slate-200'
                 }`}
                 aria-invalid={!!fieldErrors.district}
@@ -302,37 +330,61 @@ export function AddressDomicileSection({
                 <p className="mt-1 text-[11px] text-slate-400">6 digits for regional center mapping</p>
               )}
             </div>
+          </div>
 
-            <div>
-              <label htmlFor="address-domicile" className="block text-xs font-semibold text-amber-800 mb-1">
-                State of Domicile <span className="text-rose-500">*</span>
-              </label>
-              <select
-                id="address-domicile"
-                value={domicileStateCode}
+          {/* Native Domicile Toggle — avoids repeating the state dropdown unless different */}
+          <div className="rounded-2xl border border-slate-200/80 bg-[#F8FBFF] p-4 space-y-3">
+            <label className="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={sameAsCurrentState}
                 onChange={(e) => {
-                  setDomicileStateCode(e.target.value);
-                  if (fieldErrors.domicileStateCode) setFieldErrors((prev) => ({ ...prev, domicileStateCode: '' }));
+                  const checked = e.target.checked;
+                  setSameAsCurrentState(checked);
+                  if (checked) {
+                    setDomicileStateCode(stateCode);
+                    if (fieldErrors.domicileStateCode) {
+                      setFieldErrors((prev) => ({ ...prev, domicileStateCode: '' }));
+                    }
+                  }
                 }}
-                className={`w-full min-h-[44px] rounded-xl border bg-amber-50/40 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0E7BF4] focus-visible:ring-2 focus-visible:ring-[#0E7BF4]/25 transition-all ${
-                  fieldErrors.domicileStateCode ? 'border-rose-400' : 'border-amber-300'
-                }`}
-                aria-invalid={!!fieldErrors.domicileStateCode}
-              >
-                <option value="">Select Domicile State</option>
-                {INDIAN_STATES.map((st) => (
-                  <option key={st.code} value={st.code}>
-                    {st.name}
-                  </option>
-                ))}
-              </select>
-              {fieldErrors.domicileStateCode && (
-                <p className="mt-1 text-xs text-rose-600 flex items-center gap-1 font-medium">
-                  <AlertCircle className="size-3 shrink-0" />
-                  {fieldErrors.domicileStateCode}
-                </p>
-              )}
-            </div>
+                className="size-4 rounded border-slate-300 text-[#0E7BF4] focus:ring-[#0E7BF4]"
+              />
+              <span>My State of Domicile (Native State) is the same as my Current Residence State</span>
+            </label>
+
+            {!sameAsCurrentState && (
+              <div className="max-w-sm">
+                <label htmlFor="address-domicile" className="block text-xs font-semibold text-amber-800 mb-1">
+                  Native State of Domicile <span className="text-rose-500">*</span>
+                </label>
+                <select
+                  id="address-domicile"
+                  value={domicileStateCode}
+                  onChange={(e) => {
+                    setDomicileStateCode(e.target.value);
+                    if (fieldErrors.domicileStateCode) setFieldErrors((prev) => ({ ...prev, domicileStateCode: '' }));
+                  }}
+                  className={`w-full min-h-[44px] rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0E7BF4] focus-visible:ring-2 focus-visible:ring-[#0E7BF4]/25 transition-all ${
+                    fieldErrors.domicileStateCode ? 'border-rose-400' : 'border-amber-300'
+                  }`}
+                  aria-invalid={!!fieldErrors.domicileStateCode}
+                >
+                  <option value="">Select Domicile State</option>
+                  {INDIAN_STATES.map((st) => (
+                    <option key={st.code} value={st.code}>
+                      {st.name}
+                    </option>
+                  ))}
+                </select>
+                {fieldErrors.domicileStateCode && (
+                  <p className="mt-1 text-xs text-rose-600 flex items-center gap-1 font-medium">
+                    <AlertCircle className="size-3 shrink-0" />
+                    {fieldErrors.domicileStateCode}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3 flex-wrap">

@@ -3,8 +3,13 @@
 import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+<<<<<<< HEAD
 import { Badge, Card } from '@applyfields/ui';
 import { apiGet, apiGetWithStatus, apiPost, apiDelete, API_URL } from '@/lib/api';
+=======
+import { Badge, Card, ProgressButton } from '@applyfields/ui';
+import { apiGet, apiPost, apiDelete, API_URL } from '@/lib/api';
+>>>>>>> origin/main
 import { convertFileToBase64 } from '@/lib/resume-parser';
 import type {
   UserDocumentSummary,
@@ -34,10 +39,12 @@ import {
   ChevronRight,
   Copy,
   X,
+  FilePenLine,
 } from 'lucide-react';
 import { DocumentPreviewExtractorModal } from '@/components/document-preview-extractor-modal';
 import { VaultConsentModal } from '@/components/documents/vault-consent-modal';
 import { useLanguage } from '@/lib/i18n/language-context';
+import { RESUME_MAKER_URL, goToResumeMaker } from '@/lib/urls';
 
 interface DocTypeConfig {
   code: string;
@@ -193,6 +200,23 @@ const POPULAR_OPPORTUNITIES = [
   { slug: 'rrb-ntpc-2026', label: 'RRB NTPC Graduate Level' },
   { slug: 'ibps-po-2026', label: 'IBPS Probationary Officer (CRP XIV)' },
 ];
+
+/** Map an opportunity readiness requirement label to its exact Document Vault slot code. */
+function docCodeForRequirement(name: string): string {
+  const n = (name || '').toLowerCase();
+  if (/photo|passport[\s-]*(size|pic|picture|photo)|photograph/.test(n)) return 'photo';
+  if (/signature|sign\b/.test(n)) return 'signature';
+  if (/10th|tenth|matric|class\s*x\b|sslc|9th/.test(n)) return 'tenth_marksheet';
+  if (/12th|twelfth|inter|intermediate|higher\s*secondary|\+2/.test(n)) return 'intermediate_certificate';
+  if (/degree|graduat|bachelor|b\.tech|b\.sc|b\.a|b\.com/.test(n)) return 'degree_certificate';
+  if (/transcript|grade\s*sheet|marks\s*memo/.test(n)) return 'transcripts';
+  if (/caste|category|obc|ews|sc\/st|reservation/.test(n)) return 'caste_certificate';
+  if (/aadhaar|uidai/.test(n)) return 'aadhaar';
+  if (/pan\b/.test(n)) return 'pan_card';
+  if (/identity|\bid\b|voter|driving|passport/.test(n)) return 'identity_proof';
+  if (/resume|curriculum|\bcv\b/.test(n)) return 'resume';
+  return 'other';
+}
 
 export default function DocumentsPage() {
   const router = useRouter();
@@ -422,6 +446,9 @@ export default function DocumentsPage() {
         throw new Error(res.error || 'Failed to upload document.');
       }
 
+      // Let the upload button finish its progress → "Uploaded" turn before the modal closes.
+      setIsUploading(false);
+      await new Promise((r) => setTimeout(r, 900));
       setMessage(`${docTitle || 'Document'} securely uploaded and verified!`);
       setIsUploadModalOpen(false);
       setSelectedFile(null);
@@ -517,6 +544,16 @@ export default function DocumentsPage() {
                             <span>{uploaded.details?.extracted_fields?.length} {t('doc_fields_extracted', 'Saved details')}</span>
                           </span>
                         )}
+                        {typeConfig.code === 'resume' && uploaded.details?.builder && (
+                          <a
+                            href={`${RESUME_MAKER_URL}/edit?source=profile`}
+                            onClick={(e) => void goToResumeMaker(e, '/edit?source=profile')}
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0e7bf4] bg-[#e0edfb] rounded-lg px-2 py-0.5 hover:underline"
+                          >
+                            <FilePenLine className="size-3" />
+                            <span>Edit in Resume Maker</span>
+                          </a>
+                        )}
                       </div>
 
                       {uploaded.masked_identifier && (
@@ -589,14 +626,26 @@ export default function DocumentsPage() {
                       </div>
                     </>
                   ) : isAuthenticated ? (
-                    <button
-                      type="button"
-                      onClick={() => openUploadModal(typeConfig.code)}
-                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#082046] py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#061835] transition"
-                    >
-                      <UploadCloud className="size-3.5" />
-                      <span>{t('doc_btn_upload', 'Upload')} {getDocTypeLabel(typeConfig.code, typeConfig.label).split(' ')[0]}</span>
-                    </button>
+                    <div className="flex w-full flex-col gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openUploadModal(typeConfig.code)}
+                        className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#082046] py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#061835] transition"
+                      >
+                        <UploadCloud className="size-3.5" />
+                        <span>{t('doc_btn_upload', 'Upload')} {getDocTypeLabel(typeConfig.code, typeConfig.label).split(' ')[0]}</span>
+                      </button>
+                      {typeConfig.code === 'resume' && (
+                        <a
+                          href={RESUME_MAKER_URL}
+                          onClick={(e) => void goToResumeMaker(e)}
+                          className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#c4d7ec] bg-[#e0edfb]/60 py-2 text-xs font-bold text-[#082046] hover:border-[#0e7bf4] hover:text-[#0e7bf4] transition"
+                        >
+                          <FilePenLine className="size-3.5 text-[#0e7bf4]" />
+                          <span>Make in Resume Maker</span>
+                        </a>
+                      )}
+                    </div>
                   ) : (
                     <Link
                       href="/login?redirect=/documents"
@@ -613,15 +662,24 @@ export default function DocumentsPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold tracking-tight text-[#082046] sm:text-3xl">
           {t('doc_title', 'My Documents')}
         </h1>
+        <a
+          href={RESUME_MAKER_URL}
+          onClick={(e) => void goToResumeMaker(e)}
+          className="inline-flex items-center gap-2 self-start sm:self-auto rounded-2xl bg-[#0e7bf4] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#0c6cd7] transition"
+        >
+          <FilePenLine className="size-4" />
+          <span>Resume Maker</span>
+          <ExternalLink className="size-3.5 opacity-80" />
+        </a>
       </div>
 
       {/* Sign In Required Notice Banner */}
       {isAuthenticated === false && (
-        <div className="rounded-3xl border border-[#c4d2e3] bg-gradient-to-r from-blue-50/90 via-sky-50/70 to-white p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="rounded-3xl border border-[#c4d2e3] bg-blue-50/90 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <ShieldCheck className="size-5 text-[#0e7bf4]" />
@@ -685,7 +743,7 @@ export default function DocumentsPage() {
       )}
 
       {/* Readiness Overview Widget */}
-      <Card className="rounded-3xl border border-[#c4d2e3] bg-gradient-to-br from-[#F8FBFF] to-white p-5 sm:p-6 shadow-sm">
+      <Card className="rounded-3xl border border-[#c4d2e3] bg-[#F8FBFF] p-5 sm:p-6 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <h2 className="text-base font-bold text-[#082046]">{t('doc_readiness_title', 'Opportunity Readiness Checker')}</h2>
@@ -753,7 +811,7 @@ export default function DocumentsPage() {
                     isAuthenticated ? (
                       <button
                         type="button"
-                        onClick={() => openUploadModal('tenth_marksheet')}
+                        onClick={() => openUploadModal(docCodeForRequirement(item.name))}
                         className="ml-2 shrink-0 rounded-lg bg-amber-600 px-2 py-1 text-[11px] font-bold text-white hover:bg-amber-700"
                       >
                         {t('doc_btn_upload', 'Upload')}
@@ -948,13 +1006,15 @@ export default function DocumentsPage() {
                 >
                   {t('btn_cancel', 'Cancel')}
                 </button>
-                <button
+                <ProgressButton
                   type="submit"
-                  disabled={isUploading}
-                  className="rounded-xl bg-[#082046] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#061835] disabled:opacity-50"
+                  busy={isUploading}
+                  busyLabel="Uploading…"
+                  doneLabel="Uploaded"
+                  className="min-w-36 rounded-xl bg-[#082046] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#061835]"
                 >
-                  {isUploading ? t('profile_btn_saving', 'Uploading...') : t('doc_modal_btn_submit', 'Upload & Encrypt')}
-                </button>
+                  {t('doc_modal_btn_submit', 'Upload & Encrypt')}
+                </ProgressButton>
               </div>
             </form>
           </div>

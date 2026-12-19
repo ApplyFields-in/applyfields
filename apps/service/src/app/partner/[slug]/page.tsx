@@ -25,6 +25,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { useCart, CartPartner } from '@/lib/cart-context';
+import { VIZAG_SAMPLE_CENTRES } from '@/lib/sample-centres';
 import { OpenStreetMap, MapCenterPin } from '@/components/open-street-map';
 
 interface ServiceDetail {
@@ -66,6 +67,8 @@ function calculateHaversineDistance(lat1: number, lon1: number, lat2: number, lo
 export default function PartnerStorefrontPage() {
   const params = useParams();
   const rawSlug = (params?.slug as string) || '';
+  // Demo centre (lib/sample-centres.ts): same page, labelled Sample, nothing can be booked.
+  const sample = VIZAG_SAMPLE_CENTRES.find((c) => c.slug === rawSlug);
 
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const { addItem, items, setIsCartOpen, totalQuantity, subtotal } = useCart();
@@ -103,6 +106,35 @@ export default function PartnerStorefrontPage() {
   useEffect(() => {
     let mounted = true;
     async function loadPartnerProfile() {
+      if (sample) {
+        setPartner({
+          ...emptyPartner,
+          id: sample.id,
+          name: sample.name,
+          type: sample.type,
+          address: sample.address,
+          city: sample.city,
+          district: sample.district,
+          lat: sample.lat ?? 0,
+          lng: sample.lng ?? 0,
+          openHours: sample.openHours,
+          pincode: sample.pincode,
+        });
+        setPartnerServices(
+          sample.rateCard.map((s, i) => ({
+            id: `${sample.id}-${i}`,
+            title: s.title,
+            category: 'meeseva',
+            categoryLabel: sample.typeLabel,
+            description: '',
+            price: s.price,
+            turnaround: s.turnaround,
+            requiredDocs: [],
+          })),
+        );
+        setLoadState('ok');
+        return;
+      }
       try {
         const res = await getPartnerBySlug(rawSlug);
         if (mounted && res.data) {
@@ -160,6 +192,7 @@ export default function PartnerStorefrontPage() {
     return () => {
       mounted = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rawSlug]);
 
   function handleEnableLocation() {
@@ -217,13 +250,13 @@ export default function PartnerStorefrontPage() {
 
   if (loadState !== 'ok') {
     return (
-      <div className="max-w-xl mx-auto px-4 py-24 text-center text-[#526987] space-y-3">
+      <div className="max-w-xl mx-auto px-4 py-24 text-center text-zinc-600 space-y-3">
         {loadState === 'loading' ? (
           <p className="text-sm">Loading centre…</p>
         ) : (
           <>
-            <p className="text-base font-bold text-[#082046]">We couldn&apos;t find this centre</p>
-            <Link href="/" className="inline-block rounded-xl bg-[#0e7bf4] px-4 py-2 text-xs font-bold text-white">
+            <p className="text-base font-bold text-zinc-900">We couldn&apos;t find this centre</p>
+            <Link href="/" className="inline-block rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white">
               See all centres
             </Link>
           </>
@@ -238,44 +271,52 @@ export default function PartnerStorefrontPage() {
       <div className="flex items-center justify-between">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#526987] hover:text-[#082046] transition"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-600 hover:text-zinc-900 transition"
         >
           ← Back to All Centers
         </Link>
-        <span className="text-[11px] text-[#0e7bf4] font-mono font-bold flex items-center gap-1">
-          <Compass className="h-3.5 w-3.5" />
-          <span>OpenStreetMap Verified GPS Pin</span>
-        </span>
+        {!sample && (
+          <span className="text-[11px] text-zinc-900 font-mono font-bold flex items-center gap-1">
+            <Compass className="h-3.5 w-3.5" />
+            <span>OpenStreetMap Verified GPS Pin</span>
+          </span>
+        )}
       </div>
 
       {/* Partner Storefront Header Card — Claymorphic & Cut-Corner */}
-      <div className="cut-corner-card rounded-[32px] border border-white bg-gradient-to-r from-white via-white to-[#F0F7FF] p-6 sm:p-8 shadow-clay-card">
+      <div className="cut-corner-card rounded-2xl border border-zinc-200 bg-white p-6 sm:p-8 shadow-clay-card">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="cut-corner-badge rounded-md bg-[#e0edfb] px-3 py-1 text-xs font-black uppercase tracking-wider text-[#0e7bf4] border border-[#38bdf8]/30">
+              <span className="cut-corner-badge rounded-md bg-zinc-100 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-zinc-900 border border-zinc-400/30">
                 MeeSeva &amp; CSC Digital Hub
               </span>
-              <span className="flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" /> ApplyFields Verified Center
-              </span>
+              {sample ? (
+                <span className="rounded-full border border-zinc-300 px-3 py-1 text-xs font-bold text-zinc-700">
+                  Sample centre · not bookable yet
+                </span>
+              ) : (
+                <span className="flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
+                  <ShieldCheck className="h-4 w-4 text-emerald-600" /> ApplyFields Verified Center
+                </span>
+              )}
               {distanceKm !== null ? (
-                <span className="rounded-full bg-[#edf2f8] px-3 py-1 text-xs font-mono font-bold text-[#082046]">
+                <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-mono font-bold text-zinc-900">
                   {distanceKm} km from you
                 </span>
               ) : (
-                <span className="rounded-full bg-[#edf2f8] px-3 py-1 text-xs font-mono font-bold text-[#526987]">
+                <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-mono font-bold text-zinc-600">
                   {partner.city}, {partner.district}
                 </span>
               )}
             </div>
 
-            <h1 className="text-2xl sm:text-4xl font-black text-[#082046] tracking-tight">
+            <h1 className="text-2xl sm:text-4xl font-semibold text-zinc-900 tracking-tight">
               {partner.name}
             </h1>
 
-            <p className="text-xs sm:text-sm text-[#526987] flex items-center gap-1.5 leading-relaxed max-w-2xl font-medium">
-              <MapPin className="h-4 w-4 text-[#0e7bf4] shrink-0" />
+            <p className="text-xs sm:text-sm text-zinc-600 flex items-center gap-1.5 leading-relaxed max-w-2xl font-medium">
+              <MapPin className="h-4 w-4 text-zinc-900 shrink-0" />
               <span>
                 {[partner.address, partner.city, partner.district].filter(Boolean).join(', ')}
                 {partner.pincode && ` - ${partner.pincode}`}
@@ -287,14 +328,14 @@ export default function PartnerStorefrontPage() {
               <span className="flex items-center gap-1 font-bold text-amber-600">
                 <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
                 {partner.rating}{' '}
-                <span className="text-[#526987] font-normal">
+                <span className="text-zinc-600 font-normal">
                   ({partner.reviewCount} verified citizen reviews)
                 </span>
               </span>
               )}
 
               {partner.openHours && (
-                <span className="flex items-center gap-1.5 text-emerald-700 font-bold border-l border-[#d5deea] pl-4">
+                <span className="flex items-center gap-1.5 text-emerald-700 font-bold border-l border-zinc-200 pl-4">
                   <Clock className="h-3.5 w-3.5" />
                   Open Today: {partner.openHours}
                 </span>
@@ -308,9 +349,9 @@ export default function PartnerStorefrontPage() {
             <>
             <a
               href={`tel:${partner.phone}`}
-              className="cut-corner-btn inline-flex items-center justify-center gap-2 rounded-xl border border-[#d5deea] bg-white px-5 py-2.5 text-xs font-bold text-[#082046] shadow-sm hover:border-[#0e7bf4] hover:text-[#0e7bf4] transition"
+              className="cut-corner-btn inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-5 py-2.5 text-xs font-bold text-zinc-900 shadow-sm hover:border-zinc-900 hover:text-zinc-900 transition"
             >
-              <Phone className="h-4 w-4 text-[#0e7bf4]" /> Call Operator Desk
+              <Phone className="h-4 w-4 text-zinc-900" /> Call Operator Desk
             </a>
             <a
               href={`https://wa.me/${partner.phone.replace(/[^0-9]/g, '')}`}
@@ -328,17 +369,17 @@ export default function PartnerStorefrontPage() {
 
       {/* OpenStreetMap Location & Proximity Directions Card (only with a real pin) */}
       {hasPin && (
-      <div className="cut-corner-card rounded-[32px] border border-white bg-white p-6 sm:p-8 space-y-6 shadow-clay-card">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#d5deea] pb-5">
+      <div className="cut-corner-card rounded-2xl border border-white bg-white p-6 sm:p-8 space-y-6 shadow-clay-card">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-200 pb-5">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="flex h-2.5 w-2.5 rounded-full bg-[#0e7bf4] animate-ping" />
-              <h2 className="text-lg sm:text-xl font-black text-[#082046] flex items-center gap-2">
-                <Compass className="h-5 w-5 text-[#0e7bf4]" />
+              <span className="flex h-2.5 w-2.5 rounded-full bg-zinc-900 animate-ping" />
+              <h2 className="text-lg sm:text-xl font-semibold text-zinc-900 flex items-center gap-2">
+                <Compass className="h-5 w-5 text-zinc-900" />
                 OpenStreetMap Storefront Location &amp; Directions
               </h2>
             </div>
-            <p className="text-xs text-[#526987]">
+            <p className="text-xs text-zinc-600">
               Interactive OpenStreetMap pinpoint for this service center person. Enable your GPS location to view walking / driving distance.
             </p>
           </div>
@@ -348,7 +389,7 @@ export default function PartnerStorefrontPage() {
               type="button"
               onClick={handleEnableLocation}
               disabled={isLocating}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#0e7bf4]/40 bg-[#e0edfb] px-4 py-2 text-xs font-bold text-[#0e7bf4] hover:bg-[#d0e5fb] transition shadow-sm active:scale-95"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-900/40 bg-zinc-100 px-4 py-2 text-xs font-bold text-zinc-900 hover:bg-zinc-200 transition shadow-sm active:scale-95"
             >
               <LocateFixed className={`h-4 w-4 ${isLocating ? 'animate-spin' : ''}`} />
               <span>{isLocating ? 'Locating...' : 'Enable My Location'}</span>
@@ -358,7 +399,7 @@ export default function PartnerStorefrontPage() {
               href={osmDirectionsUrl}
               target="_blank"
               rel="noreferrer"
-              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-[#0e7bf4] px-4 py-2 text-xs font-bold text-white hover:bg-[#0c6fdc] transition shadow-clay-btn-azure active:scale-95"
+              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-700 transition active:scale-95"
             >
               <Navigation className="h-4 w-4" />
               <span>Get OpenStreetMap Route</span>
@@ -368,15 +409,15 @@ export default function PartnerStorefrontPage() {
         </div>
 
         {geoNotice && (
-          <div className="flex items-center gap-2 rounded-2xl border border-[#38bdf8]/40 bg-[#e0edfb] p-3 text-xs font-bold text-[#0e7bf4]">
-            <Navigation className="h-4 w-4 text-[#0e7bf4] shrink-0" />
+          <div className="flex items-center gap-2 rounded-2xl border border-zinc-400/40 bg-zinc-100 p-3 text-xs font-bold text-zinc-900">
+            <Navigation className="h-4 w-4 text-zinc-900 shrink-0" />
             <span>{geoNotice}</span>
           </div>
         )}
 
         {/* Embedded OpenStreetMap Preview */}
         <div className="space-y-4">
-          <div className="rounded-[28px] overflow-hidden border border-[#d5deea] shadow-inner">
+          <div className="rounded-2xl overflow-hidden border border-zinc-200 shadow-inner">
             <OpenStreetMap
               centerLat={partner.lat}
               centerLng={partner.lng}
@@ -391,21 +432,21 @@ export default function PartnerStorefrontPage() {
 
           {/* Location Badges & Landmark Info */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-            <div className="rounded-2xl bg-[#edf2f8] p-3.5 space-y-1 shadow-[inset_2px_2px_5px_#d5deea,inset_-2px_-2px_5px_#ffffff]">
-              <span className="text-[10px] font-bold text-[#526987] uppercase tracking-wider">
+            <div className="rounded-2xl bg-zinc-100 p-3.5 space-y-1">
+              <span className="text-[10px] font-bold text-zinc-600 uppercase tracking-wider">
                 GPS Coordinates
               </span>
-              <p className="text-xs font-mono font-black text-[#0e7bf4]">
+              <p className="text-xs font-mono font-semibold text-zinc-900">
                 {partner.lat.toFixed(6)}° N, {partner.lng.toFixed(6)}° E
               </p>
             </div>
 
             {partner.metroStation && (
-            <div className="rounded-2xl bg-[#edf2f8] p-3.5 space-y-1 shadow-[inset_2px_2px_5px_#d5deea,inset_-2px_-2px_5px_#ffffff]">
-              <span className="text-[10px] font-bold text-[#526987] uppercase tracking-wider">
+            <div className="rounded-2xl bg-zinc-100 p-3.5 space-y-1">
+              <span className="text-[10px] font-bold text-zinc-600 uppercase tracking-wider">
                 Nearest Metro / Transit
               </span>
-              <p className="text-xs font-bold text-[#082046] flex items-center gap-1">
+              <p className="text-xs font-bold text-zinc-900 flex items-center gap-1">
                 <Train className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
                 <span>{partner.metroStation}</span>
               </p>
@@ -413,21 +454,21 @@ export default function PartnerStorefrontPage() {
             )}
 
             {partner.landmark && (
-            <div className="rounded-2xl bg-[#edf2f8] p-3.5 space-y-1 shadow-[inset_2px_2px_5px_#d5deea,inset_-2px_-2px_5px_#ffffff]">
-              <span className="text-[10px] font-bold text-[#526987] uppercase tracking-wider">
+            <div className="rounded-2xl bg-zinc-100 p-3.5 space-y-1">
+              <span className="text-[10px] font-bold text-zinc-600 uppercase tracking-wider">
                 Prominent Landmark
               </span>
-              <p className="text-xs font-bold text-[#082046] truncate">
+              <p className="text-xs font-bold text-zinc-900 truncate">
                 {partner.landmark}
               </p>
             </div>
             )}
 
-            <div className="rounded-2xl bg-[#edf2f8] p-3.5 space-y-1 shadow-[inset_2px_2px_5px_#d5deea,inset_-2px_-2px_5px_#ffffff]">
-              <span className="text-[10px] font-bold text-[#526987] uppercase tracking-wider">
+            <div className="rounded-2xl bg-zinc-100 p-3.5 space-y-1">
+              <span className="text-[10px] font-bold text-zinc-600 uppercase tracking-wider">
                 Your Distance
               </span>
-              <p className="text-xs font-mono font-black text-emerald-700">
+              <p className="text-xs font-mono font-semibold text-emerald-700">
                 {distanceKm !== null ? `~${distanceKm} km away` : 'Click "Enable Location"'}
               </p>
             </div>
@@ -438,13 +479,13 @@ export default function PartnerStorefrontPage() {
 
       {/* Service Catalog & Rate Card */}
       <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#d5deea] pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200 pb-4">
           <div>
-            <h2 className="text-xl sm:text-2xl font-black text-[#082046] flex items-center gap-2">
-              <Building2 className="h-5 w-5 text-[#0e7bf4]" />
+            <h2 className="text-xl sm:text-2xl font-semibold text-zinc-900 flex items-center gap-2">
+              <Building2 className="h-5 w-5 text-zinc-900" />
               Available Services &amp; Official Rate Card
             </h2>
-            <p className="text-xs text-[#526987] mt-0.5">
+            <p className="text-xs text-zinc-600 mt-0.5">
               Add services to your visit cart. Arrive at your reserved slot with documents ready.
             </p>
           </div>
@@ -465,8 +506,8 @@ export default function PartnerStorefrontPage() {
                 onClick={() => setSelectedCategory(tab.id)}
                 className={`cut-corner-tab rounded-xl px-3.5 py-1.5 font-bold transition ${
                   selectedCategory === tab.id
-                    ? 'bg-[#0e7bf4] text-white shadow-clay-btn-azure'
-                    : 'bg-white text-[#082046] border border-[#d5deea] shadow-sm hover:border-[#0e7bf4]'
+                    ? 'bg-zinc-900 text-white'
+                    : 'bg-white text-zinc-900 border border-zinc-200 shadow-sm hover:border-zinc-900'
                 }`}
               >
                 {tab.label}
@@ -483,38 +524,38 @@ export default function PartnerStorefrontPage() {
             return (
               <div
                 key={service.id}
-                className="cut-corner-card flex flex-col justify-between rounded-[24px] border border-white bg-white p-5 shadow-clay-card transition hover:shadow-clay-card-hover"
+                className="cut-corner-card flex flex-col justify-between rounded-2xl border border-white bg-white p-5 shadow-clay-card transition hover:shadow-clay-card-hover"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="cut-corner-badge rounded-md bg-[#e0edfb] px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#0e7bf4] border border-[#38bdf8]/30">
+                    <span className="cut-corner-badge rounded-md bg-zinc-100 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-zinc-900 border border-zinc-400/30">
                       {service.categoryLabel}
                     </span>
-                    <span className="font-mono text-base font-black text-[#0e7bf4]">
+                    <span className="font-mono text-base font-semibold text-zinc-900">
                       ₹{service.price}
                     </span>
                   </div>
 
-                  <h3 className="text-sm font-black text-[#082046] leading-snug">{service.title}</h3>
-                  <p className="text-xs text-[#526987] leading-relaxed">{service.description}</p>
+                  <h3 className="text-sm font-semibold text-zinc-900 leading-snug">{service.title}</h3>
+                  <p className="text-xs text-zinc-600 leading-relaxed">{service.description}</p>
 
-                  <div className="flex items-center gap-1.5 text-[11px] text-[#526987] font-semibold">
-                    <Clock className="h-3 w-3 text-[#0e7bf4]" />
+                  <div className="flex items-center gap-1.5 text-[11px] text-zinc-600 font-semibold">
+                    <Clock className="h-3 w-3 text-zinc-900" />
                     <span>
-                      Turnaround: <strong className="text-[#082046]">{service.turnaround}</strong>
+                      Turnaround: <strong className="text-zinc-900">{service.turnaround}</strong>
                     </span>
                   </div>
 
                   {service.requiredDocs.length > 0 && (
                     <div className="space-y-1 pt-1">
-                      <p className="text-[10px] font-bold text-[#7896bc] uppercase tracking-wider">
+                      <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">
                         Documents Needed:
                       </p>
                       <div className="flex flex-wrap gap-1">
                         {service.requiredDocs.map((doc, idx) => (
                           <span
                             key={idx}
-                            className="rounded-md bg-[#edf2f8] px-2 py-0.5 text-[10px] font-semibold text-[#082046]"
+                            className="rounded-md bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-zinc-900"
                           >
                             {doc}
                           </span>
@@ -524,8 +565,12 @@ export default function PartnerStorefrontPage() {
                   )}
                 </div>
 
-                <div className="mt-5 pt-3 border-t border-[#d5deea]">
-                  {inCart ? (
+                <div className="mt-5 pt-3 border-t border-zinc-200">
+                  {sample ? (
+                    <p className="py-2 text-center text-xs font-semibold text-zinc-500">
+                      Example price · booking opens when a real centre joins
+                    </p>
+                  ) : inCart ? (
                     <button
                       type="button"
                       onClick={() => setIsCartOpen(true)}
@@ -548,7 +593,7 @@ export default function PartnerStorefrontPage() {
                           partner,
                         )
                       }
-                      className="cut-corner-btn inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0e7bf4] py-2 text-xs font-bold text-white hover:bg-[#0c6fdc] transition shadow-clay-btn-azure active:scale-95"
+                      className="cut-corner-btn inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-zinc-900 py-2 text-xs font-bold text-white hover:bg-zinc-700 transition active:scale-95"
                     >
                       <Plus className="h-4 w-4" /> Add to Visit Cart
                     </button>
@@ -563,16 +608,16 @@ export default function PartnerStorefrontPage() {
       {/* Floating Bottom Cart Bar if items exist */}
       {totalQuantity > 0 && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-full max-w-lg px-4">
-          <div className="flex items-center justify-between rounded-3xl border border-white bg-white/95 p-3.5 shadow-2xl backdrop-blur-md">
+          <div className="flex items-center justify-between rounded-2xl border border-white bg-white/95 p-3.5 shadow-2xl backdrop-blur-md">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0e7bf4] text-white font-bold shadow-sm">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-900 text-white font-bold shadow-sm">
                 <ShoppingBag className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-xs font-bold text-[#082046]">
+                <p className="text-xs font-bold text-zinc-900">
                   {totalQuantity} {totalQuantity === 1 ? 'service' : 'services'} added
                 </p>
-                <p className="text-[11px] text-[#0e7bf4] font-mono font-black">
+                <p className="text-[11px] text-zinc-900 font-mono font-semibold">
                   Total: ₹{subtotal}
                 </p>
               </div>
@@ -581,7 +626,7 @@ export default function PartnerStorefrontPage() {
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-[#0e7bf4] px-4 py-2 text-xs font-bold text-white hover:bg-[#0c6fdc] transition shadow-clay-btn-azure active:scale-95"
+              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-700 transition active:scale-95"
             >
               <span>View Cart &amp; Book Slot</span>
               <ArrowRight className="h-4 w-4" />

@@ -388,6 +388,18 @@ function WelcomeSetup() {
               </select>
             </div>
             <div>
+              <label htmlFor="setup-district" className={LABEL}>
+                Your district
+              </label>
+              <DistrictInput
+                id="setup-district"
+                stateCode={stateCode}
+                value={district}
+                onChange={setDistrict}
+                className={INPUT}
+              />
+            </div>
+            <div>
               <label htmlFor="setup-dob" className={LABEL}>
                 Date of birth
               </label>
