@@ -6,7 +6,29 @@ export type EducationLevel = '10th' | '12th' | 'iti' | 'diploma' | 'graduate' | 
 export type EducationStatus = 'completed' | 'pursuing';
 export type ScoreType = 'percentage' | 'cgpa' | 'grade';
 export type OtpPurpose = 'verify_email' | 'verify_phone' | 'login' | 'reset_password';
-export type ConsentPurpose = 'terms' | 'privacy' | 'sms' | 'whatsapp' | 'email_updates' | 'analytics';
+export type ConsentPurpose =
+  | 'terms'
+  | 'privacy'
+  | 'sms'
+  | 'whatsapp'
+  | 'email_updates'
+  | 'analytics'
+  | 'document_vault'
+  | 'guardian_vault';
+
+export interface DocumentVaultConsentStatus {
+  consented: boolean;
+  vault_consented: boolean;
+  guardian_consented: boolean;
+  is_minor: boolean | null;
+  requires_guardian: boolean;
+  date_of_birth: string | null;
+  policy_version: string;
+  consented_at: string | null;
+  guardian_consented_at: string | null;
+  guardian_name: string | null;
+  guardian_relationship: string | null;
+}
 export type UserStatus = 'active' | 'suspended' | 'deleted';
 
 export interface UserSummary {

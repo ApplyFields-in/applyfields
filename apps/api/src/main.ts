@@ -1,5 +1,6 @@
 // Load apps/api/.env before anything reads process.env (DATABASE_URL, CORS_ORIGINS, PORT…)
 import 'dotenv/config';
+import './instrument.js';
 
 // Permit Supabase pooler TLS certificate on dev environments
 if (!process.env.NODE_ENV || process.env.NODE_ENV === 'development') {

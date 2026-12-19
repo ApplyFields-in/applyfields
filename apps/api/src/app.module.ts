@@ -1,6 +1,12 @@
+<<<<<<< HEAD
+import { Module } from '@nestjs/common';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+=======
 import { Module, type OnApplicationShutdown } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+>>>>>>> origin/main
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { clientIp, isOurServerRender } from './common/client-ip.js';
@@ -35,6 +41,7 @@ import { PaymentsModule } from './modules/payments/payments.module.js';
 
 @Module({
   imports: [
+    SentryModule.forRoot(),
     // Per real client IP (see common/client-ip.ts: our Next apps forward it, everyone else is req.ip).
     // Generous enough for a CSC centre or college sharing one IP; sign-in routes are tighter
     // (AUTH_THROTTLE). Our own server-rendered pages are not limited (they're cached, not visitors).
@@ -78,6 +85,7 @@ import { PaymentsModule } from './modules/payments/payments.module.js';
   providers: [
     AppService,
     VaultService,
+    { provide: APP_FILTER, useClass: SentryGlobalFilter },
     { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],
 })
