@@ -3,13 +3,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-<<<<<<< HEAD
-import { Badge, Card } from '@applyfields/ui';
-import { apiGet, apiGetWithStatus, apiPost, apiDelete, API_URL } from '@/lib/api';
-=======
 import { Badge, Card, ProgressButton } from '@applyfields/ui';
-import { apiGet, apiPost, apiDelete, API_URL } from '@/lib/api';
->>>>>>> origin/main
+import { apiGet, apiGetWithStatus, apiPost, apiDelete, API_URL } from '@/lib/api';
 import { convertFileToBase64 } from '@/lib/resume-parser';
 import type {
   UserDocumentSummary,

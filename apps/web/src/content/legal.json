@@ -1,0 +1,1545 @@
+{
+ "terms": {
+  "title": "Terms of Use",
+  "meta": "Last updated: [date] · Effective: [date]",
+  "intro": [],
+  "sections": [
+   {
+    "id": "about-these-terms",
+    "title": "1. About these terms",
+    "blocks": [
+     {
+      "p": "These terms are an agreement between you and [Company legal name] (\"ApplyFields\", \"we\", \"us\"), a company registered in India (CIN [CIN]) with its registered office at [Registered address]. They cover the website applyfields.com, our mobile apps, ApplyFields Career, and related services (together, the \"Platform\")."
+     },
+     {
+      "p": "By creating an account or using the Platform, you agree to these terms, our Privacy Policy, and the other policies linked here. If you do not agree, please do not use the Platform. This document is an electronic record under the Information Technology Act, 2000 and does not need a signature."
+     }
+    ]
+   },
+   {
+    "id": "words-we-use",
+    "title": "2. Words we use",
+    "blocks": [
+     {
+      "table": [
+       [
+        "Word",
+        "Meaning"
+       ],
+       [
+        "Official source",
+        "The website, notification or gazette of the government department, recruiting body, university or institution that runs an opportunity."
+       ],
+       [
+        "Opportunity",
+        "A job, exam, scholarship, admission, result, admit card or answer key that we list."
+       ],
+       [
+        "Service",
+        "A government or document service (for example PAN, certificates, printing, form-filling help) offered by a Partner."
+       ],
+       [
+        "Partner",
+        "An independent business listed on ApplyFields: MeeSeva or CSC centres, xerox, typing and browsing centres, consultants, colleges and universities."
+       ],
+       [
+        "Plus",
+        "Our optional paid plan."
+       ],
+       [
+        "Vault",
+        "The private area of your account where you keep your documents."
+       ]
+      ],
+      "header": true
+     }
+    ]
+   },
+   {
+    "id": "what-applyfields-does-and-does-not-do",
+    "title": "3. What ApplyFields does, and does not do",
+    "blocks": [
+     {
+      "p": "We: collect opportunities from official sources and show them in one place; help you check eligibility against your profile; send the reminders and updates you choose; link you to the official application page; let you book Partners for services; and let you keep documents privately."
+     },
+     {
+      "p": "We do not: act for, or on behalf of, any government body; submit applications for you; collect application, exam or government service fees; or guarantee any job, admission, scholarship, result or approval."
+     },
+     {
+      "p": "Eligibility results, reminders and answers from our assistant are aids only. The recruiting or issuing body makes the final decision."
+     }
+    ]
+   },
+   {
+    "id": "information-from-official-sources",
+    "title": "4. Information from official sources",
+    "blocks": [
+     {
+      "p": "We take dates, fees, vacancies and eligibility rules from official notifications and link to the original. Departments change them often, sometimes without notice, and copying mistakes can happen. Before you apply or pay any fee, read the official notification. If anything on ApplyFields differs from the official source, the official source is correct. Where a detail has not been published, we say so instead of guessing."
+     },
+     {
+      "p": "Found an error? Use \"Report an issue\" on the page and we will check it against the official source."
+     }
+    ]
+   },
+   {
+    "id": "your-account",
+    "title": "5. Your account",
+    "blocks": [
+     {
+      "ul": [
+       "Who can join: you must be 18 or older, or have your parent’s or lawful guardian’s consent (see section 6).",
+       "True details: give accurate information. Eligibility results depend on it.",
+       "One person, one account. Do not create an account for someone else without their permission, and do not pretend to be anyone else.",
+       "Keep your login private. You are responsible for what happens through your account. Tell us at once if you think someone else has used it.",
+       "Sign-in: with Google, or email or phone and a password. We send codes only to verify a new account or reset a password. We will never ask for your password or a code by phone, WhatsApp or email."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "users-under-18",
+    "title": "6. Users under 18",
+    "blocks": [
+     {
+      "p": "Many students under 18 use ApplyFields for exams, scholarships and admissions. If you are under 18, your parent or lawful guardian must agree to these terms and give verifiable consent before you create an account, as the Digital Personal Data Protection Act, 2023 requires. We do not track children’s behaviour or show them targeted advertising. A parent can ask us at any time to see, correct or delete their child’s data."
+     }
+    ]
+   },
+   {
+    "id": "documents-in-your-vault",
+    "title": "7. Documents in your vault",
+    "blocks": [
+     {
+      "ul": [
+       "Upload only documents that belong to you, or that you are allowed to share.",
+       "Your documents are private. Our staff cannot view them. A Partner can see a document only when you share it with a particular booking, and every view is logged.",
+       "We do not store full Aadhaar numbers. If a document shows one, we keep only the last four digits.",
+       "You can delete any document, or all of them, at any time.",
+       "The vault is for convenience. Keep your own copies of important documents."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "service-centre-bookings",
+    "title": "8. Service-centre bookings",
+    "blocks": [
+     {
+      "ul": [
+       "Partners are independent businesses, not our employees or agents. Each Partner is responsible for its service, its quality and timing, and the price it lists.",
+       "We check Partners’ documents and location before listing them, but we do not guarantee their work.",
+       "Before you pay, you see the full price: the Partner’s charge, the ApplyFields counter fee (₹5 for orders under ₹50, ₹10 for ₹50 and above) and any taxes.",
+       "If a service needs a government fee, it is shown separately. That fee is set by the government department and passed on to it.",
+       "Cancellations and refunds follow our Refund & Cancellation Policy.",
+       "If you have a problem with a Partner, contact the Partner first. If it is not solved, contact us and we will help."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "applyfields-plus-and-payments",
+    "title": "9. ApplyFields Plus and payments",
+    "blocks": [
+     {
+      "ul": [
+       "Plus costs ₹50 a month [inclusive of GST]. It renews automatically every month using the payment method you authorise (for example UPI AutoPay or a card) until you cancel.",
+       "Cancel any time from Account → Plus. You keep Plus until the end of the month you paid for, and you are not charged again.",
+       "If we change the price, we tell you at least [30] days before it applies, so you can cancel first.",
+       "Payments are processed by Razorpay. We never see or store your full card number, UPI PIN or bank password."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ai-features",
+    "title": "10. AI features",
+    "blocks": [
+     {
+      "p": "ApplyFields uses artificial intelligence (AI) to read official notification PDFs and prepare draft listings, which our staff review before they are published; to answer your questions in the ApplyFields assistant; and to suggest opportunities that match your profile."
+     },
+     {
+      "p": "AI can be wrong. Assistant answers are general guidance, not legal, financial or official advice. Check important facts in the official notice. We do not use AI to make decisions that legally affect you. Decisions on applications belong to the recruiting body."
+     }
+    ]
+   },
+   {
+    "id": "content-you-post",
+    "title": "11. Content you post",
+    "blocks": [
+     {
+      "ul": [
+       "Community posts, questions, comments and reviews are yours. You give us a non-exclusive, royalty-free licence to host, show and format them on the Platform and to share links to them, only while they stay on ApplyFields. The licence ends when you delete them, except for copies others have already shared or that the law makes us keep.",
+       "Follow our Community Guidelines. We may remove content that breaks them or the law.",
+       "Reviews of Partners must be honest and about a real booking."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "what-you-must-not-do",
+    "title": "12. What you must not do",
+    "blocks": [
+     {
+      "ul": [
+       "Create fake accounts, bookings or reviews, or pretend to be anyone, including a government official or ApplyFields staff.",
+       "Post fake job notices, fake admit cards or results, or ask anyone to pay for a job or selection.",
+       "Upload forged documents, or documents that are not yours to share.",
+       "Copy or republish our content with bots or scrapers, or use it to train AI models, without our written permission.",
+       "Try to break, test or overload our security or systems, or reverse-engineer our apps.",
+       "Harass, threaten or abuse Partners, other users or our team.",
+       "Post anything unlawful, obscene, defamatory, hateful, harmful to children, misleading, infringing someone’s rights, threatening India’s unity, integrity, defence, security or sovereignty, or containing malware.",
+       "Use the Platform for anything illegal."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "our-intellectual-property",
+    "title": "13. Our intellectual property",
+    "blocks": [
+     {
+      "p": "The ApplyFields name, logo, mascot, design, software and our own writing belong to [Company legal name]. Government notifications and official documents belong to their publishers; we link to them and quote facts from them. You may use the Platform for personal, non-commercial purposes. To report a copyright problem, write to the Grievance Officer."
+     }
+    ]
+   },
+   {
+    "id": "links-to-other-websites",
+    "title": "14. Links to other websites",
+    "blocks": [
+     {
+      "p": "We link to official government websites and other sites. We do not control them and are not responsible for their content, availability or security. Check the web address before you enter personal details or pay. Most official government sites end in .gov.in or .nic.in."
+     }
+    ]
+   },
+   {
+    "id": "suspension-and-closing-accounts",
+    "title": "15. Suspension and closing accounts",
+    "blocks": [
+     {
+      "ul": [
+       "You can close your account at any time from Settings → Delete account.",
+       "We may suspend or close an account, or remove content, if you break these terms or the law, or to protect users or Partners. Unless the law or safety prevents it, we tell you why and how to appeal. A person, not a machine, reviews every appeal.",
+       "When an account is closed, we delete your data as the Privacy Policy describes. Plus time already paid is not refunded if we close the account because you broke these terms."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "disclaimer",
+    "title": "16. Disclaimer",
+    "blocks": [
+     {
+      "p": "The Platform is provided \"as is\" and \"as available\". We work to keep information accurate and the Platform running, but we do not promise it will always be error-free, complete, up to date or uninterrupted. Our Disclaimer page explains more."
+     }
+    ]
+   },
+   {
+    "id": "limits-on-our-liability",
+    "title": "17. Limits on our liability",
+    "blocks": [
+     {
+      "p": "As far as the law allows, we are not liable for indirect or consequential losses, such as a missed deadline, a rejected application or a lost opportunity, caused by using the Platform, by errors in information from third parties, or by a Partner’s acts. Our total liability for any claim is limited to the greater of what you paid ApplyFields in the 12 months before the claim or ₹[amount]."
+     },
+     {
+      "p": "Nothing in these terms limits liability that the law does not allow us to limit, including for fraud, our wilful misconduct or gross negligence, or your rights under the Consumer Protection Act, 2019."
+     }
+    ]
+   },
+   {
+    "id": "indemnity",
+    "title": "18. Indemnity",
+    "blocks": [
+     {
+      "p": "You agree to make good any loss, including reasonable legal costs, that ApplyFields suffers because you broke these terms, misused the Platform or violated someone else’s rights."
+     }
+    ]
+   },
+   {
+    "id": "changes-to-these-terms",
+    "title": "19. Changes to these terms",
+    "blocks": [
+     {
+      "p": "We may update these terms as ApplyFields grows. We change the date at the top when we do. For important changes, we tell you in the app or by email at least [15] days before they apply. If you keep using ApplyFields after that, you accept the new terms. If you do not agree, you can close your account."
+     }
+    ]
+   },
+   {
+    "id": "law-and-disputes",
+    "title": "20. Law and disputes",
+    "blocks": [
+     {
+      "p": "These terms are governed by the laws of India. Please contact us first; most problems can be solved through our Grievance Officer. Subject to your right to approach a consumer commission under the Consumer Protection Act, 2019, the courts at [City], [State] have exclusive jurisdiction."
+     }
+    ]
+   },
+   {
+    "id": "general",
+    "title": "21. General",
+    "blocks": [
+     {
+      "ul": [
+       "These terms and the policies they link to are the full agreement between you and us about the Platform.",
+       "If a court finds part of these terms invalid, the rest still applies.",
+       "If we do not enforce a right straight away, we have not given it up.",
+       "We may transfer these terms to a company that takes over ApplyFields. Your rights under them stay the same.",
+       "We are not responsible for delays or failures caused by events outside our reasonable control, such as natural disasters, internet or power outages, or government action."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "contact-us",
+    "title": "22. Contact us",
+    "blocks": [
+     {
+      "p": "Questions about this page? Write to us:"
+     },
+     {
+      "table": [
+       [
+        "Company",
+        "[Company legal name] (CIN [CIN])"
+       ],
+       [
+        "Registered office",
+        "[Registered address, City, State, PIN]"
+       ],
+       [
+        "Support",
+        "support@applyfields.com · [Phone] · Mon–Sat, 10 am – 6 pm IST"
+       ],
+       [
+        "Privacy requests",
+        "privacy@applyfields.com"
+       ],
+       [
+        "Grievance Officer",
+        "[Name], [Designation] · grievance@applyfields.com · applyfields.com/grievance"
+       ]
+      ],
+      "header": false
+     }
+    ]
+   }
+  ],
+  "box": {
+   "title": "In short",
+   "items": [
+    "ApplyFields is a guide. We are not a government body, we never submit applications for you, and we never collect government application or exam fees.",
+    "Always confirm dates, fees and eligibility in the official notice before you apply. If we differ from the official source, the official source is right.",
+    "Basic use is free. ApplyFields Plus costs ₹50 a month and renews monthly until you cancel.",
+    "Service centres on ApplyFields are independent businesses, responsible for their own work.",
+    "Do not misuse ApplyFields. We may suspend accounts that do, and you can always appeal."
+   ]
+  }
+ },
+ "privacy": {
+  "title": "Privacy Policy",
+  "meta": "Last updated: [date] · Effective: [date]",
+  "intro": [],
+  "sections": [
+   {
+    "id": "who-we-are-and-what-this-covers",
+    "title": "1. Who we are and what this covers",
+    "blocks": [
+     {
+      "p": "[Company legal name] (\"ApplyFields\", \"we\") decides how your personal data is used, and is the Data Fiduciary under the Digital Personal Data Protection Act, 2023 (the DPDP Act). This policy covers applyfields.com, our mobile apps, ApplyFields Career and the Partner portal. It follows the DPDP Act and the DPDP Rules, 2025, the Information Technology Act, 2000 and the rules made under it."
+     }
+    ]
+   },
+   {
+    "id": "what-we-collect",
+    "title": "2. What we collect",
+    "blocks": [
+     {
+      "table": [
+       [
+        "Type",
+        "Examples",
+        "Where it comes from"
+       ],
+       [
+        "Account",
+        "Name, email, phone number, password (stored only as a secure hash), basic Google profile if you sign in with Google",
+        "You, Google"
+       ],
+       [
+        "Profile for eligibility",
+        "Date of birth, gender, category (General, OBC, SC, ST, EWS), state and district, education and marks, languages, career interests. If you choose: disability status, ex-servicemen status",
+        "You"
+       ],
+       [
+        "Documents",
+        "Photo, signature, marksheets, certificates and ID cards you upload, and details we read from them after you confirm",
+        "You"
+       ],
+       [
+        "Aadhaar",
+        "Only the last four digits. Never the full number",
+        "You"
+       ],
+       [
+        "Bookings and payments",
+        "Services booked, centre, time slot, amounts, Razorpay payment ID, refund status. Never your card number or UPI PIN",
+        "You, Partners, Razorpay"
+       ],
+       [
+        "Activity",
+        "Saved items, searches, reminders, notifications, questions you ask the assistant",
+        "Your use of ApplyFields"
+       ],
+       [
+        "Device and technical",
+        "IP address, device and browser type, app version, crash reports, push-notification token, approximate location from IP. Exact location only if you allow it, to find nearby centres",
+        "Your device"
+       ],
+       [
+        "Messages",
+        "Messages with support, chats with Partners, complaints",
+        "You"
+       ],
+       [
+        "Community",
+        "Posts, comments, reviews",
+        "You"
+       ]
+      ],
+      "header": true
+     },
+     {
+      "p": "Category, disability and similar details are optional. We use them only to check reservation and eligibility rules, and we never share them with Partners or advertisers."
+     }
+    ]
+   },
+   {
+    "id": "why-we-use-it",
+    "title": "3. Why we use it",
+    "blocks": [
+     {
+      "table": [
+       [
+        "Purpose",
+        "Data used"
+       ],
+       [
+        "Create and protect your account (verify sign-up, sign-in, prevent fraud)",
+        "Account, device"
+       ],
+       [
+        "Show matching opportunities and check eligibility",
+        "Profile"
+       ],
+       [
+        "Send the reminders and updates you asked for (deadlines, admit cards, results, booking status)",
+        "Account, saved items, push token"
+       ],
+       [
+        "Run bookings and payments, send receipts, process refunds",
+        "Bookings, payments, documents you share"
+       ],
+       [
+        "Keep and share your documents",
+        "Documents"
+       ],
+       [
+        "Answer your questions in the assistant",
+        "Your question, and only the profile details needed to answer it"
+       ],
+       [
+        "Fix errors and improve ApplyFields",
+        "Technical data. Usage analytics only if you accept analytics cookies"
+       ],
+       [
+        "Meet legal duties (tax records, lawful requests, complaints)",
+        "Only what the duty needs"
+       ],
+       [
+        "Send news and offers",
+        "Only if you opt in. Unsubscribe at any time"
+       ]
+      ],
+      "header": true
+     },
+     {
+      "p": "We use your data with your consent, which you can withdraw at any time (section 8). Some uses are allowed without consent under section 7 of the DPDP Act, for example to comply with a law or court order."
+     }
+    ]
+   },
+   {
+    "id": "who-we-share-it-with",
+    "title": "4. Who we share it with",
+    "blocks": [
+     {
+      "p": "We never sell your personal data. We share it only in these cases:"
+     },
+     {
+      "ul": [
+       "Partners you book: your name, phone number, the booking details and only the documents you choose to share with that booking. They may use it only to provide that service.",
+       "Companies that help us run ApplyFields, under contract and only for our purposes (table below).",
+       "Government or law enforcement, when a law or court order requires it, or to prevent fraud or harm.",
+       "A new owner, if ApplyFields merges with or is bought by another company. They must keep these promises.",
+       "Anyone else, only with your clear consent."
+      ]
+     },
+     {
+      "table": [
+       [
+        "Provider [confirm list before publishing]",
+        "What they do for us"
+       ],
+       [
+        "Razorpay",
+        "Payments, subscriptions and refunds"
+       ],
+       [
+        "Resend",
+        "Emails"
+       ],
+       [
+        "MSG91",
+        "SMS and WhatsApp messages"
+       ],
+       [
+        "Google Firebase and Expo",
+        "Push notifications in the apps"
+       ],
+       [
+        "Google",
+        "Sign in with Google"
+       ],
+       [
+        "Vercel, Render, Cloudflare",
+        "Website and server hosting, security"
+       ],
+       [
+        "[Database and file-storage provider]",
+        "Storing account data and documents"
+       ],
+       [
+        "Anthropic",
+        "AI that reads notifications and answers assistant questions"
+       ]
+      ],
+      "header": true
+     }
+    ]
+   },
+   {
+    "id": "where-your-data-is-stored",
+    "title": "5. Where your data is stored",
+    "blocks": [
+     {
+      "p": "Some of these providers store or process data outside India, for example in the United States or Singapore. We transfer data only as the DPDP Act allows and never to a country the Government of India has restricted."
+     }
+    ]
+   },
+   {
+    "id": "how-long-we-keep-it",
+    "title": "6. How long we keep it",
+    "blocks": [
+     {
+      "table": [
+       [
+        "Data",
+        "How long"
+       ],
+       [
+        "Account and profile",
+        "While your account is open. Deleted within 30 days after you delete your account"
+       ],
+       [
+        "Vault documents",
+        "Until you delete them or your account. Removed from backups within [90] days"
+       ],
+       [
+        "Booking and payment records, invoices",
+        "As long as tax and accounting laws require (generally up to 8 years)"
+       ],
+       [
+        "Security and sign-in logs",
+        "At least 1 year, as the DPDP Rules require"
+       ],
+       [
+        "Assistant questions",
+        "[90] days, then deleted or made anonymous"
+       ],
+       [
+        "Complaints and grievances",
+        "[3] years after they are closed"
+       ],
+       [
+        "Inactive accounts",
+        "If you do not sign in for [3] years, we delete the account. We email you at least 48 hours before"
+       ]
+      ],
+      "header": true
+     }
+    ]
+   },
+   {
+    "id": "how-we-protect-it",
+    "title": "7. How we protect it",
+    "blocks": [
+     {
+      "ul": [
+       "Every connection is encrypted (HTTPS). Passwords are stored only as secure hashes.",
+       "Documents are kept in private storage and [encrypted with a separate key for each file]. Staff cannot open them.",
+       "Staff access is limited by role, and staff must use two-step sign-in.",
+       "Every time a Partner views a document you shared, the view is logged.",
+       "If a data breach affects you, we tell you and the Data Protection Board of India as the DPDP Rules require, and report it to CERT-In within 6 hours."
+      ]
+     },
+     {
+      "p": "No system is completely secure, but we work to protect your data and fix problems quickly."
+     }
+    ]
+   },
+   {
+    "id": "your-rights",
+    "title": "8. Your rights",
+    "blocks": [
+     {
+      "table": [
+       [
+        "Right",
+        "What it means"
+       ],
+       [
+        "Access",
+        "Get a summary of your data, how we use it, and who we shared it with"
+       ],
+       [
+        "Correction",
+        "Correct, complete or update your data"
+       ],
+       [
+        "Erasure",
+        "Have data deleted when it is no longer needed or you withdraw consent"
+       ],
+       [
+        "Withdraw consent",
+        "As easily as you gave it. Some features may stop working without it"
+       ],
+       [
+        "Complain",
+        "To our Grievance Officer, and then to the Data Protection Board of India"
+       ],
+       [
+        "Nominate",
+        "Choose someone to use these rights for you if you die or cannot act yourself"
+       ]
+      ],
+      "header": true
+     },
+     {
+      "p": "Use Settings → Privacy & data to download or delete your data, or email privacy@applyfields.com. We may need to confirm it is you. We reply within [30] days."
+     }
+    ]
+   },
+   {
+    "id": "delete-your-account",
+    "title": "9. Delete your account",
+    "blocks": [
+     {
+      "p": "Website: Settings → Account → Delete account. App: Profile → Settings → Delete account. Or email privacy@applyfields.com from your registered email address."
+     },
+     {
+      "p": "What happens next: you are signed out at once; Plus is cancelled; your profile and vault documents are deleted within 30 days; your community posts are removed or made anonymous; and payment records are kept only as long as the law requires."
+     }
+    ]
+   },
+   {
+    "id": "children",
+    "title": "10. Children",
+    "blocks": [
+     {
+      "p": "Under the DPDP Act, anyone under 18 is a child. Before a child can use ApplyFields, a parent or lawful guardian must give verifiable consent [method: for example, the parent confirms through their own verified phone number or email and a declaration]. We do not track children’s behaviour, monitor them, or show them targeted advertising. A parent can ask to see or delete their child’s data at any time."
+     }
+    ]
+   },
+   {
+    "id": "cookies",
+    "title": "11. Cookies",
+    "blocks": [
+     {
+      "p": "We use only the cookies needed to keep you signed in and remember your choices. Analytics cookies are used only if you accept them. See our Cookie Policy."
+     }
+    ]
+   },
+   {
+    "id": "messages-we-send",
+    "title": "12. Messages we send",
+    "blocks": [
+     {
+      "ul": [
+       "Service messages (verification codes, booking updates, receipts, reminders you set) are needed to run your account. We send them by SMS, email, WhatsApp or push notification.",
+       "Promotional messages are sent only if you opt in, and we follow TRAI rules, including Do Not Disturb (DND). Opt out with the unsubscribe link, by replying STOP, or in Settings → Notifications.",
+       "We will never ask for your password, a verification code, or your bank details."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "partner-data",
+    "title": "13. Partner data",
+    "blocks": [
+     {
+      "p": "Partners give us business details (business name, owner name, GSTIN, address, bank account for payouts, and verification documents). We use them to verify the Partner, list their services and pay them, and keep them as tax and accounting laws require."
+     }
+    ]
+   },
+   {
+    "id": "changes-to-this-policy",
+    "title": "14. Changes to this policy",
+    "blocks": [
+     {
+      "p": "When we change this policy, we update the date at the top. For important changes, we tell you in the app or by email before they apply and, where the law requires, ask for your consent again."
+     }
+    ]
+   },
+   {
+    "id": "contact-us",
+    "title": "15. Contact us",
+    "blocks": [
+     {
+      "p": "Privacy questions and requests: privacy@applyfields.com. Complaints go to our Grievance Officer:"
+     },
+     {
+      "table": [
+       [
+        "Company",
+        "[Company legal name] (CIN [CIN])"
+       ],
+       [
+        "Registered office",
+        "[Registered address, City, State, PIN]"
+       ],
+       [
+        "Support",
+        "support@applyfields.com · [Phone] · Mon–Sat, 10 am – 6 pm IST"
+       ],
+       [
+        "Privacy requests",
+        "privacy@applyfields.com"
+       ],
+       [
+        "Grievance Officer",
+        "[Name], [Designation] · grievance@applyfields.com · applyfields.com/grievance"
+       ]
+      ],
+      "header": false
+     }
+    ]
+   }
+  ],
+  "box": {
+   "title": "In short",
+   "items": [
+    "We collect only what we need to show you the right opportunities, run your bookings and keep your account safe.",
+    "We never sell your personal data. We share it with a college or service centre only when you choose to, for example by booking them.",
+    "Your documents stay private. A centre sees a document only when you share it with a booking.",
+    "You can see, correct, download or delete your data at any time from Settings.",
+    "Under 18? Your parent or guardian must agree first."
+   ]
+  }
+ },
+ "cookie-policy": {
+  "title": "Cookie Policy",
+  "meta": "Last updated: [date]",
+  "intro": [],
+  "sections": [
+   {
+    "id": "what-cookies-are",
+    "title": "1. What cookies are",
+    "blocks": [
+     {
+      "p": "Cookies are small text files a website saves in your browser. We also use your browser’s local storage for things like the college comparison tray. The apps store your sign-in securely on your phone instead of in cookies."
+     }
+    ]
+   },
+   {
+    "id": "cookies-we-use",
+    "title": "2. Cookies we use",
+    "blocks": [
+     {
+      "table": [
+       [
+        "Name",
+        "Type",
+        "How long",
+        "Why"
+       ],
+       [
+        "accessToken",
+        "Strictly necessary",
+        "365 days with \"Remember me\"; otherwise until you close the browser",
+        "Keeps you signed in. Secure, HttpOnly (page scripts cannot read it)"
+       ],
+       [
+        "refresh_token",
+        "Strictly necessary",
+        "365 days with \"Remember me\"; otherwise until you close the browser",
+        "Renews your sign-in safely. Secure, HttpOnly"
+       ],
+       [
+        "af_sso_checked",
+        "Strictly necessary",
+        "Until you close the browser",
+        "Signs you in once across ApplyFields websites"
+       ],
+       [
+        "cookie_consent_v1",
+        "Strictly necessary",
+        "[12 months]",
+        "Remembers your cookie choices"
+       ],
+       [
+        "NEXT_LOCALE",
+        "Functional",
+        "12 months",
+        "Remembers your language"
+       ]
+      ],
+      "header": true
+     },
+     {
+      "p": "We do not use analytics cookies today. If we add analytics, it will be listed here first and used only if you accept \"Analytics\" in Cookie preferences."
+     }
+    ]
+   },
+   {
+    "id": "your-choices",
+    "title": "3. Your choices",
+    "blocks": [
+     {
+      "p": "Open \"Cookie preferences\" in the footer to turn functional and analytics cookies on or off. You can withdraw consent as easily as you gave it. You can also delete cookies in your browser settings, but if you block strictly necessary cookies you will not be able to sign in."
+     }
+    ]
+   },
+   {
+    "id": "changes",
+    "title": "4. Changes",
+    "blocks": [
+     {
+      "p": "If we add or change a cookie, we update this table and the date at the top. If a new cookie needs your consent, we ask again."
+     }
+    ]
+   },
+   {
+    "id": "contact-us",
+    "title": "5. Contact us",
+    "blocks": [
+     {
+      "p": "Questions about this page? Write to us:"
+     },
+     {
+      "table": [
+       [
+        "Company",
+        "[Company legal name] (CIN [CIN])"
+       ],
+       [
+        "Registered office",
+        "[Registered address, City, State, PIN]"
+       ],
+       [
+        "Support",
+        "support@applyfields.com · [Phone] · Mon–Sat, 10 am – 6 pm IST"
+       ],
+       [
+        "Privacy requests",
+        "privacy@applyfields.com"
+       ],
+       [
+        "Grievance Officer",
+        "[Name], [Designation] · grievance@applyfields.com · applyfields.com/grievance"
+       ]
+      ],
+      "header": false
+     }
+    ]
+   }
+  ],
+  "box": {
+   "title": "In short",
+   "items": [
+    "By default we use only the cookies needed to keep you signed in and safe.",
+    "Language and similar choices are remembered only if you allow functional cookies.",
+    "We use no advertising cookies and do no cross-site tracking.",
+    "Change your choice at any time with \"Cookie preferences\" in the footer."
+   ]
+  }
+ },
+ "refund-policy": {
+  "title": "Refund & Cancellation Policy",
+  "meta": "Last updated: [date]",
+  "intro": [],
+  "sections": [
+   {
+    "id": "applyfields-plus-50-a-month",
+    "title": "1. ApplyFields Plus (₹50 a month)",
+    "blocks": [
+     {
+      "ul": [
+       "Cancel at any time from Account → Plus. Cancelling stops the next renewal. Plus stays active until the end of the month you already paid for.",
+       "We do not give partial refunds for unused days in a month.",
+       "Full refund if you were charged twice, charged by mistake, or charged after you cancelled. Tell us within 30 days of the charge."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "bookings-you-cancel",
+    "title": "2. Bookings you cancel",
+    "blocks": [
+     {
+      "ul": [
+       "You can cancel from My Bookings while the booking is waiting for the centre, or after the centre accepts it, as long as work has not started. If you paid online, the full amount (the centre’s charge and the ApplyFields counter fee) is refunded automatically.",
+       "Once work has started or finished, there is no automatic refund. Contact the centre or our support team, and we will look at how much work was done and decide fairly."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "bookings-the-centre-rejects-cancels-or-misses",
+    "title": "3. Bookings the centre rejects, cancels or misses",
+    "blocks": [
+     {
+      "p": "If a centre rejects or cancels your booking, the full online payment is refunded automatically. If the centre does not serve you at your booked slot, tell us within 48 hours and we will refund you in full."
+     }
+    ]
+   },
+   {
+    "id": "service-not-as-described",
+    "title": "4. Service not as described",
+    "blocks": [
+     {
+      "p": "If the service was not done, or was clearly not what was listed, tell us within [7] days with your booking ID. We check with the centre and may refund you in full or in part."
+     }
+    ]
+   },
+   {
+    "id": "payment-taken-but-no-booking-or-plan",
+    "title": "5. Payment taken but no booking or plan",
+    "blocks": [
+     {
+      "p": "If money left your account but the booking or Plus did not go through, Razorpay or your bank usually returns it automatically within 5–7 working days. If it does not, write to us with the payment ID."
+     }
+    ]
+   },
+   {
+    "id": "how-long-refunds-take",
+    "title": "6. How long refunds take",
+    "blocks": [
+     {
+      "p": "We start an approved refund within 2 working days. It goes back to the card, UPI or bank account you paid with, through Razorpay, and usually arrives within 5–7 working days, depending on your bank. If it has not arrived after that, write to us with your booking or payment ID."
+     }
+    ]
+   },
+   {
+    "id": "government-fees",
+    "title": "7. Government fees",
+    "blocks": [
+     {
+      "p": "Application, exam and government service fees are paid on the official government website or to the department through the centre, not to ApplyFields. Refunds of those fees are decided by the department that collected them."
+     }
+    ]
+   },
+   {
+    "id": "how-services-are-delivered",
+    "title": "8. How services are delivered",
+    "blocks": [
+     {
+      "p": "Nothing is shipped. Plus features are available online in your account right after payment. Centre services are provided at the centre you booked, at your chosen slot, or online where the centre offers it. Receipts are emailed and saved in your account."
+     }
+    ]
+   },
+   {
+    "id": "contact-us",
+    "title": "9. Contact us",
+    "blocks": [
+     {
+      "p": "Refund questions: support@applyfields.com or the form on the Help page. Please include your booking ID or payment ID."
+     },
+     {
+      "table": [
+       [
+        "Company",
+        "[Company legal name] (CIN [CIN])"
+       ],
+       [
+        "Registered office",
+        "[Registered address, City, State, PIN]"
+       ],
+       [
+        "Support",
+        "support@applyfields.com · [Phone] · Mon–Sat, 10 am – 6 pm IST"
+       ],
+       [
+        "Privacy requests",
+        "privacy@applyfields.com"
+       ],
+       [
+        "Grievance Officer",
+        "[Name], [Designation] · grievance@applyfields.com · applyfields.com/grievance"
+       ]
+      ],
+      "header": false
+     }
+    ]
+   }
+  ],
+  "box": {
+   "title": "In short",
+   "items": [
+    "Cancel Plus at any time. You keep it until the end of the month you paid for.",
+    "Cancel a booking before the centre starts work and you get a full refund automatically.",
+    "If a centre rejects or cancels your booking, you get a full refund automatically.",
+    "Refunds go back to your original payment method, usually within 5–7 working days.",
+    "Government fees are paid to the government, not to us. Refunds of those follow the department’s rules."
+   ]
+  }
+ },
+ "disclaimer": {
+  "title": "Disclaimer",
+  "meta": "Last updated: [date]",
+  "intro": [],
+  "sections": [
+   {
+    "id": "not-a-government-body",
+    "title": "1. Not a government body",
+    "blocks": [
+     {
+      "p": "ApplyFields is run by [Company legal name], a private company. We are not part of, linked to, or endorsed by any central or state government department, public service commission (such as UPSC, SSC, APPSC or TSPSC), recruitment board, the National Testing Agency, any university or any other public authority, unless a page clearly says otherwise. Names and logos of government bodies are used only to show which body runs an opportunity."
+     }
+    ]
+   },
+   {
+    "id": "official-information-comes-first",
+    "title": "2. Official information comes first",
+    "blocks": [
+     {
+      "p": "We take details from official notifications, but departments change them, and mistakes can happen. The official notification is always the final word. Read it before you apply or pay any fee."
+     }
+    ]
+   },
+   {
+    "id": "eligibility-checks",
+    "title": "3. Eligibility checks",
+    "blocks": [
+     {
+      "p": "Our eligibility checker compares your profile with the rules in the notification. It is a guide. It depends on the details you give and cannot cover every exception. The recruiting body decides who is eligible."
+     }
+    ]
+   },
+   {
+    "id": "ai-answers",
+    "title": "4. AI answers",
+    "blocks": [
+     {
+      "p": "Answers from the ApplyFields assistant are produced with AI and can be wrong or out of date. They are general information, not legal, financial or official advice."
+     }
+    ]
+   },
+   {
+    "id": "colleges-careers-and-predictions",
+    "title": "5. Colleges, careers and predictions",
+    "blocks": [
+     {
+      "p": "College, course and career information comes from official sources and institutions. Rankings, cut-offs, college predictors and career suggestions are estimates based on past data and do not promise admission or a job."
+     }
+    ]
+   },
+   {
+    "id": "service-centres",
+    "title": "6. Service centres",
+    "blocks": [
+     {
+      "p": "Partners are independent businesses. ApplyFields does not provide their services and is not responsible for their work, beyond what our Terms and Refund Policy say."
+     }
+    ]
+   },
+   {
+    "id": "no-guarantee-of-selection",
+    "title": "7. No guarantee of selection",
+    "blocks": [
+     {
+      "p": "Using ApplyFields or ApplyFields Plus does not improve your chance of selection in any exam, job, scholarship or admission. Anyone who promises that in our name is a fraud. See our Safety & Fraud Notice."
+     }
+    ]
+   },
+   {
+    "id": "other-websites",
+    "title": "8. Other websites",
+    "blocks": [
+     {
+      "p": "Links to other websites are for your convenience. We do not control those sites and are not responsible for them."
+     }
+    ]
+   }
+  ],
+  "box": {
+   "title": "In short",
+   "items": [
+    "ApplyFields is a private platform. It is not a government website and is not linked to any government body.",
+    "Always confirm details on the official website before you apply or pay.",
+    "Our eligibility checks, AI answers and predictions are guides, not decisions."
+   ]
+  }
+ },
+ "grievance": {
+  "title": "Grievance Redressal",
+  "meta": "Last updated: [date]",
+  "intro": [
+   {
+    "p": "This page is published under the Information Technology Act, 2000, the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021, the Consumer Protection (E-Commerce) Rules, 2020 and the Digital Personal Data Protection Act, 2023."
+   }
+  ],
+  "sections": [
+   {
+    "id": "grievance-officer",
+    "title": "1. Grievance Officer",
+    "blocks": [
+     {
+      "table": [
+       [
+        "Name",
+        "[Name]"
+       ],
+       [
+        "Designation",
+        "[Designation]"
+       ],
+       [
+        "Email",
+        "grievance@applyfields.com"
+       ],
+       [
+        "Phone",
+        "[Phone]"
+       ],
+       [
+        "Address",
+        "[Company legal name], [Registered address]"
+       ],
+       [
+        "Hours",
+        "Monday to Friday, 10 am – 6 pm IST (except public holidays)"
+       ]
+      ],
+      "header": false
+     },
+     {
+      "p": "Privacy requests can also go to privacy@applyfields.com."
+     }
+    ]
+   },
+   {
+    "id": "how-to-raise-a-complaint",
+    "title": "2. How to raise a complaint",
+    "blocks": [
+     {
+      "p": "Email the Grievance Officer or use the form on the Help page. Please include:"
+     },
+     {
+      "ul": [
+       "Your name and the email or phone number on your account",
+       "Booking ID or payment ID, if it is about a payment or booking",
+       "The link to the page, post or listing, if it is about content",
+       "What happened, and any screenshots or documents that help"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "how-quickly-we-respond",
+    "title": "3. How quickly we respond",
+    "blocks": [
+     {
+      "table": [
+       [
+        "Type of complaint",
+        "Our timeline"
+       ],
+       [
+        "Every complaint",
+        "We acknowledge it within 24 hours and resolve it within 15 days"
+       ],
+       [
+        "Request to remove content that breaks the law or our rules",
+        "We act within 72 hours"
+       ],
+       [
+        "Content showing private or sexual images of you, or pretending to be you",
+        "We remove or block it within 24 hours"
+       ],
+       [
+        "Payment and refund problems",
+        "We acknowledge within 24 hours and resolve within 15 days"
+       ]
+      ],
+      "header": true
+     },
+     {
+      "p": "Every complaint gets a reference number so you can follow it up."
+     }
+    ]
+   },
+   {
+    "id": "if-you-are-not-satisfied",
+    "title": "4. If you are not satisfied",
+    "blocks": [
+     {
+      "ul": [
+       "Decisions about content: appeal to the Grievance Appellate Committee within 30 days (gac.gov.in).",
+       "Privacy: complain to the Data Protection Board of India.",
+       "Consumer issues: National Consumer Helpline 1915 or consumerhelpline.gov.in, or your district consumer commission.",
+       "Online fraud: call 1930 or report at cybercrime.gov.in."
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "community-guidelines": {
+  "title": "Community Guidelines",
+  "meta": "Last updated: [date]",
+  "intro": [],
+  "sections": [
+   {
+    "id": "what-is-not-allowed",
+    "title": "1. What is not allowed",
+    "blocks": [
+     {
+      "table": [
+       [
+        "Not allowed",
+        "Examples"
+       ],
+       [
+        "Fraud and fake opportunities",
+        "Fake recruitment notices, \"pay to get selected\" offers, fake admit-card or result links"
+       ],
+       [
+        "Cheating",
+        "Selling or sharing leaked papers or answer keys, or offering proxy candidates or exam help"
+       ],
+       [
+        "Others’ personal data",
+        "Posting admit cards, roll numbers, Aadhaar, phone numbers or marksheets of other people"
+       ],
+       [
+        "False information",
+        "Made-up exam dates, fake schemes, edited notifications"
+       ],
+       [
+        "Pretending to be someone",
+        "Claiming to be an official, a recruiter, a college or ApplyFields staff"
+       ],
+       [
+        "Abuse and hate",
+        "Harassment, threats, hate based on caste, religion, gender, region or disability"
+       ],
+       [
+        "Spam and advertising",
+        "Paid promotions, referral links, repeated posts, coaching ads"
+       ],
+       [
+        "Fake reviews",
+        "Reviews of centres you never used, paid reviews, or reviews of your own business"
+       ],
+       [
+        "Illegal or harmful content",
+        "Sexual content, content harmful to children, malware, anything illegal"
+       ]
+      ],
+      "header": true
+     }
+    ]
+   },
+   {
+    "id": "what-happens-if-rules-are-broken",
+    "title": "2. What happens if rules are broken",
+    "blocks": [
+     {
+      "p": "Depending on how serious it is, we may remove the content, warn you, restrict your account for a time, or close it. Serious cases, like fraud or content that harms children, lead to immediate closure and may be reported to the police. We tell you what action we took and why, and you can appeal by replying to that message or writing to the Grievance Officer."
+     }
+    ]
+   },
+   {
+    "id": "reporting",
+    "title": "3. Reporting",
+    "blocks": [
+     {
+      "p": "Use the \"Report\" button on any post, comment or review, or email grievance@applyfields.com. We review reports within the timelines on our Grievance Redressal page."
+     }
+    ]
+   }
+  ],
+  "box": {
+   "title": "In short",
+   "items": [
+    "Be helpful, honest and respectful.",
+    "Never post fake notices, paid-job offers or leaked papers.",
+    "Protect your own and others’ personal details.",
+    "Use \"Report\" when you see something wrong."
+   ]
+  }
+ },
+ "partner-terms": {
+  "title": "Partner Terms",
+  "meta": "Last updated: [date] · For service centres, consultants, colleges and universities",
+  "intro": [],
+  "sections": [
+   {
+    "id": "who-can-join",
+    "title": "1. Who can join",
+    "blocks": [
+     {
+      "p": "Businesses and professionals allowed by law to offer the services they list. MeeSeva, CSC and similar centres must hold a valid authorisation from the scheme that runs them. To be verified, you give us: PAN, GSTIN (if registered), address proof, the authorisation letter (where relevant), photos of the premises, and a bank account in the business or owner’s name."
+     }
+    ]
+   },
+   {
+    "id": "verification",
+    "title": "2. Verification",
+    "blocks": [
+     {
+      "p": "We check documents and location before you go live, and may check again later. We may refuse or remove a listing if details are false, documents expire, or customers report serious problems."
+     }
+    ]
+   },
+   {
+    "id": "listings-and-prices",
+    "title": "3. Listings and prices",
+    "blocks": [
+     {
+      "ul": [
+       "Keep services, prices, opening hours and slots accurate and up to date.",
+       "Show government fees separately, at the amount the government sets. No hidden charges.",
+       "Do not promise results you cannot control, such as \"guaranteed job\" or \"guaranteed approval\"."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "bookings",
+    "title": "4. Bookings",
+    "blocks": [
+     {
+      "ul": [
+       "Accept or reject each booking within [2 hours] during your opening hours.",
+       "Serve customers at their booked slot. If you cannot, cancel in the app so they get a refund.",
+       "Do not ask customers to pay outside ApplyFields for a booking made online."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "customer-data-and-documents",
+    "title": "5. Customer data and documents",
+    "blocks": [
+     {
+      "ul": [
+       "Use customers’ details and shared documents only to provide that booking.",
+       "Do not copy, keep, sell or share them. Delete any copies within [7] days of finishing the work, unless the law requires you to keep them.",
+       "Never store full Aadhaar numbers or use Aadhaar to verify identity unless UIDAI licenses you to.",
+       "You are responsible for following the DPDP Act for data you handle. Tell us within 24 hours if customer data may have been lost or misused."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "payments-and-payouts",
+    "title": "6. Payments and payouts",
+    "blocks": [
+     {
+      "ul": [
+       "Customers pay online through Razorpay. ApplyFields collects the payment and pays you your charge minus our commission of [X%], through Razorpay Route, every [settlement cycle, for example T+2 working days].",
+       "The counter fee customers pay belongs to ApplyFields.",
+       "Refunds under our Refund & Cancellation Policy are taken from the next payout when the refund is caused by you (for example, a missed slot).",
+       "You are responsible for your own GST and income tax. We deduct TDS or TCS where the law requires and give you the certificates.",
+       "[Partner subscription plan, if any: price, renewal and cancellation rules.]"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "reviews-and-conduct",
+    "title": "7. Reviews and conduct",
+    "blocks": [
+     {
+      "p": "Customers can rate and review you. Do not post fake reviews, pressure customers about reviews, or harass customers or our staff. Follow our Community Guidelines."
+     }
+    ]
+   },
+   {
+    "id": "suspension-and-ending-these-terms",
+    "title": "8. Suspension and ending these terms",
+    "blocks": [
+     {
+      "p": "You can leave at any time by closing your partner account, after finishing or cancelling open bookings. We may suspend or remove you for breaking these terms, fraud, or repeated complaints. Unless it is urgent, we tell you why and give you a chance to respond. Payouts already due are paid, minus any refunds owed."
+     }
+    ]
+   },
+   {
+    "id": "responsibility",
+    "title": "9. Responsibility",
+    "blocks": [
+     {
+      "p": "You are an independent business, not our employee, agent or partner in law. You are responsible for your services and agree to make good any loss ApplyFields suffers because of your services, your breach of these terms, or your misuse of customer data."
+     }
+    ]
+   },
+   {
+    "id": "contact-us",
+    "title": "10. Contact us",
+    "blocks": [
+     {
+      "p": "Partner questions: [partners@applyfields.com]. Complaints go to our Grievance Officer:"
+     },
+     {
+      "table": [
+       [
+        "Company",
+        "[Company legal name] (CIN [CIN])"
+       ],
+       [
+        "Registered office",
+        "[Registered address, City, State, PIN]"
+       ],
+       [
+        "Support",
+        "support@applyfields.com · [Phone] · Mon–Sat, 10 am – 6 pm IST"
+       ],
+       [
+        "Privacy requests",
+        "privacy@applyfields.com"
+       ],
+       [
+        "Grievance Officer",
+        "[Name], [Designation] · grievance@applyfields.com · applyfields.com/grievance"
+       ]
+      ],
+      "header": false
+     }
+    ]
+   }
+  ],
+  "box": {
+   "title": "In short",
+   "items": [
+    "Show accurate prices and deliver what you list.",
+    "Use customers’ data and documents only for their booking, then delete them.",
+    "Customers pay online. We pass on your share, minus our commission, on a fixed cycle.",
+    "These terms apply together with our Terms of Use."
+   ]
+  }
+ },
+ "safety": {
+  "title": "Safety & Fraud Notice",
+  "meta": "Last updated: [date]",
+  "intro": [],
+  "sections": [
+   {
+    "id": "common-scams",
+    "title": "1. Common scams",
+    "blocks": [
+     {
+      "ul": [
+       "\"Pay and get selected\": someone offers a government job for money. Government jobs are filled only through official recruitment.",
+       "Fake websites: copies of government portals with similar addresses that collect fees or data.",
+       "Fake admit-card or result links sent on WhatsApp or Telegram.",
+       "Scholarship \"processing fees\": real scholarships are applied for on official portals such as the National Scholarship Portal.",
+       "Fake ApplyFields staff calling to \"speed up\" an application or booking."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "how-to-check",
+    "title": "2. How to check",
+    "blocks": [
+     {
+      "ul": [
+       "Every ApplyFields listing links to its official source. Check the notification there.",
+       "Most official government sites end in .gov.in or .nic.in.",
+       "If in doubt, do not pay. Ask us first."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "if-you-are-targeted",
+    "title": "3. If you are targeted",
+    "blocks": [
+     {
+      "ul": [
+       "Stop all contact and do not pay.",
+       "Report it to us with the \"Report\" button or at grievance@applyfields.com.",
+       "Call the national cyber-crime helpline 1930 or report at cybercrime.gov.in.",
+       "Report fraud calls and messages on Chakshu at sancharsaathi.gov.in."
+      ]
+     }
+    ]
+   }
+  ],
+  "box": {
+   "title": "ApplyFields will never",
+   "items": [
+    "Charge you for any government job, exam, or selection.",
+    "Ask for your password, verification code (OTP), UPI PIN, card number or bank details by phone, WhatsApp, SMS or email.",
+    "Promise selection, a job, admission or a scholarship in exchange for money.",
+    "Ask you to pay anyone personally. All ApplyFields payments happen inside our website or app through Razorpay."
+   ]
+  }
+ },
+ "contact": {
+  "title": "Contact Us",
+  "meta": "",
+  "intro": [
+   {
+    "table": [
+     [
+      "Company",
+      "[Company legal name]"
+     ],
+     [
+      "CIN",
+      "[CIN]"
+     ],
+     [
+      "GSTIN",
+      "[GSTIN]"
+     ],
+     [
+      "Registered office",
+      "[Registered address, City, State, PIN]"
+     ],
+     [
+      "Support",
+      "support@applyfields.com · [Phone] · Mon–Sat, 10 am – 6 pm IST"
+     ],
+     [
+      "Privacy",
+      "privacy@applyfields.com"
+     ],
+     [
+      "Grievance Officer",
+      "[Name], [Designation] · grievance@applyfields.com"
+     ],
+     [
+      "Partners",
+      "[partners@applyfields.com]"
+     ]
+    ],
+    "header": false
+   },
+   {
+    "p": "You can also use the contact form on the Help page. We reply to support messages within [1 working day]."
+   }
+  ],
+  "sections": []
+ }
+}
