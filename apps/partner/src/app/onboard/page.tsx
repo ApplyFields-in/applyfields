@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { apiGet, getMyPartner, registerPartner, uploadPartnerFile } from '@/lib/api';
+import { apiGet, getMyPartner, MAIN_WEB_URL, registerPartner, uploadPartnerFile } from '@/lib/api';
 import { canUseDashboard, partnerHome, usePartnerAuth } from '@/lib/auth-context';
 import { INDIA_DISTRICTS, INDIAN_STATES } from '@/lib/india-districts';
 import { DistrictInput } from '@/components/district-input';
@@ -1032,7 +1032,8 @@ export default function OnboardWizardPage() {
                   className="mt-0.5 rounded border-[#d4d4d8] text-[#18181b] focus:ring-[#18181b]/20"
                 />
                 <span className="text-[#3f3f46] leading-relaxed">
-                  I solemnly declare that all information, registration credentials, and storefront documents provided are genuine and belong to my establishment. I agree to comply with the ApplyFields Partner Network Service Level Agreement (SLA).
+                  I solemnly declare that all information, registration credentials, and storefront documents provided are genuine and belong to my establishment. I agree to the ApplyFields{' '}
+                  <a href={`${MAIN_WEB_URL}/partner-terms`} target="_blank" rel="noopener noreferrer" className="font-semibold underline">Partner Terms</a>.
                 </span>
               </label>
             </div>

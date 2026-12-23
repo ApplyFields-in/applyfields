@@ -3,6 +3,7 @@ import type { GovServiceList, OpportunitySlug } from '@applyfields/types';
 import { apiGet } from '@/lib/api';
 import { canonicalUrl, ROOT_DOMAIN } from '@/lib/sites';
 import { SITE_URL } from '@/lib/urls';
+import legal from '@/content/legal.json';
 
 /** Each page under its own site's address (apply. once subdomains are on). Career pages: apps/career's sitemap. */
 const absolute = (entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap =>
@@ -69,7 +70,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly',
       priority: 0.5,
     },
-    ...['/privacy', '/terms', '/refund-policy', '/cookie-policy'].map((path) => ({
+    ...Object.keys(legal).map((slug) => `/${slug}`).map((path) => ({
       url: `${baseUrl}${path}`,
       lastModified: new Date(),
       changeFrequency: 'yearly' as const,

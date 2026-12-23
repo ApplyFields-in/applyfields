@@ -6,11 +6,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AvailabilityCard } from '@/components/availability';
 import { Badge, Button, Card, Muted, Page, SectionTitle } from '@/components/ui';
+import { PARTNER_WEB_URL, WEB_URL } from '@/lib/api';
 import { phone, typeLabel } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import { C, S } from '@/theme';
-
-const PARTNER_WEB = 'https://partners.applyfields.com';
 
 function Line({ label, value }: { label: string; value: string | null | undefined }) {
   if (!value) return null;
@@ -69,7 +68,7 @@ export default function Account() {
         <Link
           label="Open the partner website"
           icon="desktop-outline"
-          onPress={() => WebBrowser.openBrowserAsync(PARTNER_WEB)}
+          onPress={() => WebBrowser.openBrowserAsync(PARTNER_WEB_URL)}
         />
       </Card>
       <Muted>
@@ -77,6 +76,14 @@ export default function Account() {
           ? 'Walk-in counter and document scanner are on the partner website.'
           : 'Programs & seat matrix are managed on the partner website.'}
       </Muted>
+
+      <SectionTitle>Legal</SectionTitle>
+      <Card style={{ overflow: 'hidden' }}>
+        <Link label="Partner Terms" icon="document-text-outline" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/partner-terms`)} />
+        <Link label="Privacy Policy" icon="shield-checkmark-outline" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/privacy`)} />
+        <Link label="Refund & Cancellation" icon="cash-outline" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/refund-policy`)} />
+        <Link label="Grievance & contact" icon="mail-outline" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/grievance`)} />
+      </Card>
 
       <Button label="Sign out" variant="danger" icon="log-out-outline" onPress={() => void logout()} />
     </Page>

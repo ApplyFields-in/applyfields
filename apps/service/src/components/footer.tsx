@@ -63,6 +63,9 @@ export function Footer() {
             <a href={`${MAIN_WEB_URL}/privacy`} className={link}>Privacy</a>
             <a href={`${MAIN_WEB_URL}/terms`} className={link}>Terms</a>
             <a href={`${MAIN_WEB_URL}/refund-policy`} className={link}>Refunds</a>
+            <a href={`${MAIN_WEB_URL}/safety`} className={link}>Safety</a>
+            <a href={`${MAIN_WEB_URL}/grievance`} className={link}>Grievance</a>
+            <a href={`${MAIN_WEB_URL}/contact`} className={link}>Contact</a>
           </div>
         </div>
       </div>

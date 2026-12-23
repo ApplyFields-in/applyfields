@@ -14,6 +14,10 @@ export const API_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://localhost:400
   '',
 );
 
+// applyfields.com is parked and partners.applyfields.com has no DNS yet, so default to the live Vercel sites.
+export const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL || 'https://applyfields-web-two.vercel.app').replace(/\/$/, '');
+export const PARTNER_WEB_URL = (process.env.EXPO_PUBLIC_PARTNER_WEB_URL || 'https://applyfields.vercel.app').replace(/\/$/, '');
+
 const REFRESH_KEY = 'applyfields.partner.refreshToken';
 const TOKEN_KEY = 'applyfields.partner.accessToken';
 

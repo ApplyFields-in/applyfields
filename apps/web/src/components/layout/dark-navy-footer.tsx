@@ -75,7 +75,7 @@ export function DarkNavyFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/help" className="hover:text-white transition-colors">
+                <Link href="/contact" className="hover:text-white transition-colors">
                   {t('footer_contact')}
                 </Link>
               </li>
@@ -118,6 +118,26 @@ export function DarkNavyFooter() {
               <li>
                 <Link href="/refund-policy" className="hover:text-white transition-colors">
                   Refund &amp; Cancellation
+                </Link>
+              </li>
+              <li>
+                <Link href="/disclaimer" className="hover:text-white transition-colors">
+                  Disclaimer
+                </Link>
+              </li>
+              <li>
+                <Link href="/safety" className="hover:text-white transition-colors">
+                  Safety &amp; Fraud
+                </Link>
+              </li>
+              <li>
+                <Link href="/grievance" className="hover:text-white transition-colors">
+                  Grievance Redressal
+                </Link>
+              </li>
+              <li>
+                <Link href="/community-guidelines" className="hover:text-white transition-colors">
+                  Community Guidelines
                 </Link>
               </li>
               <li>
