@@ -51,6 +51,11 @@ Internal Portal  → reviewer checks + publishes  (not this app)
   their text is stored, links still on an aggregator host are dropped, and drafts get the placeholder
   organisation "Organisation not set (fix in review)": set the real one before publishing.
 
+## Hosting
+Runs on a server in India: government sites block Render's foreign IPs. Install or update with
+[`deploy/setup.sh`](deploy/setup.sh) (Ubuntu 24.04, steps at the top of the file): systemd service
+behind Caddy (HTTPS), secrets in `/etc/applyfields-ingestion.env`.
+
 ## Schedule
 `.github/workflows/scrape.yml` runs every 3 hours: wakes this service, asks `GET /sources/due`
 (active sources whose `interval_hours` passed) and calls `POST /scrape/<key>` for each.
