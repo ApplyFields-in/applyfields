@@ -5,13 +5,13 @@ import { test } from 'node:test';
 import { cacheable, cacheFileName } from '../src/lib/cacheable.ts';
 
 test('public lists and detail pages are kept for offline opens', () => {
-  for (const p of ['/opportunities', '/opportunities?type=job&deadline=closing_soon', '/opportunities/ssc-cgl-2026', '/services']) {
+  for (const p of ['/opportunities', '/opportunities?type=job&deadline=closing_soon', '/opportunities/ssc-cgl-2026', '/services', '/updates']) {
     assert.ok(cacheable(p), p);
   }
 });
 
 test('personal data, searches and "eligible for me" never touch the disk', () => {
-  for (const p of ['/opportunities/ssc-cgl-2026/eligibility', '/opportunities?eligible=true', '/opportunities?q=police', '/services?q=pan', '/notifications', '/saved', '/me/education', '/documents', '/saved/opportunity/x/open-reminder', '/bookings/my', '/bookings/abc/messages', '/bookings/abc']) {
+  for (const p of ['/opportunities/ssc-cgl-2026/eligibility', '/opportunities?eligible=true', '/opportunities?q=police', '/services?q=pan', '/notifications', '/saved', '/me/education', '/documents', '/saved/opportunity/x/open-reminder', '/bookings/my', '/bookings/abc/messages', '/bookings/abc', '/applications']) {
     assert.ok(!cacheable(p), p);
   }
 });

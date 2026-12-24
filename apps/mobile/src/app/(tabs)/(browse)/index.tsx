@@ -135,6 +135,12 @@ export default function ApplyFeed() {
 
       <Chips options={FILTERS} value={type} onChange={setType} />
 
+      <Pressable accessibilityRole="button" onPress={() => router.push('/updates')} style={s.eligibleRow}>
+        <Ionicons name="megaphone-outline" size={18} color={C.blue} />
+        <Text style={[s.eligibleText, { flex: 1 }]}>Results, admit cards & answer keys</Text>
+        <Ionicons name="chevron-forward" size={16} color={C.muted} />
+      </Pressable>
+
       {signedIn ? (
         <Pressable
           accessibilityRole="switch"

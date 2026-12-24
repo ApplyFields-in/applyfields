@@ -400,6 +400,7 @@ export default function Profile() {
       <MascotIconCard />
 
       <ToolLinks />
+      <Button label="My applications" icon="clipboard-outline" variant="secondary" onPress={() => router.push('/applications')} />
       <Button label="My bookings" icon="calendar-outline" variant="secondary" onPress={() => router.push('/bookings')} />
       <Button
         label="View full web profile"
