@@ -94,11 +94,13 @@ function Navigator() {
       <Stack.Protected guard={status === 'institution'}>
         <Stack.Screen name="(institution)" options={{ headerShown: false }} />
         <Stack.Screen name="enquiry/[id]" options={{ title: 'Enquiry' }} />
+        <Stack.Screen name="programs" options={{ title: 'Programs & seats' }} />
       </Stack.Protected>
 
       <Stack.Protected guard={workspace}>
         <Stack.Screen name="account" options={{ title: 'Account' }} />
         <Stack.Screen name="alerts" options={{ title: 'Alerts' }} />
+        <Stack.Screen name="settings" options={{ title: 'Settings' }} />
       </Stack.Protected>
     </Stack>
   );
