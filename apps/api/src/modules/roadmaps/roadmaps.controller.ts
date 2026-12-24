@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import type { RoadmapDetail, RoadmapSummary } from '@applyfields/types';
 import { ZodPipe } from '../../common/zod.pipe.js';
-import { AuthGuard, type AuthenticatedRequest } from '../auth/auth.guard.js';
+import { AuthGuard, OptionalAuthGuard, type AuthenticatedRequest, type MaybeUserRequest } from '../auth/auth.guard.js';
 import {
   roadmapListQuerySchema,
   RoadmapsService,
@@ -33,9 +33,10 @@ export class RoadmapsController {
 
   /** Get individual roadmap by slug with steps and progress */
   @Get(':slug')
+  @UseGuards(OptionalAuthGuard)
   async getRoadmapBySlug(
     @Param('slug') slug: string,
-    @Req() req: any,
+    @Req() req: MaybeUserRequest,
   ): Promise<RoadmapDetail> {
     const userId = req.user?.userId;
     return this.roadmapsService.getRoadmapBySlug(slug, userId);
