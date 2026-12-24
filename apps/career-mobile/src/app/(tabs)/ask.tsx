@@ -133,11 +133,11 @@ const s = StyleSheet.create({
   starter: { backgroundColor: C.white, borderWidth: 1, borderColor: C.line, borderRadius: R.lg, padding: S.lg },
   starterText: { color: C.navy, fontSize: 15, fontWeight: '600' },
   bubble: { maxWidth: '88%', padding: S.md, borderRadius: R.lg },
-  mine: { alignSelf: 'flex-end', backgroundColor: C.blue },
+  mine: { alignSelf: 'flex-end', backgroundColor: C.navy },
   theirs: { alignSelf: 'flex-start', backgroundColor: C.white, borderWidth: 1, borderColor: C.line },
   bubbleText: { color: C.navy, fontSize: 15, lineHeight: 22 },
   note: { fontSize: 12, textAlign: 'center', marginTop: S.sm },
   bar: { flexDirection: 'row', alignItems: 'flex-end', gap: S.sm, padding: S.md, borderTopWidth: 1, borderTopColor: C.line, backgroundColor: C.white },
   input: { flex: 1, minHeight: 44, maxHeight: 120, borderWidth: 1, borderColor: C.line, borderRadius: R.lg, paddingHorizontal: S.md, paddingVertical: 10, color: C.navy, fontSize: 15 },
-  send: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center' },
+  send: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.navy, alignItems: 'center', justifyContent: 'center' },
 });

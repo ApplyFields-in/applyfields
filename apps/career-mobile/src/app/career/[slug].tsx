@@ -129,7 +129,7 @@ const s = StyleSheet.create({
   body: { color: C.navy, fontSize: 15, lineHeight: 22 },
   card: { padding: S.lg, gap: S.sm },
   step: { flexDirection: 'row', gap: S.md, paddingVertical: S.xs },
-  num: { width: 28, height: 28, borderRadius: 14, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center' },
+  num: { width: 28, height: 28, borderRadius: 14, backgroundColor: C.navy, alignItems: 'center', justifyContent: 'center' },
   numText: { color: C.white, fontWeight: '800' },
   stepTitle: { color: C.navy, fontSize: 15, fontWeight: '700' },
   bullet: { flexDirection: 'row', gap: S.sm },

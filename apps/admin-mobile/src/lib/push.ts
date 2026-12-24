@@ -38,7 +38,7 @@ export async function registerForPush(): Promise<string | null> {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'Staff alerts',
       importance: Notifications.AndroidImportance.HIGH,
-      lightColor: '#0e7bf4',
+      lightColor: '#18181b',
     });
   }
   const existing = await Notifications.getPermissionsAsync();

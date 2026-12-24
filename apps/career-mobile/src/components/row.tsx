@@ -23,7 +23,7 @@ export function Row({
     >
       {icon ? (
         <View style={s.icon}>
-          <Ionicons name={icon} size={20} color={C.blue} />
+          <Ionicons name={icon} size={20} color={C.tan} />
         </View>
       ) : null}
       <View style={{ flex: 1, gap: 2 }}>

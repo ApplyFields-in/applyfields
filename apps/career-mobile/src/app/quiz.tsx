@@ -155,6 +155,6 @@ const s = StyleSheet.create({
     backgroundColor: C.white,
     justifyContent: 'center',
   },
-  tileOn: { backgroundColor: C.blue, borderColor: C.blue },
+  tileOn: { backgroundColor: C.navy, borderColor: C.navy },
   tileText: { color: C.navy, fontSize: 15, fontWeight: '700', lineHeight: 20 },
 });

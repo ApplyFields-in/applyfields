@@ -95,9 +95,9 @@ export default function Discover() {
 }
 
 const s = StyleSheet.create({
-  hero: { backgroundColor: C.navy, borderRadius: R.lg, padding: S.xl, gap: S.sm },
-  heroTitle: { color: C.white, fontSize: 24, fontWeight: '800', lineHeight: 30 },
-  heroBody: { color: C.ice, fontSize: 16, lineHeight: 23 },
+  hero: { backgroundColor: C.ice, borderWidth: 1, borderColor: '#e5d0aa', borderRadius: R.lg, padding: S.xl, gap: S.sm },
+  heroTitle: { color: C.navy, fontSize: 24, fontWeight: '800', lineHeight: 30 },
+  heroBody: { color: C.mutedNavy, fontSize: 16, lineHeight: 23 },
   heroButton: { marginTop: S.sm, alignSelf: 'flex-start' },
   link: { color: C.blue, fontSize: 14, fontWeight: '700', paddingVertical: S.xs },
 });

@@ -84,7 +84,7 @@ export default function Scan() {
       <View style={st.panel}>
         <Text style={st.panelTitle}>{working ? 'Starting the work…' : 'Point at the QR on the citizen’s booking'}</Text>
         {message ? <Text style={st.error}>{message}</Text> : null}
-        <Muted style={{ color: '#d0d7e2' }}>No QR? Open the booking and type the 4-digit start code instead.</Muted>
+        <Muted style={{ color: '#d4d4d8' }}>No QR? Open the booking and type the 4-digit start code instead.</Muted>
       </View>
     </View>
   );

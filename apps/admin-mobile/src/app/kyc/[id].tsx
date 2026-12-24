@@ -324,7 +324,7 @@ const s = StyleSheet.create({
     paddingHorizontal: S.sm,
     paddingVertical: 4,
     borderRadius: R.pill,
-    backgroundColor: 'rgba(8,32,70,0.7)',
+    backgroundColor: 'rgba(0,0,0,0.7)',
   },
   zoomHintText: { color: C.white, fontSize: 11, fontWeight: '700' },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: S.sm, paddingVertical: S.xs },
