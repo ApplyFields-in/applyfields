@@ -22,6 +22,8 @@ export function redirectSystemPath({ path }: { path: string; initial: boolean })
       const m = p.match(re);
       if (m) return to(m[1]);
     }
+    const screen = p.match(/^\/(updates|applications)\/?(?:[?#]|$)/); // same path in the app
+    if (screen) return `/${screen[1]}`;
     // Other website pages have no app screen yet: open the home tab instead of "not found".
     return /^https?:/i.test(path) ? '/' : path;
   } catch {
@@ -42,5 +44,7 @@ export function notificationRoute(link: string | null | undefined): string | nul
   const service = link.match(/^\/services?\/([^/?#]+)/);
   if (service) return `/service/${service[1]}`;
   if (/\/(my-)?bookings\b/.test(link)) return '/bookings'; // booking updates on the service site
+  if (/^\/updates\b/.test(link)) return '/updates';
+  if (/^\/(me\/)?applications\b/.test(link)) return '/applications';
   return null;
 }
