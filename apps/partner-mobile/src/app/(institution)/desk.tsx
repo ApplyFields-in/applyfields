@@ -1,16 +1,17 @@
 /** Admissions overview — the web /institution/dashboard on GET /career/colleges/partner/desk. */
 import type { InstitutionEnquiryListResponse, InstitutionPartnerProfile } from '@applyfields/types';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { EnquiryCard } from '@/components/enquiry-card';
 import { PartnerHeader } from '@/components/partner-header';
 import { Button, Card, Empty, Loading, Muted, Page, SectionTitle } from '@/components/ui';
+import { CAREER_WEB_URL } from '@/lib/api';
 import { useApi } from '@/lib/use-api';
 import { C, S } from '@/theme';
 
-const MAIN_WEB = 'https://applyfields.com';
 
 function Stat({ label, value, icon }: { label: string; value: number; icon: keyof typeof Ionicons.glyphMap }) {
   return (
@@ -23,6 +24,7 @@ function Stat({ label, value, icon }: { label: string; value: number; icon: keyo
 }
 
 export default function Desk() {
+  const router = useRouter();
   const desk = useApi<InstitutionPartnerProfile>('/career/colleges/partner/desk');
   const fresh = useApi<InstitutionEnquiryListResponse>('/career/colleges/partner/enquiries?status=new');
   const refresh = () => {
@@ -68,11 +70,12 @@ export default function Desk() {
             <Muted>All caught up. New student enquiries appear here.</Muted>
           )}
 
+          <Button label="Programs & seats" icon="book-outline" variant="secondary" onPress={() => router.push('/programs')} />
           <Button
             label="See your college page"
             icon="open-outline"
             variant="secondary"
-            onPress={() => WebBrowser.openBrowserAsync(`${MAIN_WEB}/career/colleges/${desk.data?.slug ?? ''}`)}
+            onPress={() => WebBrowser.openBrowserAsync(`${CAREER_WEB_URL}/colleges/${desk.data?.slug ?? ''}`)}
           />
         </Page>
       )}

@@ -63,19 +63,19 @@ export default function Account() {
             <Link label="Earnings & payouts" icon="wallet-outline" onPress={go('/earnings')} />
           </>
         ) : (
-          <Link label="Campus profile" icon="school-outline" onPress={go('/campus')} />
+          <>
+            <Link label="Campus profile" icon="school-outline" onPress={go('/campus')} />
+            <Link label="Programs & seats" icon="book-outline" onPress={go('/programs')} />
+          </>
         )}
+        <Link label="Settings" icon="settings-outline" onPress={go('/settings')} />
         <Link
           label="Open the partner website"
           icon="desktop-outline"
           onPress={() => WebBrowser.openBrowserAsync(PARTNER_WEB_URL)}
         />
       </Card>
-      <Muted>
-        {centre
-          ? 'Walk-in counter and document scanner are on the partner website.'
-          : 'Programs & seat matrix are managed on the partner website.'}
-      </Muted>
+      {centre ? <Muted>Walk-in counter and document scanner are on the partner website.</Muted> : null}
 
       <SectionTitle>Legal</SectionTitle>
       <Card style={{ overflow: 'hidden' }}>
