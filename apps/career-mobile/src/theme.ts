@@ -1,17 +1,19 @@
 /**
- * The ApplyFields palette, same tokens as packages/ui/src/theme.css.
- * Dark Teal #082046 · Azure Blue #0E7BF4 · Sky #38BDF8 · Ice #E0EDFB
+ * Career palette, same as the career website (apps/career): beige page, sand
+ * lines, navy ink and buttons, blue links, brown labels.
  */
 export const C = {
   navy: '#082046',
   blue: '#0e7bf4',
   blueDark: '#0c6fdc',
   sky: '#38bdf8',
-  ice: '#e0edfb',
+  ice: '#f4e8d1',
   white: '#ffffff',
-  canvas: '#f0f4f8',
-  line: '#dbe5f1',
-  muted: '#5b6b82',
+  canvas: '#f8f5ef',
+  line: '#dec9a5',
+  muted: '#536780',
+  mutedNavy: '#435775',
+  tan: '#76562d',
   good: '#0f9d58',
   warn: '#b45309',
   bad: '#c0392b',

@@ -133,7 +133,7 @@ export function Button({
 }) {
   const tone =
     variant === 'primary'
-      ? { bg: C.blue, fg: C.white }
+      ? { bg: C.navy, fg: C.white }
       : variant === 'danger'
         ? { bg: `${C.bad}14`, fg: C.bad }
         : { bg: C.white, fg: C.navy };
@@ -358,7 +358,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: C.line,
   },
-  chipActive: { backgroundColor: C.blue, borderColor: C.blue },
+  chipActive: { backgroundColor: C.navy, borderColor: C.navy },
   chipText: { color: C.navy, fontSize: 13, fontWeight: '600' },
   chipTextActive: { color: C.white },
   button: {

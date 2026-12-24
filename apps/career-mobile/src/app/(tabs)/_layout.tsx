@@ -19,7 +19,7 @@ export default function TabsLayout() {
         headerTintColor: C.navy,
         headerTitleStyle: { fontWeight: '800' },
         sceneStyle: { backgroundColor: C.canvas },
-        tabBarActiveTintColor: C.blue,
+        tabBarActiveTintColor: C.navy,
         tabBarInactiveTintColor: C.muted,
         tabBarLabelStyle: { fontSize: 12, fontWeight: '700' },
         tabBarStyle: { backgroundColor: C.white, borderTopColor: C.line },
@@ -33,7 +33,7 @@ export default function TabsLayout() {
             title: t.title,
             tabBarLabel: t.title,
             tabBarIcon: ({ focused, size }) => (
-              <Ionicons name={focused ? t.active : t.icon} size={size} color={focused ? C.blue : C.muted} />
+              <Ionicons name={focused ? t.active : t.icon} size={size} color={focused ? C.navy : C.muted} />
             ),
           }}
         />

@@ -85,7 +85,7 @@ const s = StyleSheet.create({
   markAll: { alignSelf: 'flex-end', paddingBottom: S.sm },
   markAllText: { color: C.blue, fontSize: 12.5, fontWeight: '700' },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: S.md, padding: S.lg },
-  unread: { borderColor: C.blue, backgroundColor: '#fbfdff' },
+  unread: { borderColor: C.blue, backgroundColor: C.ice },
   title: { color: C.navy, fontSize: 14.5, fontWeight: '700', lineHeight: 20 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.blue, marginTop: 5 },
 });

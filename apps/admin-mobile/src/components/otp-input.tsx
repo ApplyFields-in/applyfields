@@ -26,14 +26,15 @@ import {
   Vibration,
   View,
 } from 'react-native';
+import { C } from '../theme';
 
 export type OtpStatus = 'idle' | 'checking' | 'success' | 'error';
 
-const NAVY = '#082046';
-const BLUE = '#0e7bf4';
-const GREEN = '#0f9d58';
-const RED = '#c0392b';
-const MUTED = '#5b6b82';
+const NAVY = C.navy;
+const BLUE = C.blue;
+const GREEN = C.good;
+const RED = C.bad;
+const MUTED = C.muted;
 
 /** How long the success tick takes; wait this long before leaving the screen. */
 export const OTP_SUCCESS_MS = 900;
@@ -320,7 +321,7 @@ const s = StyleSheet.create({
     shadowOffset: { width: 0, height: 10 },
     elevation: 6,
   },
-  pillFocused: { borderWidth: 3, borderColor: 'rgba(14,123,244,0.35)' },
+  pillFocused: { borderWidth: 3, borderColor: `${C.blue}59` },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   slot: { width: 30, height: 44, alignItems: 'center', justifyContent: 'center', overflow: 'visible' },
   digit: { color: '#fff', fontSize: 26, fontWeight: '700', fontVariant: ['tabular-nums'] },
