@@ -20,6 +20,7 @@ import {
 } from '@/components/auth-form';
 import { normalizeIdentifier, passwordProblem } from '@/lib/auth-input';
 import { CAPTCHA_SITE_KEY, Captcha } from '@/components/captcha';
+import { OtpInput, otpPause, type OtpStatus } from '@/components/otp-input';
 import { api } from '@/lib/api';
 import { googleSignInAvailable, useAuth } from '@/lib/auth';
 import { WEB_URL } from '@/lib/share';
@@ -38,6 +39,7 @@ export default function Register() {
   // Set once the code is sent: the normalized email/phone the account was created with.
   const [target, setTarget] = useState<string | null>(null);
   const [code, setCode] = useState('');
+  const [codeStatus, setCodeStatus] = useState<OtpStatus>('idle');
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -80,12 +82,16 @@ export default function Register() {
     if (code.trim().length !== 6) return setError('Enter the 6-digit code we sent you.');
     setBusy(true);
     setError(null);
+    setCodeStatus('checking');
     const res = await api.post('/auth/otp/verify', { target, purpose, code: code.trim() });
     if (res.error) {
       setBusy(false);
+      setCodeStatus('error');
       return setError(res.error);
     }
-    const login = await startLogin(target!, password);
+    setCodeStatus('success');
+    // Sign in while the tick plays.
+    const [login] = await Promise.all([startLogin(target!, password), otpPause()]);
     setBusy(false);
     if (login.error || login.sentTo) {
       // Verified but the automatic sign-in didn't finish: the sign-in screen takes it from here.
@@ -120,20 +126,17 @@ export default function Register() {
     return (
       <AuthShell title="Check your messages" sub={`Enter the 6-digit code sent to ${target}.`}>
         <Notice error={error} success={success} />
-        <Field
+        <OtpInput
           label="Verification code"
-          icon="keypad-outline"
           value={code}
-          onChangeText={setCode}
-          placeholder="● ● ● ● ● ●"
-          keyboardType="number-pad"
-          textContentType="oneTimeCode"
-          autoComplete="one-time-code"
-          maxLength={6}
-          autoFocus
-          returnKeyType="go"
-          onSubmitEditing={verify}
-          action={{ label: 'Resend code', onPress: resend }}
+          onChange={(v) => {
+            setCode(v);
+            setCodeStatus('idle');
+          }}
+          status={codeStatus}
+          onComplete={() => void verify()}
+          disabled={busy}
+          action={{ label: 'Resend code', onPress: () => void resend() }}
         />
         <Captcha onToken={setCaptcha} resetKey={captchaReset} />
         <PrimaryButton label={busy ? 'Verifying…' : 'Verify & continue'} onPress={verify} busy={busy} />
@@ -143,6 +146,7 @@ export default function Register() {
           onPress={() => {
             setTarget(null);
             setCode('');
+            setCodeStatus('idle');
             setSuccess(null);
             setError(null);
           }}

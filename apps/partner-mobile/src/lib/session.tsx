@@ -56,7 +56,8 @@ interface SessionValue {
    */
   startLogin: (identifier: string, password: string) => Promise<{ error: string | null; sentTo?: string }>;
   /** First sign-in only: password + the one-time code → session. Returns an error string or null. */
-  login: (identifier: string, password: string, code: string) => Promise<string | null>;
+  /** onVerified runs once the code is accepted, before the app switches screens (the success tick). */
+  login: (identifier: string, password: string, code: string, onVerified?: () => Promise<void>) => Promise<string | null>;
   /** Google account picker → POST /auth/social-login, like the website. Error string, 'cancelled', or null. */
   loginWithGoogle: () => Promise<string | null>;
   logout: () => Promise<void>;
@@ -137,15 +138,16 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   );
 
   const login = useCallback<SessionValue['login']>(
-    async (identifier, password, code) =>
-      afterLogin(
-        await api.post<AuthResponse & { accessToken?: string; refreshToken?: string }>('/auth/login/verify', {
-          identifier: loginId(identifier),
-          password,
-          code: code.trim(),
-          rememberMe: true,
-        }),
-      ),
+    async (identifier, password, code, onVerified) => {
+      const res = await api.post<AuthResponse & { accessToken?: string; refreshToken?: string }>('/auth/login/verify', {
+        identifier: loginId(identifier),
+        password,
+        code: code.trim(),
+        rememberMe: true,
+      });
+      if (res.data && !res.error) await onVerified?.();
+      return afterLogin(res);
+    },
     [afterLogin],
   );
 

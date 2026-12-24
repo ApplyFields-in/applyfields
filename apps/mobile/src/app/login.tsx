@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { AuthShell, Field, GoogleButton, Notice, PrimaryButton, SwitchLine } from '@/components/auth-form';
+import { OtpInput, otpPause, type OtpStatus } from '@/components/otp-input';
 import { googleSignInAvailable, useAuth } from '@/lib/auth';
 
 export default function Login() {
@@ -14,6 +15,7 @@ export default function Login() {
   const [code, setCode] = useState('');
   // Set only on a first sign-in, when the account still has to confirm its email/phone once.
   const [codeTo, setCodeTo] = useState<string | null>(null);
+  const [codeStatus, setCodeStatus] = useState<OtpStatus>('idle');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -36,15 +38,23 @@ export default function Login() {
         // First sign-in of an account that never confirmed its email/phone: one code, then never again.
         setCodeTo(res.sentTo);
         setCode('');
+        setCodeStatus('idle');
       } else {
         router.back();
       }
       return;
     }
+    setCodeStatus('checking');
     const failure = await login(identifier, password, code);
     setBusy(false);
-    if (failure) setError(failure);
-    else router.back();
+    if (failure) {
+      setCodeStatus('error');
+      setError(failure);
+      return;
+    }
+    setCodeStatus('success');
+    await otpPause();
+    router.back();
   }
 
   async function google() {
@@ -86,20 +96,17 @@ export default function Login() {
       />
       {codeTo ? (
         <>
-          <Field
+          <OtpInput
             label={`First sign-in: code sent to ${codeTo}`}
-            icon="keypad-outline"
             value={code}
-            onChangeText={setCode}
-            placeholder="● ● ● ● ● ●"
-            keyboardType="number-pad"
-            textContentType="oneTimeCode"
-            autoComplete="one-time-code"
-            maxLength={6}
-            autoFocus
-            returnKeyType="go"
-            onSubmitEditing={() => submit()}
-            action={{ label: 'Resend code', onPress: () => submit(true) }}
+            onChange={(v) => {
+              setCode(v);
+              setCodeStatus('idle');
+            }}
+            status={codeStatus}
+            onComplete={() => void submit()}
+            disabled={busy}
+            action={{ label: 'Resend code', onPress: () => void submit(true) }}
           />
           <SwitchLine
             text="Typed something wrong?"
@@ -107,6 +114,7 @@ export default function Login() {
             onPress={() => {
               setCodeTo(null);
               setCode('');
+              setCodeStatus('idle');
             }}
           />
         </>

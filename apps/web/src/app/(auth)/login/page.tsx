@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { apiPost } from '@/lib/api';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, KeyRound, Mail } from 'lucide-react';
 import { CountryPhoneInput, extractNationalDigits, isValidPhone } from '@/components/country-phone-input';
-import { OtpInput } from '@/components/otp-input';
+import { OtpInput, type OtpStatus } from '@/components/otp-input';
 import { AuthDivider, SocialAuthButtons } from '@/components/social-auth-buttons';
 import { PasskeySignInButton } from '@/components/passkeys';
 import {
@@ -48,6 +48,7 @@ function LoginForm() {
   // Set only when the account still has to confirm its email/phone once (first sign-in).
   const [pwCodeTo, setPwCodeTo] = useState<string | null>(null);
   const [pwCode, setPwCode] = useState('');
+  const [pwStatus, setPwStatus] = useState<OtpStatus>('idle');
 
   const [devOtp, setDevOtp] = useState<string | null>(null);
 
@@ -57,6 +58,7 @@ function LoginForm() {
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotOtpSent, setForgotOtpSent] = useState(false);
   const [forgotOtp, setForgotOtp] = useState('');
+  const [forgotStatus, setForgotStatus] = useState<OtpStatus>('idle');
   // Turnstile token for "Send code" (single-use; the widget resets after each send).
   const [captcha, setCaptcha] = useState('');
   const [captchaReset, setCaptchaReset] = useState(0);
@@ -89,6 +91,8 @@ function LoginForm() {
     }
 
     setLoading(true);
+    const verifying = !!pwCodeTo && !resend;
+    if (verifying) setPwStatus('checking');
     // Verified accounts sign in with the password alone. Only an account that never confirmed its
     // email/phone gets a one-time code (then never again).
     const res = !pwCodeTo || resend
@@ -106,12 +110,14 @@ function LoginForm() {
     setLoading(false);
 
     if (res.error || !res.data) {
+      if (verifying) setPwStatus('error');
       setError(res.error || (pwCodeTo ? 'That code did not work. Check it or send a new one.' : 'Failed to log in. Please check your credentials.'));
       return;
     }
     if ('verificationRequired' in res.data) {
       setPwCodeTo(res.data.sentTo);
       setPwCode('');
+      setPwStatus('idle');
       setSuccess(`First sign-in: confirm it's you with the 6-digit code sent to ${res.data.sentTo}. You won't be asked again.`);
       return;
     }
@@ -121,6 +127,7 @@ function LoginForm() {
       window.dispatchEvent(new Event('auth-changed'));
     }
 
+    if (verifying) setPwStatus('success');
     setSuccess('Logged in successfully! Redirecting...');
     flashAppToast('Logged in successfully. Welcome back!');
     setTimeout(() => {
@@ -179,6 +186,7 @@ function LoginForm() {
     const target = forgotCredType === 'phone' ? forgotPhone.trim() : forgotEmail.trim();
 
     setLoading(true);
+    setForgotStatus('checking');
     const res = await apiPost<{ success: boolean; message: string }>('/auth/password/reset', {
       target,
       code: forgotOtp.trim(),
@@ -187,13 +195,20 @@ function LoginForm() {
     setLoading(false);
 
     if (res.error) {
+      setForgotStatus('error');
       setError(res.error);
       return;
     }
 
-    setSuccess('Password reset successfully. You may now log in.');
-    setMode('password');
-    setForgotOtpSent(false);
+    // Let the tick play before switching back to sign-in.
+    setForgotStatus('success');
+    setTimeout(() => {
+      setSuccess('Password reset successfully. You may now log in.');
+      setMode('password');
+      setForgotOtpSent(false);
+      setForgotOtp('');
+      setForgotStatus('idle');
+    }, 900);
   }
 
   const switchMode = (next: 'password' | 'forgot') => {
@@ -287,13 +302,24 @@ function LoginForm() {
           {pwCodeTo && (
             <div>
               <span className={LABEL}>Enter the 6-digit code sent to {pwCodeTo}</span>
-              <OtpInput value={pwCode} onChange={setPwCode} disabled={loading} length={6} />
+              <OtpInput
+                value={pwCode}
+                onChange={(v) => {
+                  setPwCode(v);
+                  setPwStatus('idle');
+                }}
+                status={pwStatus}
+                onComplete={() => void handlePasswordLogin()}
+                disabled={loading}
+                length={6}
+              />
               <div className="mt-2 flex items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={() => {
                     setPwCodeTo(null);
                     setPwCode('');
+                    setPwStatus('idle');
                     setSuccess(null);
                   }}
                   className={TEXT_BTN}
@@ -387,7 +413,16 @@ function LoginForm() {
 
               <div>
                 <span className={LABEL}>6-digit reset code</span>
-                <OtpInput value={forgotOtp} onChange={setForgotOtp} disabled={loading} length={6} />
+                <OtpInput
+                  value={forgotOtp}
+                  onChange={(v) => {
+                    setForgotOtp(v);
+                    setForgotStatus('idle');
+                  }}
+                  status={forgotStatus}
+                  disabled={loading}
+                  length={6}
+                />
               </div>
 
               <div>
