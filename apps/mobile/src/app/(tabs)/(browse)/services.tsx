@@ -8,7 +8,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
-  FlatList,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -17,6 +16,7 @@ import {
   View,
 } from 'react-native';
 
+import { TabFlatList } from '@/components/tab-motion';
 import { Badge, Button, Empty, Loading, Muted } from '@/components/ui';
 import { useApi, useDebounced } from '@/lib/use-api';
 import { C, R, S, TAP, card, column } from '@/theme';
@@ -48,7 +48,7 @@ export default function Services() {
       {loading && !refreshing ? (
         <Loading label="Loading services…" />
       ) : (
-        <FlatList
+        <TabFlatList
           data={data?.items ?? []}
           keyExtractor={(i) => i.slug}
           renderItem={({ item }) => <ServiceRow item={item} />}

@@ -6,8 +6,9 @@
 import type { Ionicons } from '@expo/vector-icons';
 
 import { CapsuleTabs } from '@/components/capsule-tabs';
+import type { TabMenuItem, TabMenus } from '@/components/tab-motion';
 import { useSession } from '@/lib/session';
-import { TABS, tabsForRoles, type TabName } from '@/lib/staff';
+import { ESCALATION_ROLES, GUIDE_LIST_ROLES, TABS, canUse, tabsForRoles, type TabName } from '@/lib/staff';
 
 const ICON: Record<TabName, keyof typeof Ionicons.glyphMap> = {
   pulse: 'pulse-outline',
@@ -19,9 +20,21 @@ const ICON: Record<TabName, keyof typeof Ionicons.glyphMap> = {
 
 export default function DeskTabs() {
   const { staff } = useSession();
-  const allowed = tabsForRoles(staff?.roles ?? []);
+  const roles = staff?.roles ?? [];
+  const allowed = tabsForRoles(roles);
+  // Press and hold a tab: the support desks, only for roles their screens let in.
+  const desks: TabMenuItem[] = [
+    ...(canUse(roles, ESCALATION_ROLES) ? [{ label: 'Escalations', icon: 'alert-circle-outline', href: '/escalations' } as const] : []),
+    ...(canUse(roles, GUIDE_LIST_ROLES) ? [{ label: 'Service guides', icon: 'book-outline', href: '/guides' } as const] : []),
+  ];
+  const menus: TabMenus = {
+    pulse: { title: 'Pulse', items: desks },
+    kyc: { title: 'KYC', items: desks },
+    account: { title: 'Account', items: desks },
+  };
   return (
     <CapsuleTabs
+      menus={menus}
       tabs={TABS.filter((t) => allowed.includes(t.name)).map((t) => ({ name: t.name, title: t.title, icon: ICON[t.name] }))}
       hidden={TABS.filter((t) => !allowed.includes(t.name)).map((t) => t.name)}
     />

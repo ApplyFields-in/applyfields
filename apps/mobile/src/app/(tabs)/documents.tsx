@@ -11,7 +11,6 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
   Alert,
-  FlatList,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -19,6 +18,7 @@ import {
   View,
 } from 'react-native';
 
+import { TabFlatList } from '@/components/tab-motion';
 import { AppHeader } from '@/components/app-header';
 import { Badge, Button, Empty, Loading, Muted, SectionTitle } from '@/components/ui';
 import { API_URL, api } from '@/lib/api';
@@ -81,7 +81,7 @@ export default function Documents() {
     <View style={{ flex: 1, backgroundColor: C.canvas }}>
       <AppHeader subtitle="My documents" />
 
-      <FlatList
+      <TabFlatList
         data={signedIn ? (data?.items ?? []) : []}
         keyExtractor={(d) => d.id}
         contentContainerStyle={[column, s.list]}

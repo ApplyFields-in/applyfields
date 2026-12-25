@@ -3,8 +3,9 @@ import type { SavedList } from '@applyfields/types';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, StyleSheet, Text, View } from 'react-native';
 
+import { TabFlatList } from '@/components/tab-motion';
 import { AppHeader } from '@/components/app-header';
 import { OpportunityCard } from '@/components/opportunity-card';
 import { Button, Empty, Loading, Muted } from '@/components/ui';
@@ -44,7 +45,7 @@ export default function Saved() {
       ) : loading && !refreshing ? (
         <Loading />
       ) : (
-        <FlatList
+        <TabFlatList
           data={data?.items ?? []}
           keyExtractor={(i) => `${i.item_type}:${i.slug}`}
           contentContainerStyle={[column, s.list]}

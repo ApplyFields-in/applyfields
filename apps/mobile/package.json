@@ -10,7 +10,7 @@
     "ios": "expo run:ios",
     "prebuild": "expo prebuild --clean",
     "typecheck": "tsc --noEmit",
-    "test": "node --test scripts/mascot-rules.test.mjs scripts/deep-link.test.mjs scripts/deadlines-widget.test.mjs scripts/api-cache.test.mjs scripts/auth-input.test.mjs scripts/eligibility.test.mjs scripts/resume-html.test.mjs scripts/tracker.test.mjs"
+    "test": "node --test scripts/mascot-rules.test.mjs scripts/deep-link.test.mjs scripts/deadlines-widget.test.mjs scripts/api-cache.test.mjs scripts/auth-input.test.mjs scripts/eligibility.test.mjs scripts/resume-html.test.mjs scripts/tracker.test.mjs scripts/tab-motion.test.mjs"
   },
   "dependencies": {
     "@applyfields/types": "workspace:*",

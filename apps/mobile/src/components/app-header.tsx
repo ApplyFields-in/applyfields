@@ -2,17 +2,32 @@
  * The capsule at the top of every tab, same as the website's navbar: logo and
  * wordmark on the left, the account avatar on the right. The avatar is the way
  * into Profile from anywhere, which keeps the bottom bar for the things people
- * open all day.
+ * open all day. Press and hold it for the Profile sections and account shortcuts.
  */
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '../lib/auth';
+import { MenuSheet, type TabMenuItem } from './tab-motion';
 import { C, CHROME_FONT_SCALE, R, S, TAP, capsule, column } from '../theme';
 
 const LOGO = require('../../assets/images/logo-mark.png');
+
+const section = (s: string) => ({ pathname: '/profile', params: { section: s } }) as const;
+/** Press and hold the avatar: each Profile section, then the account screens. */
+const PROFILE_MENU: TabMenuItem[] = [
+  { label: 'Eligibility details', icon: 'id-card-outline', href: section('eligibility') },
+  { label: 'Address & domicile', icon: 'home-outline', href: section('address') },
+  { label: 'Education', icon: 'school-outline', href: section('education') },
+  { label: 'Language', icon: 'language-outline', href: section('language') },
+  { label: 'Alerts', icon: 'notifications-outline', href: section('alerts') },
+  { label: 'App icon', icon: 'happy-outline', href: section('app-icon') },
+  { label: 'My applications', icon: 'clipboard-outline', href: '/applications' },
+  { label: 'My bookings', icon: 'calendar-outline', href: '/bookings' },
+];
 
 /** First letters of the signed-in person's name, or a person icon when signed out. */
 function initials(name: string): string {
@@ -26,6 +41,7 @@ export function AppHeader({ subtitle }: { subtitle?: string }) {
   const router = useRouter();
   const { signedIn, name } = useAuth();
   const mark = signedIn ? initials(name) : '';
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <View style={[s.bar, { paddingTop: insets.top + S.xs }]}>
@@ -43,7 +59,9 @@ export function AppHeader({ subtitle }: { subtitle?: string }) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={signedIn ? 'Your profile' : 'Sign in'}
+          accessibilityHint={signedIn ? 'Press and hold for profile sections' : undefined}
           onPress={() => router.push(signedIn ? '/profile' : '/login')}
+          onLongPress={signedIn ? () => setMenuOpen(true) : undefined}
           style={({ pressed }) => [s.avatar, pressed && { opacity: 0.85 }]}
         >
           {mark ? (
@@ -55,6 +73,16 @@ export function AppHeader({ subtitle }: { subtitle?: string }) {
           )}
         </Pressable>
       </View>
+      <MenuSheet
+        visible={menuOpen}
+        title={name || 'Your profile'}
+        items={PROFILE_MENU}
+        onClose={() => setMenuOpen(false)}
+        onPick={(item) => {
+          setMenuOpen(false);
+          router.push(item.href);
+        }}
+      />
     </View>
   );
 }

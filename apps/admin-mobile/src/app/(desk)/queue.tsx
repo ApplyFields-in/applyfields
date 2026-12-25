@@ -7,8 +7,9 @@ import type { AdminOpportunityList, AdminOpportunityListItem, ReviewList, Review
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
+import { TabFlatList } from '@/components/tab-motion';
 import { Badge, Chips, Empty, ErrorNote, Loading, Muted, SearchBox } from '@/components/ui';
 import { shortDate, typeLabel } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
@@ -49,7 +50,7 @@ function ReviewQueue() {
   const { data, error, loading, refreshing, refresh } = useApi<ReviewList>('/admin/review');
   if (loading && !data) return <Loading />;
   return (
-    <FlatList
+    <TabFlatList
       data={data?.items ?? []}
       keyExtractor={(r) => r.id}
       contentContainerStyle={[column, s.list]}
@@ -82,7 +83,7 @@ function AllJobs() {
     `/admin/opportunities${query ? `?q=${encodeURIComponent(query)}` : ''}`,
   );
   return (
-    <FlatList
+    <TabFlatList
       data={data?.items ?? []}
       keyExtractor={(r) => r.id}
       contentContainerStyle={[column, s.list]}

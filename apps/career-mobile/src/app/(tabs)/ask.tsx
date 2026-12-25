@@ -15,6 +15,7 @@ import {
   View,
 } from 'react-native';
 
+import { useTabScroll } from '@/components/tab-motion';
 import { Muted } from '@/components/ui';
 import { loadAnswers } from '@/lib/answers';
 import { api } from '@/lib/api';
@@ -48,6 +49,7 @@ export default function Ask() {
   const [conversationId, setConversationId] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const tab = useTabScroll();
 
   // "Ask a question about this" on a career fills the box; the student still taps send.
   useEffect(() => {
@@ -104,7 +106,8 @@ export default function Ask() {
         {messages.length ? <Muted style={s.note}>Answers can be wrong. Check big decisions with a teacher or parent.</Muted> : null}
       </ScrollView>
 
-      <View style={[column, s.bar]}>
+      {/* The bar floats over the screen; the message box sits just above it (it never hides here). */}
+      <View style={[column, s.bar, tab && { marginBottom: tab.space }]}>
         <TextInput
           value={input}
           onChangeText={setInput}

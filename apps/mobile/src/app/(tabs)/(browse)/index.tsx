@@ -8,7 +8,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  FlatList,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -17,6 +16,7 @@ import {
   View,
 } from 'react-native';
 
+import { TabFlatList } from '@/components/tab-motion';
 import { OpportunityCard } from '@/components/opportunity-card';
 import { Chips, Empty, Loading, Muted } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -173,7 +173,7 @@ export default function ApplyFeed() {
       {loading && !refreshing ? (
         <Loading label="Finding opportunities…" />
       ) : (
-        <FlatList
+        <TabFlatList
           data={items}
           keyExtractor={(i) => i.slug}
           renderItem={({ item }) => <OpportunityCard item={item} />}

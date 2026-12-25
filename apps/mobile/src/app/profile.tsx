@@ -12,9 +12,9 @@ import type {
   UserGender,
 } from '@applyfields/types';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -27,6 +27,7 @@ import {
   Text,
   TextInput,
   View,
+  type LayoutChangeEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -52,6 +53,15 @@ const SITE = 'https://applyfields.com';
 
 export default function Profile() {
   const router = useRouter();
+  // ?section=alerts (avatar / Alerts tab long-press menu): scroll to that card once it is laid out.
+  const { section } = useLocalSearchParams<{ section?: string }>();
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const jumped = useRef<string | null>(null);
+  const mark = (key: string) => (e: LayoutChangeEvent) => {
+    if (key !== section || jumped.current === section) return;
+    jumped.current = section;
+    scrollRef.current?.scrollTo({ y: Math.max(0, e.nativeEvent.layout.y - S.sm), animated: true });
+  };
   const { me, name, signedIn, loading, logout, reload } = useAuth();
   const insets = useSafeAreaInsets();
   const { data: education, refresh: refreshEducation } = useApi<UserEducation[]>(
@@ -262,7 +272,7 @@ export default function Profile() {
   };
 
   return (
-    <ScrollView contentContainerStyle={[column, s.page, { paddingBottom: S.xxl + insets.bottom }]}>
+    <ScrollView ref={scrollRef} contentContainerStyle={[column, s.page, { paddingBottom: S.xxl + insets.bottom }]}>
       {/* Identity Card */}
       <Card style={[s.card, s.identity]}>
         <View style={s.avatar}>
@@ -295,6 +305,7 @@ export default function Profile() {
       ) : null}
 
       {/* Personal & Eligibility Details Card */}
+      <View onLayout={mark('eligibility')} style={s.marker} />
       <Card style={s.card}>
         <View style={s.cardHeaderRow}>
           <SectionTitle>Eligibility details</SectionTitle>
@@ -315,6 +326,7 @@ export default function Profile() {
       </Card>
 
       {/* Address & Domicile Card */}
+      <View onLayout={mark('address')} style={s.marker} />
       <Card style={s.card}>
         <View style={s.cardHeaderRow}>
           <SectionTitle>Address & Domicile</SectionTitle>
@@ -329,6 +341,7 @@ export default function Profile() {
       </Card>
 
       {/* Education Card with Add and Delete */}
+      <View onLayout={mark('education')} style={s.marker} />
       <Card style={s.card}>
         <View style={s.cardHeaderRow}>
           <SectionTitle>Education</SectionTitle>
@@ -373,9 +386,11 @@ export default function Profile() {
         )}
       </Card>
 
+      <View onLayout={mark('language')} style={s.marker} />
       <LanguageCard />
 
       {/* Alerts Card */}
+      <View onLayout={mark('alerts')} style={s.marker} />
       <Card style={s.card}>
         <SectionTitle>Alerts</SectionTitle>
         <View style={s.switchRow}>
@@ -397,6 +412,7 @@ export default function Profile() {
         ) : null}
       </Card>
 
+      <View onLayout={mark('app-icon')} style={s.marker} />
       <MascotIconCard />
 
       <ToolLinks />
@@ -747,6 +763,8 @@ function Row({ label, value }: { label: string; value?: string | null }) {
 
 const s = StyleSheet.create({
   page: { padding: S.lg, gap: S.md },
+  /** Zero-height scroll target before a section; the negative margin cancels the page gap. */
+  marker: { marginBottom: -S.md },
   gate: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: S.xl, gap: S.sm },
   gateButton: { alignSelf: 'stretch', marginTop: S.lg },
   card: { padding: S.lg },

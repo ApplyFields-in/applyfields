@@ -8,8 +8,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter, type Href } from 'expo-router';
 import { notificationRoute } from '@/lib/deep-link';
 import { useEffect } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
+import { TabFlatList } from '@/components/tab-motion';
 import { AppHeader } from '@/components/app-header';
 import { Button, Empty, Loading, Muted } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -88,7 +89,7 @@ export default function Alerts() {
       ) : loading && !refreshing ? (
         <Loading />
       ) : (
-        <FlatList
+        <TabFlatList
           data={data?.items ?? []}
           keyExtractor={(n) => n.id}
           contentContainerStyle={[column, s.list]}
