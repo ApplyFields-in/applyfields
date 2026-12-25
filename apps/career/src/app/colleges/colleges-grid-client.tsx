@@ -118,8 +118,8 @@ export function CollegesGridClient({
             Page <strong>{page}</strong> of <strong>{totalPages}</strong>
           </div>
 
-          {/* List vs Grid View Mode Toggle - Rectangular rounded-md (List preferred default) */}
-          <div className="flex items-center gap-1 rounded-md bg-[#ffffff] border border-[#dec9a5] p-1 shadow-sm">
+          {/* List vs Grid View Mode Toggle - Rectangular rounded-lg (List preferred default) */}
+          <div className="flex items-center gap-1 rounded-lg bg-[#ffffff] border border-[#dec9a5] p-1 shadow-sm">
             <button
               type="button"
               onClick={() => {
@@ -156,7 +156,7 @@ export function CollegesGridClient({
         </div>
       </div>
 
-      {/* College Cards: Grid or List Mode (Rectangular rounded-md, No AI badges) */}
+      {/* College Cards: Grid or List Mode (Rectangular rounded-lg, No AI badges) */}
       {colleges.length === 0 ? (
         <ZeroResultRecovery
           title="No colleges found"
@@ -166,7 +166,7 @@ export function CollegesGridClient({
           entityType="colleges"
         />
       ) : viewLayout === 'list' ? (
-        /* List Mode: Wide Full-Width Row Cards - Rectangular rounded-md */
+        /* List Mode: Wide Full-Width Row Cards - Rectangular rounded-lg */
         <div className="space-y-4">
           {colleges.map((c) => {
             const isMedical = c.accreditation?.nirf_category === 'Medical' || c.name.toLowerCase().includes('medical');
@@ -184,7 +184,7 @@ export function CollegesGridClient({
             return (
               <div
                 key={c.id}
-                className="group flex flex-col lg:flex-row lg:items-center justify-between gap-5 p-5 sm:p-6 rounded-md border border-[#dec9a5] bg-[#ffffff] transition-all hover:border-[#082046]/50 shadow-sm"
+                className="group flex flex-col lg:flex-row lg:items-center justify-between gap-5 p-5 sm:p-6 rounded-2xl border border-[#f0e3cb] bg-white transition-all hover:border-[#082046]/50 shadow-sm"
               >
                 <div className="flex-1 min-w-0 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -247,7 +247,7 @@ export function CollegesGridClient({
 
                   <Link
                     href={`/colleges/compare?slugs=${c.slug}`}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3 text-xs font-semibold text-[#082046] hover:bg-[#ffffff] transition-colors"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3 text-xs font-semibold text-[#082046] hover:bg-[#ffffff] transition-colors"
                     title={`Compare ${c.name} with other colleges`}
                   >
                     <Columns className="size-3.5 text-[#0e7bf4]" /> Compare
@@ -255,7 +255,7 @@ export function CollegesGridClient({
 
                   <Link
                     href={`/colleges/${c.slug}`}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#F4E8D1] px-3.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#dec9a5] bg-[#F4E8D1] px-3.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
                   >
                     View Details <ArrowRight className="size-3.5" />
                   </Link>
@@ -265,7 +265,7 @@ export function CollegesGridClient({
           })}
         </div>
       ) : (
-        /* Grid Mode: 2-Column Responsive Card Grid - Rectangular rounded-md */
+        /* Grid Mode: 2-Column Responsive Card Grid - Rectangular rounded-lg */
         <div className="grid gap-5 md:grid-cols-2">
           {colleges.map((c) => {
             const isMedical = c.accreditation?.nirf_category === 'Medical' || c.name.toLowerCase().includes('medical');
@@ -283,7 +283,7 @@ export function CollegesGridClient({
             return (
               <div
                 key={c.id}
-                className="group flex flex-col justify-between p-5 sm:p-6 rounded-md border border-[#dec9a5] bg-[#ffffff] transition-all hover:border-[#082046]/50 shadow-sm"
+                className="group flex flex-col justify-between p-5 sm:p-6 rounded-2xl border border-[#f0e3cb] bg-white transition-all hover:border-[#082046]/50 shadow-sm"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
@@ -352,7 +352,7 @@ export function CollegesGridClient({
                 <div className="mt-5 flex items-center justify-between border-t border-[#dec9a5]/40 pt-4">
                   <Link
                     href={`/colleges/compare?slugs=${c.slug}`}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3 text-xs font-semibold text-[#082046] hover:bg-[#ffffff] transition-colors"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3 text-xs font-semibold text-[#082046] hover:bg-[#ffffff] transition-colors"
                     title={`Compare ${c.name} with other colleges`}
                   >
                     <Columns className="size-3.5 text-[#0e7bf4]" /> Compare
@@ -360,7 +360,7 @@ export function CollegesGridClient({
 
                   <Link
                     href={`/colleges/${c.slug}`}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#F4E8D1] px-3.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#dec9a5] bg-[#F4E8D1] px-3.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
                   >
                     View Details <ArrowRight className="size-3.5" />
                   </Link>
@@ -371,9 +371,9 @@ export function CollegesGridClient({
         </div>
       )}
 
-      {/* Pagination Bar - Rectangular rounded-md */}
+      {/* Pagination Bar - Rectangular rounded-lg */}
       {totalPages > 1 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-md border border-[#dec9a5] bg-[#f8f5ef] p-4 shadow-sm">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] p-4 shadow-sm">
           <div className="text-xs text-[#536780]">
             Showing <strong className="font-bold text-[#082046]">{startCount}</strong> to{' '}
             <strong className="font-bold text-[#082046]">{endCount}</strong> of{' '}
@@ -385,7 +385,7 @@ export function CollegesGridClient({
             <Link
               href={buildPageUrl(1)}
               className={cn(
-                'grid size-8 place-items-center rounded-md border border-[#dec9a5] bg-[#ffffff] text-[#082046] text-xs transition-colors hover:bg-[#F4E8D1]',
+                'grid size-8 place-items-center rounded-2xl border border-[#f0e3cb] bg-white text-[#082046] text-xs transition-colors hover:bg-[#F4E8D1]',
                 page <= 1 && 'pointer-events-none opacity-40',
               )}
               aria-label="First page"
@@ -398,7 +398,7 @@ export function CollegesGridClient({
             <Link
               href={buildPageUrl(Math.max(1, page - 1))}
               className={cn(
-                'grid size-8 place-items-center rounded-md border border-[#dec9a5] bg-[#ffffff] text-[#082046] text-xs transition-colors hover:bg-[#F4E8D1]',
+                'grid size-8 place-items-center rounded-2xl border border-[#f0e3cb] bg-white text-[#082046] text-xs transition-colors hover:bg-[#F4E8D1]',
                 page <= 1 && 'pointer-events-none opacity-40',
               )}
               aria-label="Previous page"
@@ -422,7 +422,7 @@ export function CollegesGridClient({
                   key={`page-${num}`}
                   href={buildPageUrl(num as number)}
                   className={cn(
-                    'grid size-8 place-items-center rounded-md text-xs font-bold transition-all border',
+                    'grid size-8 place-items-center rounded-lg text-xs font-bold transition-all border',
                     isCurrent
                       ? 'border-[#082046] bg-[#082046] text-[#ffffff]'
                       : 'border-[#dec9a5] bg-[#ffffff] text-[#243b5b] hover:bg-[#F4E8D1]',
@@ -437,7 +437,7 @@ export function CollegesGridClient({
             <Link
               href={buildPageUrl(Math.min(totalPages, page + 1))}
               className={cn(
-                'grid size-8 place-items-center rounded-md border border-[#dec9a5] bg-[#ffffff] text-[#082046] text-xs transition-colors hover:bg-[#F4E8D1]',
+                'grid size-8 place-items-center rounded-2xl border border-[#f0e3cb] bg-white text-[#082046] text-xs transition-colors hover:bg-[#F4E8D1]',
                 page >= totalPages && 'pointer-events-none opacity-40',
               )}
               aria-label="Next page"
@@ -450,7 +450,7 @@ export function CollegesGridClient({
             <Link
               href={buildPageUrl(totalPages)}
               className={cn(
-                'grid size-8 place-items-center rounded-md border border-[#dec9a5] bg-[#ffffff] text-[#082046] text-xs transition-colors hover:bg-[#F4E8D1]',
+                'grid size-8 place-items-center rounded-2xl border border-[#f0e3cb] bg-white text-[#082046] text-xs transition-colors hover:bg-[#F4E8D1]',
                 page >= totalPages && 'pointer-events-none opacity-40',
               )}
               aria-label="Last page"

@@ -39,7 +39,7 @@ function AdmissionsDetails({ text }: { text: string }) {
         {updates.length > 0 && (
           <ul className="space-y-2">
             {updates.map((u, i) => (
-              <li key={i} className="flex gap-2 rounded-md border border-[#dec9a5]/70 bg-[#f8f5ef] p-3">
+              <li key={i} className="flex gap-2 rounded-lg border border-[#dec9a5]/70 bg-[#f8f5ef] p-3">
                 <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#76562d]" />
                 <span>{u}</span>
               </li>
@@ -54,7 +54,7 @@ function AdmissionsDetails({ text }: { text: string }) {
     <div className="space-y-4">
       {parsed.intro && <p className="text-xs sm:text-sm font-medium text-[#435775]">{parsed.intro}</p>}
       {parsed.programs.map((p, i) => (
-        <div key={i} className="rounded-md border border-[#dec9a5] bg-[#f8f5ef]/60 p-4 space-y-3">
+        <div key={i} className="rounded-lg border border-[#dec9a5] bg-[#f8f5ef]/60 p-4 space-y-3">
           {/* Program header */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-[#082046]">{p.title}</h3>
@@ -98,7 +98,7 @@ function AdmissionsDetails({ text }: { text: string }) {
 
           {/* Important dates */}
           {p.dates.length > 0 && (
-            <div className="overflow-hidden rounded-md border border-[#dec9a5] bg-[#ffffff]">
+            <div className="overflow-hidden rounded-2xl border border-[#f0e3cb] bg-white">
               <table className="w-full text-left text-xs">
                 <thead className="bg-[#F4E8D1] text-[10px] font-bold uppercase tracking-wider text-[#76562d]">
                   <tr>
@@ -238,7 +238,7 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
   return (
     <div>
       {/* Yellowish Header Section matching Career Mode in Screenshot */}
-      <section className="border-y border-[#e5d0aa] bg-[#F4E8D1]">
+      <section className="border-b border-[#f0e3cb] bg-[#F9EFDC]">
         <div className="mx-auto max-w-[1360px] space-y-4 px-4 pt-6 pb-6 sm:pt-8 sm:pb-7 sm:px-6 lg:px-8">
           {/* Contextual Breadcrumbs Navigation & Export Action */}
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -309,7 +309,7 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
 
               <Link
                 href={`/colleges/compare?slugs=${college.slug}`}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] hover:bg-[#ffffff] transition-colors shadow-sm"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] hover:bg-[#ffffff] transition-colors shadow-sm"
                 title="Compare side-by-side with another college"
               >
                 <Columns className="size-3.5 text-[#0e7bf4]" /> Compare College
@@ -320,7 +320,7 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
                   href={college.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#F4E8D1] px-3.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#dec9a5] bg-[#F4E8D1] px-3.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
                 >
                   Official Portal <ExternalLink className="size-3" />
                 </a>
@@ -329,7 +329,7 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
               {college.contact_phone && (
                 <a
                   href={`tel:${college.contact_phone.replace(/[^\d+]/g, '')}`}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] hover:bg-[#ffffff] transition-colors shadow-sm"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] hover:bg-[#ffffff] transition-colors shadow-sm"
                 >
                   <Phone className="size-3.5 text-[#0e7bf4]" /> {college.contact_phone}
                 </a>
@@ -340,7 +340,7 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
                   href={mapsHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] hover:bg-[#ffffff] transition-colors shadow-sm"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] hover:bg-[#ffffff] transition-colors shadow-sm"
                 >
                   <MapPin className="size-3.5 text-[#0e7bf4]" /> Directions
                 </a>
@@ -350,7 +350,7 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
 
           {/* College Title - Clean Typography, NO Badge beside title */}
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl lg:text-4xl">
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#082046] sm:text-[40px] sm:leading-tight">
               {college.name}
             </h1>
             <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-medium text-[#536780]">
@@ -362,13 +362,13 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
             </div>
           </div>
 
-          {/* Key Metrics Bar - Rectangular rounded-md */}
+          {/* Key Metrics Bar - Rectangular rounded-lg */}
           {metrics.length > 0 && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 pt-2">
               {metrics.map((m) => (
                 <div
                   key={m.label}
-                  className="rounded-md bg-[#ffffff] p-4 border border-[#dec9a5] shadow-sm"
+                  className="rounded-lg bg-[#ffffff] p-4 border border-[#dec9a5] shadow-sm"
                 >
                   <span className="text-[11px] font-semibold text-[#76562d]">{m.label}</span>
                   <p
@@ -385,16 +385,16 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
       </section>
 
       {/* Main Content Body - Soft Neutral Parchment Background */}
-      <div className="bg-[#F2F1ED] min-h-screen">
+      <div className="bg-[#FBF8F2] min-h-screen">
         <div className="mx-auto max-w-[1360px] space-y-8 px-4 py-6 pb-16 sm:px-6 lg:px-8">
           {/* Main 2-Column Content Layout */}
           <div className="grid gap-6 lg:grid-cols-3">
             {/* Left 2 Cols: About, Branches, Admissions, Cutoffs, Courses */}
             <div className="space-y-6 lg:col-span-2">
-              {/* About & Highlights - Rectangular rounded-md */}
+              {/* About & Highlights - Rectangular rounded-lg */}
               {college.description && (
-                <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6 space-y-3 shadow-sm">
-                  <h2 className="text-base font-bold text-[#082046] flex items-center gap-2">
+                <div className="rounded-2xl border border-[#f0e3cb] bg-white p-6 space-y-3 shadow-sm">
+                  <h2 className="text-lg font-extrabold text-[#082046] flex items-center gap-2">
                     <Building className="size-4 text-[#76562d]" /> About &amp; Highlights
                   </h2>
                   <div className="text-xs sm:text-sm text-[#435775] leading-relaxed space-y-3 whitespace-pre-line">
@@ -403,11 +403,11 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
                 </div>
               )}
 
-              {/* Specific Engineering Branches - Rectangular rounded-md */}
+              {/* Specific Engineering Branches - Rectangular rounded-lg */}
               {specificBranches.length > 0 && (
-                <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6 space-y-4 shadow-sm">
+                <div className="rounded-2xl border border-[#f0e3cb] bg-white p-6 space-y-4 shadow-sm">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-base font-bold text-[#082046] flex items-center gap-2">
+                    <h2 className="text-lg font-extrabold text-[#082046] flex items-center gap-2">
                       <GraduationCap className="size-4 text-[#76562d]" /> Academic Branches &amp;
                       Specializations
                     </h2>
@@ -420,7 +420,7 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
                     {specificBranches.map((branch, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center gap-2.5 rounded-md border border-[#dec9a5]/70 bg-[#f8f5ef] p-3 text-xs font-medium text-[#082046]"
+                        className="flex items-center gap-2.5 rounded-lg border border-[#dec9a5]/70 bg-[#f8f5ef] p-3 text-xs font-medium text-[#082046]"
                       >
                         <CheckCircle2 className="size-4 text-[#76562d] shrink-0" />
                         <span className="leading-snug">{branch}</span>
@@ -430,10 +430,10 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
                 </div>
               )}
 
-              {/* Admissions & Dates - Rectangular rounded-md */}
+              {/* Admissions & Dates - Rectangular rounded-lg */}
               {accreditation.admissions_details && (
-                <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6 space-y-3 shadow-sm">
-                  <h2 className="text-base font-bold text-[#082046] flex items-center gap-2">
+                <div className="rounded-2xl border border-[#f0e3cb] bg-white p-6 space-y-3 shadow-sm">
+                  <h2 className="text-lg font-extrabold text-[#082046] flex items-center gap-2">
                     <BookOpen className="size-4 text-[#76562d]" /> Admissions &amp; Application
                     Dates
                   </h2>
@@ -441,10 +441,10 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
                 </div>
               )}
 
-              {/* Cutoff Details & JoSAA Trends - Rectangular rounded-md */}
+              {/* Cutoff Details & JoSAA Trends - Rectangular rounded-lg */}
               {accreditation.cutoff_details && (
-                <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6 space-y-3 shadow-sm">
-                  <h2 className="text-base font-bold text-[#082046] flex items-center gap-2">
+                <div className="rounded-2xl border border-[#f0e3cb] bg-white p-6 space-y-3 shadow-sm">
+                  <h2 className="text-lg font-extrabold text-[#082046] flex items-center gap-2">
                     <Award className="size-4 text-[#76562d]" /> JoSAA Cutoff Rounds &amp; Closing
                     Ranks
                   </h2>
@@ -454,10 +454,10 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
                 </div>
               )}
 
-              {/* Course Catalog & Fee Structures - Rectangular rounded-md */}
-              <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6 space-y-4 shadow-sm">
+              {/* Course Catalog & Fee Structures - Rectangular rounded-lg */}
+              <div className="rounded-2xl border border-[#f0e3cb] bg-white p-6 space-y-4 shadow-sm">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-base font-bold text-[#082046] flex items-center gap-2">
+                  <h2 className="text-lg font-extrabold text-[#082046] flex items-center gap-2">
                     <BookOpen className="size-4 text-[#76562d]" /> Degrees, Courses &amp; Fee
                     Details
                   </h2>
@@ -473,7 +473,7 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
                 )}
 
                 {college.courses && college.courses.length > 0 && (
-                  <div className="divide-y divide-[#dec9a5]/40 rounded-md border border-[#dec9a5]/70 bg-[#f8f5ef]">
+                  <div className="divide-y divide-[#dec9a5]/40 rounded-lg border border-[#dec9a5]/70 bg-[#f8f5ef]">
                     {college.courses.map((course) => (
                       <div
                         key={course.id}
@@ -512,13 +512,13 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
             <div className="space-y-6 lg:sticky lg:top-28 lg:self-start lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto lg:-m-1 lg:p-1 scrollbar-thin">
               {/* Placements & Package Records (only when the college published them) */}
               {hasPlacements && (
-                <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6 space-y-4 shadow-sm">
-                  <h2 className="text-base font-bold text-[#082046]">
+                <div className="rounded-2xl border border-[#f0e3cb] bg-white p-6 space-y-4 shadow-sm">
+                  <h2 className="text-lg font-extrabold text-[#082046]">
                     Placements &amp; Highest CTC
                   </h2>
 
                   {placementStats.highest_package && (
-                    <div className="rounded-md border border-[#dec9a5] bg-[#f8f5ef] p-4 text-center space-y-1">
+                    <div className="rounded-lg border border-[#dec9a5] bg-[#f8f5ef] p-4 text-center space-y-1">
                       <span className="text-[11px] font-semibold text-[#76562d] uppercase tracking-wide">
                         Highest CTC Offered
                       </span>
@@ -529,7 +529,7 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
                   )}
 
                   {placementStats.avg_package && (
-                    <div className="rounded-md border border-[#dec9a5] bg-[#f8f5ef] p-4 text-center space-y-1">
+                    <div className="rounded-lg border border-[#dec9a5] bg-[#f8f5ef] p-4 text-center space-y-1">
                       <span className="text-[11px] font-semibold text-[#76562d] uppercase tracking-wide">
                         Average Package
                       </span>
@@ -549,8 +549,8 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
 
               {/* Top Corporate Recruiters */}
               {topRecruiters.length > 0 && (
-                <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6 space-y-3 shadow-sm">
-                  <h2 className="text-base font-bold text-[#082046] flex items-center gap-2">
+                <div className="rounded-2xl border border-[#f0e3cb] bg-white p-6 space-y-3 shadow-sm">
+                  <h2 className="text-lg font-extrabold text-[#082046] flex items-center gap-2">
                     <Users className="size-4 text-[#76562d]" /> Top Hiring Partners
                   </h2>
 
@@ -569,8 +569,8 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
 
               {/* Campus Life & Scholarships */}
               {accreditation.campus_scholarships_details && (
-                <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6 space-y-3 shadow-sm">
-                  <h2 className="text-base font-bold text-[#082046] flex items-center gap-2">
+                <div className="rounded-2xl border border-[#f0e3cb] bg-white p-6 space-y-3 shadow-sm">
+                  <h2 className="text-lg font-extrabold text-[#082046] flex items-center gap-2">
                     <Building className="size-4 text-[#76562d]" /> Campus &amp; Financial Aid
                   </h2>
                   <div className="text-xs text-[#435775] leading-relaxed whitespace-pre-line">
@@ -581,7 +581,7 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
             </div>
           </div>
 
-          {/* Similar Colleges Cards Section at the Bottom - Rectangular rounded-md */}
+          {/* Similar Colleges Cards Section at the Bottom - Rectangular rounded-lg */}
           <div className="mt-8 pt-6 border-t border-[#dec9a5]/70 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -621,7 +621,7 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
                 return (
                   <div
                     key={sim.id}
-                    className="group flex flex-col justify-between p-5 rounded-md border border-[#dec9a5] bg-[#ffffff] transition-all hover:border-[#082046]/50 shadow-sm"
+                    className="group flex flex-col justify-between p-5 rounded-2xl border border-[#f0e3cb] bg-white transition-all hover:border-[#082046]/50 shadow-sm"
                   >
                     <div>
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -659,7 +659,7 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
                     <div className="mt-5 flex items-center justify-between border-t border-[#dec9a5]/40 pt-4">
                       <Link
                         href={`/colleges/compare?slugs=${college.slug},${sim.slug}`}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3 text-xs font-semibold text-[#082046] hover:bg-[#ffffff] transition-colors"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3 text-xs font-semibold text-[#082046] hover:bg-[#ffffff] transition-colors"
                         title={`Compare ${college.short_name || 'this college'} with ${sim.short_name || sim.name}`}
                       >
                         <Columns className="size-3.5 text-[#0e7bf4]" /> Compare
@@ -667,7 +667,7 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
 
                       <Link
                         href={`/colleges/${sim.slug}`}
-                        className="inline-flex min-h-9 items-center gap-1 rounded-md border border-[#dec9a5] bg-[#F4E8D1] px-3.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
+                        className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-[#dec9a5] bg-[#F4E8D1] px-3.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
                       >
                         View Details <ArrowRight className="size-3.5" />
                       </Link>

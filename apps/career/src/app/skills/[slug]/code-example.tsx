@@ -43,7 +43,7 @@ export function CodeExample({ examples }: { examples: SkillGuideCodeExample[] })
                 role="tab"
                 aria-selected={e === ex}
                 onClick={() => setLang(e.language)}
-                className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
                   e === ex ? 'bg-white text-[#082046] shadow-sm' : 'text-[#76562d] hover:text-[#082046]'
                 }`}
               >
@@ -52,7 +52,7 @@ export function CodeExample({ examples }: { examples: SkillGuideCodeExample[] })
             ))}
           </div>
         ) : (
-          <span className="rounded-md bg-[#f1eadc] px-2 py-0.5 text-[11px] font-semibold text-[#76562d]">
+          <span className="rounded-lg bg-[#f1eadc] px-2 py-0.5 text-[11px] font-semibold text-[#76562d]">
             {LANG_NAMES[ex.language] ?? ex.language}
           </span>
         )}

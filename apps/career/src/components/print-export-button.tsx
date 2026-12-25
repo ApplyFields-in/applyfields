@@ -40,7 +40,7 @@ export function PrintExportButton({
       onClick={handlePrint}
       disabled={downloading}
       title="Print this document or save as high-resolution PDF"
-      className={`print:hidden inline-flex min-h-9 items-center gap-2 rounded-md px-3.5 text-xs font-semibold transition-all cursor-pointer shadow-sm ${
+      className={`print:hidden inline-flex min-h-9 items-center gap-2 rounded-lg px-3.5 text-xs font-semibold transition-all cursor-pointer shadow-sm ${
         variant === 'solid'
           ? 'border border-[#dec9a5] bg-[#F4E8D1] text-[#082046] hover:bg-[#ebdcc0]'
           : 'border border-[#dec9a5] bg-[#f8f5ef] text-[#082046] hover:bg-[#ffffff]'

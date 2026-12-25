@@ -182,18 +182,18 @@ export default function SkillsPage() {
 
   return (
     <div>
-      <section className="border-y border-[#e5d0aa] bg-[#F4E8D1]">
+      <section className="border-b border-[#f0e3cb] bg-[#F9EFDC]">
         <div className="mx-auto max-w-[1360px] space-y-4 px-4 pt-8 pb-6 sm:pt-10 sm:pb-7 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl">Skills</h1>
+              <h1 className="text-3xl font-extrabold tracking-tight text-[#082046] sm:text-[40px] sm:leading-tight">Skills</h1>
               <p className="mt-1 max-w-2xl text-sm text-[#435775]">
                 Study guides for the skills employers and exams ask for: topics, examples and practice questions.
               </p>
             </div>
             <Link
               href={'/roadmaps'}
-              className="inline-flex min-h-9 shrink-0 items-center gap-2 self-start rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] shadow-sm transition-colors hover:bg-[#ffffff]"
+              className="inline-flex min-h-9 shrink-0 items-center gap-2 self-start rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] shadow-sm transition-colors hover:bg-[#ffffff]"
             >
               <Route className="size-4 text-[#76562d]" aria-hidden="true" /> Career roadmaps
             </Link>
@@ -207,7 +207,7 @@ export default function SkillsPage() {
               placeholder="Search skills or topics: DSA, SQL, joins, pointers, OS…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-10 w-full rounded-md border border-[#dec9a5] bg-[#ffffff] pl-9 pr-4 text-sm text-[#082046] placeholder:text-[#536780]/70 focus:border-[#082046] focus:outline-none"
+              className="h-10 w-full rounded-2xl border border-[#f0e3cb] bg-white pl-9 pr-4 text-sm text-[#082046] placeholder:text-[#536780]/70 focus:border-[#082046] focus:outline-none"
             />
           </div>
 
@@ -218,7 +218,7 @@ export default function SkillsPage() {
                 type="button"
                 onClick={() => setSelectedDomain(dom.id)}
                 aria-pressed={selectedDomain === dom.id}
-                className={`min-h-9 shrink-0 rounded-md border px-3.5 text-xs font-medium transition-colors ${
+                className={`min-h-9 shrink-0 rounded-lg border px-3.5 text-xs font-medium transition-colors ${
                   selectedDomain === dom.id
                     ? 'border-[#082046] bg-[#082046] text-[#ffffff]'
                     : 'border-[#dec9a5] bg-[#f8f5ef] text-[#243b5b] hover:bg-[#ffffff]'
@@ -231,7 +231,7 @@ export default function SkillsPage() {
         </div>
       </section>
 
-      <div className="bg-[#F2F1ED]">
+      <div className="bg-[#FBF8F2]">
         <div className="mx-auto max-w-[1360px] space-y-5 px-4 py-6 pb-12 sm:px-6 lg:px-8">
           <p className="text-sm text-[#536780]">
             {filteredSkills.length} {filteredSkills.length === 1 ? 'skill' : 'skills'}
@@ -239,7 +239,7 @@ export default function SkillsPage() {
           </p>
 
           {filteredSkills.length === 0 ? (
-            <div className="rounded-md border border-[#dec9a5] bg-[#f8f5ef] p-6">
+            <div className="rounded-lg border border-[#dec9a5] bg-[#f8f5ef] p-6">
               <h2 className="font-semibold text-[#082046]">No skills match that search.</h2>
               <p className="mt-1 text-sm text-[#536780]">Try a shorter word, or pick “All” above.</p>
             </div>
@@ -248,7 +248,7 @@ export default function SkillsPage() {
               {filteredSkills.map((skill) => (
                 <div
                   key={skill.slug}
-                  className="flex flex-col justify-between space-y-4 rounded-md border border-[#dec9a5] bg-[#ffffff] p-5 transition-colors hover:border-[#76562d]"
+                  className="flex flex-col justify-between space-y-4 rounded-2xl border border-[#f0e3cb] bg-white p-5 transition-colors hover:border-[#76562d]"
                 >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-2 text-xs">

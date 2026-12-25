@@ -77,7 +77,7 @@ export default function CollegeComparePage() {
   return (
     <div>
       {/* Yellowish Header Section matching Career Mode in Screenshot */}
-      <section className="border-y border-[#e5d0aa] bg-[#F4E8D1]">
+      <section className="border-b border-[#f0e3cb] bg-[#F9EFDC]">
         <div className="mx-auto max-w-[1360px] space-y-4 px-4 pt-6 pb-6 sm:pt-8 sm:pb-7 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Breadcrumbs
@@ -103,7 +103,7 @@ export default function CollegeComparePage() {
 
           {/* Clean Title Typography - NO badge/icon beside title */}
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl">
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#082046] sm:text-[40px] sm:leading-tight">
               Compare Colleges
             </h1>
             <p className="mt-1 text-sm text-[#435775]">
@@ -114,10 +114,10 @@ export default function CollegeComparePage() {
       </section>
 
       {/* Main Content Area */}
-      <div className="bg-[#F2F1ED] min-h-screen">
+      <div className="bg-[#FBF8F2] min-h-screen">
         <div className="mx-auto max-w-[1360px] space-y-5 px-4 py-6 pb-16 sm:px-6 lg:px-8">
-          {/* Top Selector Tray - Rectangular rounded-md */}
-          <div className="rounded-md border border-[#dec9a5] bg-[#f8f5ef] p-4 shadow-sm">
+          {/* Top Selector Tray - Rectangular rounded-lg */}
+          <div className="rounded-lg border border-[#dec9a5] bg-[#f8f5ef] p-4 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold text-[#082046]">
@@ -126,7 +126,7 @@ export default function CollegeComparePage() {
                 {colleges.map((col) => (
                   <span
                     key={col.slug}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#ffffff] text-[#082046] px-2.5 py-1 text-xs font-semibold shadow-sm"
+                    className="inline-flex items-center gap-1.5 rounded-2xl border border-[#f0e3cb] bg-white text-[#082046] px-2.5 py-1 text-xs font-semibold shadow-sm"
                   >
                     <span>{col.short_name || col.name}</span>
                     <button
@@ -157,7 +157,7 @@ export default function CollegeComparePage() {
                         e.target.value = '';
                       }
                     }}
-                    className="h-8 min-w-0 flex-1 sm:max-w-xs rounded-md border border-[#dec9a5] bg-[#ffffff] px-2.5 text-xs font-bold text-[#082046] focus:border-[#082046] focus:outline-none cursor-pointer"
+                    className="h-8 min-w-0 flex-1 sm:max-w-xs rounded-2xl border border-[#f0e3cb] bg-white px-2.5 text-xs font-bold text-[#082046] focus:border-[#082046] focus:outline-none cursor-pointer"
                     defaultValue=""
                   >
                     <option value="" disabled>
@@ -183,10 +183,10 @@ export default function CollegeComparePage() {
             </div>
           ) : colleges.length === 0 ? (
             /* Empty State with Quick Preset Suggestions */
-            <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-8 text-center space-y-4">
+            <div className="rounded-2xl border border-[#f0e3cb] bg-white p-8 text-center space-y-4">
               <Columns className="size-10 text-[#76562d] mx-auto" />
               <div>
-                <h2 className="text-base font-bold text-[#082046]">No colleges selected to compare</h2>
+                <h2 className="text-lg font-extrabold text-[#082046]">No colleges selected to compare</h2>
                 <p className="text-xs text-[#536780] mt-1">
                   Click Compare on any college in the directory, or choose a premier college below to start:
                 </p>
@@ -207,7 +207,7 @@ export default function CollegeComparePage() {
                     key={item.slug}
                     type="button"
                     onClick={() => addSlug(item.slug)}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3 py-1.5 text-xs font-semibold text-[#082046] hover:bg-[#F4E8D1] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3 py-1.5 text-xs font-semibold text-[#082046] hover:bg-[#F4E8D1] transition-colors cursor-pointer"
                   >
                     <Plus className="size-3.5 text-[#76562d]" /> {item.label}
                   </button>
@@ -229,7 +229,7 @@ export default function CollegeComparePage() {
                     key={item.slug}
                     type="button"
                     onClick={() => addSlug(item.slug)}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3 py-1.5 text-xs font-semibold text-[#082046] hover:bg-[#F4E8D1] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3 py-1.5 text-xs font-semibold text-[#082046] hover:bg-[#F4E8D1] transition-colors cursor-pointer"
                   >
                     <Plus className="size-3.5 text-[#0e7bf4]" /> {item.label}
                   </button>
@@ -237,11 +237,11 @@ export default function CollegeComparePage() {
               </div>
             </div>
           ) : (
-            /* Comparison Matrix Table - Rectangular rounded-md */
-            <div className="overflow-x-auto rounded-md border border-[#dec9a5] bg-[#ffffff] shadow-sm">
+            /* Comparison Matrix Table - Rectangular rounded-lg */
+            <div className="overflow-x-auto rounded-2xl border border-[#f0e3cb] bg-white shadow-sm">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-[#dec9a5] bg-[#F4E8D1]">
+                  <tr className="border-b border-[#f0e3cb] bg-[#F9EFDC]">
                     <th className="p-4 sm:p-5 w-48 font-bold uppercase tracking-wider text-[#76562d] shrink-0 align-top">
                       Institutional Criteria
                     </th>
@@ -274,7 +274,7 @@ export default function CollegeComparePage() {
                     {/* Interactive "+ Add College" Column Slot if fewer than 4 colleges */}
                     {colleges.length < 4 && (
                       <th className="p-4 sm:p-5 min-w-[240px] bg-[#f8f5ef]/70 border-l border-dashed border-[#dec9a5] align-top">
-                        <div className="space-y-2 p-3 rounded-md border border-dashed border-[#dec9a5] bg-[#ffffff] text-center">
+                        <div className="space-y-2 p-3 rounded-lg border border-dashed border-[#dec9a5] bg-[#ffffff] text-center">
                           <Plus className="size-5 text-[#76562d] mx-auto" />
                           <p className="text-xs font-bold text-[#082046]">
                             + Add {colleges.length === 1 ? 'Second' : 'Another'} College
@@ -289,7 +289,7 @@ export default function CollegeComparePage() {
                                 e.target.value = '';
                               }
                             }}
-                            className="w-full h-8 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-2 text-xs font-bold text-[#082046] focus:border-[#082046] focus:outline-none cursor-pointer"
+                            className="w-full h-8 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-2 text-xs font-bold text-[#082046] focus:border-[#082046] focus:outline-none cursor-pointer"
                             defaultValue=""
                           >
                             <option value="" disabled>
@@ -473,7 +473,7 @@ export default function CollegeComparePage() {
                       <td key={col.id} className="p-4">
                         <Link
                           href={`/colleges/${col.slug}`}
-                          className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#F4E8D1] px-3 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
+                          className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-[#dec9a5] bg-[#F4E8D1] px-3 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
                         >
                           View Full Profile &rarr;
                         </Link>

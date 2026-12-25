@@ -106,7 +106,7 @@ export default async function HomePage() {
 
   return (
     <div>
-      <section className="border-y border-[#e5d0aa] bg-[#F4E8D1]">
+      <section className="border-b border-[#f0e3cb] bg-[#F9EFDC]">
         <div className="mx-auto grid max-w-[1360px] items-center gap-10 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-[1.25fr_1fr] lg:px-8">
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight text-[#082046] sm:text-4xl">Where are you now?</h1>
@@ -207,10 +207,10 @@ export default async function HomePage() {
                     ? `Search ${colleges.total.toLocaleString('en-IN')} colleges by name, city or course`
                     : 'Search colleges by name, city or course'
                 }
-                className="h-11 w-full rounded-md border border-[#dec9a5] bg-[#f8f5ef] pr-3 pl-9 text-sm text-[#082046] placeholder:text-[#536780]/70 focus:border-[#082046] focus:bg-white focus:outline-none"
+                className="h-11 w-full rounded-lg border border-[#dec9a5] bg-[#f8f5ef] pr-3 pl-9 text-sm text-[#082046] placeholder:text-[#536780]/70 focus:border-[#082046] focus:bg-white focus:outline-none"
               />
             </label>
-            <button type="submit" className="h-11 rounded-md bg-[#082046] px-6 text-sm font-semibold text-white transition hover:bg-[#0c2e63]">
+            <button type="submit" className="h-11 rounded-lg bg-[#082046] px-6 text-sm font-semibold text-white transition hover:bg-[#0c2e63]">
               Search
             </button>
           </form>
@@ -224,10 +224,10 @@ export default async function HomePage() {
         <section className="flex flex-col items-start gap-4 rounded-xl border border-[#dec9a5] bg-[#f8f5ef] p-5 sm:flex-row sm:items-center">
           <Image src="/home/mascot.png" alt="" width={64} height={64} className="size-16 rounded-xl" />
           <div className="flex-1">
-            <h2 className="text-base font-bold text-[#082046]">Not sure yet? Ask our AI guide</h2>
+            <h2 className="text-lg font-extrabold text-[#082046]">Not sure yet? Ask our AI guide</h2>
             <p className="mt-0.5 text-sm text-[#435775]">Ask anything about a career, a course or an exam.</p>
           </div>
-          <Link href="/guidance" className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-[#082046] px-5 text-sm font-semibold text-white transition hover:bg-[#0c2e63]">
+          <Link href="/guidance" className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#082046] px-5 text-sm font-semibold text-white transition hover:bg-[#0c2e63]">
             Ask AI <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </section>

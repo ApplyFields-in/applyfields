@@ -207,12 +207,12 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
   return (
     <div>
       {/* Warm Yellowish Top Section matching Career Mode & Colleges */}
-      <section className="border-y border-[#e5d0aa] bg-[#F4E8D1]">
+      <section className="border-b border-[#f0e3cb] bg-[#F9EFDC]">
         <div className="mx-auto max-w-[1360px] space-y-4 px-4 pt-8 pb-6 sm:pt-10 sm:pb-7 sm:px-6 lg:px-8">
           {/* Header Title Area */}
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl">
+              <h1 className="text-3xl font-extrabold tracking-tight text-[#082046] sm:text-[40px] sm:leading-tight">
                 Courses &amp; Degrees
               </h1>
               <p className="mt-1 text-sm text-[#435775]">
@@ -222,7 +222,7 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
             <div className="shrink-0 flex items-center gap-2">
               <Link
                 href="/colleges"
-                className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] hover:bg-[#ffffff] transition-colors shadow-sm"
+                className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] hover:bg-[#ffffff] transition-colors shadow-sm"
               >
                 <Building2 className="size-4 text-[#0e7bf4]" /> Colleges &amp; Universities
               </Link>
@@ -230,11 +230,11 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
           </div>
 
 
-          {/* Degree Level Filter Tabs - Rectangular rounded-md matching Career Mode */}
+          {/* Degree Level Filter Tabs - Rectangular rounded-lg matching Career Mode */}
           <nav aria-label="Course levels" className="flex gap-2 overflow-x-auto pt-1 scrollbar-none">
             <Link
               href={`/courses${stream ? `?stream=${encodeURIComponent(stream)}` : ''}${q ? `${stream ? '&' : '?'}q=${encodeURIComponent(q)}` : ''}`}
-              className={`min-h-9 shrink-0 rounded-md border px-3.5 text-xs font-medium transition-colors flex items-center ${
+              className={`min-h-9 shrink-0 rounded-lg border px-3.5 text-xs font-medium transition-colors flex items-center ${
                 !level
                   ? 'border-[#082046] bg-[#082046] text-[#ffffff]'
                   : 'border-[#dec9a5] bg-[#f8f5ef] text-[#243b5b] hover:bg-[#ffffff]'
@@ -252,7 +252,7 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
                 <Link
                   key={lvlKey}
                   href={`/courses?${p.toString()}`}
-                  className={`min-h-9 shrink-0 rounded-md border px-3.5 text-xs font-medium transition-colors flex items-center ${
+                  className={`min-h-9 shrink-0 rounded-lg border px-3.5 text-xs font-medium transition-colors flex items-center ${
                     isActive
                       ? 'border-[#082046] bg-[#082046] text-[#ffffff]'
                       : 'border-[#dec9a5] bg-[#f8f5ef] text-[#243b5b] hover:bg-[#ffffff]'
@@ -267,10 +267,10 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
       </section>
 
       {/* Main Content Body - Soft Neutral Parchment Background matching Colleges & Career */}
-      <div className="bg-[#F2F1ED] min-h-screen">
+      <div className="bg-[#FBF8F2] min-h-screen">
         <div className="mx-auto max-w-[1360px] space-y-5 px-4 py-6 pb-16 sm:px-6 lg:px-8">
-          {/* Stream Filter Pills & Search Bar - Rectangular rounded-md */}
-          <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-4 shadow-sm space-y-3">
+          {/* Stream Filter Pills & Search Bar - Rectangular rounded-lg */}
+          <div className="rounded-2xl border border-[#f0e3cb] bg-white p-4 shadow-sm space-y-3">
             <form action="/courses" method="GET" className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="relative flex-1">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#76562d]" />
@@ -279,7 +279,7 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
                   name="q"
                   defaultValue={q}
                   placeholder="Search courses by degree name, specializations, or skills..."
-                  className="h-10 w-full rounded-md border border-[#dec9a5] bg-[#f8f5ef] pl-9 pr-4 text-xs font-medium text-[#082046] placeholder:text-[#536780]/60 focus:border-[#082046] focus:bg-[#ffffff] focus:outline-none transition-colors"
+                  className="h-10 w-full rounded-lg border border-[#dec9a5] bg-[#f8f5ef] pl-9 pr-4 text-xs font-medium text-[#082046] placeholder:text-[#536780]/60 focus:border-[#082046] focus:bg-[#ffffff] focus:outline-none transition-colors"
                 />
               </div>
               {level && <input type="hidden" name="level" value={level} />}
@@ -287,14 +287,14 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
               <div className="flex items-center gap-2">
                 <button
                   type="submit"
-                  className="inline-flex min-h-10 items-center justify-center rounded-md border border-[#082046] bg-[#082046] px-4 text-xs font-semibold text-[#ffffff] hover:bg-[#0c2e63] transition-colors"
+                  className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#082046] bg-[#082046] px-4 text-xs font-semibold text-[#ffffff] hover:bg-[#0c2e63] transition-colors"
                 >
                   Search
                 </button>
                 {(q || level || stream) && (
                   <Link
                     href="/courses"
-                    className="inline-flex min-h-10 items-center justify-center rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-medium text-[#536780] hover:bg-[#ffffff] hover:text-[#082046] transition-colors"
+                    className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-medium text-[#536780] hover:bg-[#ffffff] hover:text-[#082046] transition-colors"
                   >
                     Clear Filters
                   </Link>
@@ -317,7 +317,7 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
                   <Link
                     key={tab.key}
                     href={`/courses${p.size ? `?${p}` : ''}`}
-                    className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                       isActive
                         ? 'border-[#dec9a5] bg-[#F4E8D1] text-[#082046] font-bold'
                         : 'border-[#dec9a5]/70 bg-[#f8f5ef] text-[#536780] hover:bg-[#ffffff] hover:text-[#082046]'

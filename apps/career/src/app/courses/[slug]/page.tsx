@@ -263,7 +263,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
   const collegeCard = (inst: CourseDetail['institutions'][number]) => (
     <div
       key={inst.id}
-      className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-5 hover:border-[#082046]/50 transition-all shadow-sm"
+      className="rounded-2xl border border-[#f0e3cb] bg-white p-5 hover:border-[#082046]/50 transition-all shadow-sm"
     >
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="space-y-1">
@@ -291,7 +291,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
           <div className="mt-2">
             <Link
               href={`/colleges/${inst.slug}`}
-              className="inline-flex min-h-8 items-center gap-1 rounded-md border border-[#dec9a5] bg-[#F4E8D1] px-3 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
+              className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-[#dec9a5] bg-[#F4E8D1] px-3 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
             >
               View College <ArrowRight className="size-3" />
             </Link>
@@ -309,7 +309,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
   return (
     <div>
       {/* Warm Yellowish Top Section matching Career Mode and Colleges */}
-      <section className="border-y border-[#e5d0aa] bg-[#F4E8D1]">
+      <section className="border-b border-[#f0e3cb] bg-[#F9EFDC]">
         <div className="mx-auto max-w-[1360px] space-y-4 px-4 pt-6 pb-6 sm:pt-8 sm:pb-7 sm:px-6 lg:px-8">
           {/* Contextual Breadcrumbs Navigation & Export Action */}
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -336,7 +336,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
             </div>
           </div>
 
-          {/* Top Metadata Badges - Rectangular rounded-md */}
+          {/* Top Metadata Badges - Rectangular rounded-lg */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded border border-[#dec9a5] bg-[#F4E8D1] px-2.5 py-1 text-xs font-bold text-[#76562d]">
@@ -357,13 +357,13 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
             <div className="flex items-center gap-2">
               <Link
                 href="/colleges"
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] hover:bg-[#ffffff] transition-colors shadow-sm"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] hover:bg-[#ffffff] transition-colors shadow-sm"
               >
                 <Building className="size-3.5 text-[#0e7bf4]" /> Top Colleges
               </Link>
               <Link
                 href="/explore"
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#F4E8D1] px-3.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#dec9a5] bg-[#F4E8D1] px-3.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
               >
                 <Briefcase className="size-3.5 text-[#76562d]" /> Career Mode
               </Link>
@@ -372,7 +372,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
 
           {/* Course Title Area - Clean Typography */}
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl lg:text-4xl">
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#082046] sm:text-[40px] sm:leading-tight">
               {course.name}
             </h1>
             {course.short_name && (
@@ -387,27 +387,27 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
             )}
           </div>
 
-          {/* Key Metrics Bar - Rectangular rounded-md */}
+          {/* Key Metrics Bar - Rectangular rounded-lg */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 pt-2">
-            <div className="rounded-md bg-[#ffffff] p-4 border border-[#dec9a5] shadow-sm">
+            <div className="rounded-lg bg-[#ffffff] p-4 border border-[#dec9a5] shadow-sm">
               <span className="text-[11px] font-semibold text-[#76562d]">Typical Duration</span>
               <p className="mt-1 font-bold text-[#082046] text-base sm:text-lg">
                 {durationText}
               </p>
             </div>
-            <div className="rounded-md bg-[#ffffff] p-4 border border-[#dec9a5] shadow-sm">
+            <div className="rounded-lg bg-[#ffffff] p-4 border border-[#dec9a5] shadow-sm">
               <span className="text-[11px] font-semibold text-[#76562d]">Minimum Qualification</span>
               <p className="mt-1 font-bold text-[#082046] text-base sm:text-lg">
                 {course.min_qualification?.toUpperCase() || '12th Standard'}
               </p>
             </div>
-            <div className="rounded-md bg-[#ffffff] p-4 border border-[#dec9a5] shadow-sm">
+            <div className="rounded-lg bg-[#ffffff] p-4 border border-[#dec9a5] shadow-sm">
               <span className="text-[11px] font-semibold text-[#76562d]">Affiliated Colleges</span>
               <p className="mt-1 font-bold text-[#082046] text-base sm:text-lg">
                 {course.institutions.length} Institutions
               </p>
             </div>
-            <div className="rounded-md bg-[#ffffff] p-4 border border-[#dec9a5] shadow-sm">
+            <div className="rounded-lg bg-[#ffffff] p-4 border border-[#dec9a5] shadow-sm">
               <span className="text-[11px] font-semibold text-[#76562d]">Qualifying Careers</span>
               <p className="mt-1 font-bold text-[#082046] text-base sm:text-lg">
                 {course.careers.length} Pathways
@@ -418,14 +418,14 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
       </section>
 
       {/* Main Content Body - Soft Neutral Parchment Background */}
-      <div className="bg-[#F2F1ED] min-h-screen">
+      <div className="bg-[#FBF8F2] min-h-screen">
         <div className="mx-auto max-w-[1360px] space-y-8 px-4 py-6 pb-16 sm:px-6 lg:px-8">
           <div className="grid gap-6 lg:grid-cols-3">
             {/* Left 2 Cols: Eligibility, Skills, Offering Colleges */}
             <div className="space-y-6 lg:col-span-2">
-              {/* Eligibility Section - Rectangular rounded-md */}
-              <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6 space-y-3 shadow-sm">
-                <h2 className="text-base font-bold text-[#082046] flex items-center gap-2">
+              {/* Eligibility Section - Rectangular rounded-lg */}
+              <div className="rounded-2xl border border-[#f0e3cb] bg-white p-6 space-y-3 shadow-sm">
+                <h2 className="text-lg font-extrabold text-[#082046] flex items-center gap-2">
                   <ShieldCheck className="size-4 text-[#76562d]" /> Eligibility &amp; Admission Requirements
                 </h2>
                 <div className="text-xs sm:text-sm text-[#435775] leading-relaxed whitespace-pre-line">
@@ -434,10 +434,10 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
                 </div>
               </div>
 
-              {/* Offering Colleges - Rectangular rounded-md */}
+              {/* Offering Colleges - Rectangular rounded-lg */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-base font-bold text-[#082046] flex items-center gap-2">
+                  <h2 className="text-lg font-extrabold text-[#082046] flex items-center gap-2">
                     <Building className="size-4 text-[#76562d]" /> Top Colleges Offering This Degree
                   </h2>
                   <Link
@@ -449,7 +449,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
                 </div>
 
                 {course.institutions.length === 0 ? (
-                  <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6 text-xs text-[#536780]">
+                  <div className="rounded-2xl border border-[#f0e3cb] bg-white p-6 text-xs text-[#536780]">
                     Verified affiliated institutions for this course will be listed shortly.
                   </div>
                 ) : (
@@ -458,7 +458,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
                     {course.institutions.length > COLLEGES_SHOWN && (
                       /* Native expand — no JS; the rest render only when opened */
                       <details className="group space-y-3">
-                        <summary className="flex cursor-pointer list-none items-center justify-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#ffffff] p-3 text-xs font-bold text-[#0e7bf4] shadow-sm hover:bg-[#f8f5ef] group-open:hidden [&::-webkit-details-marker]:hidden">
+                        <summary className="flex cursor-pointer list-none items-center justify-center gap-1.5 rounded-2xl border border-[#f0e3cb] bg-white p-3 text-xs font-bold text-[#0e7bf4] shadow-sm hover:bg-[#f8f5ef] group-open:hidden [&::-webkit-details-marker]:hidden">
                           View {course.institutions.length - COLLEGES_SHOWN} more colleges <ArrowRight className="size-3" />
                         </summary>
                         <div className="space-y-3">
@@ -473,10 +473,10 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
 
             {/* Right Col: Careers & Entrance Exams */}
             <div className="space-y-6">
-              {/* Target Careers - Rectangular rounded-md */}
-              <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6 space-y-4 shadow-sm">
+              {/* Target Careers - Rectangular rounded-lg */}
+              <div className="rounded-2xl border border-[#f0e3cb] bg-white p-6 space-y-4 shadow-sm">
                 <div>
-                  <h3 className="text-base font-bold text-[#082046] flex items-center gap-2">
+                  <h3 className="text-lg font-extrabold text-[#082046] flex items-center gap-2">
                     <Briefcase className="size-4 text-[#76562d]" /> Careers This Qualifies For
                   </h3>
                   <p className="mt-1 text-xs text-[#536780]">
@@ -492,7 +492,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
                       <Link
                         key={c.id}
                         href={`/${c.slug}`}
-                        className="flex items-center justify-between rounded-md border border-[#dec9a5]/70 bg-[#f8f5ef] p-3 text-xs font-bold text-[#082046] hover:bg-[#ffffff] hover:border-[#082046]/50 transition-all"
+                        className="flex items-center justify-between rounded-lg border border-[#dec9a5]/70 bg-[#f8f5ef] p-3 text-xs font-bold text-[#082046] hover:bg-[#ffffff] hover:border-[#082046]/50 transition-all"
                       >
                         <span>{c.title}</span>
                         <ArrowRight className="size-3.5 text-[#0e7bf4]" />
@@ -502,11 +502,11 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
                 </div>
               </div>
 
-              {/* Entrance Exams - Rectangular rounded-md */}
+              {/* Entrance Exams - Rectangular rounded-lg */}
               {course.exams && course.exams.length > 0 && (
-                <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6 space-y-4 shadow-sm">
+                <div className="rounded-2xl border border-[#f0e3cb] bg-white p-6 space-y-4 shadow-sm">
                   <div>
-                    <h3 className="text-base font-bold text-[#082046] flex items-center gap-2">
+                    <h3 className="text-lg font-extrabold text-[#082046] flex items-center gap-2">
                       <GraduationCap className="size-4 text-[#76562d]" /> Accepted Entrance Exams
                     </h3>
                     <p className="mt-1 text-xs text-[#536780]">
@@ -519,7 +519,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
                       <Link
                         key={e.id}
                         href={`${MAIN_WEB_URL}/exams/${e.slug}`}
-                        className="flex items-center justify-between rounded-md border border-[#dec9a5]/70 bg-[#f8f5ef] p-3 text-xs font-bold text-[#082046] hover:bg-[#ffffff] hover:border-[#082046]/50 transition-all"
+                        className="flex items-center justify-between rounded-lg border border-[#dec9a5]/70 bg-[#f8f5ef] p-3 text-xs font-bold text-[#082046] hover:bg-[#ffffff] hover:border-[#082046]/50 transition-all"
                       >
                         <span>{e.title}</span>
                         <span className="rounded border border-[#dec9a5] bg-[#F4E8D1] px-2 py-0.5 text-[10px] font-bold text-[#76562d]">
@@ -533,7 +533,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
 
               {/* Career Outcomes Text Box */}
               {course.career_outcomes && (
-                <div className="rounded-md border border-[#dec9a5] bg-[#F4E8D1]/40 p-5 space-y-2 shadow-sm">
+                <div className="rounded-lg border border-[#dec9a5] bg-[#F4E8D1]/40 p-5 space-y-2 shadow-sm">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#76562d]">
                     Industry Job Titles &amp; Outcomes
                   </h3>
@@ -545,9 +545,9 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
 
               {/* Curriculum & Core Competencies — right side, below the career cards */}
               {course.skills_developed && course.skills_developed.length > 0 && (
-                <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6 space-y-4 shadow-sm">
+                <div className="rounded-2xl border border-[#f0e3cb] bg-white p-6 space-y-4 shadow-sm">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-base font-bold text-[#082046] flex items-center gap-2">
+                    <h3 className="text-lg font-extrabold text-[#082046] flex items-center gap-2">
                       <Layers className="size-4 text-[#76562d]" /> Curriculum &amp; Core Competencies
                     </h3>
                     <span className="shrink-0 text-xs font-semibold text-[#76562d]">
@@ -559,7 +559,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
                     {course.skills_developed.map((skill, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center gap-2.5 rounded-md border border-[#dec9a5]/70 bg-[#f8f5ef] p-3 text-xs font-medium text-[#082046]"
+                        className="flex items-center gap-2.5 rounded-lg border border-[#dec9a5]/70 bg-[#f8f5ef] p-3 text-xs font-medium text-[#082046]"
                       >
                         <CheckCircle2 className="size-4 text-[#76562d] shrink-0" />
                         <span>{skill}</span>

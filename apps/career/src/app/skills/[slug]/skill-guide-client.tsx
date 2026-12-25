@@ -95,7 +95,7 @@ export function SkillGuideClient({ guide }: { guide: SkillGuide }) {
   return (
     <div>
       {/* Warm Career Header Band */}
-      <section className="border-y border-[#e5d0aa] bg-[#F4E8D1]">
+      <section className="border-b border-[#f0e3cb] bg-[#F9EFDC]">
         <div className="mx-auto max-w-[1360px] space-y-4 px-4 pt-6 pb-6 sm:pt-8 sm:pb-7 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Breadcrumbs
@@ -140,7 +140,7 @@ export function SkillGuideClient({ guide }: { guide: SkillGuide }) {
           </div>
 
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl lg:text-4xl">
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#082046] sm:text-[40px] sm:leading-tight">
               {guide.name}
             </h1>
             <p className="mt-2 max-w-3xl text-xs sm:text-sm text-[#435775] leading-relaxed">
@@ -149,7 +149,7 @@ export function SkillGuideClient({ guide }: { guide: SkillGuide }) {
           </div>
 
           {/* Local Study Progress Strip */}
-          <div className="rounded-md border border-[#dec9a5] bg-white p-3.5 sm:p-4 shadow-2xs">
+          <div className="rounded-lg border border-[#dec9a5] bg-white p-3.5 sm:p-4 shadow-2xs">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#082046]">
               <span>Your Topic Progress</span>
               <span className="tabular-nums">
@@ -167,7 +167,7 @@ export function SkillGuideClient({ guide }: { guide: SkillGuide }) {
       </section>
 
       {/* Main Content Area with W3Schools / GeeksforGeeks Left Sidebar */}
-      <div className="bg-[#F2F1ED] min-h-screen">
+      <div className="bg-[#FBF8F2] min-h-screen">
         <div className="mx-auto max-w-[1360px] px-4 py-6 pb-20 sm:px-6 lg:px-8">
           {/* Mobile Quick Topic Strip */}
           <div className="mb-5 lg:hidden overflow-x-auto pb-2 scrollbar-none">
@@ -299,7 +299,7 @@ export function SkillGuideClient({ guide }: { guide: SkillGuide }) {
                     <Link
                       key={other.slug}
                       href={`/skills/${other.slug}`}
-                      className={`rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors ${
+                      className={`rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors ${
                         other.slug === guide.slug
                           ? 'border-[#082046] bg-[#082046] text-white'
                           : 'border-[#dec9a5]/80 bg-[#f8f5ef] text-[#243b5b] hover:bg-[#F4E8D1]'
@@ -321,7 +321,7 @@ export function SkillGuideClient({ guide }: { guide: SkillGuide }) {
               >
                 <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
                   <BookOpen className="size-4.5 text-[#0e7bf4]" />
-                  <h2 className="text-lg font-bold text-[#082046]">
+                  <h2 className="text-xl font-extrabold text-[#082046]">
                     Why {guide.name} Is Important
                   </h2>
                 </div>
@@ -334,7 +334,7 @@ export function SkillGuideClient({ guide }: { guide: SkillGuide }) {
                     {guide.importance.where_used.map((useCase) => (
                       <span
                         key={useCase}
-                        className="rounded-md border border-[#dec9a5]/80 bg-[#f8f5ef] px-2.5 py-1 text-xs font-medium text-[#082046]"
+                        className="rounded-lg border border-[#dec9a5]/80 bg-[#f8f5ef] px-2.5 py-1 text-xs font-medium text-[#082046]"
                       >
                         {useCase}
                       </span>
@@ -350,7 +350,7 @@ export function SkillGuideClient({ guide }: { guide: SkillGuide }) {
               >
                 <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
                   <Layers className="size-4.5 text-[#0e7bf4]" />
-                  <h2 className="text-lg font-bold text-[#082046]">
+                  <h2 className="text-xl font-extrabold text-[#082046]">
                     Types &amp; Core Building Blocks
                   </h2>
                 </div>
@@ -423,7 +423,7 @@ export function SkillGuideClient({ guide }: { guide: SkillGuide }) {
                       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-slate-100 pb-4">
                         <div className="space-y-1.5">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="inline-flex size-6 items-center justify-center rounded-md bg-[#082046] text-xs font-bold text-white">
+                            <span className="inline-flex size-6 items-center justify-center rounded-lg bg-[#082046] text-xs font-bold text-white">
                               {overallIndex}
                             </span>
                             <span
@@ -437,7 +437,7 @@ export function SkillGuideClient({ guide }: { guide: SkillGuide }) {
                               <Clock className="size-3" /> ~{topic.estimated_hours} hrs
                             </span>
                           </div>
-                          <h3 className="text-lg font-bold text-[#082046]">{topic.title}</h3>
+                          <h3 className="text-xl font-extrabold text-[#082046]">{topic.title}</h3>
                         </div>
 
                         <button
@@ -534,7 +534,7 @@ export function SkillGuideClient({ guide }: { guide: SkillGuide }) {
               >
                 <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
                   <Briefcase className="size-4.5 text-[#0e7bf4]" />
-                  <h2 className="text-lg font-bold text-[#082046]">
+                  <h2 className="text-xl font-extrabold text-[#082046]">
                     Practice Platforms &amp; Career Pathways
                   </h2>
                 </div>
