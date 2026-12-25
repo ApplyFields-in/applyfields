@@ -220,7 +220,7 @@ export async function OpportunityDetailView({ item }: { item: OpportunityDetail 
             />
           )}
           <SaveButton itemType="opportunity" slug={item.slug} title={item.title} initial={saved} />
-          <TrackApplicationButton slug={item.slug} initial={tracked} />
+          <TrackApplicationButton slug={item.slug} title={item.title} initial={tracked} />
           {opensLater && <OpenReminderButton slug={item.slug} opensOn={opensLater} initial={openReminder} />}
           <ReminderButton slug={item.slug} title={item.title} deadline={item.application_end} />
           <ShareButton title={item.title} />

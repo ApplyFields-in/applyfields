@@ -1,5 +1,5 @@
 import type { OpportunityCard } from '@applyfields/types';
-import { rankByPreferences, rankingState } from './recommend.js';
+import { eligibleSummary, rankByPreferences, rankingState } from './recommend.js';
 
 let n = 0;
 function card(over: Partial<OpportunityCard>): OpportunityCard {
@@ -126,4 +126,28 @@ describe('rankingState', () => {
 it('a listing with empty state_codes counts as central (same as its "All India" label)', () => {
   const blank = card({ state_codes: [] });
   expect(rankByPreferences([blank], { interests: [], location_scope: 'state_central' }, 'AP')).toHaveLength(1);
+});
+
+describe('eligibleSummary (home headline)', () => {
+  const card = (slug: string, days_left: number | null) => ({ slug, days_left }) as OpportunityCard;
+
+  it('counts every eligible card and lists those closing within 7 days, nearest first', () => {
+    const r = eligibleSummary([card('a', 30), card('b', 6), card('c', 0), card('d', null), card('e', 7), card('f', 8)], 50, 200);
+    expect(r.eligible_count).toBe(6);
+    expect(r.eligible_count_capped).toBe(false);
+    expect(r.eligible_closing_count).toBe(3);
+    expect(r.eligible_closing.map((c) => c.slug)).toEqual(['c', 'b', 'e']);
+  });
+
+  it('caps the closing list at 5 but keeps the full count, and flags a capped scan', () => {
+    const many = Array.from({ length: 8 }, (_, i) => card(`x${i}`, i % 7));
+    const r = eligibleSummary(many, 200, 200);
+    expect(r.eligible_closing).toHaveLength(5);
+    expect(r.eligible_closing_count).toBe(8);
+    expect(r.eligible_count_capped).toBe(true);
+  });
+
+  it('ignores already-closed listings', () => {
+    expect(eligibleSummary([card('old', -1)], 1, 200).eligible_closing_count).toBe(0);
+  });
 });

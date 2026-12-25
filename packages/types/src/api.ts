@@ -152,6 +152,13 @@ export interface HomePersonal {
   recommended: OpportunityCard[];
   saved: OpportunityCard[];
   recently_viewed: OpportunityCard[];
+  /** Once profile_ready: open listings the person is eligible / likely eligible for. Optional: older APIs omit it. */
+  eligible_count?: number;
+  /** true when the scan hit its row cap, so eligible_count is a floor ("200+"). */
+  eligible_count_capped?: boolean;
+  /** Of those, how many close within 7 days, and the nearest 5. */
+  eligible_closing_count?: number;
+  eligible_closing?: OpportunityCard[];
 }
 
 /** Internal Portal dashboard. */

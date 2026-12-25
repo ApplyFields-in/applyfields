@@ -6,13 +6,14 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { apiPost } from '@/lib/api';
 import { showAppToast } from '@/components/toast-notification-provider';
+import { askForNotifications } from '@/components/notification-permission-prompt';
 
 /**
  * "Track my application" (same as the app's job page): adds this opportunity to My applications.
  * Once it's there the button opens the tracker instead, so it is never added twice.
  * Logged out → login page.
  */
-export function TrackApplicationButton({ slug, initial = false }: { slug: string; initial?: boolean }) {
+export function TrackApplicationButton({ slug, title, initial = false }: { slug: string; title: string; initial?: boolean }) {
   const router = useRouter();
   const [tracked, setTracked] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -34,6 +35,7 @@ export function TrackApplicationButton({ slug, initial = false }: { slug: string
       actionHref: '/applications',
       type: 'success',
     });
+    askForNotifications(title);
   }
 
   return (
