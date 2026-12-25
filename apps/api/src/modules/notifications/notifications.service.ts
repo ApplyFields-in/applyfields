@@ -124,9 +124,10 @@ export class NotificationsService implements OnModuleDestroy {
   }
 
   /**
-   * Decisions about the person's own account (partner approved / rejected): notify() plus one email,
-   * the one exception to "no notification emails". Only to a verified address, and never to someone
-   * who turned email off. Nothing is resent if the key was already used.
+   * notify() plus one email, the exceptions to "no notification emails": decisions about the person's
+   * own account (partner approved / rejected) and new leads for a partner desk (student enquiry,
+   * citizen booking; Likhith 2026-12-24: website-only admissions staff need them by email). Only to a
+   * verified address, and never to someone who turned email off. Nothing is resent if the key was already used.
    */
   async notifyAccount(userIds: string[], n: NewNotification, key: string): Promise<number> {
     const created = await this.notify(userIds, n, () => key);

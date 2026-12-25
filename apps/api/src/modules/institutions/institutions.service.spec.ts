@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   createInstitutionEnquirySchema,
+  ENQUIRY_ALERT_WINDOW_MS,
   InstitutionsService,
   respondInstitutionEnquirySchema,
   updateInstitutionProfileSchema,
@@ -225,5 +226,55 @@ describe('compareInstitutions', () => {
 
     await service.compareInstitutions([id]);
     expect(mockPrisma.$queryRaw).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('new enquiry alerts', () => {
+  const inst = { id: 'inst-1', name: 'IIT Hyderabad' };
+  const enquiry = { id: 'enq-1', name: 'Arun Patel', course_name: 'B.Tech CSE', user_id: 'student-1' };
+
+  function setup(memberIds: string[]) {
+    const prisma = { $queryRaw: vi.fn().mockResolvedValue(memberIds.map((user_id) => ({ user_id }))) };
+    const notifications = { notifyAccount: vi.fn().mockResolvedValue(memberIds.length) };
+    return { prisma, notifications, service: new InstitutionsService(prisma as any, notifications as any) };
+  }
+
+  it('alerts + emails the verified desk members, not the student, without phone or message', async () => {
+    const { prisma, notifications, service } = setup(['staff-1', 'staff-2', 'student-1']);
+    await service.notifyNewEnquiry(inst, enquiry, 0);
+
+    const sql = (prisma.$queryRaw.mock.calls[0][0] as string[]).join('?');
+    expect(sql).toContain("verification_status::text = 'verified'");
+    const [ids, n, key] = notifications.notifyAccount.mock.calls[0];
+    expect(ids).toEqual(['staff-1', 'staff-2']);
+    expect(n.type).toBe('request_update');
+    expect(n.title).toBe('New student enquiry');
+    expect(n.body).toBe('Arun Patel asked about B.Tech CSE at IIT Hyderabad. Tap to reply.');
+    expect(n.body).not.toMatch(/\d{10}/);
+    expect(n.link).toMatch(/\/institution\/inquiries\?enquiry=enq-1$/);
+    expect(key).toBe('partner_lead:enquiry:inst-1:0');
+  });
+
+  it('one alert per member per window: a burst shares a key, the next window gets a new one', async () => {
+    const { notifications, service } = setup(['staff-1']);
+    await service.notifyNewEnquiry(inst, enquiry, 1_000);
+    await service.notifyNewEnquiry(inst, { ...enquiry, id: 'enq-2' }, ENQUIRY_ALERT_WINDOW_MS - 1);
+    await service.notifyNewEnquiry(inst, { ...enquiry, id: 'enq-3' }, ENQUIRY_ALERT_WINDOW_MS);
+    const keys = notifications.notifyAccount.mock.calls.map(([, , key]) => key);
+    expect(keys[0]).toBe(keys[1]);
+    expect(keys[2]).not.toBe(keys[1]);
+  });
+
+  it('no course or name: still a clear alert', async () => {
+    const { notifications, service } = setup(['staff-1']);
+    await service.notifyNewEnquiry(inst, { id: 'enq-1', name: '  ', course_name: null, user_id: null }, 0);
+    expect(notifications.notifyAccount.mock.calls[0][1].body).toBe('A student asked about admissions at IIT Hyderabad. Tap to reply.');
+  });
+
+  it('sends nothing when the college has no verified desk, or there is no notification service', async () => {
+    const { notifications, service } = setup([]);
+    expect(await service.notifyNewEnquiry(inst, enquiry, 0)).toBe(0);
+    expect(notifications.notifyAccount).not.toHaveBeenCalled();
+    expect(await new InstitutionsService({ $queryRaw: vi.fn() } as any).notifyNewEnquiry(inst, enquiry, 0)).toBe(0);
   });
 });

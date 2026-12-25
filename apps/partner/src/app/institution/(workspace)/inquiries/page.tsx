@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   AlertCircle,
   Building2,
@@ -56,6 +56,16 @@ export default function InstitutionInquiriesPage() {
     }
     fetchEnquiries();
   }, [statusFilter]);
+
+  // A new-enquiry alert links here with ?enquiry=<id>: open that one once the list has loaded.
+  const openedFromLink = useRef(false);
+  useEffect(() => {
+    if (openedFromLink.current || loading) return;
+    const id = new URLSearchParams(window.location.search).get('enquiry');
+    const enq = id ? enquiries.find((e) => e.id === id) : undefined;
+    openedFromLink.current = true;
+    if (enq) handleOpenEnquiry(enq);
+  }, [loading, enquiries]);
 
   function handleOpenEnquiry(enq: InstitutionEnquiry) {
     setSelectedEnquiry(enq);

@@ -169,8 +169,10 @@ export class InstitutionsController {
     return this.institutionsService.getInstitutionBySlug(slug);
   }
 
-  // Submit Admission Enquiry to College Desk
+  // Submit Admission Enquiry to College Desk. Open to guests, and each one alerts + emails the
+  // desk, so 10 an hour per caller (the throttler keys on clientIp(), not Render's Cloudflare req.ip).
   @Post('colleges/:slug/enquiries')
+  @Throttle({ default: { limit: 10, ttl: 60 * 60_000 } })
   @UseGuards(OptionalAuthGuard)
   async createEnquiry(
     @Param('slug') slug: string,

@@ -7,6 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { usePartnerAuth } from '@/lib/auth-context';
 import { updatePartner } from '@/lib/api';
 import { ReviewGate } from '@/components/review-gate';
+import { NotificationBell } from '@/components/notification-bell';
 import {
   Calendar,
   Camera,
@@ -305,6 +306,7 @@ export default function PartnerDashboardLayout({
               <Compass className="h-3.5 w-3.5 text-zinc-500" />
               <span>Your public page</span>
             </a>}
+            <NotificationBell />
           </div>
         </header>
 

@@ -2,7 +2,9 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import type {
   CourseDetail,
@@ -23,6 +25,7 @@ import { z } from 'zod';
 import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { enquiry_status } from '../../generated/prisma/enums.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { cleanText, withoutPlaceholders } from './placeholders.js';
 
 export const courseListQuerySchema = z.object({
@@ -120,9 +123,60 @@ export const upsertInstitutionProgramSchema = z.object({
 /** Postgres uuid text shape. (Nest's ParseUUIDPipe also checks the RFC version digit, which seeded ids like c1000000-… fail.) */
 const UUID_TEXT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * New-enquiry alerts: at most one per desk member per window. Enquiries are open to anyone (no
+ * sign-in), so a burst of them must not become a burst of pushes; the desk lists every one anyway.
+ */
+export const ENQUIRY_ALERT_WINDOW_MS = 10 * 60_000;
+
+/** Partner website inbox; the partner app reads `?enquiry=` to open that enquiry. */
+export const enquiryLink = (enquiryId: string) =>
+  `${(process.env.PARTNER_URL ?? 'https://applyfields.vercel.app').replace(/\/$/, '')}/institution/inquiries?enquiry=${enquiryId}`;
+
 @Injectable()
 export class InstitutionsService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(InstitutionsService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly notifications?: NotificationsService,
+  ) {}
+
+  /**
+   * Tell the college's verified desk members about a new student enquiry: in-app + push + one email
+   * (notifyAccount: verified address, email switch on; many admissions teams only use the website).
+   * No phone number or message in the alert: it can show on a lock screen. Returns how many alerts were created.
+   */
+  async notifyNewEnquiry(
+    inst: { id: string; name: string },
+    enquiry: { id: string; name: string | null; course_name: string | null; user_id: string | null },
+    now = Date.now(),
+  ): Promise<number> {
+    if (!this.notifications) return 0;
+    const members = await this.prisma.$queryRaw<Array<{ user_id: string }>>`
+      select distinct m.user_id::text
+      from partners p
+      join partner_members m on m.partner_id = p.id
+      where p.institution_id = ${inst.id}::uuid
+        and p.type::text in ('college', 'university', 'training_institute')
+        and p.verification_status::text = 'verified'
+    `;
+    const ids = members.map((m) => m.user_id).filter((uid) => uid !== enquiry.user_id);
+    if (!ids.length) return 0;
+    const window = Math.floor(now / ENQUIRY_ALERT_WINDOW_MS);
+    const who = enquiry.name?.trim() || 'A student';
+    // Dedupe is per (user, key), so one key covers every member.
+    return this.notifications.notifyAccount(
+      ids,
+      {
+        type: 'request_update',
+        title: 'New student enquiry',
+        body: `${who} asked about ${enquiry.course_name ?? 'admissions'} at ${inst.name}. Tap to reply.`,
+        link: enquiryLink(enquiry.id),
+      },
+      `partner_lead:enquiry:${inst.id}:${window}`,
+    );
+  }
 
   // =========================================================================
   // COURSES EXPLORER
@@ -746,6 +800,10 @@ export class InstitutionsService {
     `;
 
     const row = inserted[0];
+    // The enquiry is saved either way; a failed alert only gets logged.
+    void this.notifyNewEnquiry(inst, { id: row.id, name: row.name, course_name: courseName, user_id: row.user_id }).catch(
+      (err: Error) => this.logger.warn(`Enquiry alert failed for ${row.id}: ${err.message}`),
+    );
     return {
       id: row.id,
       institution_id: row.institution_id,
