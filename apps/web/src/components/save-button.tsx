@@ -9,6 +9,7 @@ import { apiDelete, apiPut } from '@/lib/api';
 import { trackEvent } from '@/lib/analytics/tracker';
 import { showAppToast } from '@/components/toast-notification-provider';
 import { SaveBurst } from '@/components/save-burst';
+import { askForNotifications } from '@/components/notification-permission-prompt';
 import { LiquidIcon } from '@applyfields/ui';
 
 /** Bookmark toggle on every card. Logged out → login page. */
@@ -56,13 +57,7 @@ export function SaveButton({
           actionHref: '/saved',
           type: 'success',
         });
-        if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
-          window.dispatchEvent(
-            new CustomEvent('show-push-permission-prompt', {
-              detail: { title, slug },
-            }),
-          );
-        }
+        askForNotifications(title);
       } else {
         showAppToast({
           message: `Removed from saved items.`,

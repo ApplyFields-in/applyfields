@@ -7,33 +7,7 @@ import { BadgeCheck, CheckCircle2, SlidersHorizontal, UserCheck, ShieldCheck } f
 import { apiGet } from '@/lib/api';
 import type { OpportunityCard, OpportunityList, MeResponse } from '@applyfields/types';
 import { HorizontalOpportunityCard } from '@/components/opportunity/horizontal-opportunity-card';
-
-const EDUCATION_LEVELS = [
-  { id: '10th', label: 'Class 10th (Secondary)' },
-  { id: '12th', label: 'Class 12th (Higher Secondary)' },
-  { id: 'diploma', label: 'Polytechnic / Diploma' },
-  { id: 'graduate', label: 'Graduate / Bachelor’s Degree' },
-  { id: 'post_graduate', label: 'Post-Graduate / Master’s' },
-];
-
-const CATEGORIES = [
-  { id: 'GEN', label: 'General / Unreserved' },
-  { id: 'OBC', label: 'OBC (Other Backward Classes)' },
-  { id: 'SC', label: 'SC (Scheduled Caste)' },
-  { id: 'ST', label: 'ST (Scheduled Tribe)' },
-  { id: 'EWS', label: 'EWS (Economically Weaker Section)' },
-];
-
-const STATES = [
-  { code: 'ALL', name: 'All India (Central)' },
-  { code: 'TS', name: 'Telangana' },
-  { code: 'AP', name: 'Andhra Pradesh' },
-  { code: 'KA', name: 'Karnataka' },
-  { code: 'MH', name: 'Maharashtra' },
-  { code: 'DL', name: 'Delhi NCR' },
-  { code: 'TN', name: 'Tamil Nadu' },
-  { code: 'UP', name: 'Uttar Pradesh' },
-];
+import { CATEGORIES, EDUCATION_LEVELS, STATES } from '@/lib/eligibility-options';
 
 /** Completed years today (display only; the API checks age on each notice's own cut-off date). */
 function ageFrom(dob: string): number | null {
@@ -107,19 +81,33 @@ export default function EligibilityPage() {
   useEffect(() => {
     // A logged-in visitor's saved profile fills the form and runs the check once.
     apiGet<MeResponse>('/me').then((me) => {
-      if (!me?.profile) return;
-      setIsLoggedIn(true);
+      if (me?.profile) setIsLoggedIn(true);
       const levels = EDUCATION_LEVELS.map((l) => l.id);
-      const highest = (me.education ?? [])
+      const highest = (me?.education ?? [])
         .map((e) => e.level as string)
         .filter((l) => levels.includes(l))
         .sort((a, b) => levels.indexOf(b) - levels.indexOf(a))[0];
-      const saved = {
-        dob: me.profile.date_of_birth?.slice(0, 10) ?? '',
+      // Criteria in the URL (home quick check, a shared result link) win over the saved profile.
+      const url = new URLSearchParams(window.location.search);
+      const pick = (v: string | null, allowed: string[]) => (v && allowed.includes(v) ? v : '');
+      const typedDob = /^\d{4}-\d{2}-\d{2}$/.test(url.get('dob') ?? '') ? url.get('dob')! : '';
+      const typedEdu = pick(url.get('edu'), levels);
+      const typed = typedDob && typedEdu
+        ? {
+            dob: typedDob,
+            qualification: typedEdu,
+            category: pick(url.get('social'), CATEGORIES.map((c) => c.id)),
+            domicile: pick(url.get('domicile'), STATES.map((st) => st.code)) || 'ALL',
+            gender: me?.profile?.gender ?? '',
+          }
+        : null;
+      if (!typed && !me?.profile) return;
+      const saved = typed ?? {
+        dob: me!.profile!.date_of_birth?.slice(0, 10) ?? '',
         qualification: highest ?? '',
-        category: me.profile.category ?? '',
-        domicile: me.profile.domicile_state_code ?? 'ALL',
-        gender: me.profile.gender ?? '',
+        category: me!.profile!.category ?? '',
+        domicile: me!.profile!.domicile_state_code ?? 'ALL',
+        gender: me!.profile!.gender ?? '',
       };
       setDob(saved.dob);
       setQualification(saved.qualification);

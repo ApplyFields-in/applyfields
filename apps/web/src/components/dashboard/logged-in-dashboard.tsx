@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, Clock, Info, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Bell, CheckCircle2, Clock, Info, ShieldCheck } from 'lucide-react';
 import type { HomeSummary, MeResponse, OpportunityCard } from '@applyfields/types';
 import { extractNameParts } from '@/lib/name-utils';
 import { HorizontalOpportunityCard } from '@/components/opportunity/horizontal-opportunity-card';
 import { apiGet } from '@/lib/api';
 import { useLanguage } from '@/lib/i18n/language-context';
+import { useWebPush } from '@/lib/push/use-web-push';
+import { showAppToast } from '@/components/toast-notification-provider';
 
 interface LoggedInDashboardProps {
   initialHomeData?: HomeSummary | null;
@@ -51,7 +53,10 @@ export function LoggedInDashboard({ initialHomeData, userName = '' }: LoggedInDa
   const recommendations = liveData?.personal?.recommended ?? [];
   const saved = liveData?.personal?.saved ?? [];
   const recentlyViewed = liveData?.personal?.recently_viewed ?? [];
-  const closingSoon = liveData?.closing_soon ?? [];
+  const personal = liveData?.personal ?? null;
+  // Eligibility first: once the profile allows checking, "closing soon" means closing soon *for you*.
+  const personalClosing = personal?.profile_ready ? personal.eligible_closing : undefined;
+  const closingSoon = personalClosing ?? liveData?.closing_soon ?? [];
   const today = new Intl.DateTimeFormat(locale === 'te' ? 'te-IN' : locale === 'hi' ? 'hi-IN' : 'en-IN', {
     weekday: 'long',
     day: 'numeric',
@@ -71,73 +76,13 @@ export function LoggedInDashboard({ initialHomeData, userName = '' }: LoggedInDa
         <p className="mt-1 text-sm text-slate-600">{t('dash_subtitle')}</p>
       </header>
 
-      {/* New User Welcome Onboarding State */}
-      {(!liveData?.personal?.profile_ready || (saved.length === 0 && recommendations.length === 0)) && (
-        <div className="rounded-3xl border border-line bg-cream/90 p-6 sm:p-8 shadow-card">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-line pb-5">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-celadon/40 px-3 py-1 text-xs font-bold text-teal">
-                {t('dash_quick_start')}
-              </span>
-              <h2 className="mt-2 text-xl sm:text-2xl font-black text-teal">
-                {t('dash_welcome_banner')}
-              </h2>
-              <p className="mt-1 text-xs sm:text-sm text-teal/80 max-w-xl">
-                {t('dash_welcome_desc')}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            {/* Step 1 */}
-            <div className="flex flex-col justify-between rounded-2xl border border-line bg-canvas/80 p-5 shadow-xs">
-              <div>
-                <span className="grid size-7 place-items-center rounded-full bg-teal text-cream text-xs font-bold">1</span>
-                <h3 className="mt-3 text-sm font-bold text-teal">{t('dash_step1_title')}</h3>
-                <p className="mt-1 text-xs text-teal/70 leading-relaxed">
-                  {t('dash_step1_desc')}
-                </p>
-              </div>
-              <Link href="/profile" className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-sea hover:underline">
-                {t('dash_step1_btn')} <ArrowRight className="size-3.5" />
-              </Link>
-            </div>
-
-            {/* Step 2 */}
-            <div className="flex flex-col justify-between rounded-2xl border border-line bg-canvas/80 p-5 shadow-xs">
-              <div>
-                <span className="grid size-7 place-items-center rounded-full bg-teal text-cream text-xs font-bold">2</span>
-                <h3 className="mt-3 text-sm font-bold text-teal">{t('dash_step2_title')}</h3>
-                <p className="mt-1 text-xs text-teal/70 leading-relaxed">
-                  {t('dash_step2_desc')}
-                </p>
-              </div>
-              <Link href="/eligibility" className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-sea hover:underline">
-                {t('dash_step2_btn')} <ArrowRight className="size-3.5" />
-              </Link>
-            </div>
-
-            {/* Step 3 */}
-            <div className="flex flex-col justify-between rounded-2xl border border-line bg-canvas/80 p-5 shadow-xs">
-              <div>
-                <span className="grid size-7 place-items-center rounded-full bg-teal text-cream text-xs font-bold">3</span>
-                <h3 className="mt-3 text-sm font-bold text-teal">{t('dash_step3_title')}</h3>
-                <p className="mt-1 text-xs text-teal/70 leading-relaxed">
-                  {t('dash_step3_desc')}
-                </p>
-              </div>
-              <Link href="/apply" className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-sea hover:underline">
-                {t('dash_step3_btn')} <ArrowRight className="size-3.5" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
+      {personal && <EligibilityHeadline personal={personal} />}
+      <PushNudge />
 
       <section className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
         <div className="min-w-0 rounded-2xl border border-[#F5E6CC] bg-[#FFF9EE] p-5">
           <div className="mb-2 flex items-center gap-2 text-sm font-bold text-[#7C4A03]">
-            <Info className="size-4" aria-hidden="true" /> {t('dash_attention_title')}
+            <Info className="size-4" aria-hidden="true" /> {personalClosing ? 'Closing this week, and you qualify' : t('dash_attention_title')}
           </div>
           {closingSoon.length ? (
             <div className="divide-y divide-[#F5E6CC]">
@@ -150,7 +95,7 @@ export function LoggedInDashboard({ initialHomeData, userName = '' }: LoggedInDa
                       <p className="truncate text-xs text-slate-600">{item.organization}</p>
                     </div>
                   </div>
-                  <Link href="/apply" className="shrink-0 rounded-xl bg-[#0e7bf4] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0c6fdc]">
+                  <Link href={opportunityHref(item)} className="shrink-0 rounded-xl bg-[#0e7bf4] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0c6fdc]">
                     {t('dash_view_btn')}
                   </Link>
                 </div>
@@ -259,6 +204,109 @@ export function LoggedInDashboard({ initialHomeData, userName = '' }: LoggedInDa
         <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         <p>{t('dash_independent_notice')}</p>
       </div>
+    </div>
+  );
+}
+
+/**
+ * The first thing a signed-in person sees: how many open opportunities they qualify for and how
+ * many close this week, or, until the profile allows checking, what to add to find out.
+ */
+function EligibilityHeadline({ personal }: { personal: NonNullable<HomeSummary['personal']> }) {
+  const GAP: Record<string, string> = {
+    date_of_birth: 'date of birth',
+    education: 'qualification',
+    gender: 'gender',
+    category: 'category',
+    domicile_state_code: 'state',
+  };
+  const box = 'flex flex-col gap-4 rounded-3xl border border-[#d5e1ef] bg-[#F4F8FD] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7';
+  const primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#082046] px-5 text-sm font-bold text-white hover:bg-[#0e7bf4]';
+  const secondary = 'inline-flex min-h-11 items-center justify-center rounded-xl border border-[#c4d2e3] bg-white px-4 text-sm font-semibold text-[#082046] hover:border-[#0e7bf4]';
+
+  if (!personal.profile_ready) {
+    const gaps = personal.profile_missing.map((f) => GAP[f] ?? f);
+    return (
+      <section className={box} aria-label="What you qualify for">
+        <div className="flex items-start gap-3">
+          <BadgeCheck className="mt-1 size-6 shrink-0 text-[#0e7bf4]" aria-hidden="true" />
+          <div>
+            <h2 className="text-xl font-extrabold text-[#082046] sm:text-2xl">Find out what you qualify for</h2>
+            <p className="mt-1 text-sm text-[#536780]">
+              {gaps.length ? `Add your ${gaps.join(', ')}. It takes two minutes, and every listing then shows whether you can apply.` : 'Finish your profile and every listing shows whether you can apply.'}
+            </p>
+          </div>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Link href="/profile" className={primary}>Complete my profile <ArrowRight className="size-4" aria-hidden="true" /></Link>
+          <Link href="/eligibility" className={secondary}>Check without saving</Link>
+        </div>
+      </section>
+    );
+  }
+
+  // Older APIs don't send the counts yet: show nothing rather than a wrong number.
+  if (personal.eligible_count === undefined) return null;
+  const n = personal.eligible_count;
+  const closing = personal.eligible_closing_count ?? 0;
+  return (
+    <section className={box} aria-label="What you qualify for">
+      <div className="flex items-start gap-3">
+        <BadgeCheck className="mt-1 size-6 shrink-0 text-[#0e7bf4]" aria-hidden="true" />
+        <div>
+          <h2 className="text-xl font-extrabold text-[#082046] sm:text-2xl">
+            {n > 0 ? (
+              <>You qualify for <span className="tabular-nums text-[#0e7bf4]">{n.toLocaleString('en-IN')}{personal.eligible_count_capped ? '+' : ''}</span> open {n === 1 ? 'opportunity' : 'opportunities'}</>
+            ) : (
+              'Nothing open matches your profile right now'
+            )}
+          </h2>
+          <p className="mt-1 text-sm text-[#536780]">
+            {n === 0
+              ? 'We check new listings every day. Save a few to get alerts, or browse everything open.'
+              : closing > 0
+                ? <><span className="font-bold text-[#7C4A03]">{closing} close in the next 7 days.</span> Apply on the official site before the last date.</>
+                : 'None of them closes this week.'}
+          </p>
+        </div>
+      </div>
+      <div className="flex shrink-0 flex-wrap gap-2">
+        <Link href={n > 0 ? '/eligibility' : '/apply'} className={primary}>
+          {n > 0 ? 'See all I qualify for' : 'Browse all openings'} <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+/** Soft, in-page ask (not the browser prompt) until this device has alerts on. */
+function PushNudge() {
+  const push = useWebPush();
+  const [busy, setBusy] = useState(false);
+  if (!push.isSupported || push.isLoading || push.isSubscribed || push.permission !== 'default') return null;
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+      <p className="flex items-start gap-2.5 text-sm text-slate-700">
+        <Bell className="mt-0.5 size-4 shrink-0 text-[#0e7bf4]" aria-hidden="true" />
+        Get a reminder on this device before the last date of anything you save, and when its admit card or result is out.
+      </p>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          const res = await push.subscribe();
+          setBusy(false);
+          showAppToast(
+            res.ok
+              ? { message: 'Alerts are on for this device.', type: 'success' }
+              : { message: res.error || 'Could not turn on alerts.', type: 'remove' },
+          );
+        }}
+        className="shrink-0 rounded-xl bg-[#082046] px-4 py-2 text-xs font-bold text-white hover:bg-[#0e7bf4] disabled:opacity-60"
+      >
+        {busy ? 'Turning on…' : 'Turn on alerts'}
+      </button>
     </div>
   );
 }
