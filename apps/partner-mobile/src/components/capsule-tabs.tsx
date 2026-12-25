@@ -1,9 +1,14 @@
-/** The citizen app's floating capsule tab bar, shared by the centre and institution workspaces. */
+/**
+ * The citizen app's floating capsule tab bar, shared by the centre and institution workspaces.
+ * It slides away while you scroll down, a sideways swipe changes tab, and pressing and holding a
+ * tab opens its `menus` shortcuts (components/tab-motion.tsx).
+ */
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { HidingTabBar, SwipeTabs, openTabMenu, type TabMenus } from './tab-motion';
 import { C, CHROME_FONT_SCALE, R, S, capsule } from '../theme';
 
 export interface TabDef {
@@ -13,11 +18,16 @@ export interface TabDef {
   badge?: number;
 }
 
-export function CapsuleTabs({ tabs }: { tabs: TabDef[] }) {
+export function CapsuleTabs({ tabs, menus }: { tabs: TabDef[]; menus?: TabMenus }) {
   const insets = useSafeAreaInsets();
   return (
     <Tabs
+      tabBar={(props) => <HidingTabBar {...props} menus={menus} />}
+      screenLayout={({ children, navigation }) => <SwipeTabs navigation={navigation}>{children}</SwipeTabs>}
+      screenListeners={({ route }) => ({ tabLongPress: () => openTabMenu(route.name) })}
       screenOptions={{
+        // Tabs slide in from the side they are on, whether tapped or swiped to.
+        animation: 'shift',
         headerShown: false,
         tabBarStyle: {
           ...capsule,

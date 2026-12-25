@@ -2,8 +2,9 @@
 import type { ConversationListResponse, PartnerConversationThread } from '@applyfields/types';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
+import { TabFlatList } from '@/components/tab-motion';
 import { PartnerHeader } from '@/components/partner-header';
 import { Empty, ErrorNote, Loading, Muted, SearchBox } from '@/components/ui';
 import { matchesSearch } from '@/lib/booking-filters';
@@ -61,7 +62,7 @@ export default function Messages() {
       {loading && !data ? (
         <Loading />
       ) : (
-        <FlatList
+        <TabFlatList
           data={threads}
           keyboardShouldPersistTaps="handled"
           keyExtractor={(t) => t.booking_id}

@@ -2,7 +2,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import {
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -11,6 +10,8 @@ import {
   type TextProps,
   type ViewStyle,
 } from 'react-native';
+
+import { ScrollView as GestureScrollView } from 'react-native-gesture-handler';
 
 import { C, CHROME_FONT_SCALE, R, S, TAP, card, column } from '../theme';
 import { Spinner } from './animated-icons';
@@ -75,8 +76,9 @@ export function Chips<T extends string>({
   value: T;
   onChange: (value: T) => void;
 }) {
+  // The gesture library's ScrollView: it starts scrolling before a tab swipe would (tab-motion.tsx).
   return (
-    <ScrollView
+    <GestureScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
       // ScrollView defaults to flexGrow/flexShrink 1. Pin the row to its content
@@ -105,7 +107,7 @@ export function Chips<T extends string>({
           </Pressable>
         );
       })}
-    </ScrollView>
+    </GestureScrollView>
   );
 }
 

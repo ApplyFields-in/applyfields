@@ -1,9 +1,13 @@
-/** The partner app's floating capsule tab bar (copied from apps/partner-mobile), plus role-hidden tabs. */
+/**
+ * The partner app's floating capsule tab bar (copied from apps/partner-mobile), plus role-hidden tabs.
+ * Slides away on scroll down, swipe to change tab, press and hold for `menus` (components/tab-motion.tsx).
+ */
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { HidingTabBar, SwipeTabs, openTabMenu, type TabMenus } from './tab-motion';
 import { C, CHROME_FONT_SCALE, R, S, capsule } from '../theme';
 
 export interface TabDef {
@@ -14,11 +18,16 @@ export interface TabDef {
 }
 
 /** `hidden`: tab files this user may not open. Expo Router would show every file as a tab otherwise. */
-export function CapsuleTabs({ tabs, hidden = [] }: { tabs: TabDef[]; hidden?: string[] }) {
+export function CapsuleTabs({ tabs, hidden = [], menus }: { tabs: TabDef[]; hidden?: string[]; menus?: TabMenus }) {
   const insets = useSafeAreaInsets();
   return (
     <Tabs
+      tabBar={(props) => <HidingTabBar {...props} menus={menus} />}
+      screenLayout={({ children, navigation }) => <SwipeTabs navigation={navigation} hidden={hidden}>{children}</SwipeTabs>}
+      screenListeners={({ route }) => ({ tabLongPress: () => openTabMenu(route.name) })}
       screenOptions={{
+        // Tabs slide in from the side they are on, whether tapped or swiped to.
+        animation: 'shift',
         headerStyle: { backgroundColor: C.canvas },
         headerShadowVisible: false,
         headerTintColor: C.navy,
