@@ -29,6 +29,7 @@ import {
 } from './opportunity-actions';
 import { OpenReminderButton, SaveButton } from './save-button';
 import { ReminderButton } from './reminder-button';
+import { TrackApplicationButton } from './track-application-button';
 import { CompareToggleButton } from './opportunity-compare/compare-button';
 import { ReportWrongInfoButton } from './report-wrong-info-modal';
 import { OpportunityAnalyticsTracker, ExternalApplyLink } from './analytics-tracker';
@@ -39,7 +40,7 @@ import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PrintExportButton } from '@/components/print-export-button';
 import { QuickSummaryModal } from '@/components/summary/quick-summary-modal';
 import { StickyMobileActionBar } from '@/components/layout/sticky-mobile-action-bar';
-import { isSaved, apiGetAsUser, apiGetPublic } from '@/lib/server-api';
+import { isSaved, isTracked, apiGetAsUser, apiGetPublic } from '@/lib/server-api';
 import { DATE_KIND_LABEL, DeadlineBadge, ageCutoffDate, DeadlineDot, STATE_NAMES, TYPE_META, daysLeftLabel, estimateSalary, formatCurrency, formatDate } from '@/lib/format';
 
 const RELATED_LINK_LABEL: Record<string, string> = {
@@ -57,7 +58,7 @@ const RELATED_LINK_LABEL: Record<string, string> = {
 const todayIstIso = () => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
 
 export async function OpportunityDetailView({ item }: { item: OpportunityDetail }) {
-  const saved = await isSaved('opportunity', item.slug);
+  const [saved, tracked] = await Promise.all([isSaved('opportunity', item.slug), isTracked(item.slug)]);
   // "Remind me when it opens" only while applications haven't opened yet (IST date).
   const opensLater = item.application_start && item.application_start.slice(0, 10) > todayIstIso() ? item.application_start.slice(0, 10) : null;
   const openReminder = opensLater
@@ -219,6 +220,7 @@ export async function OpportunityDetailView({ item }: { item: OpportunityDetail 
             />
           )}
           <SaveButton itemType="opportunity" slug={item.slug} title={item.title} initial={saved} />
+          <TrackApplicationButton slug={item.slug} initial={tracked} />
           {opensLater && <OpenReminderButton slug={item.slug} opensOn={opensLater} initial={openReminder} />}
           <ReminderButton slug={item.slug} title={item.title} deadline={item.application_end} />
           <ShareButton title={item.title} />

@@ -11,12 +11,14 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'rea
 import { Empty, Loading, Muted } from '@/components/ui';
 import { api } from '@/lib/api';
 import { notificationRoute } from '@/lib/notification-route';
+import { useSession } from '@/lib/session';
 import { ago } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { C, S, card, column } from '@/theme';
 
 export default function Alerts() {
   const router = useRouter();
+  const workspace = useSession().status === 'institution' ? 'institution' : 'centre';
   const { data, loading, error, refreshing, refresh, setData } = useApi<NotificationList>('/notifications');
 
   function open(item: NotificationItem) {
@@ -26,7 +28,7 @@ export default function Alerts() {
       );
       void api.post(`/notifications/${item.id}/read`);
     }
-    const route = notificationRoute(item.link);
+    const route = notificationRoute(item.link, workspace);
     if (route) router.push(route);
   }
 

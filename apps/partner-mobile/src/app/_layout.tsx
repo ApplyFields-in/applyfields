@@ -29,8 +29,8 @@ function usePushTaps(status: SessionStatus) {
     if (handled.current === id) return;
     handled.current = id;
     const link = (last.notification.request.content.data as { link?: unknown } | undefined)?.link;
-    // Chat and booking screens exist for centres only; colleges land on Alerts.
-    const route = status === 'centre' ? notificationRoute(typeof link === 'string' ? link : null) : null;
+    // Each workspace opens its own screens (chat/booking for centres, enquiry for colleges), else Alerts.
+    const route = notificationRoute(typeof link === 'string' ? link : null, status);
     router.push(route ?? '/alerts');
   }, [last, status, router]);
 }
