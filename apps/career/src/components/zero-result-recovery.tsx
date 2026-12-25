@@ -59,13 +59,13 @@ export function ZeroResultRecovery({
   const chips = popularChips || defaultChips[entityType] || defaultChips.colleges;
 
   return (
-    <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-8 text-center shadow-sm space-y-5">
+    <div className="rounded-2xl border border-[#f0e3cb] bg-white p-8 text-center shadow-sm space-y-5">
       <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-[#F4E8D1] text-[#76562d]">
         <SearchX className="size-6 text-[#76562d]" />
       </div>
 
       <div className="space-y-1.5 max-w-md mx-auto">
-        <h3 className="text-base font-bold text-[#082046]">
+        <h3 className="text-lg font-extrabold text-[#082046]">
           {query ? `No ${entityType} found matching "${query}"` : title}
         </h3>
         <p className="text-xs text-[#536780] leading-relaxed">
@@ -78,14 +78,14 @@ export function ZeroResultRecovery({
         {allStreamsHref && (
           <Link
             href={allStreamsHref}
-            className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#082046] bg-[#082046] px-4 text-xs font-semibold text-[#ffffff] hover:bg-[#0e7bf4] transition-colors shadow-sm"
+            className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[#082046] bg-[#082046] px-4 text-xs font-semibold text-[#ffffff] hover:bg-[#0e7bf4] transition-colors shadow-sm"
           >
             <Compass className="size-3.5" /> Search Across All Streams
           </Link>
         )}
         <Link
           href={clearFiltersHref}
-          className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-4 text-xs font-semibold text-[#082046] hover:bg-[#F4E8D1] transition-colors shadow-sm"
+          className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-4 text-xs font-semibold text-[#082046] hover:bg-[#F4E8D1] transition-colors shadow-sm"
         >
           <RotateCcw className="size-3.5 text-[#76562d]" /> Reset All Filters
         </Link>
@@ -102,7 +102,7 @@ export function ZeroResultRecovery({
               <Link
                 key={chip.label}
                 href={chip.href}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3 py-1 text-xs font-semibold text-[#082046] hover:border-[#082046] hover:bg-[#ffffff] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3 py-1 text-xs font-semibold text-[#082046] hover:border-[#082046] hover:bg-[#ffffff] transition-colors"
               >
                 <span>{chip.label}</span>
                 <ArrowRight className="size-3 text-[#76562d]" />

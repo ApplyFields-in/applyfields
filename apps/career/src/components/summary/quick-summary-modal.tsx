@@ -184,7 +184,7 @@ DIRECT ACTION:
         type="button"
         onClick={() => setIsOpen(true)}
         title="View key requirements, eligibility, and highlights summary"
-        className={`inline-flex min-h-9 items-center gap-1.5 rounded-md px-3.5 text-xs font-semibold transition-colors shadow-sm cursor-pointer ${
+        className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-colors shadow-sm cursor-pointer ${
           variant === 'solid'
             ? 'border border-[#dec9a5] bg-[#F4E8D1] text-[#082046] hover:bg-[#ebdcc0]'
             : 'border border-[#dec9a5] bg-[#f8f5ef] text-[#082046] hover:bg-[#ffffff]'
@@ -202,11 +202,11 @@ DIRECT ACTION:
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#082046]/45 backdrop-blur-xs animate-in fade-in duration-150"
         >
           <div
-            className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-md border border-[#dec9a5] bg-[#ffffff] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
+            className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl border border-[#f0e3cb] bg-white shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-[#dec9a5] bg-[#F4E8D1] px-5 py-4 shrink-0">
+            <div className="flex items-center justify-between border-b border-[#f0e3cb] bg-[#F9EFDC] px-5 py-4 shrink-0">
               <div className="flex items-center gap-2">
                 <FileText className="size-4 text-[#76562d]" />
                 <div>
@@ -234,7 +234,7 @@ DIRECT ACTION:
               {type === 'college' && collegeSummary && (
                 <>
                   {/* Hero Box */}
-                  <div className="rounded-md border border-[#dec9a5] bg-[#f8f5ef] p-4 space-y-2">
+                  <div className="rounded-lg border border-[#dec9a5] bg-[#f8f5ef] p-4 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1 rounded border border-[#dec9a5] bg-[#F4E8D1] px-2 py-0.5 text-[11px] font-bold text-[#76562d]">
                         <Award className="size-3 text-[#76562d]" /> {collegeSummary.rankText}
@@ -243,7 +243,7 @@ DIRECT ACTION:
                         {collegeSummary.typeText}
                       </span>
                     </div>
-                    <h2 className="text-base font-bold text-[#082046]">{collegeSummary.title}</h2>
+                    <h2 className="text-lg font-extrabold text-[#082046]">{collegeSummary.title}</h2>
                     <p className="text-[#536780] flex items-center gap-1">
                       <MapPin className="size-3 text-[#76562d]" /> {collegeSummary.subtitle}
                     </p>
@@ -251,7 +251,7 @@ DIRECT ACTION:
 
                   {/* 2-Column Key Metrics Grid */}
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-md border border-[#dec9a5]/70 bg-[#ffffff] p-3.5 space-y-1">
+                    <div className="rounded-lg border border-[#dec9a5]/70 bg-[#ffffff] p-3.5 space-y-1">
                       <div className="flex items-center gap-1.5 font-bold text-[#76562d] uppercase tracking-wider text-[10px]">
                         <GraduationCap className="size-3.5 text-[#0e7bf4]" /> Accepted Exams &amp; Cutoffs
                       </div>
@@ -259,7 +259,7 @@ DIRECT ACTION:
                       <p className="text-[11px] text-[#536780]">{collegeSummary.cutoffs}</p>
                     </div>
 
-                    <div className="rounded-md border border-[#dec9a5]/70 bg-[#ffffff] p-3.5 space-y-1">
+                    <div className="rounded-lg border border-[#dec9a5]/70 bg-[#ffffff] p-3.5 space-y-1">
                       <div className="flex items-center gap-1.5 font-bold text-[#76562d] uppercase tracking-wider text-[10px]">
                         <Banknote className="size-3.5 text-[#76562d]" /> Fees &amp; Financials
                       </div>
@@ -267,7 +267,7 @@ DIRECT ACTION:
                       <p className="text-[11px] text-[#536780]">Average Tuition / Year</p>
                     </div>
 
-                    <div className="rounded-md border border-[#dec9a5]/70 bg-[#ffffff] p-3.5 space-y-1">
+                    <div className="rounded-lg border border-[#dec9a5]/70 bg-[#ffffff] p-3.5 space-y-1">
                       <div className="flex items-center gap-1.5 font-bold text-[#76562d] uppercase tracking-wider text-[10px]">
                         <ShieldCheck className="size-3.5 text-emerald-600" /> Career Outcome / Stipend
                       </div>
@@ -275,7 +275,7 @@ DIRECT ACTION:
                       <p className="text-[11px] text-[#536780]">Benchmark Placement / Residency</p>
                     </div>
 
-                    <div className="rounded-md border border-[#dec9a5]/70 bg-[#ffffff] p-3.5 space-y-1">
+                    <div className="rounded-lg border border-[#dec9a5]/70 bg-[#ffffff] p-3.5 space-y-1">
                       <div className="flex items-center gap-1.5 font-bold text-[#76562d] uppercase tracking-wider text-[10px]">
                         <Building className="size-3.5 text-[#76562d]" /> Top Partners &amp; Recruiters
                       </div>
@@ -286,7 +286,7 @@ DIRECT ACTION:
                   </div>
 
                   {/* Campus Infrastructure */}
-                  <div className="rounded-md border border-[#dec9a5] bg-[#f8f5ef] p-3.5 space-y-1.5">
+                  <div className="rounded-lg border border-[#dec9a5] bg-[#f8f5ef] p-3.5 space-y-1.5">
                     <p className="font-bold uppercase tracking-wider text-[10px] text-[#76562d]">
                       Campus Facilities &amp; Research Setup
                     </p>
@@ -299,7 +299,7 @@ DIRECT ACTION:
               {type === 'opportunity' && oppSummary && (
                 <>
                   {/* Hero Box */}
-                  <div className="rounded-md border border-[#dec9a5] bg-[#f8f5ef] p-4 space-y-2">
+                  <div className="rounded-lg border border-[#dec9a5] bg-[#f8f5ef] p-4 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-bold uppercase tracking-wider text-[10px] text-[#76562d]">
                         {oppSummary.org}
@@ -310,7 +310,7 @@ DIRECT ACTION:
                         </span>
                       )}
                     </div>
-                    <h2 className="text-base font-bold text-[#082046]">{oppSummary.title}</h2>
+                    <h2 className="text-lg font-extrabold text-[#082046]">{oppSummary.title}</h2>
                     {oppSummary.summaryText && (
                       <p className="text-[#536780] leading-relaxed line-clamp-2">{oppSummary.summaryText}</p>
                     )}
@@ -318,7 +318,7 @@ DIRECT ACTION:
 
                   {/* 2-Column Key Metrics Grid */}
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-md border border-[#dec9a5]/70 bg-[#ffffff] p-3.5 space-y-1">
+                    <div className="rounded-lg border border-[#dec9a5]/70 bg-[#ffffff] p-3.5 space-y-1">
                       <div className="flex items-center gap-1.5 font-bold text-[#76562d] uppercase tracking-wider text-[10px]">
                         <Users className="size-3.5 text-[#0e7bf4]" /> Total Posts &amp; Vacancies
                       </div>
@@ -326,7 +326,7 @@ DIRECT ACTION:
                       <p className="text-[11px] text-[#536780]">Multiple reservations as per rule</p>
                     </div>
 
-                    <div className="rounded-md border border-[#dec9a5]/70 bg-[#ffffff] p-3.5 space-y-1">
+                    <div className="rounded-lg border border-[#dec9a5]/70 bg-[#ffffff] p-3.5 space-y-1">
                       <div className="flex items-center gap-1.5 font-bold text-[#76562d] uppercase tracking-wider text-[10px]">
                         <GraduationCap className="size-3.5 text-[#76562d]" /> Minimum Qualification
                       </div>
@@ -334,7 +334,7 @@ DIRECT ACTION:
                       <p className="text-[11px] text-[#536780]">Age Bracket: {oppSummary.age}</p>
                     </div>
 
-                    <div className="rounded-md border border-[#dec9a5]/70 bg-[#ffffff] p-3.5 space-y-1">
+                    <div className="rounded-lg border border-[#dec9a5]/70 bg-[#ffffff] p-3.5 space-y-1">
                       <div className="flex items-center gap-1.5 font-bold text-[#76562d] uppercase tracking-wider text-[10px]">
                         <Clock className="size-3.5 text-amber-600" /> Deadline &amp; Status
                       </div>
@@ -342,7 +342,7 @@ DIRECT ACTION:
                       <p className="text-[11px] text-amber-700 font-semibold">{oppSummary.daysLeftText || 'Active'}</p>
                     </div>
 
-                    <div className="rounded-md border border-[#dec9a5]/70 bg-[#ffffff] p-3.5 space-y-1">
+                    <div className="rounded-lg border border-[#dec9a5]/70 bg-[#ffffff] p-3.5 space-y-1">
                       <div className="flex items-center gap-1.5 font-bold text-[#76562d] uppercase tracking-wider text-[10px]">
                         <Banknote className="size-3.5 text-emerald-600" /> Salary &amp; Fee
                       </div>
@@ -364,7 +364,7 @@ DIRECT ACTION:
                 <button
                   type="button"
                   onClick={handleCopySummary}
-                  className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#ffffff] px-3 text-xs font-semibold text-[#082046] hover:bg-[#F4E8D1] transition-colors cursor-pointer shadow-2xs"
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-2xl border border-[#f0e3cb] bg-white px-3 text-xs font-semibold text-[#082046] hover:bg-[#F4E8D1] transition-colors cursor-pointer shadow-2xs"
                 >
                   {copied ? (
                     <>
@@ -382,7 +382,7 @@ DIRECT ACTION:
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-[#082046] bg-[#082046] px-3.5 text-xs font-semibold text-[#ffffff] hover:bg-[#0c2e63] transition-colors cursor-pointer shadow-sm"
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-[#082046] bg-[#082046] px-3.5 text-xs font-semibold text-[#ffffff] hover:bg-[#0c2e63] transition-colors cursor-pointer shadow-sm"
                 >
                   <Printer className="size-3.5" />
                   <span>Print</span>

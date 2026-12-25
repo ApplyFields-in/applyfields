@@ -73,13 +73,13 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
 
   if (!roadmap) {
     return (
-      <div className="bg-[#F2F1ED] min-h-screen py-12">
+      <div className="bg-[#FBF8F2] min-h-screen py-12">
         <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-          <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-12 text-center text-[#082046] shadow-sm">
+          <div className="rounded-2xl border border-[#f0e3cb] bg-white p-12 text-center text-[#082046] shadow-sm">
             <h2 className="text-xl font-bold">Roadmap not found</h2>
             <Link
               href="/roadmaps"
-              className="mt-4 inline-flex min-h-9 items-center rounded-md border border-[#dec9a5] bg-[#F4E8D1] px-3.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors"
+              className="mt-4 inline-flex min-h-9 items-center rounded-lg border border-[#dec9a5] bg-[#F4E8D1] px-3.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors"
             >
               Back to all roadmaps
             </Link>
@@ -100,7 +100,7 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
   return (
     <div>
       {/* Warm Yellowish Top Section matching Career Mode & Colleges */}
-      <section className="border-y border-[#e5d0aa] bg-[#F4E8D1]">
+      <section className="border-b border-[#f0e3cb] bg-[#F9EFDC]">
         <div className="mx-auto max-w-[1360px] space-y-4 px-4 pt-6 pb-6 sm:pt-8 sm:pb-7 sm:px-6 lg:px-8">
           {/* Contextual Breadcrumbs Navigation & Export Action */}
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -127,7 +127,7 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
             </div>
           </div>
 
-          {/* Top Metadata Badges - Rectangular rounded-md */}
+          {/* Top Metadata Badges - Rectangular rounded-lg */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded border border-[#dec9a5] bg-[#F4E8D1] px-2.5 py-1 text-xs font-bold text-[#76562d]">
@@ -149,7 +149,7 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
 
           {/* Title Area */}
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl lg:text-4xl">
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#082046] sm:text-[40px] sm:leading-tight">
               {roadmap.title}
             </h1>
             <p className="mt-2 max-w-3xl text-xs sm:text-sm text-[#435775] leading-relaxed">
@@ -157,8 +157,8 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
             </p>
           </div>
 
-          {/* Progress Tracker Card - Rectangular rounded-md */}
-          <div className="rounded-md bg-[#ffffff] p-4 sm:p-5 border border-[#dec9a5] shadow-sm">
+          {/* Progress Tracker Card - Rectangular rounded-lg */}
+          <div className="rounded-lg bg-[#ffffff] p-4 sm:p-5 border border-[#dec9a5] shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-bold text-[#082046]">
                 <Zap className="size-4 text-[#0e7bf4]" />
@@ -170,9 +170,9 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
             </div>
 
             {/* Progress Bar */}
-            <div className="mt-3 h-2.5 w-full overflow-hidden rounded-md bg-[#f8f5ef] border border-[#dec9a5]/60">
+            <div className="mt-3 h-2.5 w-full overflow-hidden rounded-lg bg-[#f8f5ef] border border-[#dec9a5]/60">
               <div
-                className="h-full rounded-md bg-[#0e7bf4] transition-all duration-500 ease-out"
+                className="h-full rounded-lg bg-[#0e7bf4] transition-all duration-500 ease-out"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -185,10 +185,10 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
       </section>
 
       {/* Main Content Body - Soft Neutral Parchment Background */}
-      <div className="bg-[#F2F1ED] min-h-screen">
+      <div className="bg-[#FBF8F2] min-h-screen">
         <div className="mx-auto max-w-[1360px] space-y-8 px-4 py-6 pb-24 sm:px-6 lg:px-8">
           {/* Link to the syllabus overlap tool (/trajectories) */}
-          <div className="flex flex-col items-start justify-between gap-3 rounded-md border border-[#dec9a5] bg-[#ffffff] p-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-[#f0e3cb] bg-white p-4 sm:flex-row sm:items-center">
             <div>
               <h2 className="text-sm font-semibold text-[#082046]">Preparing for more than one exam?</h2>
               <p className="mt-0.5 text-xs text-[#536780]">
@@ -197,7 +197,7 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
             </div>
             <Link
               href="/trajectories"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 py-1.5 text-xs font-semibold text-[#082046] transition-colors hover:bg-[#F4E8D1]"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3.5 py-1.5 text-xs font-semibold text-[#082046] transition-colors hover:bg-[#F4E8D1]"
             >
               Compare syllabuses <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
@@ -208,7 +208,7 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
             {Object.entries(stagesMap).map(([stageName, stageSteps], stageIdx) => (
               <div key={stageName} className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex size-7 items-center justify-center rounded-md border border-[#082046] bg-[#082046] text-xs font-bold text-[#ffffff] shadow-sm">
+                  <div className="flex size-7 items-center justify-center rounded-lg border border-[#082046] bg-[#082046] text-xs font-bold text-[#ffffff] shadow-sm">
                     {stageIdx + 1}
                   </div>
                   <h2 className="text-base sm:text-lg font-bold text-[#082046] tracking-tight">{stageName}</h2>
@@ -224,7 +224,7 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
                         key={step.id}
                         id={`step-${step.id}`}
                         className={cn(
-                          'group relative scroll-mt-20 p-4 sm:p-5 rounded-md border transition-all shadow-sm',
+                          'group relative scroll-mt-20 p-4 sm:p-5 rounded-lg border transition-all shadow-sm',
                           isDone
                             ? 'border-[#dec9a5] bg-[#F4E8D1]/40'
                             : 'border-[#dec9a5] bg-[#ffffff] hover:border-[#082046]/50',
@@ -296,7 +296,7 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
                                 return (
                                   <Link
                                     href={`/skills/${guideSlug}`}
-                                    className="inline-flex items-center gap-1 rounded-md border border-[#0e7bf4]/30 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-[#0e7bf4] hover:bg-blue-100 transition-colors"
+                                    className="inline-flex items-center gap-1 rounded-lg border border-[#0e7bf4]/30 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-[#0e7bf4] hover:bg-blue-100 transition-colors"
                                   >
                                     <span>Open Study Guide</span>
                                     <ArrowRight className="size-3" />
@@ -312,7 +312,7 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
                                       href={res.url || '#'}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-1 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-2.5 py-1 text-[11px] font-medium text-[#082046] hover:bg-[#ffffff]"
+                                      className="inline-flex items-center gap-1 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-2.5 py-1 text-[11px] font-medium text-[#082046] hover:bg-[#ffffff]"
                                     >
                                       <span>{res.title}</span>
                                       {res.url && <ExternalLink className="size-2.5 opacity-60" />}
@@ -343,9 +343,9 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
             if (!nextStep) return null;
             return (
               <div className="fixed bottom-20 inset-x-4 sm:bottom-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 w-auto sm:min-w-[460px] max-w-xl">
-                <div className="flex items-center justify-between gap-3 rounded-md border border-[#dec9a5] bg-[#082046] px-4 py-3 text-[#ffffff] shadow-xl">
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-[#dec9a5] bg-[#082046] px-4 py-3 text-[#ffffff] shadow-xl">
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="grid size-7 shrink-0 place-items-center rounded-md bg-[#F4E8D1] text-[#082046] text-xs font-bold shadow-xs">
+                    <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#F4E8D1] text-[#082046] text-xs font-bold shadow-xs">
                       {nextStep.sort_order}
                     </span>
                     <div className="min-w-0">
@@ -362,7 +362,7 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
                       const el = document.getElementById(`step-${nextStep.id}`);
                       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     }}
-                    className="shrink-0 rounded-md bg-[#F4E8D1] px-3.5 py-1.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors flex items-center gap-1.5 shadow-sm"
+                    className="shrink-0 rounded-lg bg-[#F4E8D1] px-3.5 py-1.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors flex items-center gap-1.5 shadow-sm"
                   >
                     <span>Go to step</span>
                     <ArrowRight className="size-3.5" />

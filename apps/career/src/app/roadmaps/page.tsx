@@ -203,12 +203,12 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
   return (
     <div>
       {/* Warm Yellowish Top Section matching Career Mode, Colleges & Courses */}
-      <section className="border-y border-[#e5d0aa] bg-[#F4E8D1]">
+      <section className="border-b border-[#f0e3cb] bg-[#F9EFDC]">
         <div className="mx-auto max-w-[1360px] space-y-4 px-4 pt-8 pb-6 sm:pt-10 sm:pb-7 sm:px-6 lg:px-8">
           {/* Header Title Area */}
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl">
+              <h1 className="text-3xl font-extrabold tracking-tight text-[#082046] sm:text-[40px] sm:leading-tight">
                 Career Roadmaps
               </h1>
               <p className="mt-1 text-sm text-[#435775]">
@@ -218,7 +218,7 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
             <div className="shrink-0 flex items-center gap-2">
               <Link
                 href="/colleges"
-                className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] hover:bg-[#ffffff] transition-colors shadow-sm"
+                className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] hover:bg-[#ffffff] transition-colors shadow-sm"
               >
                 <Building2 className="size-4 text-[#0e7bf4]" /> Colleges &amp; Universities
               </Link>
@@ -234,7 +234,7 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
                 <Link
                   key={tab.key}
                   href={buildHref({ stage: tab.key })}
-                  className={`min-h-9 shrink-0 rounded-md border px-3.5 text-xs font-medium transition-colors flex items-center ${
+                  className={`min-h-9 shrink-0 rounded-lg border px-3.5 text-xs font-medium transition-colors flex items-center ${
                     isActive
                       ? 'border-[#082046] bg-[#082046] text-[#ffffff]'
                       : 'border-[#dec9a5] bg-[#f8f5ef] text-[#243b5b] hover:bg-[#ffffff]'
@@ -256,7 +256,7 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
                 <Link
                   key={tab.key || 'all-fields'}
                   href={buildHref({ field: tab.key })}
-                  className={`min-h-8 shrink-0 rounded-md border px-3 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 ${
+                  className={`min-h-8 shrink-0 rounded-lg border px-3 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 ${
                     isActive
                       ? 'border-[#76562d] bg-[#76562d] text-[#ffffff]'
                       : 'border-[#dec9a5] bg-[#ffffff]/80 text-[#243b5b] hover:bg-[#ffffff]'
@@ -274,10 +274,10 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
       </section>
 
       {/* Main Content Body - Soft Neutral Parchment Background */}
-      <div className="bg-[#F2F1ED] min-h-screen">
+      <div className="bg-[#FBF8F2] min-h-screen">
         <div className="mx-auto max-w-[1360px] space-y-5 px-4 py-6 pb-16 sm:px-6 lg:px-8">
-          {/* Search Box - Rectangular rounded-md */}
-          <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-4 shadow-sm">
+          {/* Search Box - Rectangular rounded-lg */}
+          <div className="rounded-2xl border border-[#f0e3cb] bg-white p-4 shadow-sm">
             <form action="/roadmaps" method="GET" className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="relative flex-1">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#76562d]" />
@@ -286,7 +286,7 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
                   name="q"
                   defaultValue={q}
                   placeholder="Search roadmaps by career specialization, skills, or target role..."
-                  className="h-10 w-full rounded-md border border-[#dec9a5] bg-[#f8f5ef] pl-9 pr-4 text-xs font-medium text-[#082046] placeholder:text-[#536780]/60 focus:border-[#082046] focus:bg-[#ffffff] focus:outline-none transition-colors"
+                  className="h-10 w-full rounded-lg border border-[#dec9a5] bg-[#f8f5ef] pl-9 pr-4 text-xs font-medium text-[#082046] placeholder:text-[#536780]/60 focus:border-[#082046] focus:bg-[#ffffff] focus:outline-none transition-colors"
                 />
               </div>
               {stage && <input type="hidden" name="stage" value={stage} />}
@@ -295,14 +295,14 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
               <div className="flex items-center gap-2">
                 <button
                   type="submit"
-                  className="inline-flex min-h-10 items-center justify-center rounded-md border border-[#082046] bg-[#082046] px-4 text-xs font-semibold text-[#ffffff] hover:bg-[#0c2e63] transition-colors"
+                  className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#082046] bg-[#082046] px-4 text-xs font-semibold text-[#ffffff] hover:bg-[#0c2e63] transition-colors"
                 >
                   Search
                 </button>
                 {(q || stage || field || career) && (
                   <Link
                     href="/roadmaps"
-                    className="inline-flex min-h-10 items-center justify-center rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-medium text-[#536780] hover:bg-[#ffffff] hover:text-[#082046] transition-colors"
+                    className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-medium text-[#536780] hover:bg-[#ffffff] hover:text-[#082046] transition-colors"
                   >
                     Clear Filters
                   </Link>
@@ -344,7 +344,7 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
             return <ActiveFilterTray filters={activeFilters} clearAllHref="/roadmaps" totalResults={list.length} />;
           })()}
 
-          {/* Roadmaps Grid - Rectangular rounded-md */}
+          {/* Roadmaps Grid - Rectangular rounded-lg */}
           {list.length === 0 ? (
             <ZeroResultRecovery
               title="No roadmaps found"
@@ -358,7 +358,7 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
               {list.map((r) => (
                 <div
                   key={r.id}
-                  className="group flex flex-col justify-between p-5 sm:p-6 rounded-md border border-[#dec9a5] bg-[#ffffff] transition-all hover:border-[#082046]/50 shadow-sm"
+                  className="group flex flex-col justify-between p-5 sm:p-6 rounded-2xl border border-[#f0e3cb] bg-white transition-all hover:border-[#082046]/50 shadow-sm"
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -386,7 +386,7 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
                     </p>
 
                     {/* Milestone Highlights Box */}
-                    <div className="mt-4 grid grid-cols-2 gap-2 rounded-md border border-[#dec9a5]/70 bg-[#f8f5ef] p-3 text-xs">
+                    <div className="mt-4 grid grid-cols-2 gap-2 rounded-lg border border-[#dec9a5]/70 bg-[#f8f5ef] p-3 text-xs">
                       <div className="flex items-center gap-1.5 font-medium text-[#082046]">
                         <Milestone className="size-3.5 text-[#76562d]" />
                         <span>{r.milestones_count} Core Milestones</span>
@@ -404,7 +404,7 @@ export default async function RoadmapsPage({ searchParams }: RoadmapsPageProps) 
                     </span>
                     <Link
                       href={`/roadmaps/${r.slug}`}
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#F4E8D1] px-3.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#dec9a5] bg-[#F4E8D1] px-3.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
                     >
                       Open Roadmap <ArrowRight className="size-3.5" />
                     </Link>

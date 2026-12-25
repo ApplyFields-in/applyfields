@@ -10,7 +10,7 @@ import { useAuth } from '@/lib/auth-context';
 import { MAIN_WEB_URL, goToMainSite } from '@/lib/urls';
 
 const SECTIONS = [
-  { href: '/explore', label: 'Explore careers', icon: Compass, exact: false },
+  { href: '/explore', label: 'Explore Careers', icon: Compass, exact: false },
   { href: '/roadmaps', label: 'Roadmaps', icon: Route },
   { href: '/skills', label: 'Skills', icon: Lightbulb },
   { href: '/courses', label: 'Courses', icon: BookOpen },
@@ -43,7 +43,7 @@ export function Navbar() {
             Apply<span className="text-[#0e7bf4]">Fields</span>
           </span>
           <span className="h-4 w-px bg-[#d5deea]" aria-hidden="true" />
-          <span className="text-[13px] font-semibold text-[#5b6b82]">Career</span>
+          <span className="text-[13px] font-semibold text-[#5b6b82]">Careers</span>
         </Link>
 
         <div className="order-2 ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2 lg:order-3 lg:ml-0">
@@ -52,7 +52,7 @@ export function Navbar() {
             onClick={(e) => void goToMainSite(e)}
             className="hidden h-9 items-center gap-1 rounded-full px-3 text-xs font-bold text-[#526987] hover:bg-[#F0F4F8] hover:text-[#082046] sm:inline-flex"
           >
-            ApplyFields portal <ArrowUpRight className="size-3.5 text-[#0e7bf4]" aria-hidden="true" />
+            ApplyFields Portal <ArrowUpRight className="size-3.5 text-[#0e7bf4]" aria-hidden="true" />
           </a>
           {isLoggedIn ? (
             <div className="relative">
@@ -94,7 +94,7 @@ export function Navbar() {
               href={`/login?next=${encodeURIComponent(pathname)}`}
               className="inline-flex h-9 items-center whitespace-nowrap rounded-full border border-[#d5deea] bg-white px-3.5 text-xs font-bold text-[#082046] shadow-2xs transition hover:border-[#0e7bf4] hover:text-[#0e7bf4]"
             >
-              Sign in
+              Sign In
             </Link>
           )}
         </div>

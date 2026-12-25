@@ -64,7 +64,7 @@ export function ToastNotificationProvider() {
     >
       <div className="flex items-center justify-between gap-3 rounded-lg border border-[#dec9a5] bg-[#ffffff] p-3.5 shadow-xl">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-[#F4E8D1] text-[#76562d]">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#F4E8D1] text-[#76562d]">
             {toast.type === 'remove' ? (
               <CheckCircle2 className="size-4 text-[#536780]" />
             ) : toast.type === 'success' ? (

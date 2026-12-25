@@ -133,7 +133,7 @@ export function ShareModal({
           type="button"
           onClick={() => setIsOpen(true)}
           title="Share with friends or family"
-          className={`grid size-9 place-items-center rounded-md border border-[#dec9a5] bg-[#f8f5ef] text-[#082046] hover:bg-[#ffffff] transition-colors shadow-sm ${buttonClassName}`}
+          className={`grid size-9 place-items-center rounded-lg border border-[#dec9a5] bg-[#f8f5ef] text-[#082046] hover:bg-[#ffffff] transition-colors shadow-sm ${buttonClassName}`}
           aria-label="Share"
         >
           <Share2 className="size-4 text-[#0e7bf4]" />
@@ -143,7 +143,7 @@ export function ShareModal({
           type="button"
           onClick={() => setIsOpen(true)}
           title="Share with friends or family"
-          className={`inline-flex min-h-9 items-center gap-1.5 rounded-md px-3.5 text-xs font-semibold transition-colors shadow-sm cursor-pointer ${
+          className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-colors shadow-sm cursor-pointer ${
             variant === 'solid'
               ? 'border border-[#dec9a5] bg-[#F4E8D1] text-[#082046] hover:bg-[#ebdcc0]'
               : 'border border-[#dec9a5] bg-[#f8f5ef] text-[#082046] hover:bg-[#ffffff]'
@@ -162,11 +162,11 @@ export function ShareModal({
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#082046]/40 backdrop-blur-xs animate-in fade-in duration-150"
         >
           <div
-            className="w-full max-w-md rounded-md border border-[#dec9a5] bg-[#ffffff] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
+            className="w-full max-w-md rounded-2xl border border-[#f0e3cb] bg-white shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#dec9a5] bg-[#F4E8D1] px-5 py-3.5">
+            <div className="flex items-center justify-between border-b border-[#f0e3cb] bg-[#F9EFDC] px-5 py-3.5">
               <div className="flex items-center gap-2">
                 <Share2 className="size-4 text-[#76562d]" />
                 <h3 id="share-modal-title" className="text-sm font-bold text-[#082046]">
@@ -185,7 +185,7 @@ export function ShareModal({
 
             {/* Item Card Preview */}
             <div className="p-5 space-y-4">
-              <div className="rounded-md border border-[#dec9a5] bg-[#f8f5ef] p-3 text-xs space-y-1">
+              <div className="rounded-lg border border-[#dec9a5] bg-[#f8f5ef] p-3 text-xs space-y-1">
                 <span className="font-bold uppercase tracking-wider text-[10px] text-[#76562d]">
                   {category}
                 </span>
@@ -205,7 +205,7 @@ export function ShareModal({
                       href={ch.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`flex items-center gap-2 rounded-md border border-[#dec9a5] bg-[#ffffff] p-2.5 text-xs font-semibold text-[#082046] transition-all shadow-2xs ${ch.tone}`}
+                      className={`flex items-center gap-2 rounded-2xl border border-[#f0e3cb] bg-white p-2.5 text-xs font-semibold text-[#082046] transition-all shadow-2xs ${ch.tone}`}
                     >
                       {ch.icon}
                       <span>{ch.name}</span>
@@ -224,13 +224,13 @@ export function ShareModal({
                     type="text"
                     readOnly
                     value={shareUrl}
-                    className="h-9 flex-1 rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3 text-xs font-mono text-[#082046] focus:outline-none"
+                    className="h-9 flex-1 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3 text-xs font-mono text-[#082046] focus:outline-none"
                     onFocus={(e) => e.target.select()}
                   />
                   <button
                     type="button"
                     onClick={copyToClipboard}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#082046] bg-[#082046] px-3 text-xs font-semibold text-[#ffffff] hover:bg-[#0c2e63] transition-colors shrink-0 cursor-pointer shadow-sm"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#082046] bg-[#082046] px-3 text-xs font-semibold text-[#ffffff] hover:bg-[#0c2e63] transition-colors shrink-0 cursor-pointer shadow-sm"
                   >
                     {copied ? (
                       <>
@@ -252,7 +252,7 @@ export function ShareModal({
                 <button
                   type="button"
                   onClick={handleNativeShare}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-md border border-[#dec9a5] bg-[#f8f5ef] py-2 text-xs font-semibold text-[#082046] hover:bg-[#F4E8D1] transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] py-2 text-xs font-semibold text-[#082046] hover:bg-[#F4E8D1] transition-colors"
                 >
                   <ExternalLink className="size-3.5 text-[#0e7bf4]" /> More Device Share Options
                 </button>

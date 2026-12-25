@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-[#F0F4F8] font-sans text-[#082046] antialiased">
+      <body className="min-h-screen bg-[#FBF8F2] bg-[linear-gradient(#F9EFDC_0,#F9EFDC_120px,transparent_120px)] bg-no-repeat font-sans text-[#082046] antialiased">
         <LanguageProvider>
           <AuthProvider>
             <div className="flex min-h-screen flex-col">

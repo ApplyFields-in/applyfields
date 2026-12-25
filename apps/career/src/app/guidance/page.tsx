@@ -83,18 +83,18 @@ export default function CareerGuidancePage() {
 
   return (
     <div>
-      <section className="border-y border-[#e5d0aa] bg-[#F4E8D1]">
+      <section className="border-b border-[#f0e3cb] bg-[#F9EFDC]">
         <div className="mx-auto max-w-[1360px] px-4 pt-8 pb-6 sm:pt-10 sm:pb-7 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl">Career Guidance</h1>
+              <h1 className="text-3xl font-extrabold tracking-tight text-[#082046] sm:text-[40px] sm:leading-tight">Career Guidance</h1>
               <p className="mt-1 max-w-2xl text-sm text-[#435775]">
                 Ask about courses, entrance exams, colleges or career paths. Answers come from ApplyFields data and link to the pages they are based on.
               </p>
             </div>
             <Link
               href={'/roadmaps'}
-              className="inline-flex min-h-9 shrink-0 items-center gap-2 self-start rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] shadow-sm transition-colors hover:bg-[#ffffff]"
+              className="inline-flex min-h-9 shrink-0 items-center gap-2 self-start rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] shadow-sm transition-colors hover:bg-[#ffffff]"
             >
               <GraduationCap className="size-4 text-[#76562d]" aria-hidden="true" /> Career roadmaps
             </Link>
@@ -102,10 +102,10 @@ export default function CareerGuidancePage() {
         </div>
       </section>
 
-      <div className="bg-[#F2F1ED]">
+      <div className="bg-[#FBF8F2]">
         <div className="mx-auto max-w-[1360px] px-4 py-6 pb-16 sm:px-6 lg:px-8">
       {/* Chat workspace: open to everyone (the API has no paywall; ApplyFields Plus is the only paid plan) */}
-      <div className="flex min-h-[500px] flex-col justify-between space-y-4 rounded-md border border-[#dec9a5] bg-[#ffffff] p-4 sm:p-6">
+      <div className="flex min-h-[500px] flex-col justify-between space-y-4 rounded-2xl border border-[#f0e3cb] bg-white p-4 sm:p-6">
           <div className="space-y-4 overflow-y-auto max-h-[600px] pr-1">
             {messages.map((msg) => (
               <div
@@ -123,7 +123,7 @@ export default function CareerGuidancePage() {
 
                 <div
                   className={cn(
-                    'rounded-md p-4 text-sm leading-relaxed max-w-[85%] sm:max-w-[75%]',
+                    'rounded-lg p-4 text-sm leading-relaxed max-w-[85%] sm:max-w-[75%]',
                     msg.role === 'user'
                       ? 'bg-[#082046] text-[#ffffff]'
                       : 'border border-[#ebdcc0] bg-[#f8f5ef] text-[#082046]',
@@ -203,7 +203,7 @@ export default function CareerGuidancePage() {
                   type="button"
                   onClick={() => handleSend(prompt)}
                   disabled={loading}
-                  className="rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3 py-1.5 text-left text-xs text-[#243b5b] transition-colors hover:bg-[#ffffff]"
+                  className="rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3 py-1.5 text-left text-xs text-[#243b5b] transition-colors hover:bg-[#ffffff]"
                 >
                   {prompt}
                 </button>
@@ -223,13 +223,13 @@ export default function CareerGuidancePage() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask about careers, eligibility, college cutoffs or roadmaps…"
-                className="h-11 w-full rounded-md border border-[#dec9a5] bg-[#ffffff] px-4 text-sm text-[#082046] placeholder:text-[#536780]/70 focus:border-[#082046] focus:outline-none"
+                className="h-11 w-full rounded-2xl border border-[#f0e3cb] bg-white px-4 text-sm text-[#082046] placeholder:text-[#536780]/70 focus:border-[#082046] focus:outline-none"
                 disabled={loading}
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
-                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-md bg-[#082046] px-4 text-sm font-semibold text-[#ffffff] hover:bg-[#0c2e63] disabled:opacity-50"
+                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-[#082046] px-4 text-sm font-semibold text-[#ffffff] hover:bg-[#0c2e63] disabled:opacity-50"
               >
                 {loading ? (
                   <Spinner size={16} />
