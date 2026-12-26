@@ -442,9 +442,9 @@ export function ReviewQueueClient({
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 ring-1 ring-emerald-200">
                         <CircleCheck className="size-3" aria-hidden="true" /> Ready to publish
                       </span>
-                    ) : d.missing[0].startsWith('Last date passed') ? (
+                    ) : /^(Last date|Interview dates) passed/.test(d.missing[0]) ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-800 ring-1 ring-rose-200">
-                        <CircleAlert className="size-3" aria-hidden="true" /> Expired · last date {d.last_date}
+                        <CircleAlert className="size-3" aria-hidden="true" /> {d.last_date ? `Expired · last date ${d.last_date}` : 'Expired · interviews over'}
                       </span>
                     ) : (
                       <span className="flex min-w-0 items-start gap-1 text-[11px] font-medium text-amber-900">

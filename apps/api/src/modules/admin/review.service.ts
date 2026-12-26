@@ -63,11 +63,31 @@ export function publishBlockers(row: PublishCheckRow): string[] {
   return missing;
 }
 
-/** A draft whose last date is already gone can't go live (close or reject it instead). */
-export function expiryBlockers(applicationEnd: Date | null, today = todayIst()): string[] {
-  return applicationEnd && applicationEnd < today
-    ? [`Last date passed (${applicationEnd.toISOString().slice(0, 10)}) — reject it instead`]
-    : [];
+type InterviewDate = { date: Date; end_date: Date | null; is_tentative: boolean };
+/** The rows `expiryBlockers` needs from opportunity_dates. */
+export const INTERVIEW_DATES = {
+  where: { kind: 'interview' },
+  select: { date: true, end_date: true, is_tentative: true },
+} as const;
+
+/**
+ * A draft that is already over can't go live (reject it instead): its last date has passed, or it
+ * has no last date and every walk-in / interview day has passed (tentative days don't count).
+ */
+export function expiryBlockers(
+  applicationEnd: Date | null,
+  interviews: InterviewDate[],
+  today = todayIst(),
+): string[] {
+  if (applicationEnd)
+    return applicationEnd < today
+      ? [`Last date passed (${isoDate(applicationEnd)}) — reject it instead`]
+      : [];
+  const days = interviews.map((i) => i.end_date ?? i.date);
+  if (!days.length || interviews.some((i) => i.is_tentative) || days.some((d) => d >= today))
+    return [];
+  const last = days.reduce((a, b) => (a > b ? a : b));
+  return [`Interview dates passed (${isoDate(last)}) — reject it instead`];
 }
 
 @Injectable()
@@ -113,6 +133,7 @@ export class ReviewService {
             official_page_url: true,
             application_end: true,
             field_status: true,
+            opportunity_dates: INTERVIEW_DATES,
             organizations: { select: { name: true, short_name: true } },
           },
           orderBy: [
@@ -154,7 +175,7 @@ export class ReviewService {
         confidence,
         found_at: (r.source_fetched_at ?? r.created_at).toISOString(),
         needs_care: needsCare(confidence),
-        missing: [...expiryBlockers(r.application_end), ...publishBlockers(r)],
+        missing: [...expiryBlockers(r.application_end, r.opportunity_dates), ...publishBlockers(r)],
         last_date: r.application_end ? r.application_end.toISOString().slice(0, 10) : null,
         duplicates: duplicatesOf(r),
       };
@@ -300,7 +321,13 @@ export class ReviewService {
         note: d.note,
       })),
       pdf,
-      missing: [...expiryBlockers(o.application_end), ...publishBlockers(o)],
+      missing: [
+        ...expiryBlockers(
+          o.application_end,
+          o.opportunity_dates.filter((d) => d.kind === 'interview'),
+        ),
+        ...publishBlockers(o),
+      ],
       needs_care: needsCare(confidence),
       duplicates: duplicateFinder(sameOrg)(o),
       created_at: o.created_at.toISOString(),
