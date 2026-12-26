@@ -270,3 +270,25 @@ def test_call_groq_shrinks_budget_on_413(monkeypatch: pytest.MonkeyPatch) -> Non
         assert raw == {"title": "OK"}
         assert truncated is True
         assert mock_post.call_count == 2
+
+
+def test_application_window_given_as_one_range_keeps_the_last_date():
+    """APPSC: "apply online from 16/10/2026 to 05/11/2026" came back as one application_start with
+    an end_date, so ten published jobs had no last date and never closed."""
+    import datetime as dt
+
+    from app.extract.extractor import normalize
+
+    text = "apply online from 16/10/2026 to 05/11/2026 up to 11:59 P.M."
+    window = {"kind": "application_start", "date": "2026-10-16", "end_date": "2026-11-05"}
+
+    def dates(*raw):
+        out = normalize({"dates": list(raw)}, text, truncated=False)["fields"]["dates"]
+        return [(d["kind"], d["date"], d["end_date"], d["is_tentative"]) for d in out]
+
+    start = ("application_start", dt.date(2026, 10, 16), None, False)
+    assert dates(window) == [start, ("application_end", dt.date(2026, 11, 5), None, False)]
+    # A last date the AI also gave separately wins; an end not written in the PDF is tentative.
+    last = {"kind": "application_end", "date": "2026-11-05"}
+    assert len(dates(window, last)) == 2
+    assert dates({**window, "end_date": "2026-11-09"})[1][3] is True

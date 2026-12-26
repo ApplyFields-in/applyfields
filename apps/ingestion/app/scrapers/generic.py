@@ -8,7 +8,8 @@ not a new file:
      "hosts": ["psc.example.gov.in"], "category": "state_govt"}
 
 Every key is optional. Two keys cover the common variations:
-- `doc_path_contains`: PDFs served from a path without ".pdf" (TGPSC "/preview/…").
+- `doc_path_contains`: PDFs served from a link without ".pdf" in its path (TGPSC "/preview/…",
+  C-DAC "?id=pdf_hrd_sil&…"). Looked for in the path and the query.
 - `detail_path_contains`: the list page links to one page per vacancy and the PDF sits on that
   page (DRDO, LIC). Those pages are fetched and their PDFs become the notices.
 
@@ -44,7 +45,7 @@ class GenericConfig(BaseModel):
 
     hosts: list[str] = []  # allowed link hosts; empty = the list page's own host
     path_contains: str = ""  # keep only links whose path contains this (case-insensitive)
-    doc_path_contains: str = ""  # also treat links with this in the path as documents
+    doc_path_contains: str = ""  # also treat links with this in path or query as documents
     detail_path_contains: str = ""  # list links to per-vacancy pages that hold the PDFs
     title_words: list[str] = []  # keep only links whose text has any of these words
     skip_words: list[str] = []  # drop links whose text has any of these ("result", "key" …)
@@ -92,8 +93,11 @@ class GenericPdfListScraper(BaseScraper):
 
     def is_document_url(self, url: str) -> bool:
         doc_part = self.config.doc_path_contains.lower()
-        path = urlsplit(url).path.lower()
-        return path.endswith(".pdf") or bool(doc_part and doc_part in path)
+        parts = urlsplit(url)
+        path = parts.path.lower()
+        return path.endswith(".pdf") or bool(
+            doc_part and doc_part in f"{path}?{parts.query.lower()}"
+        )
 
     def find_notices(self, html: str) -> list[NoticeLink]:
         if not self.config.detail_path_contains:
