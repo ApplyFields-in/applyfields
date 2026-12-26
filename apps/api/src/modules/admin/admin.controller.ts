@@ -263,7 +263,7 @@ export class AdminController {
     };
   }
 
-  /** GET /api/v1/admin/review?source=ssc&careful=1&ready=ready|missing&sort=newest|oldest|closing|confidence&page=2
+  /** GET /api/v1/admin/review?source=ssc&careful=1&ready=ready|missing|duplicate&sort=newest|oldest|closing|confidence&page=2
    *  — one page (25) of drafts waiting for review, reviewer and above */
   @Get('review')
   @Roles('reviewer', 'content_editor')
@@ -277,7 +277,7 @@ export class AdminController {
     return this.review.list({
       source: source || undefined,
       careful: careful === '1' || careful === 'true',
-      readiness: ready === 'ready' || ready === 'missing' ? ready : undefined,
+      readiness: ready === 'ready' || ready === 'missing' || ready === 'duplicate' ? ready : undefined,
       sort: sort === 'oldest' || sort === 'closing' || sort === 'confidence' ? sort : 'newest',
       page: Number(page) || 1,
     });

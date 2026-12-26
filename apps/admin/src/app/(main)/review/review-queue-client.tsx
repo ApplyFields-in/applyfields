@@ -17,7 +17,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { ConfidenceMeter, formatFoundAt, TYPE_LABEL } from '@/components/review-ui';
+import { ConfidenceMeter, DuplicateNote, formatFoundAt, TYPE_LABEL } from '@/components/review-ui';
 import { publishOpportunityAction, setOpportunityStatusAction } from '@/lib/actions';
 
 interface ReviewQueueClientProps {
@@ -29,11 +29,11 @@ interface ReviewQueueClientProps {
 }
 
 const QUICK_REJECTION_REASONS = [
-  'Duplicate of existing live opportunity',
-  'Corrupted or unreadable notification PDF',
-  'Commercial spam or non-official recruitment',
-  'Application deadline expired prior to ingestion',
-  'Eligibility criteria missing from source text',
+  'Duplicate: we already have this one',
+  'The PDF is broken or can’t be read',
+  'Not an official notice',
+  'The last date has already passed',
+  'Not a new opening (a result, form or old notice)',
 ];
 
 /** Runs `task` for every id, 5 at a time (instead of one after another); returns the ids that succeeded. */
@@ -98,9 +98,9 @@ export function ReviewQueueClient({
     });
   };
 
-  // Select all high-confidence drafts (>90%)
+  // Select the safe drafts: 90%+ confidence, nothing missing, not a possible duplicate
   const handleSelectHighConfidence = () => {
-    const highConf = visible.filter((d) => (d.confidence ?? 0) >= 0.9 && d.missing.length === 0);
+    const highConf = visible.filter((d) => (d.confidence ?? 0) >= 0.9 && d.missing.length === 0 && !d.duplicates?.length);
     const ids = new Set(highConf.map((d) => d.id));
     setSelectedIds(ids);
     showToast(`Selected ${ids.size} ready drafts with 90%+ confidence.`);
@@ -122,6 +122,7 @@ export function ReviewQueueClient({
         showToast(`Cannot publish "${item.title.slice(0, 30)}..." — ${item.missing.length} fields missing. Open details to edit.`, 'error');
         return;
       }
+      if (item.duplicates?.length && !confirm('This looks like another listing we already have. Publish it anyway?')) return;
       setPublishingId(item.id);
       startTransition(async () => {
         try {
@@ -169,7 +170,9 @@ export function ReviewQueueClient({
     const ids = Array.from(selectedIds);
     if (ids.length === 0) return;
 
-    if (!confirm(`Publish ${ids.length} selected draft${ids.length > 1 ? 's' : ''} to the live site? Drafts with missing information are skipped.`)) {
+    const dupes = items.filter((d) => selectedIds.has(d.id) && d.duplicates?.length).length;
+    const dupeNote = dupes ? ` ${dupes} of them may be duplicates.` : '';
+    if (!confirm(`Publish ${ids.length} selected draft${ids.length > 1 ? 's' : ''} to the live site?${dupeNote} Drafts with missing information are skipped.`)) {
       return;
     }
 
@@ -365,7 +368,7 @@ export function ReviewQueueClient({
       {/* Drafts List Card */}
       <Card className="overflow-hidden p-0">
         {/* Table Header */}
-        <div className="hidden gap-4 border-b border-teal/10 bg-paper/60 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-teal/60 lg:grid lg:grid-cols-[28px_minmax(0,1fr)_110px_120px_minmax(150px,190px)_auto]">
+        <div className="hidden gap-4 border-b border-teal/10 bg-paper/60 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-teal/60 lg:grid lg:grid-cols-[28px_minmax(0,1fr)_84px_104px_132px_228px]">
           <span />
           <span>Draft</span>
           <span>Found</span>
@@ -388,7 +391,7 @@ export function ReviewQueueClient({
                   isFocused ? 'bg-amber-50/70 border-l-4 border-l-amber-500' : isSelected ? 'bg-teal/5' : 'hover:bg-cream/40'
                 }`}
               >
-                <div className="grid grid-cols-[28px_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-5 py-3.5 lg:grid-cols-[28px_minmax(0,1fr)_110px_120px_minmax(150px,190px)_auto]">
+                <div className="grid grid-cols-[28px_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-5 py-3.5 lg:grid-cols-[28px_minmax(0,1fr)_84px_104px_132px_228px]">
                   <input
                     type="checkbox"
                     checked={isSelected}
@@ -417,6 +420,7 @@ export function ReviewQueueClient({
                         </span>
                       )}
                     </p>
+                    <DuplicateNote items={d.duplicates} compact />
                   </div>
 
                   <span className="col-start-2 text-xs text-teal/70 lg:col-start-auto">
