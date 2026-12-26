@@ -9,6 +9,7 @@ import {
   CATEGORY_LABEL,
   ConfidenceMeter,
   DATE_KIND_LABEL,
+  DuplicateNote,
   FieldStatusBadge,
   formatDay,
   FormSection,
@@ -91,6 +92,7 @@ export function ReviewWorkspaceClient({ detail: d }: { detail: ReviewDetail }) {
 
       {/* RIGHT: what was extracted */}
       <div className="min-w-0 space-y-5">
+        <DuplicateNote items={d.duplicates} />
         <ReviewActions id={d.id} missing={d.missing} noticeUrl={d.links.notification_pdf_url} />
 
         <p className="rounded-2xl bg-canvas px-4 py-3 text-xs text-teal/80">

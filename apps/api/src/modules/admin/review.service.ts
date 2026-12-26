@@ -10,8 +10,19 @@ import type {
 import type { Prisma } from '../../generated/prisma/client.js';
 import { StorageService } from '../../common/storage.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { duplicateFinder } from './duplicates.js';
 import { pageReviewItems } from './review-paging.js';
 import { todayIst } from '../opportunities/opportunities.service.js';
+
+/** A new draft is compared with these; archived (rejected / old) ones are left out. */
+const COMPARE_WITH = ['draft', 'published', 'closed'] as const;
+const DUPLICATE_FIELDS = {
+  id: true,
+  title: true,
+  status: true,
+  organization_id: true,
+  notification_number: true,
+} as const;
 
 /** Below this confidence a draft is flagged "check carefully" (job-format §4.8). */
 export const CAREFUL_REVIEW_BELOW = 0.6;
@@ -86,13 +97,12 @@ export class ReviewService {
       ],
     };
 
-    const [rows, total, needsCareCount, waitingExtraction, sources] =
+    const [rows, total, needsCareCount, waitingExtraction, sources, others] =
       await Promise.all([
         this.prisma.opportunities.findMany({
           where,
           select: {
-            id: true,
-            title: true,
+            ...DUPLICATE_FIELDS,
             type: true,
             source_key: true,
             source_url: true,
@@ -125,8 +135,13 @@ export class ReviewService {
           select: { source_key: true },
           orderBy: { source_key: 'asc' },
         }),
+        this.prisma.opportunities.findMany({
+          where: { status: { in: [...COMPARE_WITH] } },
+          select: DUPLICATE_FIELDS,
+        }),
       ]);
 
+    const duplicatesOf = duplicateFinder(others);
     const items: ReviewListItem[] = rows.map((r) => {
       const confidence = num(r.confidence);
       return {
@@ -141,6 +156,7 @@ export class ReviewService {
         needs_care: needsCare(confidence),
         missing: [...expiryBlockers(r.application_end), ...publishBlockers(r)],
         last_date: r.application_end ? r.application_end.toISOString().slice(0, 10) : null,
+        duplicates: duplicatesOf(r),
       };
     });
     const paged = pageReviewItems(items, filter);
@@ -183,6 +199,14 @@ export class ReviewService {
       },
     });
     if (!o) throw new NotFoundException(`No opportunity with id ${id}`);
+
+    const sameOrg = await this.prisma.opportunities.findMany({
+      where: {
+        organization_id: o.organization_id,
+        status: { in: [...COMPARE_WITH] },
+      },
+      select: DUPLICATE_FIELDS,
+    });
 
     const confidence = num(o.confidence);
     const doc = o.scraped_documents[0];
@@ -278,6 +302,7 @@ export class ReviewService {
       pdf,
       missing: [...expiryBlockers(o.application_end), ...publishBlockers(o)],
       needs_care: needsCare(confidence),
+      duplicates: duplicateFinder(sameOrg)(o),
       created_at: o.created_at.toISOString(),
       updated_at: o.updated_at.toISOString(),
     };

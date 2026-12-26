@@ -13,7 +13,6 @@ import {
   HandHelping,
   Inbox,
   Landmark,
-  Layers,
   LifeBuoy,
   LayoutDashboard,
   Megaphone,
@@ -91,7 +90,6 @@ const PAGE = {
   opportunities: { href: '/opportunities', label: 'Opportunities', icon: <Briefcase /> },
   updates: { href: '/updates', label: 'Announcements', icon: <Megaphone /> },
   scrapers: { href: '/scrapers', label: 'Scrapers', icon: <Radar /> },
-  sources: { href: '/sources', label: 'Scraper sources', icon: <Layers /> },
   centres: { href: '/partners', label: 'Service centres', icon: <Store />, exact: true },
   collegePartners: { href: '/partners/colleges', label: 'College partners', icon: <GraduationCap /> },
   enquiries: { href: '/partners/enquiries', label: 'Student enquiries', icon: <ClipboardList /> },
@@ -116,7 +114,7 @@ const home = (item: (typeof PAGE)[keyof typeof PAGE]) => ({ ...item, exact: true
 /** Full admins: every page, grouped by the job it is for. */
 export const SUPER_ADMIN_NAV: NavGroup[] = [
   { items: [PAGE.overview] },
-  { label: 'Content', items: [PAGE.review, PAGE.opportunities, PAGE.updates, PAGE.scrapers, PAGE.sources] },
+  { label: 'Content', items: [PAGE.review, PAGE.opportunities, PAGE.updates, PAGE.scrapers] },
   { label: 'Partners', items: [PAGE.centres, PAGE.collegePartners, PAGE.enquiries, PAGE.partnerMap] },
   { label: 'Citizen services', items: [PAGE.services, PAGE.assistance, PAGE.support, PAGE.disputes, PAGE.payments] },
   { label: 'Colleges & careers', items: [PAGE.colleges, PAGE.careers] },
