@@ -21,7 +21,7 @@ import pdfplumber
 
 from app.config import settings
 
-EXTRACTOR_VERSION = "groq-v2"  # v2: adds a clean display title
+EXTRACTOR_VERSION = "groq-v3"  # v2: clean display title; v3: last date from a date range
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 MIN_TEXT_CHARS = 200  # less than this = scanned image PDF (no text layer)
 MAX_PAGES = 60
@@ -432,6 +432,20 @@ def clean_title(value: Any, text: str, website_title: str) -> str | None:
     return title
 
 
+def _split_window(dates: Any) -> list[dict[str, Any]]:
+    """The AI often gives "apply from X to Y" as one application_start with an end_date. The last
+    date must be its own entry: only that fills application_end, which closes the listing."""
+    out = [d for d in dates or [] if isinstance(d, dict)]
+    if any(d.get("kind") == "application_end" and _date(d.get("date")) for d in out):
+        return out
+    for i, d in enumerate(out):
+        start, end = _date(d.get("date")), _date(d.get("end_date"))
+        if d.get("kind") == "application_start" and start and end and end >= start:
+            last = {**d, "kind": "application_end", "date": d["end_date"], "end_date": None}
+            return [*out[:i], {**d, "end_date": None}, last, *out[i + 1 :]]
+    return out
+
+
 def normalize(
     raw: dict[str, Any], text: str, *, truncated: bool, website_title: str = ""
 ) -> dict[str, Any]:
@@ -557,8 +571,8 @@ def normalize(
     out["payment_modes"] = _strs(raw.get("payment_modes"), 100)
 
     dates = []
-    for d in raw.get("dates") or []:
-        if not isinstance(d, dict) or d.get("kind") not in DATE_KINDS:
+    for d in _split_window(raw.get("dates")):
+        if d.get("kind") not in DATE_KINDS:
             continue
         start = _date(d.get("date"))
         if not start or not (2000 <= start.year <= dt.date.today().year + 3):
