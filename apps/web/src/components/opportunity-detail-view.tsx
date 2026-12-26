@@ -166,14 +166,16 @@ export async function OpportunityDetailView({ item }: { item: OpportunityDetail 
         {/* Key facts — label/value pairs like OFFICIAL ROUTE / DEADLINE on the list card */}
         <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-slate-100 pt-5 sm:grid-cols-4">
           <div>
-            <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total vacancies</dt>
+            <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{item.type === 'scholarship' ? 'Scholarships a year' : 'Total vacancies'}</dt>
             <dd className="mt-1 text-base font-semibold text-slate-900">
               {item.vacancies_total !== null ? item.vacancies_total.toLocaleString('en-IN') : 'See notice'}
             </dd>
           </div>
           <div className="min-w-0">
-            <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Salary / pay scale</dt>
+            <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{item.type === 'scholarship' ? 'Amount' : 'Salary / pay scale'}</dt>
             {(() => {
+              if (item.type === 'scholarship')
+                return <dd className="mt-1 text-sm font-semibold text-slate-900">{item.benefits_text ?? 'See guidelines'}</dd>;
               const est = estimateSalary(item.posts[0]?.pay_level || item.posts[0]?.salary_text);
               return (
                 <dd className="mt-1">
