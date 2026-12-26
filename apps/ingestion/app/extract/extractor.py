@@ -241,7 +241,8 @@ def pdf_to_text(content: bytes) -> str:
     with pdfplumber.open(io.BytesIO(content)) as pdf:
         for number, page in enumerate(pdf.pages[:MAX_PAGES], start=1):
             parts.append(f"--- page {number} ---\n{page.extract_text() or ''}")
-    text = "\n".join(parts)
+    # Fonts with unmapped glyphs give null characters, which Postgres refuses to store.
+    text = "\n".join(parts).replace("\x00", "")
     if _has_enough_text(text):
         return text
 

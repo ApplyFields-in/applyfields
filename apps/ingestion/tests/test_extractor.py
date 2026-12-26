@@ -4,6 +4,7 @@ import datetime as dt
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import pdfplumber
 import pytest
 
 from app.config import settings
@@ -166,6 +167,14 @@ def test_pdf_text_and_scanned_detection(monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.setattr(settings, "groq_api_key", "")
     with pytest.raises(ExtractionError, match="Scanned PDF"):
         pdf_to_text(_pdf(b"x"))
+
+
+def test_null_characters_are_removed_from_pdf_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Postgres refuses them; fonts with unmapped Telugu glyphs produce them (AP High Court).
+    page_text = "Combined\x00 Graduate Level Examination 2026 " * 8
+    monkeypatch.setattr(pdfplumber.page.Page, "extract_text", lambda self: page_text)
+    text = pdf_to_text(_pdf(b"x"))
+    assert "\x00" not in text and "Combined Graduate Level" in text
 
 
 def test_date_missing_from_pdf_is_marked_for_checking() -> None:
