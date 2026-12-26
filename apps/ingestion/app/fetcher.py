@@ -4,13 +4,13 @@ import ipaddress
 import socket
 import ssl
 import time
-import urllib.robotparser
 from pathlib import Path
 from urllib.parse import urlparse
 
 import certifi
 import httpx
 import truststore
+from protego import Protego
 
 from app.config import settings
 
@@ -94,10 +94,9 @@ def is_allowed_by_robots(url: str) -> bool:
 
     response.raise_for_status()
 
-    parser = urllib.robotparser.RobotFileParser()
-    parser.parse(response.text.splitlines())
-
-    return parser.can_fetch(settings.user_agent, url)
+    # Not urllib.robotparser: older Pythons take the first matching rule, not the longest, and
+    # ignore wildcards, so the same robots.txt was read differently here and on the server.
+    return Protego.parse(response.text).can_fetch(url, settings.user_agent.split("/")[0])
 
 
 def fetch(url: str, data: dict | None = None) -> httpx.Response:

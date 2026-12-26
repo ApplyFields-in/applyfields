@@ -135,3 +135,32 @@ def test_old_tls_server_is_retried_with_legacy_renegotiation(monkeypatch):
     )
     assert fetcher._get("https://upsssc.gov.in/").status_code == 200
     assert fetcher._legacy_context().verify_mode == ssl.CERT_REQUIRED
+
+
+def test_robots_rules_read_the_same_on_every_python(monkeypatch):
+    """The longest matching rule wins and wildcards count (RFC 9309). Python before late 3.13 took
+    the first match instead, so India Post's "Allow: /" hid its "Disallow: /api/"."""
+
+    def robots(body):
+        monkeypatch.setattr(
+            fetcher._client,
+            "get",
+            lambda *a, **k: httpx.Response(
+                200, text=body, request=httpx.Request("GET", "https://x.gov.in/robots.txt")
+            ),
+        )
+
+    robots("User-agent: *\nAllow: /\nDisallow: /api/\n")
+    assert is_allowed_by_robots("https://x.gov.in/vacancies")
+    assert not is_allowed_by_robots("https://x.gov.in/api/documents/file/abc")
+
+    robots("User-agent: *\nDisallow: /files/\nAllow: /files/public/\nDisallow: /*.pdf$\n")
+    assert is_allowed_by_robots("https://x.gov.in/files/public/list")
+    assert not is_allowed_by_robots("https://x.gov.in/files/private")
+    assert not is_allowed_by_robots("https://x.gov.in/notice.pdf")
+
+    # A group naming us beats "*"; an empty file has no rules.
+    robots("User-agent: *\nDisallow: /\n\nUser-agent: ApplyFieldsBot\nAllow: /\n")
+    assert is_allowed_by_robots("https://x.gov.in/page")
+    robots("")
+    assert is_allowed_by_robots("https://x.gov.in/page")

@@ -8,7 +8,10 @@ Run locally:
 import datetime as dt
 import secrets
 import uuid
+from collections import Counter
+from urllib.parse import urlsplit
 
+import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, status
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
@@ -54,6 +57,17 @@ SCRAPERS = {
     "ap-police": APPoliceScraper,
     "bpsc": BPSCScraper,
 }
+
+# One unreachable notice costs ~48 s (4 tries of 10 s plus the waits between them).
+MAX_TIMEOUTS_PER_HOST = 3
+
+
+def _reason(exc: Exception) -> str:
+    """Why something failed, for the cron log. That log is public (GitHub Actions on a public repo),
+    so a database error gives only its type: its text can hold the server address and the row."""
+    if isinstance(exc, SQLAlchemyError):
+        return f"{type(exc).__name__}: {type(getattr(exc, 'orig', None)).__name__}"
+    return f"{type(exc).__name__}: {exc}"[:300]
 
 
 def require_internal_token(
@@ -228,10 +242,16 @@ def run_scraper(source_key: str) -> dict[str, object]:
         documents = documents[: settings.max_notices_per_run]
 
         cap = scraper.max_new_per_run
+        first_error = None
+        timeouts: Counter[str | None] = Counter()  # in a row, per host (the radar has many hosts)
         for index, notice in enumerate(documents):
             if cap is not None and new_items + failed_items >= cap:
                 deferred += len(documents) - index  # the next run takes these; saved ones skip
                 break
+            host = urlsplit(notice.url).hostname
+            if timeouts[host] >= MAX_TIMEOUTS_PER_HOST:
+                deferred += 1
+                continue
             bundle = isro_bundles_by_pdf_url.get(notice.url)
             notice_title = bundle.recruitment_title if bundle is not None else notice.title
             try:
@@ -260,6 +280,7 @@ def run_scraper(source_key: str) -> dict[str, object]:
                     )
 
                 results.append(result)
+                timeouts[host] = 0
 
                 if result.get("inserted"):
                     new_items += 1
@@ -268,12 +289,16 @@ def run_scraper(source_key: str) -> dict[str, object]:
 
             except Exception as exc:
                 failed_items += 1
+                timed_out = isinstance(exc, httpx.TimeoutException)
+                timeouts[host] = timeouts[host] + 1 if timed_out else 0
+                reason = _reason(exc)
+                first_error = first_error or reason
                 results.append(
                     {
                         "title": notice.title,
                         "url": notice.url,
                         "status": "failed",
-                        "error": str(exc)[:500],
+                        "error": reason,
                     }
                 )
 
@@ -286,7 +311,9 @@ def run_scraper(source_key: str) -> dict[str, object]:
             status_value=run_status,
             items_found=items_found,
             new_items=new_items,
-            error=(f"{failed_items} notice(s) failed" if failed_items else None),
+            error=(
+                f"{failed_items} notice(s) failed. First: {first_error}" if failed_items else None
+            ),
         )
 
         return {
@@ -326,7 +353,7 @@ def run_scraper(source_key: str) -> dict[str, object]:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             # Internal endpoint: the reason (timeout, 403, reset) goes back to the cron log.
-            detail=f"Scraping source '{source_key}' failed: {type(exc).__name__}: {str(exc)[:300]}",
+            detail=f"Scraping source '{source_key}' failed: {_reason(exc)}",
         ) from exc
 
 
