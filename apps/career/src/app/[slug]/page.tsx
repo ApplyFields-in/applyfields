@@ -131,9 +131,9 @@ export default async function CareerDetailPage({ params }: PageProps) {
               <Link href={`/roadmaps?career=${encodeURIComponent(career.slug)}`} className="inline-flex h-12 items-center gap-2.5 rounded-lg bg-[#082046] px-5 text-[15px] font-semibold text-white hover:bg-[#0c2e63]">
                 <Route className="size-5" aria-hidden="true" /> Career Roadmap
               </Link>
-              <Link href="/guidance" className="inline-flex h-12 items-center gap-2.5 rounded-lg border border-[#ead9bc] bg-white px-5 text-[15px] font-semibold text-[#082046] hover:bg-[#FBF3E4]">
+              <a href="#ask" className="inline-flex h-12 items-center gap-2.5 rounded-lg border border-[#ead9bc] bg-white px-5 text-[15px] font-semibold text-[#082046] hover:bg-[#FBF3E4]">
                 <MessageCircle className="size-5" aria-hidden="true" /> Ask about this career
-              </Link>
+              </a>
             </div>
           </div>
 

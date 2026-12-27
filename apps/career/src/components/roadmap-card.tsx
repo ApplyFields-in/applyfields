@@ -49,7 +49,7 @@ export function RoadmapCard({
   const dots = Math.min(r.steps_count || 0, 8);
 
   return (
-    <article className="group relative flex flex-col rounded-2xl border border-[#e8dcc6] bg-white p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#c9b48f] hover:shadow-[0_14px_30px_-18px_rgba(8,32,70,0.35)] focus-within:ring-2 focus-within:ring-[#0e7bf4]/40">
+    <article className="group relative flex min-w-0 flex-col rounded-2xl border border-[#e8dcc6] bg-white p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#c9b48f] hover:shadow-[0_14px_30px_-18px_rgba(8,32,70,0.35)] focus-within:ring-2 focus-within:ring-[#0e7bf4]/40">
       <div className="flex items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl" style={{ backgroundColor: bg, color: ink }}>
           <Icon className="size-5" aria-hidden="true" />

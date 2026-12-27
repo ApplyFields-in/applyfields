@@ -342,7 +342,7 @@ export function RoadmapClient({ slug, roadmap }: { slug: string; roadmap: Roadma
             const nextStep = steps.find((s) => s.user_status !== 'done') || steps[0];
             if (!nextStep) return null;
             return (
-              <div className="fixed bottom-20 inset-x-4 sm:bottom-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 w-auto sm:min-w-[460px] max-w-xl">
+              <div className="fixed bottom-20 inset-x-4 lg:bottom-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 w-auto sm:min-w-[460px] max-w-xl">
                 <div className="flex items-center justify-between gap-3 rounded-lg border border-[#dec9a5] bg-[#082046] px-4 py-3 text-[#ffffff] shadow-xl">
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[#F4E8D1] text-[#082046] text-xs font-bold shadow-xs">
