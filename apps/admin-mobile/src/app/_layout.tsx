@@ -46,6 +46,8 @@ function Navigator() {
         <Stack.Screen name="kyc/[id]" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
         <Stack.Screen name="escalations" options={{ title: 'Booking complaints' }} />
         <Stack.Screen name="guides" options={{ title: 'Guides to verify' }} />
+        <Stack.Screen name="users" options={{ title: 'Users' }} />
+        <Stack.Screen name="user/[id]" options={{ title: 'User details' }} />
         <Stack.Screen name="opportunity/[id]" options={{ title: 'Job' }} />
       </Stack.Protected>
     </Stack>

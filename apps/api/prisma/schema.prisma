@@ -1981,6 +1981,8 @@ enum item_type {
   roadmap
   partner
   update
+  community_thread
+  community_comment
 }
 
 enum message_role {

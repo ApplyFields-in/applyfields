@@ -1,15 +1,18 @@
 /** Account: who is signed in, their roles and departments, sign out. */
 import { useState } from 'react';
+import { router } from 'expo-router';
 
 import { Badge, Button, Card, Muted, Page, SectionTitle, Title } from '@/components/ui';
 import { useSession } from '@/lib/session';
-import { DEPARTMENT_LABEL, departmentsForRoles } from '@/lib/staff';
+import { DEPARTMENT_LABEL, USER_LIST_ROLES, canUse, departmentsForRoles } from '@/lib/staff';
 import { C } from '@/theme';
 
 export default function Account() {
   const { staff, reload, logout } = useSession();
   const [refreshing, setRefreshing] = useState(false);
-  const departments = departmentsForRoles(staff?.roles);
+  const roles = staff?.roles ?? [];
+  const departments = departmentsForRoles(roles);
+  const canOpenUsers = canUse(roles, USER_LIST_ROLES);
 
   return (
     <Page
@@ -36,6 +39,15 @@ export default function Account() {
           <Muted>Your roles don’t open any department yet.</Muted>
         )}
       </Card>
+
+      {canOpenUsers ? (
+        <Button
+          label="Users directory"
+          variant="secondary"
+          icon="people-outline"
+          onPress={() => router.push('/users')}
+        />
+      ) : null}
 
       <Button label="Sign out" variant="secondary" icon="log-out-outline" onPress={() => void logout()} />
     </Page>

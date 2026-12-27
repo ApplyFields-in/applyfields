@@ -16,11 +16,12 @@ import { formatDate } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { C, R, S, TAP, column } from '@/theme';
 
-/** Reports go in as the website sends them; "Community post" in the details tells staff what it is. */
+/** Report a community post (`community_thread`) or reply (`community_comment`). */
 function report(id: string, what: 'post' | 'reply') {
+  const itemType = what === 'reply' ? 'community_comment' : 'community_thread';
   const send = (reason: 'fake_or_scam' | 'incorrect_info' | 'other') => async () => {
     const res = await api.post('/community/report', {
-      item_type: 'opportunity',
+      item_type: itemType,
       item_id: id,
       reason,
       details: `Community ${what} ${id}, reported from the app`,

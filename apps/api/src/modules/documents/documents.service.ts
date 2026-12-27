@@ -4,7 +4,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type {
@@ -18,6 +18,12 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { StorageService } from '../../common/storage.service.js';
 import { VaultService } from '../../common/vault.service.js';
 import { sanitizeFields } from './document-fields.js';
+import {
+  decodeQrFromPngBuffer,
+  maskAadhaarPngBuffer,
+  parseUidaiSecureQr,
+  type MaskBox,
+} from './aadhaar-qr.js';
 
 export const DOCUMENT_TYPE_LABELS: Record<string, string> = {
   tenth_marksheet: '10th Marksheet / Matriculation Certificate',
@@ -615,6 +621,143 @@ export class DocumentsService {
     }
     this.inMemoryDocs.delete(docId);
     return { success: true };
+  }
+
+  /**
+   * Permanently deletes every uploaded document & resume in the user's vault
+   * (database records, encrypted object storage files, and local disk fallbacks)
+   * while keeping their ApplyFields account intact.
+   */
+  async deleteAllDocuments(
+    userId: string,
+  ): Promise<{ success: true; deleted_count: number }> {
+    const pathsToDelete: string[] = [];
+    let deletedCount = 0;
+
+    if (this.isPrismaUsable()) {
+      const docs = await this.prisma.user_documents.findMany({
+        where: { user_id: userId, deleted_at: null },
+        select: { id: true, storage_path: true },
+      });
+
+      deletedCount = docs.length;
+      for (const d of docs) {
+        if (d.storage_path) pathsToDelete.push(d.storage_path);
+      }
+
+      if (docs.length > 0) {
+        await this.prisma.$transaction([
+          this.prisma.user_documents.updateMany({
+            where: { user_id: userId, deleted_at: null },
+            data: { deleted_at: new Date(), encrypted_key: null },
+          }),
+          this.prisma.audit_logs.create({
+            data: {
+              actor_id: userId,
+              action: 'user.delete_all_documents',
+              target_type: 'user',
+              target_id: userId,
+              details: { deleted_count: docs.length },
+            },
+          }),
+        ]);
+      }
+    }
+
+    for (const [id, doc] of this.inMemoryDocs.entries()) {
+      if (doc.user_id === userId) {
+        if (doc.storage_path) pathsToDelete.push(doc.storage_path);
+        this.inMemoryDocs.delete(id);
+        deletedCount++;
+      }
+    }
+
+    const uniquePaths = Array.from(new Set(pathsToDelete));
+    const resumePaths = uniquePaths.filter((p) => p.startsWith('resumes/'));
+    const docPaths = uniquePaths.filter(
+      (p) => !p.startsWith('resumes/') && !existsSync(p),
+    );
+
+    await Promise.all([
+      resumePaths.length > 0
+        ? this.storageService.remove(this.storageService.resumesBucket, resumePaths)
+        : Promise.resolve(false),
+      docPaths.length > 0
+        ? this.storageService.remove(this.storageService.documentsBucket, docPaths)
+        : Promise.resolve(false),
+    ]);
+
+    for (const localPath of uniquePaths) {
+      if (existsSync(localPath)) {
+        try {
+          unlinkSync(localPath);
+        } catch {
+          // best-effort cleanup
+        }
+      }
+    }
+
+    return { success: true, deleted_count: deletedCount };
+  }
+
+  /**
+   * Aadhaar extract-and-discard flow using UIDAI Secure QR:
+   * reads the QR from the uploaded PNG (or pre-scanned QR payload), extracts ONLY
+   * the last 4 Aadhaar digits + safe metadata, blacks out the first 8 digits on
+   * a freshly re-encoded PNG buffer, discards the unmasked original buffer, and
+   * saves only the encrypted masked PNG + last-4 identifier.
+   */
+  async uploadAadhaarSecureQr(
+    userId: string,
+    dto: {
+      fileBase64: string;
+      fileName?: string;
+      qrData?: string;
+      maskBoxes?: MaskBox[];
+    },
+  ): Promise<UserDocumentSummary> {
+    const base64Data = dto.fileBase64.includes(';base64,')
+      ? dto.fileBase64.split(';base64,')[1]
+      : dto.fileBase64;
+    let rawBuffer: Buffer | null = Buffer.from(base64Data, 'base64');
+
+    if (rawBuffer.length === 0) {
+      throw new BadRequestException('Aadhaar image file is empty.');
+    }
+    if (rawBuffer.length > MAX_DOCUMENT_BYTES) {
+      throw new BadRequestException('Document file exceeds the 10 MB maximum limit.');
+    }
+
+    const decodedQr = decodeQrFromPngBuffer(rawBuffer);
+    const qrPayload = decodedQr ?? dto.qrData?.trim() ?? null;
+    if (!qrPayload) {
+      throw new BadRequestException(
+        'Could not detect a UIDAI Secure QR code on the uploaded Aadhaar image. Please upload a clearer image showing the QR code.',
+      );
+    }
+
+    const extracted = parseUidaiSecureQr(qrPayload);
+    const maskedPng = maskAadhaarPngBuffer(rawBuffer, dto.maskBoxes);
+
+    // Explicitly discard reference to the unmasked original upload immediately after extraction & masking
+    rawBuffer = null;
+
+    return this.saveDocumentRecord(userId, {
+      documentTypeCode: 'aadhaar',
+      title: `Aadhaar Card (Masked · **** **** ${extracted.last4})`,
+      fileName: `aadhaar_masked_${extracted.last4}.png`,
+      mimeType: 'image/png',
+      buffer: maskedPng,
+      issuingAuthority: 'Unique Identification Authority of India (UIDAI)',
+      identifierNumber: `XXXXXXXX${extracted.last4}`,
+      details: {
+        aadhaar_qr_verified: true,
+        qr_format: extracted.format,
+        masked_only: true,
+        last4: extracted.last4,
+        extracted_fields: extracted.extractedFields,
+      },
+    });
   }
 
   async checkReadiness(

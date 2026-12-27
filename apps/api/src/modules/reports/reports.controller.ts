@@ -22,6 +22,8 @@ const reportSchema = z.object({
     'roadmap',
     'partner',
     'update',
+    'community_thread',
+    'community_comment',
   ]),
   item_id: z.string().min(1, 'Item ID or reference is required'),
   item_slug: z.string().optional(),

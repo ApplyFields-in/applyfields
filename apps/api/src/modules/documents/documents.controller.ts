@@ -32,6 +32,23 @@ const uploadDocumentSchema = z.object({
   details: z.record(z.string(), z.any()).optional(),
 });
 
+const uploadAadhaarQrSchema = z.object({
+  fileName: z.string().trim().max(200).optional(),
+  fileBase64: z.string().min(10, 'Aadhaar PNG content is required'),
+  qrData: z.string().trim().min(10).max(20000).optional(),
+  maskBoxes: z
+    .array(
+      z.object({
+        x: z.number().min(0).max(1),
+        y: z.number().min(0).max(1),
+        width: z.number().min(0.01).max(1),
+        height: z.number().min(0.01).max(1),
+      }),
+    )
+    .max(10)
+    .optional(),
+});
+
 const updateDocumentDetailsSchema = z.object({
   details: z.record(z.string(), z.any()),
   identifierNumber: z.string().trim().max(100).optional(),
@@ -54,6 +71,19 @@ export class DocumentsController {
     @Body(new ZodPipe(uploadDocumentSchema)) body: z.infer<typeof uploadDocumentSchema>,
   ) {
     return this.documentsService.uploadDocument(req.user.userId, body);
+  }
+
+  @Post('aadhaar-qr')
+  async uploadAadhaarQr(
+    @Req() req: AuthenticatedRequest,
+    @Body(new ZodPipe(uploadAadhaarQrSchema)) body: z.infer<typeof uploadAadhaarQrSchema>,
+  ) {
+    return this.documentsService.uploadAadhaarSecureQr(req.user.userId, body);
+  }
+
+  @Delete()
+  async deleteAllDocuments(@Req() req: AuthenticatedRequest) {
+    return this.documentsService.deleteAllDocuments(req.user.userId);
   }
 
   @Get('readiness/:opportunitySlug')

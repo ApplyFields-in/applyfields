@@ -75,6 +75,22 @@ describe('Community Schemas Validation', () => {
         details: 'The official last date was extended by 5 days on the department website.',
       });
       expect(parsed.reason).toBe('incorrect_info');
+
+      expect(
+        reportContentSchema.parse({
+          item_type: 'community_thread',
+          item_id: 'a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d',
+          reason: 'fake_or_scam',
+        }).item_type,
+      ).toBe('community_thread');
+
+      expect(
+        reportContentSchema.parse({
+          item_type: 'community_comment',
+          item_id: 'a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d',
+          reason: 'other',
+        }).item_type,
+      ).toBe('community_comment');
     });
 
     it('validates resolving report', () => {
