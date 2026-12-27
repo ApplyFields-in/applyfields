@@ -1,8 +1,9 @@
 /** Services & rate card — GET /partners/me/services; the switch is a quick PATCH { is_active }. */
 import type { PartnerServiceDetail } from '@applyfields/types';
 import { useRouter } from 'expo-router';
-import { FlatList, Pressable, RefreshControl, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, Switch, Text, View } from 'react-native';
 
+import { TabFlatList } from '@/components/tab-motion';
 import { PartnerHeader } from '@/components/partner-header';
 import { ServicePresets } from '@/components/service-presets';
 import { Button, Empty, ErrorNote, Loading, Muted } from '@/components/ui';
@@ -27,7 +28,7 @@ export default function Services() {
       {loading && !data ? (
         <Loading />
       ) : (
-        <FlatList
+        <TabFlatList
           data={data ?? []}
           keyExtractor={(s) => s.id}
           contentContainerStyle={[column, { padding: S.lg, paddingTop: 0, gap: S.sm, flexGrow: 1 }]}

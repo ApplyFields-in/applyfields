@@ -48,6 +48,22 @@ import { bookingToken, buildBookingSummary } from './booking-summary-pdf.js';
 export const bookingLink = (id: string) =>
   `${(process.env.SERVICE_URL ?? 'https://service.applyfields.com').replace(/\/$/, '')}/bookings/${id}`;
 
+/** The centre's bookings tab, opened on this booking; the partner app reads `?booking=` too. */
+export const partnerBookingLink = (id: string) =>
+  `${(process.env.PARTNER_URL ?? 'https://applyfields.vercel.app').replace(/\/$/, '')}/bookings?booking=${id}`;
+
+/**
+ * Guest bookings need no sign-in, so a burst of them shares one alert per centre member per window
+ * (the bookings tab lists every one). Signed-in bookings get one alert each: each is a slot.
+ */
+export const GUEST_BOOKING_ALERT_WINDOW_MS = 5 * 60_000;
+
+/** " on 24 Dec, 3:30 pm" in India time, or '' without a slot. */
+const slotText = (iso: string | null) =>
+  iso
+    ? ` on ${new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`
+    : '';
+
 /** What the citizen is told when the centre moves their booking on. null = no message. */
 export function citizenStatusMessage(
   status: string,
@@ -300,11 +316,13 @@ export class BookingsService {
     });
 
     const detail = this.mapToDetail(created);
-    // Push + in-app "order placed" with a link to track it. The booking is saved either way.
+    // The booking is saved either way; a failed alert only gets logged.
+    void this.notifyCentreNewBooking(detail, userId).catch((err: Error) =>
+      this.logger.warn(`New-booking alert failed for ${detail.id}: ${err.message}`),
+    );
+    // Push + in-app "order placed" with a link to track it.
     if (userId && this.notifications) {
-      const when = detail.appointment_at
-        ? ` on ${new Date(detail.appointment_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`
-        : '';
+      const when = slotText(detail.appointment_at);
       void this.notifications
         .notify(
           [userId],
@@ -319,6 +337,38 @@ export class BookingsService {
         .catch((err: Error) => this.logger.warn(`Order-placed notification failed for ${detail.id}: ${err.message}`));
     }
     return detail;
+  }
+
+  /**
+   * Tell the centre's members (owner + counter staff) about a new booking: in-app + push + one email
+   * (notifyAccount). No phone number or note in the alert: it can show on a lock screen, and the
+   * note carries the citizen's contact. Returns how many alerts were created.
+   */
+  async notifyCentreNewBooking(
+    detail: { id: string; partner_id: string; service_name: string | null; appointment_at: string | null },
+    bookedBy: string | null,
+    now = Date.now(),
+  ): Promise<number> {
+    if (!this.notifications) return 0;
+    const members = await this.prisma.partner_members.findMany({
+      where: { partner_id: detail.partner_id },
+      select: { user_id: true },
+    });
+    const ids = members.map((m) => m.user_id).filter((uid) => uid !== bookedBy);
+    if (!ids.length) return 0;
+    const key = bookedBy
+      ? `partner_lead:booking:${detail.id}`
+      : `partner_lead:booking:${detail.partner_id}:guest:${Math.floor(now / GUEST_BOOKING_ALERT_WINDOW_MS)}`;
+    return this.notifications.notifyAccount(
+      ids,
+      {
+        type: 'request_update',
+        title: 'New booking',
+        body: `${detail.service_name ?? 'A service'}${slotText(detail.appointment_at)} · Token ${bookingToken(detail.id)}. Tap to accept it.`,
+        link: partnerBookingLink(detail.id),
+      },
+      key,
+    );
   }
 
   /** Order summary PDF — only for the citizen who booked it, or the centre handling it. */

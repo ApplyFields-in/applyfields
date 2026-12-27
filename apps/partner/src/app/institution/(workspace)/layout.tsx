@@ -7,6 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { usePartnerAuth } from '@/lib/auth-context';
 import { getPartnerInstitutionDesk } from '@/lib/api';
 import { ReviewGate } from '@/components/review-gate';
+import { NotificationBell } from '@/components/notification-bell';
 import {
   Building2,
   Compass,
@@ -295,6 +296,7 @@ export default function InstitutionWorkspaceLayout({
                 <ExternalLink className="h-3 w-3 text-zinc-400" />
               </a>
             )}
+            <NotificationBell />
           </div>
         </header>
 

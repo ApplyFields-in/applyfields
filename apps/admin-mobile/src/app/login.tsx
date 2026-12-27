@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { OtpInput, otpPause, type OtpStatus } from '@/components/otp-input';
 import { Button, ErrorNote } from '@/components/ui';
 import { googleSignInAvailable } from '@/lib/google';
 import { useSession } from '@/lib/session';
@@ -18,6 +19,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [code, setCode] = useState('');
+  const [codeStatus, setCodeStatus] = useState<OtpStatus>('idle');
   const [codeTo, setCodeTo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -32,6 +34,7 @@ export default function Login() {
     else {
       setCodeTo(res.sentTo ?? 'your email or phone');
       setCode('');
+      setCodeStatus('idle');
     }
   }
 
@@ -39,10 +42,17 @@ export default function Login() {
     if (code.trim().length !== 6) return setError('Enter the 6-digit code we sent you.');
     setBusy(true);
     setError(null);
-    const failure = await session.verifyLogin(identifier, password, code);
+    setCodeStatus('checking');
+    // On success the tick plays (onVerified), then the session flips to staff and the router moves on.
+    const failure = await session.verifyLogin(identifier, password, code, async () => {
+      setCodeStatus('success');
+      await otpPause();
+    });
     setBusy(false);
-    // On success the session flips to staff and the router moves on.
-    if (failure) setError(failure);
+    if (failure) {
+      setCodeStatus('error');
+      setError(failure);
+    } else setCodeStatus('idle'); // still here = no staff role (the session shows why)
   }
 
   async function google() {
@@ -145,37 +155,24 @@ export default function Login() {
             </>
           ) : (
             <>
-              <View style={s.field}>
-                <View style={s.labelRow}>
-                  <Text style={s.label}>6-digit code</Text>
-                  <Pressable onPress={sendCode} disabled={busy} hitSlop={8}>
-                    <Text style={s.link}>Resend code</Text>
-                  </Pressable>
-                </View>
-                <View style={s.inputWrap}>
-                  <Ionicons name="keypad-outline" size={18} color={C.muted} style={s.inputIcon} />
-                  <TextInput
-                    value={code}
-                    onChangeText={setCode}
-                    placeholder="● ● ● ● ● ●"
-                    placeholderTextColor={C.muted}
-                    keyboardType="number-pad"
-                    textContentType="oneTimeCode"
-                    autoComplete="one-time-code"
-                    maxLength={6}
-                    autoFocus
-                    onSubmitEditing={verify}
-                    returnKeyType="go"
-                    accessibilityLabel="6-digit code"
-                    style={s.input}
-                  />
-                </View>
-              </View>
+              <OtpInput
+                label="6-digit code"
+                value={code}
+                onChange={(v) => {
+                  setCode(v);
+                  setCodeStatus('idle');
+                }}
+                status={codeStatus}
+                onComplete={() => void verify()}
+                disabled={busy}
+                action={{ label: 'Resend code', onPress: () => void sendCode() }}
+              />
               <Button label={busy ? 'Verifying…' : 'Verify & sign in'} disabled={busy} onPress={verify} style={s.primary} />
               <Pressable
                 onPress={() => {
                   setCodeTo(null);
                   setCode('');
+                  setCodeStatus('idle');
                   setError(null);
                 }}
                 hitSlop={8}

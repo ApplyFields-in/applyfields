@@ -1,11 +1,12 @@
+import { BoyArt } from '@applyfields/ui';
 import Link from 'next/link';
 
 /** Any broken or old link on the partner portal lands here (served with a 404 status). */
 export default function NotFound() {
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-xl flex-col items-center justify-center px-4 py-20 text-center">
-      <p className="text-sm font-black tracking-wider text-[#18181b]">404</p>
-      <h1 className="mt-2 text-2xl font-black text-[#18181b] sm:text-3xl">Page not found</h1>
+      <BoyArt pose="not-found" className="max-w-xs" />
+      <h1 className="mt-4 text-2xl font-black text-[#18181b] sm:text-3xl">Page not found</h1>
       <p className="mt-2 text-sm text-[#52525b]">
         This link is broken or the page has moved. Go back to your desk, or to the partner home page.
       </p>

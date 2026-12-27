@@ -2,7 +2,13 @@
  * One opportunity: what it is, who can apply, when, and the official route out.
  * GET /opportunities/:slug plus GET /opportunities/:slug/eligibility.
  */
-import type { EligibilityResponse, OpenReminderStatus, OpportunityDetail, ReviewEligibility } from '@applyfields/types';
+import type {
+  ApplicationTrackerListResponse,
+  EligibilityResponse,
+  OpenReminderStatus,
+  OpportunityDetail,
+  ReviewEligibility,
+} from '@applyfields/types';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -61,6 +67,24 @@ export default function OpportunityScreen() {
   );
 
   const [saved, setSaved] = useState<boolean | null>(null);
+
+  // Application tracker: is this one already in "My applications"? (Avoids adding it twice.)
+  const { data: tracker, refresh: refreshTracker } = useApi<ApplicationTrackerListResponse>(
+    slug && signedIn ? '/applications' : null,
+  );
+  const tracked = !!tracker?.items.some((a) => a.opportunity_id && a.slug === slug);
+  const [trackPending, setTrackPending] = useState(false);
+
+  async function track() {
+    if (!signedIn) return router.push('/login');
+    if (tracked) return router.push('/applications');
+    setTrackPending(true);
+    const res = await api.post('/applications', { opportunity_slug: slug });
+    setTrackPending(false);
+    if (res.error) return Alert.alert('Could not add it', res.error);
+    refreshTracker();
+    router.push('/applications');
+  }
   const [savePending, setSavePending] = useState(false);
 
   // "Remind me when it opens" (ApplyFields Plus) — only while applications haven't opened yet.
@@ -106,7 +130,7 @@ export default function OpportunityScreen() {
   if (!data) {
     return (
       <Empty
-        icon="cloud-offline-outline"
+        pose="page-error"
         title="Could not open this one"
         body={error ?? 'It may have been closed or archived.'}
       />
@@ -168,6 +192,13 @@ export default function OpportunityScreen() {
         icon="git-compare-outline"
         variant="secondary"
         onPress={() => router.push({ pathname: '/compare', params: { a: data.slug } })}
+      />
+      <Button
+        label={tracked ? 'In my applications' : trackPending ? 'Adding…' : 'Track my application'}
+        icon={tracked ? 'clipboard' : 'clipboard-outline'}
+        variant="secondary"
+        disabled={trackPending}
+        onPress={() => void track()}
       />
       {opensOn ? (
         <Button

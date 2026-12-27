@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import type { AnimationItem } from 'lottie-web';
+import { cn } from '../cn';
 
 /**
  * Plays a Lottie JSON from /public. The player and the file load only when this mounts, so a big
@@ -40,4 +41,23 @@ export function Lottie({ src, stillFrame = 0, className }: { src: string; stillF
   }, [src, stillFrame]);
 
   return <div ref={ref} aria-hidden="true" className={className} />;
+}
+
+export type BoyPose =
+  | 'page-error'
+  | 'not-found'
+  | 'no-results'
+  | 'nothing-saved'
+  | 'no-alerts'
+  | 'no-applications'
+  | 'no-bookings'
+  | 'not-eligible'
+  | 'sign-in';
+
+/**
+ * The boy, for empty and error screens (help and success screens use Fieldy). Each site serves the poses it
+ * uses at public/lottie/boy/<pose>.json. The frames are on white: multiply makes the white take the colour behind it.
+ */
+export function BoyArt({ pose, className = 'max-w-64' }: { pose: BoyPose; className?: string }) {
+  return <Lottie src={`/lottie/boy/${pose}.json`} className={cn('mx-auto aspect-4/3 w-full mix-blend-multiply', className)} />;
 }

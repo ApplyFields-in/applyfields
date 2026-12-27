@@ -15,6 +15,7 @@ import {
 import type { Response } from 'express';
 import { existsSync } from 'node:fs';
 import { z } from 'zod';
+import { clientIp } from '../../common/client-ip.js';
 import { ZodPipe } from '../../common/zod.pipe.js';
 import { AuthGuard, type AuthenticatedRequest } from '../auth/auth.guard.js';
 import { DocumentsService } from './documents.service.js';
@@ -47,6 +48,19 @@ const uploadAadhaarQrSchema = z.object({
     )
     .max(10)
     .optional(),
+});
+
+const grantVaultConsentSchema = z.object({
+  accepted: z.boolean(),
+  dateOfBirth: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date of birth must be YYYY-MM-DD')
+    .optional(),
+  isMinor: z.boolean().optional(),
+  guardianAccepted: z.boolean().optional(),
+  guardianName: z.string().trim().max(120).optional(),
+  guardianRelationship: z.string().trim().max(60).optional(),
+  guardianContact: z.string().trim().max(120).optional(),
 });
 
 const updateDocumentDetailsSchema = z.object({
@@ -84,6 +98,24 @@ export class DocumentsController {
   @Delete()
   async deleteAllDocuments(@Req() req: AuthenticatedRequest) {
     return this.documentsService.deleteAllDocuments(req.user.userId);
+  }
+
+  @Get('consent')
+  async getVaultConsent(@Req() req: AuthenticatedRequest) {
+    return this.documentsService.getVaultConsentStatus(req.user.userId);
+  }
+
+  @Post('consent')
+  async grantVaultConsent(
+    @Req() req: AuthenticatedRequest,
+    @Body(new ZodPipe(grantVaultConsentSchema))
+    body: z.infer<typeof grantVaultConsentSchema>,
+  ) {
+    return this.documentsService.recordVaultConsent(
+      req.user.userId,
+      body,
+      clientIp(req),
+    );
   }
 
   @Get('readiness/:opportunitySlug')

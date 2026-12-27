@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { PNG } from 'pngjs';
 import { StorageService } from '../../common/storage.service.js';
 import { VaultService } from '../../common/vault.service.js';
@@ -107,6 +107,17 @@ describe('Aadhaar Secure QR extract-and-discard + Delete All Documents', () => {
     });
 
     const unmaskedPng = createSamplePng(120, 80);
+    await expect(
+      docsService.uploadAadhaarSecureQr('user-aadhaar-1', {
+        fileName: 'raw_unmasked_card.png',
+        fileBase64: unmaskedPng.toString('base64'),
+        qrData: qrPayload,
+      }),
+    ).rejects.toThrow(ForbiddenException);
+
+    await docsService.recordVaultConsent('user-aadhaar-1', { accepted: true, isMinor: false });
+    await docsService.recordVaultConsent('user-other-2', { accepted: true, isMinor: false });
+
     const savedDoc = await docsService.uploadAadhaarSecureQr('user-aadhaar-1', {
       fileName: 'raw_unmasked_card.png',
       fileBase64: unmaskedPng.toString('base64'),

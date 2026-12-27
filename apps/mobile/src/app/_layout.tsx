@@ -61,6 +61,8 @@ export default function RootLayout() {
                 <Stack.Screen name="service/[slug]" options={{ title: '' }} />
                 <Stack.Screen name="centres" options={{ title: 'Centres near you' }} />
                 <Stack.Screen name="bookings" options={{ title: 'My bookings' }} />
+                <Stack.Screen name="applications" options={{ title: 'My applications' }} />
+                <Stack.Screen name="updates" options={{ title: 'Results & updates' }} />
                 <Stack.Screen name="chat/[id]" options={{ title: 'Chat' }} />
                 <Stack.Screen name="apply" options={{ title: 'Official application' }} />
                 <Stack.Screen name="profile" options={{ title: 'Profile' }} />

@@ -4,6 +4,7 @@ import datetime as dt
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import pdfplumber
 import pytest
 
 from app.config import settings
@@ -168,6 +169,14 @@ def test_pdf_text_and_scanned_detection(monkeypatch: pytest.MonkeyPatch) -> None
         pdf_to_text(_pdf(b"x"))
 
 
+def test_null_characters_are_removed_from_pdf_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Postgres refuses them; fonts with unmapped Telugu glyphs produce them (AP High Court).
+    page_text = "Combined\x00 Graduate Level Examination 2026 " * 8
+    monkeypatch.setattr(pdfplumber.page.Page, "extract_text", lambda self: page_text)
+    text = pdf_to_text(_pdf(b"x"))
+    assert "\x00" not in text and "Combined Graduate Level" in text
+
+
 def test_date_missing_from_pdf_is_marked_for_checking() -> None:
     raw = {**RAW, "dates": [{"kind": "exam_date", "date": "2026-11-15"}]}
     d = normalize(raw, TEXT + " Exam: Mid Nov 2026", truncated=False)["fields"]["dates"][0]
@@ -270,3 +279,25 @@ def test_call_groq_shrinks_budget_on_413(monkeypatch: pytest.MonkeyPatch) -> Non
         assert raw == {"title": "OK"}
         assert truncated is True
         assert mock_post.call_count == 2
+
+
+def test_application_window_given_as_one_range_keeps_the_last_date():
+    """APPSC: "apply online from 16/10/2026 to 05/11/2026" came back as one application_start with
+    an end_date, so ten published jobs had no last date and never closed."""
+    import datetime as dt
+
+    from app.extract.extractor import normalize
+
+    text = "apply online from 16/10/2026 to 05/11/2026 up to 11:59 P.M."
+    window = {"kind": "application_start", "date": "2026-10-16", "end_date": "2026-11-05"}
+
+    def dates(*raw):
+        out = normalize({"dates": list(raw)}, text, truncated=False)["fields"]["dates"]
+        return [(d["kind"], d["date"], d["end_date"], d["is_tentative"]) for d in out]
+
+    start = ("application_start", dt.date(2026, 10, 16), None, False)
+    assert dates(window) == [start, ("application_end", dt.date(2026, 11, 5), None, False)]
+    # A last date the AI also gave separately wins; an end not written in the PDF is tentative.
+    last = {"kind": "application_end", "date": "2026-11-05"}
+    assert len(dates(window, last)) == 2
+    assert dates({**window, "end_date": "2026-11-09"})[1][3] is True

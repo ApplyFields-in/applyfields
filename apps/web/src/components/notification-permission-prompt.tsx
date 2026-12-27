@@ -5,16 +5,24 @@ import { useEffect, useState } from 'react';
 import { useWebPush } from '@/lib/push/use-web-push';
 import { useLanguage } from '@/lib/i18n/language-context';
 import { showAppToast } from '@/components/toast-notification-provider';
-import { useCookieConsent } from '@/lib/cookies/use-cookie-consent';
 
 const DISMISS_KEY = 'applyfields_push_prompt_dismissed_until';
 const DISMISS_DURATION_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+const EVENT = 'show-push-permission-prompt';
+
+/**
+ * Ask for notifications at a moment of value: right after someone saves a job, sets a reminder or
+ * tracks an application (the title names what the alerts are for). Never a cold pop-up: browsers
+ * quietly block sites whose prompts mostly get dismissed. Does nothing once permission is decided.
+ */
+export function askForNotifications(title?: string) {
+  if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'default') return;
+  window.dispatchEvent(new CustomEvent(EVENT, { detail: { title } }));
+}
 
 export function NotificationPermissionPrompt() {
   const { t } = useLanguage();
   const push = useWebPush();
-  // Wait for the cookie banner to be answered: both sit at the bottom and this one covered its buttons on phones.
-  const { hasConsented } = useCookieConsent();
   const [isOpen, setIsOpen] = useState(false);
   const [opportunityTitle, setOpportunityTitle] = useState<string | null>(null);
   const [subscribing, setSubscribing] = useState(false);
@@ -27,35 +35,18 @@ export function NotificationPermissionPrompt() {
       return;
     }
 
-    const dismissedUntil = localStorage.getItem(DISMISS_KEY);
-    const isDismissed = dismissedUntil && Number(dismissedUntil) > Date.now();
-
-    // Listen for custom event triggered on high-intent actions (e.g., clicking "Save")
+    // askForNotifications() after a save / reminder / tracked application. "Not now" holds for 7 days.
     const handleCustomTrigger = (e: Event) => {
+      const dismissedUntil = Number(localStorage.getItem(DISMISS_KEY) ?? 0);
+      if (dismissedUntil > Date.now() || push.isSubscribed) return;
       const detail = (e as CustomEvent)?.detail;
-      if (detail?.title) {
-        setOpportunityTitle(detail.title);
-      }
+      setOpportunityTitle(detail?.title ?? null);
       setIsOpen(true);
     };
 
-    window.addEventListener('show-push-permission-prompt', handleCustomTrigger);
-
-    // If not previously dismissed, show gently after 8 seconds of engagement
-    let timer: NodeJS.Timeout | null = null;
-    if (!isDismissed && hasConsented) {
-      timer = setTimeout(() => {
-        if (push.permission === 'default' && !push.isSubscribed) {
-          setIsOpen(true);
-        }
-      }, 8000);
-    }
-
-    return () => {
-      window.removeEventListener('show-push-permission-prompt', handleCustomTrigger);
-      if (timer) clearTimeout(timer);
-    };
-  }, [push.isSupported, push.permission, push.isSubscribed, hasConsented]);
+    window.addEventListener(EVENT, handleCustomTrigger);
+    return () => window.removeEventListener(EVENT, handleCustomTrigger);
+  }, [push.isSupported, push.permission, push.isSubscribed]);
 
   const handleDismiss = () => {
     setIsOpen(false);
@@ -93,7 +84,8 @@ export function NotificationPermissionPrompt() {
     }
   };
 
-  if (!isOpen || !hasConsented || !push.isSupported || push.permission !== 'default') {
+  // Top right, clear of the cookie banner at the bottom, so it no longer waits for that answer.
+  if (!isOpen || !push.isSupported || push.permission !== 'default') {
     return null;
   }
 

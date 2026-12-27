@@ -3,8 +3,9 @@ import type { SavedList } from '@applyfields/types';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, StyleSheet, Text, View } from 'react-native';
 
+import { TabFlatList } from '@/components/tab-motion';
 import { AppHeader } from '@/components/app-header';
 import { OpportunityCard } from '@/components/opportunity-card';
 import { Button, Empty, Loading, Muted } from '@/components/ui';
@@ -35,7 +36,7 @@ export default function Saved() {
       ) : !signedIn ? (
         <View style={s.gate}>
           <Empty
-            icon="bookmark-outline"
+            pose="sign-in"
             title="Sign in to keep a list"
             body="Saved items get a reminder before the last date, and an alert when the notification changes."
           />
@@ -44,7 +45,7 @@ export default function Saved() {
       ) : loading && !refreshing ? (
         <Loading />
       ) : (
-        <FlatList
+        <TabFlatList
           data={data?.items ?? []}
           keyExtractor={(i) => `${i.item_type}:${i.slug}`}
           contentContainerStyle={[column, s.list]}
@@ -73,10 +74,10 @@ export default function Saved() {
           }}
           ListEmptyComponent={
             error ? (
-              <Empty icon="cloud-offline-outline" title="Could not load" body={error} />
+              <Empty pose="page-error" title="Could not load" body={error} />
             ) : (
               <Empty
-                icon="bookmark-outline"
+                pose="nothing-saved"
                 title="Nothing saved yet"
                 body="Tap Save on any job, exam, scholarship or service and it lands here."
               />

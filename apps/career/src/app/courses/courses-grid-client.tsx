@@ -42,8 +42,8 @@ export function CoursesGridClient({ courses, q, level }: CoursesGridClientProps)
         </div>
 
         <div className="flex items-center gap-3">
-          {/* Grid vs List View Mode Toggle - Rectangular rounded-md */}
-          <div className="flex items-center gap-1 rounded-md bg-[#ffffff] border border-[#dec9a5] p-1 shadow-sm">
+          {/* Grid vs List View Mode Toggle - Rectangular rounded-lg */}
+          <div className="flex items-center gap-1 rounded-lg bg-[#ffffff] border border-[#dec9a5] p-1 shadow-sm">
             <button
               type="button"
               onClick={() => setViewLayout('grid')}
@@ -85,7 +85,7 @@ export function CoursesGridClient({ courses, q, level }: CoursesGridClientProps)
           entityType="courses"
         />
       ) : viewLayout === 'list' ? (
-        /* List Mode: Wide Full-Width Row Cards - Rectangular rounded-md matching Colleges */
+        /* List Mode: Wide Full-Width Row Cards - Rectangular rounded-lg matching Colleges */
         <div className="space-y-4">
           {courses.map((c) => {
             const levelText = LEVEL_LABELS[c.level] || c.level.toUpperCase();
@@ -96,7 +96,7 @@ export function CoursesGridClient({ courses, q, level }: CoursesGridClientProps)
             return (
               <div
                 key={c.id}
-                className="group flex flex-col lg:flex-row lg:items-center justify-between gap-5 p-5 sm:p-6 rounded-md border border-[#dec9a5] bg-[#ffffff] transition-all hover:border-[#082046]/50 shadow-sm"
+                className="group flex flex-col lg:flex-row lg:items-center justify-between gap-5 p-5 sm:p-6 rounded-2xl border border-[#f0e3cb] bg-white transition-all hover:border-[#082046]/50 shadow-sm"
               >
                 <div className="flex-1 min-w-0 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -163,7 +163,7 @@ export function CoursesGridClient({ courses, q, level }: CoursesGridClientProps)
 
                   <Link
                     href={`/courses/${c.slug}`}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#F4E8D1] px-3.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#dec9a5] bg-[#F4E8D1] px-3.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
                   >
                     View Details <ArrowRight className="size-3.5" />
                   </Link>
@@ -173,7 +173,7 @@ export function CoursesGridClient({ courses, q, level }: CoursesGridClientProps)
           })}
         </div>
       ) : (
-        /* Grid Mode: 2-Column Responsive Card Grid - Rectangular rounded-md matching Colleges */
+        /* Grid Mode: 2-Column Responsive Card Grid - Rectangular rounded-lg matching Colleges */
         <div className="grid gap-5 md:grid-cols-2">
           {courses.map((c) => {
             const levelText = LEVEL_LABELS[c.level] || c.level.toUpperCase();
@@ -184,7 +184,7 @@ export function CoursesGridClient({ courses, q, level }: CoursesGridClientProps)
             return (
               <div
                 key={c.id}
-                className="group flex flex-col justify-between p-5 sm:p-6 rounded-md border border-[#dec9a5] bg-[#ffffff] transition-all hover:border-[#082046]/50 shadow-sm"
+                className="group flex flex-col justify-between p-5 sm:p-6 rounded-2xl border border-[#f0e3cb] bg-white transition-all hover:border-[#082046]/50 shadow-sm"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -252,7 +252,7 @@ export function CoursesGridClient({ courses, q, level }: CoursesGridClientProps)
 
                   <Link
                     href={`/courses/${c.slug}`}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#F4E8D1] px-3.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#dec9a5] bg-[#F4E8D1] px-3.5 text-xs font-bold text-[#082046] hover:bg-[#ebdcc0] transition-colors shadow-sm"
                   >
                     View Details <ArrowRight className="size-3.5" />
                   </Link>

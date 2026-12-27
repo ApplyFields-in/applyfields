@@ -4,8 +4,9 @@
  */
 import type { BookingListResponse } from '@applyfields/types';
 import { useState } from 'react';
-import { FlatList, RefreshControl, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 
+import { TabFlatList } from '@/components/tab-motion';
 import { BookingCard } from '@/components/booking-card';
 import { PartnerHeader } from '@/components/partner-header';
 import { Chips, Empty, ErrorNote, Loading, SearchBox } from '@/components/ui';
@@ -36,7 +37,7 @@ export default function Bookings() {
       {loading && !data ? (
         <Loading />
       ) : (
-        <FlatList
+        <TabFlatList
           data={items}
           keyExtractor={(b) => b.id}
           keyboardShouldPersistTaps="handled"

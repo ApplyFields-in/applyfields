@@ -18,6 +18,16 @@ const TOOLS: { href?: Href; url?: string; icon: keyof typeof Ionicons.glyphMap; 
   { href: '/community', icon: 'chatbubbles-outline', title: 'Community Q&A', body: 'Ask other candidates' },
 ];
 
+// The legal pages live on the website (text from the company's legal docx); the app opens them in the in-app browser.
+const LEGAL: [string, string][] = [
+  ['/terms', 'Terms of Use'],
+  ['/privacy', 'Privacy Policy'],
+  ['/refund-policy', 'Refunds'],
+  ['/safety', 'Safety & fraud'],
+  ['/grievance', 'Grievance'],
+  ['/contact', 'Contact us'],
+];
+
 export function ToolLinks() {
   const router = useRouter();
   return (
@@ -33,6 +43,14 @@ export function ToolLinks() {
           <Ionicons name="chevron-forward" size={16} color={C.muted} />
         </Pressable>
       ))}
+      <SectionTitle>Legal</SectionTitle>
+      <View style={s.legal}>
+        {LEGAL.map(([path, label]) => (
+          <Text key={path} accessibilityRole="link" style={s.legalLink} onPress={() => void WebBrowser.openBrowserAsync(`${WEB_URL}${path}`)}>
+            {label}
+          </Text>
+        ))}
+      </View>
     </Card>
   );
 }
@@ -41,4 +59,6 @@ const s = StyleSheet.create({
   card: { padding: S.lg, alignSelf: 'stretch' },
   row: { flexDirection: 'row', alignItems: 'center', gap: S.md, paddingVertical: S.sm },
   title: { color: C.navy, fontSize: 14, fontWeight: '700' },
+  legal: { flexDirection: 'row', flexWrap: 'wrap', columnGap: S.lg, rowGap: S.sm, paddingTop: S.xs },
+  legalLink: { color: C.blue, fontSize: 13, fontWeight: '600', paddingVertical: 4 },
 });

@@ -10,7 +10,8 @@ import { HorizontalServiceCard } from '@/components/services/horizontal-service-
 import { apiGet } from '@/lib/api';
 import type { GovServiceCard, GovServiceList, OpportunityList, OpportunityType } from '@applyfields/types';
 import { useLanguage } from '@/lib/i18n/language-context';
-import { DeadlineLegend } from '@/lib/format';
+import { INDIAN_STATES } from '@applyfields/types/src/india-locations';
+import { DeadlineLegend, STATE_NAMES } from '@/lib/format';
 import { getMockGovServices, getMockOpportunities } from '@/lib/mock-data';
 
 const SERVICE_CATEGORIES = [
@@ -22,52 +23,9 @@ const SERVICE_CATEGORIES = [
   'Utility & Municipal',
 ];
 
-const STATE_NAME_MAP: Record<string, string> = {
-  ALL: 'All India',
-  TS: 'Telangana',
-  AP: 'Andhra Pradesh',
-  KA: 'Karnataka',
-  MH: 'Maharashtra',
-  DL: 'Delhi',
-  TN: 'Tamil Nadu',
-  UP: 'Uttar Pradesh',
-  KL: 'Kerala',
-  BR: 'Bihar',
-  RJ: 'Rajasthan',
-  MP: 'Madhya Pradesh',
-  WB: 'West Bengal',
-};
+const STATE_CODE_BY_NAME: Record<string, string> = Object.fromEntries(INDIAN_STATES.map((s) => [s.name, s.code]));
 
-const STATE_CODE_BY_NAME: Record<string, string> = {
-  Telangana: 'TS',
-  'Andhra Pradesh': 'AP',
-  Karnataka: 'KA',
-  Maharashtra: 'MH',
-  Delhi: 'DL',
-  'Tamil Nadu': 'TN',
-  'Uttar Pradesh': 'UP',
-  Kerala: 'KL',
-  Bihar: 'BR',
-  Rajasthan: 'RJ',
-  'Madhya Pradesh': 'MP',
-  'West Bengal': 'WB',
-};
-
-const LOCATION_OPTIONS = [
-  'All India',
-  'Telangana',
-  'Andhra Pradesh',
-  'Karnataka',
-  'Maharashtra',
-  'Tamil Nadu',
-  'Kerala',
-  'Delhi',
-  'Uttar Pradesh',
-  'Bihar',
-  'Rajasthan',
-  'Madhya Pradesh',
-  'West Bengal',
-];
+const LOCATION_OPTIONS = ['All India', ...INDIAN_STATES.map((s) => s.name)];
 
 export interface ApplyExplorerProps {
   initialTab?: string;
@@ -107,7 +65,7 @@ export function ApplyExplorer({
   const [educationFilter, setEducationFilter] = useState('Any');
   const [locationFilter, setLocationFilter] = useState(() => {
     if (initialLocation && initialLocation !== 'Any') {
-      return STATE_NAME_MAP[initialLocation] || initialLocation;
+      return STATE_NAMES[initialLocation] || initialLocation;
     }
     return 'Any';
   });
@@ -153,8 +111,8 @@ export function ApplyExplorer({
       if (cancelled) return;
       if (initialLocation === 'Any') {
         const savedState = localStorage.getItem('applyfields_pref_state');
-        if (savedState && savedState !== 'ALL' && STATE_NAME_MAP[savedState]) {
-          setLocationFilter(STATE_NAME_MAP[savedState]);
+        if (savedState && savedState !== 'ALL' && STATE_NAMES[savedState]) {
+          setLocationFilter(STATE_NAMES[savedState]);
         }
       }
       const url = new URLSearchParams(window.location.search);

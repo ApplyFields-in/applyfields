@@ -9,7 +9,6 @@ export { NavLink } from './components/nav-link';
 export { MobileDrawer } from './components/mobile-drawer';
 export { BuildStatus, Preview, SectionPage } from './components/section-page';
 export type { PreviewItem, SectionInfo, SectionPreview } from './components/section-page';
-export { ComingSoon, NotBuiltYet } from './components/coming-soon';
 export { ScrollToTop, ScrollToTopButton, scrollToPageTop } from './components/scroll-to-top';
 export { GoogleButton } from './components/google-button';
 export { Turnstile } from './components/turnstile';
@@ -19,4 +18,6 @@ export { GLIDE_PILL_CLASS, HoldToConfirmButton, LiquidIcon, ProgressButton, useG
 export { FieldyMascot, prefetchFieldy } from './components/fieldy-mascot';
 export type { FieldyMood } from './components/fieldy-mascot';
 export { OfflineScreen } from './components/offline-screen';
+export { BoyArt, Lottie } from './components/lottie';
+export type { BoyPose } from './components/lottie';
 export { openRazorpayCheckout, type RazorpayOptions, type RazorpayResult } from './razorpay';

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
+import { MAIN_WEB_URL } from '@/lib/api';
 
 // Public pages only; the operator and institution desks render their own footer.
 const PUBLIC_PATHS = ['/', '/onboard', '/login', '/under-review', '/institution/onboard', '/institution/under-review'];
@@ -11,7 +12,6 @@ export function Footer() {
   const pathname = usePathname();
   if (!PUBLIC_PATHS.includes(pathname)) return null;
 
-  const MAIN_WEB_URL = process.env.NEXT_PUBLIC_MAIN_WEB_URL || 'https://applyfields.com';
   const SERVICE_URL = process.env.NEXT_PUBLIC_SERVICE_PORTAL_URL || 'https://service.applyfields.com';
 
   return (
@@ -57,6 +57,9 @@ export function Footer() {
               <li><a href={`${MAIN_WEB_URL}/privacy`} className="hover:text-zinc-900">Privacy Policy</a></li>
               <li><a href={`${MAIN_WEB_URL}/cookie-policy`} className="hover:text-zinc-900">Cookie Policy</a></li>
               <li><a href={`${MAIN_WEB_URL}/terms`} className="hover:text-zinc-900">Terms of Service</a></li>
+              <li><a href={`${MAIN_WEB_URL}/partner-terms`} className="hover:text-zinc-900">Partner Terms</a></li>
+              <li><a href={`${MAIN_WEB_URL}/grievance`} className="hover:text-zinc-900">Grievance Redressal</a></li>
+              <li><a href={`${MAIN_WEB_URL}/contact`} className="hover:text-zinc-900">Contact Us</a></li>
             </ul>
           </div>
         </div>

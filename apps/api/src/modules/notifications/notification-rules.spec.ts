@@ -115,6 +115,8 @@ describe('renderEmail', () => {
     expect(senderFor('request_update', 'dispute:abc:resolved:1')).toBe('help');
     expect(senderFor('request_update', 'request_filed:b1')).toBe('services');
     expect(senderFor('request_update', 'payment:order_1')).toBe('services');
+    expect(senderFor('request_update', 'partner_lead:booking:b1')).toBe('partners');
+    expect(senderFor('system', 'partner_status:p1:verified:1')).toBe('partners');
     expect(senderFor('closing_reminder', 'x')).toBe('noreply');
     expect(senderFor('system', null)).toBe('noreply');
   });

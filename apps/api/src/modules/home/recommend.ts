@@ -57,3 +57,22 @@ export function rankByPreferences(
     .slice(0, 6)
     .map(({ c }) => c);
 }
+
+/** Home headline "You qualify for N · M close this week" (closing = within this many days). */
+export const CLOSING_DAYS = 7;
+
+/**
+ * From the eligible/likely-eligible cards: how many, whether the scan hit its row cap (so the count
+ * is a floor, shown as "N+"), and the ones closing within CLOSING_DAYS, nearest first, top 5.
+ */
+export function eligibleSummary(eligible: OpportunityCard[], scanned: number, cap: number) {
+  const closing = eligible
+    .filter((c) => c.days_left !== null && c.days_left >= 0 && c.days_left <= CLOSING_DAYS)
+    .sort((a, b) => (a.days_left ?? 0) - (b.days_left ?? 0));
+  return {
+    eligible_count: eligible.length,
+    eligible_count_capped: scanned >= cap,
+    eligible_closing_count: closing.length,
+    eligible_closing: closing.slice(0, 5),
+  };
+}

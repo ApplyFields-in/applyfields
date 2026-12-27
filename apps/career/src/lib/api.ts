@@ -172,6 +172,33 @@ export async function apiGetWithStatus<T>(
   }
 }
 
+/**
+ * For a page about one item. null only when the API says it doesn't exist (404), so the page can call
+ * notFound(). A slow, sleeping or failing API throws instead: error.tsx then offers "Try again", and
+ * Google sees a temporary error rather than a page that is gone.
+ */
+export async function apiGetItem<T>(path: string): Promise<T | null> {
+  if (lastFailure.error?.path === path && Date.now() - lastFailure.at < 2000) throw lastFailure.error;
+  const { data, status } = await apiGetWithStatus<T>(path);
+  if (!data && status !== 404) {
+    lastFailure = { error: new ApiNoAnswerError(path, status), at: Date.now() };
+    throw lastFailure.error;
+  }
+  return data;
+}
+
+/** Next runs generateMetadata again to draw the error screen; without this a sleeping API is waited on twice (40 s). */
+let lastFailure: { error?: ApiNoAnswerError; at: number } = { at: 0 };
+
+export class ApiNoAnswerError extends Error {
+  path: string;
+  constructor(path: string, status: number) {
+    super(`The API did not answer ${path} (status ${status || 'timeout'})`);
+    this.name = 'ApiNoAnswerError';
+    this.path = path;
+  }
+}
+
 export interface ApiResponse<T> {
   data: T | null;
   error: string | null;

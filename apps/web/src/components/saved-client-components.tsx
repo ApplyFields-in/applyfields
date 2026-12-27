@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Bookmark, LogIn } from 'lucide-react';
-import { cn } from '@applyfields/ui';
+import { BoyArt, cn } from '@applyfields/ui';
 import { useLanguage } from '@/lib/i18n/language-context';
 import type { OpportunityType, SavedList } from '@applyfields/types';
 import { PrintExportButton } from '@/components/print-export-button';
@@ -37,9 +37,7 @@ export function SavedLoginRequired() {
 
   return (
     <div className="rounded-2xl border border-[#c4d2e3] bg-white p-10 text-center shadow-sm">
-      <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-[#F0F4F8] text-[#082046]">
-        <LogIn className="size-6" />
-      </div>
+      <BoyArt pose="sign-in" />
       <h2 className="mt-4 text-lg font-bold text-[#082046]">
         {t('saved_login_title', 'Log in to see what you saved')}
       </h2>
@@ -151,9 +149,7 @@ export function SavedEmptyState({ hasFilter }: { hasFilter: boolean }) {
 
   return (
     <div className="rounded-2xl border border-[#c4d2e3] bg-white p-10 text-center shadow-sm">
-      <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-[#F0F4F8] text-[#082046]">
-        <Bookmark className="size-6" />
-      </div>
+      <BoyArt pose="nothing-saved" />
       <h2 className="mt-4 text-lg font-bold text-[#082046]">
         {hasFilter ? t('saved_empty_title', 'Nothing saved here yet') : t('saved_empty_title', 'Nothing saved yet')}
       </h2>

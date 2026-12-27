@@ -5,7 +5,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { flashToast, Turnstile } from '@applyfields/ui';
-import { apiPost } from '@/lib/api';
+import { apiPost, MAIN_WEB_URL } from '@/lib/api';
 import { usePartnerAuth } from '@/lib/auth-context';
 
 const TURNSTILE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -195,7 +195,12 @@ function SignupForm() {
             </div>
             <label className="flex items-start gap-2.5 text-xs text-[#52525b]">
               <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-4" />
-              <span>I accept the ApplyFields Partner Terms and Privacy Policy.</span>
+              <span>
+                I accept the ApplyFields{' '}
+                <a href={`${MAIN_WEB_URL}/partner-terms`} target="_blank" rel="noopener noreferrer" className="font-semibold underline">Partner Terms</a>{' '}
+                and{' '}
+                <a href={`${MAIN_WEB_URL}/privacy`} target="_blank" rel="noopener noreferrer" className="font-semibold underline">Privacy Policy</a>.
+              </span>
             </label>
             <Turnstile siteKey={TURNSTILE_KEY} onToken={setCaptcha} resetKey={captchaReset} />
             <button type="submit" disabled={loading || captchaMissing} className={primary}>

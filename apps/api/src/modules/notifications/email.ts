@@ -12,13 +12,14 @@ export const SENDERS = {
 export type Sender = keyof typeof SENDERS;
 
 /**
- * Which address a queued notification email comes from. Complaints/disputes → help@, everything about
- * a booking or its payment → services@, the rest (reminders, alerts, broadcasts) → no-reply@.
+ * Which address a queued notification email comes from. Complaints/disputes → help@, partner account
+ * decisions and new desk leads → partners@, everything else about a booking or its payment → services@,
+ * the rest (reminders, alerts, broadcasts) → no-reply@.
  * ponytail: disputes are told apart by their dedupe key prefix; add a `support_update` notification type if support grows.
  */
 export function senderFor(type: string, dedupeKey: string | null): Sender {
   if (dedupeKey?.startsWith('dispute:')) return 'help';
-  if (dedupeKey?.startsWith('partner_status:')) return 'partners';
+  if (dedupeKey?.startsWith('partner_status:') || dedupeKey?.startsWith('partner_lead:')) return 'partners';
   if (type === 'request_update') return 'services';
   return 'noreply';
 }

@@ -50,6 +50,13 @@ describe('pageReviewItems', () => {
     expect(m.items.every((i) => i.missing.length > 0)).toBe(true);
   });
 
+  it('counts possible duplicates and filters to them', () => {
+    const dupe = item({ duplicates: [{ id: 'x', title: 'Same', status: 'published', same: 'title' }] });
+    const all = [item({ duplicates: [] }), dupe, item()];
+    expect(pageReviewItems(all, {})).toMatchObject({ possible_duplicates: 1, matching: 3 });
+    expect(ids(pageReviewItems(all, { readiness: 'duplicate' }))).toEqual([dupe.id]);
+  });
+
   it('sorts newest / oldest by when the scraper found it', () => {
     const a = item({ found_at: '2026-11-18T00:00:00.000Z' });
     const b = item({ found_at: '2026-11-20T00:00:00.000Z' });

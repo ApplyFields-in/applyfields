@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { BoyArt, Lottie } from '@applyfields/ui';
 import Link from 'next/link';
 import { listDirectoryPartners, listMyAddresses, MAIN_WEB_URL, PARTNER_PORTAL_URL } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
@@ -9,7 +10,6 @@ import { LocationPicker, readPicked } from '@/components/location-picker';
 import { MapPin, Star, Phone, ArrowRight, Search, LocateFixed, Plus } from 'lucide-react';
 import { useCart, CartPartner } from '@/lib/cart-context';
 import { OpenStreetMap, MapCenterPin } from '@/components/open-street-map';
-import { Lottie } from '@/components/lottie';
 import { isVisakhapatnam, VIZAG_SAMPLE_CENTRES } from '@/lib/sample-centres';
 
 export interface VerifiedCenter {
@@ -500,7 +500,8 @@ export default function ServicesHomePage() {
               </p>
             ) : count === 0 && nearbyCenters.length > 0 ? (
               <div className="rounded-xl border border-zinc-200 px-6 py-14 text-center">
-                <h3 className="text-lg font-semibold">No centres match</h3>
+                <BoyArt pose="no-results" />
+                <h3 className="mt-4 text-lg font-semibold">No centres match</h3>
                 <p className="mx-auto mt-2 max-w-md text-[15px] leading-[1.7] text-zinc-600">
                   {q ? `Nothing near you matches “${searchQuery.trim()}”.` : 'No centre near you offers this yet.'} Try
                   another search, or show every kind of centre.

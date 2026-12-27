@@ -228,6 +228,11 @@ export class ApplicationsService {
           type = 'service';
         }
       }
+      // A slug we don't have (the website's demo listings) must not become a placeholder entry
+      // ("Staff Selection Commission") kept only in server memory.
+      if ((input.opportunity_slug && !opportunityId) || (input.service_slug && !serviceId)) {
+        throw new NotFoundException('This listing isn’t in our database yet, so it can’t be tracked.');
+      }
     }
 
     const notesStr = serializeTrackerNotes(

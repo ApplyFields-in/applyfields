@@ -27,7 +27,8 @@ interface SessionValue {
   /** Step 1: checks the password and sends the code. Returns where it went, or an error. */
   startLogin: (identifier: string, password: string) => Promise<{ error: string | null; sentTo?: string }>;
   /** Step 2: password + code → staff session. Returns an error string or null. */
-  verifyLogin: (identifier: string, password: string, code: string) => Promise<string | null>;
+  /** onVerified runs once the code is accepted, before the app switches screens (the success tick). */
+  verifyLogin: (identifier: string, password: string, code: string, onVerified?: () => Promise<void>) => Promise<string | null>;
   /** Google, existing accounts only (a stranger's Google account must not get a new account here). */
   loginWithGoogle: () => Promise<string | null>;
   logout: () => Promise<void>;
@@ -85,7 +86,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const verifyLogin = useCallback<SessionValue['verifyLogin']>(
-    async (identifier, password, code) => {
+    async (identifier, password, code, onVerified) => {
       const res = await api.post<Tokens>('/auth/login/verify', {
         identifier: loginId(identifier),
         password,
@@ -93,6 +94,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         rememberMe: true,
       });
       if (res.error || !res.data) return res.error ?? 'Could not sign you in';
+      await onVerified?.();
       await saveSession(res.data);
       setFresh(true);
       await reload();

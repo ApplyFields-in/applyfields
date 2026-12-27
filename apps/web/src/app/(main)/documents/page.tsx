@@ -4,12 +4,13 @@ import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Badge, Card, ProgressButton } from '@applyfields/ui';
-import { apiGet, apiPost, apiDelete, API_URL } from '@/lib/api';
+import { apiGet, apiGetWithStatus, apiPost, apiDelete, API_URL } from '@/lib/api';
 import { convertFileToBase64 } from '@/lib/resume-parser';
 import type {
   UserDocumentSummary,
   UserDocumentListResponse,
   DocumentReadinessCheck,
+  DocumentVaultConsentStatus,
 } from '@applyfields/types';
 import {
   Download,
@@ -37,6 +38,7 @@ import {
 } from 'lucide-react';
 import { DocumentPreviewExtractorModal } from '@/components/document-preview-extractor-modal';
 import { AadhaarQrModal } from '@/components/documents/aadhaar-qr-modal';
+import { VaultConsentModal } from '@/components/documents/vault-consent-modal';
 import { useLanguage } from '@/lib/i18n/language-context';
 import { RESUME_MAKER_URL, goToResumeMaker } from '@/lib/urls';
 
@@ -278,13 +280,16 @@ export default function DocumentsPage() {
     };
   }, []);
 
-  // Upload modal state
+  // Upload modal & consent state
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [selectedDocType, setSelectedDocType] = useState('tenth_marksheet');
   const [docTitle, setDocTitle] = useState('');
   const [docIdentifier, setDocIdentifier] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [consentStatus, setConsentStatus] = useState<DocumentVaultConsentStatus | null>(null);
+  const [isConsentModalOpen, setIsConsentModalOpen] = useState(false);
+  const [pendingUploadTypeCode, setPendingUploadTypeCode] = useState<string | null>(null);
 
   // Live Preview & Extractor modal state
   const [inspectingDoc, setInspectingDoc] = useState<UserDocumentSummary | null>(null);
@@ -368,9 +373,22 @@ export default function DocumentsPage() {
     }
   }
 
+  async function fetchConsentStatus(): Promise<{ data: DocumentVaultConsentStatus | null; status: number }> {
+    const res = await apiGetWithStatus<DocumentVaultConsentStatus>('/documents/consent', undefined, {
+      cache: 'no-store',
+    });
+    if (res.data) {
+      setConsentStatus(res.data);
+    }
+    return res;
+  }
+
   useEffect(() => {
     fetchDocuments();
-  }, []);
+    if (isAuthenticated) {
+      void fetchConsentStatus();
+    }
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (selectedOpportunitySlug) {
@@ -378,11 +396,7 @@ export default function DocumentsPage() {
     }
   }, [selectedOpportunitySlug, documents]);
 
-  function openUploadModal(typeCode: string) {
-    if (isAuthenticated === false) {
-      router.push('/login?redirect=/documents');
-      return;
-    }
+  function proceedToUploadModal(typeCode: string) {
     if (typeCode === 'aadhaar') {
       setError(null);
       setMessage(null);
@@ -397,6 +411,32 @@ export default function DocumentsPage() {
     setError(null);
     setMessage(null);
     setIsUploadModalOpen(true);
+  }
+
+  async function openUploadModal(typeCode: string) {
+    if (isAuthenticated === false) {
+      router.push('/login?redirect=/documents');
+      return;
+    }
+    let currentConsent = consentStatus;
+    if (!currentConsent) {
+      const res = await fetchConsentStatus();
+      if (res.status === 401) {
+        router.push('/login?redirect=/documents');
+        return;
+      }
+      if (!res.data) {
+        setError('Could not verify Document Vault consent status. Please try again.');
+        return;
+      }
+      currentConsent = res.data;
+    }
+    if (!currentConsent.consented) {
+      setPendingUploadTypeCode(typeCode);
+      setIsConsentModalOpen(true);
+      return;
+    }
+    proceedToUploadModal(typeCode);
   }
 
   function handleFileSelection(e: React.ChangeEvent<HTMLInputElement>) {
@@ -430,6 +470,14 @@ export default function DocumentsPage() {
         fileBase64,
         identifierNumber: docIdentifier.trim() || undefined,
       });
+
+      if (res.status === 403 && res.error?.toLowerCase().includes('consent')) {
+        setIsUploadModalOpen(false);
+        setPendingUploadTypeCode(selectedDocType);
+        await fetchConsentStatus();
+        setIsConsentModalOpen(true);
+        return;
+      }
 
       if (res.error || !res.data) {
         throw new Error(res.error || 'Failed to upload document.');
@@ -985,12 +1033,12 @@ export default function DocumentsPage() {
                   type="file"
                   ref={fileInputRef}
                   onChange={handleFileSelection}
-                  accept=".pdf,.jpg,.jpeg,.png"
+                  accept=".pdf,.png,.jpg,.jpeg,.docx"
                   required
                   className="mt-1 w-full rounded-xl border border-[#c4d2e3] bg-[#F8FBFF] p-2.5 text-xs text-[#082046] outline-none focus:border-[#0e7bf4]"
                 />
                 <p className="mt-1 text-[11px] text-[#536780]">
-                  Supported formats: PDF, JPG, PNG (up to 5MB).
+                  Supported formats: PDF, PNG, JPG, DOCX (up to 10 MB).
                 </p>
               </div>
 
@@ -1025,6 +1073,25 @@ export default function DocumentsPage() {
           </div>
         </div>
       )}
+
+      {/* Vault Storage Consent Modal (with under-18 guardian step) */}
+      <VaultConsentModal
+        isOpen={isConsentModalOpen}
+        initialStatus={consentStatus}
+        onClose={() => {
+          setIsConsentModalOpen(false);
+          setPendingUploadTypeCode(null);
+        }}
+        onConsented={(nextStatus) => {
+          setConsentStatus(nextStatus);
+          setIsConsentModalOpen(false);
+          const nextType = pendingUploadTypeCode;
+          setPendingUploadTypeCode(null);
+          if (nextType) {
+            proceedToUploadModal(nextType);
+          }
+        }}
+      />
 
       {/* Live Document Preview & Side-by-Side Smart Extractor Modal */}
       <DocumentPreviewExtractorModal

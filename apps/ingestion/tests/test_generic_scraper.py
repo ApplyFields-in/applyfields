@@ -228,3 +228,27 @@ def test_generic_link_text_takes_its_row_text_and_skip_words_apply_to_it() -> No
         ),
         ("Click here", "n3.pdf", None),  # no row: keeps its own text
     ]
+
+
+def test_doc_path_contains_also_looks_in_the_query():
+    """C-DAC serves every PDF from index.aspx: ?id=pdf_hrd_sil&dynamicId=Advertisement-X.pdf"""
+    from app.scrapers.generic import GenericPdfListScraper
+
+    scraper = GenericPdfListScraper(
+        "cdac",
+        "https://www.cdac.in/index.aspx?id=current_jobs",
+        {"doc_path_contains": "id=pdf_hrd_sil", "title_words": ["advertisement", "walk-in"],
+         "skip_words": ["application form"]},
+    )
+    base = "/index.aspx?id="
+    html = f"""
+      <a href="{base}pdf_hrd_sil&dynamicId=Advertisement-Consultant.pdf">Advertisement No. 1</a>
+      <a href="{base}pdf_hrd_sil&dynamicId=Form.pdf">Application Form for Walk-In Interview</a>
+      <a href="{base}ca_SelectListWalkin">Select List - Walk-In</a>
+      <a href="{base}pdf_hrd&dynamicId=result.pdf">Selected candidate against Advertisement 02</a>
+    """
+    notices = scraper.find_notices(html)
+    assert [n.url for n in notices] == [
+        "https://www.cdac.in/index.aspx?id=pdf_hrd_sil&dynamicId=Advertisement-Consultant.pdf"
+    ]
+    assert scraper.is_document_url(notices[0].url)

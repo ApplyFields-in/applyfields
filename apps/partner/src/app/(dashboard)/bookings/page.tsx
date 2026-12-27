@@ -23,7 +23,7 @@ import {
   Check,
 } from 'lucide-react';
 import { listPartnerBookings, sharedDocumentUrl, updatePartnerBookingStatus } from '@/lib/api';
-import { SuccessCheck } from '@applyfields/ui';
+import { BoyArt, SuccessCheck } from '@applyfields/ui';
 
 export type BookingStatus = 'scheduled' | 'arrived' | 'needs_fix' | 'completed' | 'cancelled';
 
@@ -382,9 +382,7 @@ export default function BookingsPage() {
         </div>
       ) : filteredBookings.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-zinc-200 bg-[#FAFAFA] p-12 text-center space-y-3">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-500">
-            <FileCheck2 className="h-5 w-5" />
-          </div>
+          <BoyArt pose="no-bookings" />
           <h3 className="text-sm font-semibold text-zinc-900">No Bookings Found</h3>
           <p className="text-xs text-zinc-500 max-w-sm mx-auto">
             {activeTab === 'today'

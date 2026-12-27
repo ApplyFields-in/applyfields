@@ -8,7 +8,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  FlatList,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -17,6 +16,7 @@ import {
   View,
 } from 'react-native';
 
+import { TabFlatList } from '@/components/tab-motion';
 import { OpportunityCard } from '@/components/opportunity-card';
 import { Chips, Empty, Loading, Muted } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -135,6 +135,12 @@ export default function ApplyFeed() {
 
       <Chips options={FILTERS} value={type} onChange={setType} />
 
+      <Pressable accessibilityRole="button" onPress={() => router.push('/updates')} style={s.eligibleRow}>
+        <Ionicons name="megaphone-outline" size={18} color={C.blue} />
+        <Text style={[s.eligibleText, { flex: 1 }]}>Results, admit cards & answer keys</Text>
+        <Ionicons name="chevron-forward" size={16} color={C.muted} />
+      </Pressable>
+
       {signedIn ? (
         <Pressable
           accessibilityRole="switch"
@@ -167,7 +173,7 @@ export default function ApplyFeed() {
       {loading && !refreshing ? (
         <Loading label="Finding opportunities…" />
       ) : (
-        <FlatList
+        <TabFlatList
           data={items}
           keyExtractor={(i) => i.slug}
           renderItem={({ item }) => <OpportunityCard item={item} />}
@@ -178,9 +184,10 @@ export default function ApplyFeed() {
           ListHeaderComponent={header}
           ListEmptyComponent={
             error ? (
-              <Empty icon="cloud-offline-outline" title="Could not load" body={error} />
+              <Empty pose="page-error" title="Could not load" body={error} />
             ) : (
               <Empty
+                pose="no-results"
                 title="Nothing matches yet"
                 body="Try another filter, or clear the search box."
               />

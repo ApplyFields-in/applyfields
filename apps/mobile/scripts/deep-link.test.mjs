@@ -18,6 +18,12 @@ test('service links; career links stay on the web (career is its own app)', () =
   assert.equal(go('https://applyfields.com/services/passport'), '/service/passport');
 });
 
+test('results/updates and the application tracker open their app screens', () => {
+  assert.equal(go('https://applyfields.com/updates'), '/updates');
+  assert.equal(go('https://applyfields.com/applications?utm_source=email'), '/applications');
+  assert.equal(go('https://applyfields.com/updates-archive'), '/');
+});
+
 test('other website pages open home; app paths pass through', () => {
   assert.equal(go('https://applyfields.com/about'), '/');
   assert.equal(go('https://applyfields.com'), '/');
@@ -35,4 +41,11 @@ test('notifications open the right screen', async () => {
   assert.equal(notificationRoute('/services/passport'), '/service/passport');
   assert.equal(notificationRoute('/notifications'), null);
   assert.equal(notificationRoute(null), null);
+});
+
+test('update and tracker notifications open their screens', async () => {
+  const { notificationRoute } = await import('../src/lib/deep-link.ts');
+  assert.equal(notificationRoute('/updates'), '/updates');
+  assert.equal(notificationRoute('/me/applications'), '/applications');
+  assert.equal(notificationRoute('/applications'), '/applications');
 });

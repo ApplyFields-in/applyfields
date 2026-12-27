@@ -42,7 +42,7 @@ export async function registerForPush(): Promise<string | null> {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'Bookings & enquiries',
       importance: Notifications.AndroidImportance.DEFAULT,
-      lightColor: '#0e7bf4',
+      lightColor: '#18181b',
     });
   }
 

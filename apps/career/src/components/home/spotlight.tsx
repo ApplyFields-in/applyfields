@@ -63,7 +63,7 @@ export function Spotlight({ slides }: { slides: SpotlightSlide[] }) {
             <Link
               href={slide.href}
               tabIndex={i === shown ? 0 : -1}
-              className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-md bg-[#F4E8D1] px-4 py-2 text-xs font-bold text-[#082046] transition hover:bg-white"
+              className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-lg bg-[#F4E8D1] px-4 py-2 text-xs font-bold text-[#082046] transition hover:bg-white"
             >
               {slide.cta} <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>

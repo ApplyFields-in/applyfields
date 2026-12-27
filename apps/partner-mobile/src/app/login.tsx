@@ -15,9 +15,11 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { OtpInput, otpPause, type OtpStatus } from '@/components/otp-input';
 import { Button } from '@/components/ui';
 import { googleSignInAvailable } from '@/lib/google';
 import { useSession } from '@/lib/session';
+import { PARTNER_WEB_URL, WEB_URL } from '@/lib/api';
 import { C, R, S, column } from '@/theme';
 
 const LOGO = require('../../assets/images/logo-mark.png');
@@ -31,6 +33,7 @@ export default function Login() {
   const [code, setCode] = useState('');
   // Set only on a first sign-in, when the account still has to confirm its email/phone once.
   const [codeTo, setCodeTo] = useState<string | null>(null);
+  const [codeStatus, setCodeStatus] = useState<OtpStatus>('idle');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -58,15 +61,23 @@ export default function Login() {
         // First sign-in of an account that never confirmed its email/phone: one code, then never again.
         setCodeTo(res.sentTo);
         setCode('');
+        setCodeStatus('idle');
       } else {
         // Signed in: the session flips and the router moves on by itself.
       }
       return;
     }
-    const failure = await login(identifier, password, code);
+    setCodeStatus('checking');
+    // On success the tick plays (onVerified), then the session flips and the router moves on by itself.
+    const failure = await login(identifier, password, code, async () => {
+      setCodeStatus('success');
+      await otpPause();
+    });
     setBusy(false);
-    // On success the session flips and the router moves on by itself.
-    if (failure) setError(failure);
+    if (failure) {
+      setCodeStatus('error');
+      setError(failure);
+    }
   }
 
   async function google() {
@@ -136,7 +147,7 @@ export default function Login() {
               <View style={s.labelRow}>
                 <Text style={s.label}>Password</Text>
                 <Pressable
-                  onPress={() => WebBrowser.openBrowserAsync('https://applyfields.com/forgot')}
+                  onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/login`)}
                   hitSlop={8}
                 >
                   <Text style={s.smallLink}>Forgot password?</Text>
@@ -174,34 +185,23 @@ export default function Login() {
 
           {codeTo ? (
             <View style={s.field}>
-              <View style={s.labelRow}>
-                <Text style={[s.label, { flex: 1 }]}>First sign-in: code sent to {codeTo}</Text>
-                <Pressable onPress={() => submit(true)} disabled={busy} hitSlop={8}>
-                  <Text style={s.smallLink}>Resend code</Text>
-                </Pressable>
-              </View>
-              <View style={s.inputWrap}>
-                <Ionicons name="keypad-outline" size={18} color={C.muted} style={s.inputIcon} />
-                <TextInput
-                  value={code}
-                  onChangeText={setCode}
-                  placeholder="● ● ● ● ● ●"
-                  placeholderTextColor={C.muted}
-                  keyboardType="number-pad"
-                  textContentType="oneTimeCode"
-                  autoComplete="one-time-code"
-                  maxLength={6}
-                  autoFocus
-                  onSubmitEditing={() => submit()}
-                  returnKeyType="go"
-                  accessibilityLabel="6-digit code"
-                  style={s.input}
-                />
-              </View>
+              <OtpInput
+                label={`First sign-in: code sent to ${codeTo}`}
+                value={code}
+                onChange={(v) => {
+                  setCode(v);
+                  setCodeStatus('idle');
+                }}
+                status={codeStatus}
+                onComplete={() => void submit()}
+                disabled={busy}
+                action={{ label: 'Resend code', onPress: () => void submit(true) }}
+              />
               <Pressable
                 onPress={() => {
                   setCodeTo(null);
                   setCode('');
+                  setCodeStatus('idle');
                 }}
                 hitSlop={8}
               >
@@ -241,7 +241,7 @@ export default function Login() {
           <View style={s.signupRow}>
             <Text style={s.sub}>New partner? Create your account, then sign in here. </Text>
             <Pressable
-              onPress={() => WebBrowser.openBrowserAsync('https://applyfields.com/register')}
+              onPress={() => WebBrowser.openBrowserAsync(`${PARTNER_WEB_URL}/signup`)}
               hitSlop={8}
             >
               <Text style={s.smallLink}>Create account</Text>

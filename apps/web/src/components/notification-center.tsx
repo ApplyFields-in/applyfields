@@ -7,7 +7,7 @@ import type {
   NotificationPreferences,
   NotificationPreferencesInput,
 } from '@applyfields/types';
-import { Badge, buttonClass, Card, cn, EmptyState, SectionTitle } from '@applyfields/ui';
+import { Badge, BoyArt, buttonClass, Card, cn, EmptyState, SectionTitle } from '@applyfields/ui';
 import { Bell, Check } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -23,6 +23,7 @@ const TYPE_LABEL: Partial<Record<NotificationItem['type'], string>> = {
   correction_window: 'Correction window',
   date_change: 'Date change',
   saved_item_changed: 'Update',
+  profile_match: 'New for you',
   system: 'ApplyFields',
 };
 
@@ -34,6 +35,7 @@ const MUTABLE: { key: MutableNotificationType; label: string }[] = [
   { key: 'correction_window', label: 'Correction windows' },
   { key: 'date_change', label: 'Date changes and extensions' },
   { key: 'saved_item_changed', label: 'Other updates to saved items' },
+  { key: 'daily_morning', label: 'New listings you qualify for (9 am)' },
   { key: 'daily_afternoon', label: 'Afternoon deadline alert (2 pm)' },
 ];
 
@@ -66,7 +68,7 @@ export function NotificationInbox({ initial }: { initial: NotificationList }) {
   if (list.items.length === 0) {
     return (
       <EmptyState
-        icon={<Bell />}
+        art={<BoyArt pose="no-alerts" />}
         title={t('notif_empty_title', 'No notifications yet')}
         text={t(
           'notif_empty_desc',

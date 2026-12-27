@@ -3,8 +3,9 @@ import type { AdminPartnerItem, AdminPartnerListResponse, PartnerVerificationSta
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
+import { TabFlatList } from '@/components/tab-motion';
 import { Badge, Chips, Empty, ErrorNote, Loading, Muted, SearchBox } from '@/components/ui';
 import { STATUS_COLOR, typeLabel } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
@@ -36,7 +37,7 @@ export default function KycQueue() {
       {loading && !data ? (
         <Loading />
       ) : (
-        <FlatList
+        <TabFlatList
           data={data?.items ?? []}
           keyExtractor={(p) => p.id}
           contentContainerStyle={[column, { padding: S.lg, paddingTop: 0, gap: S.sm }]}

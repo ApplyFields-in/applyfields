@@ -152,6 +152,13 @@ export interface HomePersonal {
   recommended: OpportunityCard[];
   saved: OpportunityCard[];
   recently_viewed: OpportunityCard[];
+  /** Once profile_ready: open listings the person is eligible / likely eligible for. Optional: older APIs omit it. */
+  eligible_count?: number;
+  /** true when the scan hit its row cap, so eligible_count is a floor ("200+"). */
+  eligible_count_capped?: boolean;
+  /** Of those, how many close within 7 days, and the nearest 5. */
+  eligible_closing_count?: number;
+  eligible_closing?: OpportunityCard[];
 }
 
 /** Internal Portal dashboard. */
@@ -180,6 +187,15 @@ export interface AdminSummary {
 
 // ---------- Internal Portal: review queue (GET /admin/review, GET /admin/review/:id) ----------
 
+/** Another listing that may be the same notice. A warning for staff, never an automatic reject. */
+export interface PossibleDuplicate {
+  id: string;
+  title: string;
+  status: OpportunityStatus;
+  /** what is the same: the notice number or the title (always within one organisation) */
+  same: 'number' | 'title';
+}
+
 /** One draft in the review queue. */
 export interface ReviewListItem {
   id: string;
@@ -198,10 +214,12 @@ export interface ReviewListItem {
   missing: string[];
   /** application last date YYYY-MM-DD, when known */
   last_date: string | null;
+  /** left out by an API older than this field */
+  duplicates?: PossibleDuplicate[];
 }
 
 export type ReviewSort = 'newest' | 'oldest' | 'closing' | 'confidence';
-export type ReviewReadiness = 'ready' | 'missing';
+export type ReviewReadiness = 'ready' | 'missing' | 'duplicate';
 
 export interface ReviewList {
   total: number;
@@ -216,6 +234,8 @@ export interface ReviewList {
   /** in the current source / careful filter: nothing missing vs something missing */
   ready: number;
   missing_info: number;
+  /** drafts that look like another listing; left out by an API older than this field */
+  possible_duplicates?: number;
   page: number;
   page_size: number;
   pages: number;
@@ -320,6 +340,8 @@ export interface ReviewDetail {
   /** publish blockers (job-format §5) — empty = ready to publish */
   missing: string[];
   needs_care: boolean;
+  /** left out by an API older than this field */
+  duplicates?: PossibleDuplicate[];
   created_at: string;
   updated_at: string;
 }

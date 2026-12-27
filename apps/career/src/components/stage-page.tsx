@@ -24,7 +24,7 @@ export async function StagePage({ stage }: { stage: StageKey }) {
 
   return (
     <div>
-      <section className="border-b border-[#e5d0aa] bg-[#F4E8D1]">
+      <section className="border-b border-[#f0e3cb] bg-[#F9EFDC]">
         <div className="mx-auto grid max-w-[1360px] items-center gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-[1fr_340px] lg:px-8">
           <div>
             <nav aria-label="Stages" className="mb-5 inline-flex rounded-full border border-[#e3cfa9] bg-white/70 p-1">

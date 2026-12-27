@@ -11,12 +11,14 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'rea
 import { Empty, Loading, Muted } from '@/components/ui';
 import { api } from '@/lib/api';
 import { notificationRoute } from '@/lib/notification-route';
+import { useSession } from '@/lib/session';
 import { ago } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { C, S, card, column } from '@/theme';
 
 export default function Alerts() {
   const router = useRouter();
+  const workspace = useSession().status === 'institution' ? 'institution' : 'centre';
   const { data, loading, error, refreshing, refresh, setData } = useApi<NotificationList>('/notifications');
 
   function open(item: NotificationItem) {
@@ -26,7 +28,7 @@ export default function Alerts() {
       );
       void api.post(`/notifications/${item.id}/read`);
     }
-    const route = notificationRoute(item.link);
+    const route = notificationRoute(item.link, workspace);
     if (route) router.push(route);
   }
 
@@ -85,7 +87,7 @@ const s = StyleSheet.create({
   markAll: { alignSelf: 'flex-end', paddingBottom: S.sm },
   markAllText: { color: C.blue, fontSize: 12.5, fontWeight: '700' },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: S.md, padding: S.lg },
-  unread: { borderColor: C.blue, backgroundColor: '#fbfdff' },
+  unread: { borderColor: C.blue, backgroundColor: C.ice },
   title: { color: C.navy, fontSize: 14.5, fontWeight: '700', lineHeight: 20 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.blue, marginTop: 5 },
 });

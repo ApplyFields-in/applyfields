@@ -18,7 +18,10 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ScrollView as GestureScrollView } from 'react-native-gesture-handler';
+
 import { C, CHROME_FONT_SCALE, R, S, TAP, card, column } from '../theme';
+import { useTabScroll } from './tab-motion';
 import { Spinner } from './animated-icons';
 
 /**
@@ -82,7 +85,7 @@ export function Chips<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <ScrollView
+    <GestureScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
       // ScrollView defaults to flexGrow/flexShrink 1. Pin the row to its content
@@ -111,7 +114,7 @@ export function Chips<T extends string>({
           </Pressable>
         );
       })}
-    </ScrollView>
+    </GestureScrollView>
   );
 }
 
@@ -267,15 +270,19 @@ export function Page({
   bottomInset?: boolean;
 }) {
   const insets = useSafeAreaInsets();
+  // On a tab screen: drive the hiding bottom bar and leave room for it (components/tab-motion.tsx).
+  const tab = useTabScroll();
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
+        onScroll={tab?.onScroll}
+        scrollEventThrottle={tab ? 16 : undefined}
         contentContainerStyle={[
           column,
-          { padding: S.lg, gap: S.md, paddingBottom: S.xl + (bottomInset ? insets.bottom : 0) },
+          { padding: S.lg, gap: S.md, paddingBottom: S.xl + (tab ? tab.space : bottomInset ? insets.bottom : 0) },
         ]}
         keyboardShouldPersistTaps="handled"
         refreshControl={

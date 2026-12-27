@@ -18,7 +18,6 @@ import {
   Building2,
   Bookmark,
   GraduationCap,
-  HandHelping,
   Star,
   Trash2,
   Edit2,
@@ -39,7 +38,7 @@ import type {
   InstitutionEnquiry,
   InstitutionEnquiryListResponse,
 } from '@applyfields/types';
-import { Badge, Card, buttonClass } from '@applyfields/ui';
+import { Badge, BoyArt, Card, buttonClass } from '@applyfields/ui';
 import { formatDate } from '@/lib/format';
 import { useLanguage } from '@/lib/i18n/language-context';
 import { CAREER_PORTAL_URL } from '@/lib/urls';
@@ -427,7 +426,7 @@ export default function ApplicationsPage() {
             <div className="py-12 text-center text-xs text-[#536780]">Loading your applications...</div>
           ) : filteredApps.length === 0 ? (
             <Card className="rounded-3xl border border-[#c4d2e3] bg-white p-12 text-center shadow-sm">
-              <ClipboardList className="mx-auto size-12 text-[#c4d2e3]" />
+              <BoyArt pose="no-applications" />
               <h3 className="mt-3 text-base font-bold text-[#082046]">{t('apps_empty_title', 'No applications tracked in this stage')}</h3>
               <p className="mt-1 text-xs text-[#536780] max-w-md mx-auto">
                 {t('apps_empty_desc', 'Keep your exam dates, roll numbers, and deadlines organized. Click "Add Tracked Application" or browse jobs to save opportunities directly to your pipeline.')}
@@ -587,7 +586,7 @@ export default function ApplicationsPage() {
 
           {bookings.length === 0 ? (
             <Card className="rounded-3xl border border-[#c4d2e3] bg-white p-12 text-center">
-              <HandHelping className="mx-auto size-12 text-[#c4d2e3]" />
+              <BoyArt pose="no-bookings" />
               <h3 className="mt-3 text-base font-bold text-[#082046]">{t('apps_assistance_empty_title', 'No center assistance bookings yet')}</h3>
               <p className="mt-1 text-xs text-[#536780]">
                 {t('apps_assistance_empty_desc', 'Need help uploading certificates or filling government forms? Visit our Assisted Apply centers.')}

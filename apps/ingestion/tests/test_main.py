@@ -525,6 +525,49 @@ def test_scrape_stops_after_max_new_per_run() -> None:
     assert process_mock.call_count == 5
 
 
+def test_scrape_gives_up_on_a_host_after_three_timeouts_in_a_row() -> None:
+    """APPSC: the list page answers but the PDF server doesn't, at ~48 s per notice. The other
+    host's PDFs are still read, and a success in between starts the count again."""
+    import datetime as dt
+
+    import httpx
+
+    from app.scrapers.base import NoticeLink
+
+    dead, slow = "https://dead.gov.in", "https://slow.gov.in"
+    urls = [f"{dead}/1.pdf", f"{slow}/1.pdf", f"{dead}/2.pdf", f"{slow}/2.pdf", f"{slow}/ok.pdf"]
+    urls += [f"{dead}/3.pdf", f"{slow}/3.pdf", f"{dead}/4.pdf", f"{dead}/5.pdf", f"{slow}/ok2.pdf"]
+    notices = [
+        NoticeLink(title=url, url=url, published_on=dt.date(2026, 12, 20) - dt.timedelta(days=i))
+        for i, url in enumerate(urls)
+    ]
+
+    def process(**kw):
+        if "/ok" in kw["url"]:
+            return {"url": kw["url"], "inserted": True, "status": "saved"}
+        raise httpx.ConnectTimeout("timed out")
+
+    with (
+        patch("app.main.settings.internal_service_token", "test-token"),
+        patch("app.main.get_active_source", return_value={**mock_source(), "key": "bpsc"}),
+        patch("app.main.start_scrape_run", return_value="run-test"),
+        patch("app.main.BPSCScraper.max_new_per_run", None),
+        patch("app.main.BPSCScraper.discover_notices", return_value=notices),
+        patch("app.main.process_pdf_notice", side_effect=process) as process_mock,
+        patch("app.main.finish_scrape_run") as finish_mock,
+    ):
+        response = client.post("/scrape/bpsc", headers={"X-Internal-Token": "test-token"})
+
+    body = response.json()
+    tried = [c.kwargs["url"] for c in process_mock.call_args_list]
+    assert tried == [u for u in urls if u not in (f"{dead}/4.pdf", f"{dead}/5.pdf")]
+    assert (body["new_items"], body["failed_items"], body["deferred"]) == (2, 6, 2)
+    # The log and the saved run both say why.
+    failed = [n for n in body["notices"] if n["status"] == "failed"]
+    assert failed[0]["error"] == "ConnectTimeout: timed out"
+    assert "ConnectTimeout: timed out" in finish_mock.call_args.kwargs["error"]
+
+
 def test_scrape_downloads_cdsco_jsp_links() -> None:
     source = {**mock_source(), "key": "cdsco"}
     link = (

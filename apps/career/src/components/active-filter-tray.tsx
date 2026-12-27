@@ -28,7 +28,7 @@ export function ActiveFilterTray({
   return (
     <div
       aria-label="Active filters"
-      className={`print:hidden flex flex-wrap items-center gap-2 rounded-md border border-[#dec9a5] bg-[#f8f5ef] p-3 text-xs shadow-sm ${className}`}
+      className={`print:hidden flex flex-wrap items-center gap-2 rounded-lg border border-[#dec9a5] bg-[#f8f5ef] p-3 text-xs shadow-sm ${className}`}
     >
       <div className="flex items-center gap-1.5 font-bold text-[#76562d] shrink-0">
         <Filter className="size-3.5 text-[#76562d]" />
@@ -41,7 +41,7 @@ export function ActiveFilterTray({
             key={filter.key}
             href={filter.removeHref}
             title={`Remove ${filter.label} filter: ${filter.displayValue}`}
-            className="group inline-flex items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#ffffff] px-2.5 py-1 text-xs font-semibold text-[#082046] hover:border-red-400 hover:bg-red-50 hover:text-red-700 transition-colors shadow-2xs"
+            className="group inline-flex items-center gap-1.5 rounded-2xl border border-[#f0e3cb] bg-white px-2.5 py-1 text-xs font-semibold text-[#082046] hover:border-red-400 hover:bg-red-50 hover:text-red-700 transition-colors shadow-2xs"
           >
             <span>
               <span className="text-[#536780] font-normal mr-1">{filter.label}:</span>

@@ -101,3 +101,21 @@ describe('manual tracker entries (no listing)', () => {
     expect(again.title).toBe('TSPSC Group 2');
   });
 });
+
+describe('tracking a listing we do not have', () => {
+  it('404s instead of adding a placeholder entry kept in memory', async () => {
+    const env = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'development'; // isPrismaUsable() is off under test
+    try {
+      const prisma = {
+        opportunities: { findFirst: async () => null },
+        gov_services: { findFirst: async () => null },
+      } as any;
+      const service = new ApplicationsService(prisma);
+      await expect(service.createApplication('u1', { opportunity_slug: 'demo-job' })).rejects.toThrow(/can’t be tracked/);
+      await expect(service.createApplication('u1', { service_slug: 'demo-service' })).rejects.toThrow(/can’t be tracked/);
+    } finally {
+      process.env.NODE_ENV = env;
+    }
+  });
+});

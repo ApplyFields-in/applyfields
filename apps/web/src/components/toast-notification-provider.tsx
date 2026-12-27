@@ -60,7 +60,7 @@ export function ToastNotificationProvider() {
   return (
     <aside
       aria-live="polite"
-      className="print:hidden fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[92vw] max-w-md animate-in fade-in slide-in-from-bottom-5 duration-300"
+      className="print:hidden fixed bottom-[calc(5rem+var(--apply-bar,0px))] sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[92vw] max-w-md animate-in fade-in slide-in-from-bottom-5 duration-300"
     >
       <div className="flex items-center justify-between gap-3 rounded-lg border border-[#dec9a5] bg-[#ffffff] p-3.5 shadow-xl">
         <div className="flex items-center gap-3 min-w-0">

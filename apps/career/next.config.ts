@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/career', destination: '/', permanent: true },
+      // The Ask AI page became the floating Fieldy chat (components/floating-guide.tsx), which opens on #ask.
+      { source: '/guidance', destination: '/#ask', permanent: false },
       { source: '/career/:path*', destination: '/:path*', permanent: true },
       // The explorer moved from / to /explore; old search links (/?q=…) keep working. The query string carries over.
       { source: '/', has: [{ type: 'query', key: 'q' }], destination: '/explore', permanent: false },

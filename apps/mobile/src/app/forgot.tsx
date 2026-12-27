@@ -14,6 +14,7 @@ import {
 } from '@/components/auth-form';
 import { normalizeIdentifier, passwordProblem } from '@/lib/auth-input';
 import { CAPTCHA_SITE_KEY, Captcha } from '@/components/captcha';
+import { OtpInput, otpPause, type OtpStatus } from '@/components/otp-input';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 
@@ -23,6 +24,7 @@ export default function Forgot() {
   const [identifier, setIdentifier] = useState('');
   const [target, setTarget] = useState<string | null>(null);
   const [code, setCode] = useState('');
+  const [codeStatus, setCodeStatus] = useState<OtpStatus>('idle');
   const [password, setPassword] = useState('');
   const [captcha, setCaptcha] = useState('');
   const [captchaReset, setCaptchaReset] = useState(0);
@@ -53,12 +55,15 @@ export default function Forgot() {
     if (problem) return setError(problem);
     setBusy(true);
     setError(null);
+    setCodeStatus('checking');
     const res = await api.post('/auth/password/reset', { target, code: code.trim(), newPassword: password });
     if (res.error) {
       setBusy(false);
+      setCodeStatus('error');
       return setError(res.error);
     }
-    const login = await startLogin(target!, password);
+    setCodeStatus('success');
+    const [login] = await Promise.all([startLogin(target!, password), otpPause()]);
     setBusy(false);
     if (login.error || login.sentTo) router.replace('/login');
     else router.back();
@@ -68,18 +73,17 @@ export default function Forgot() {
     return (
       <AuthShell title="Set a new password" sub={`Enter the code sent to ${target} and choose a new password.`}>
         <Notice error={error} success={success} />
-        <Field
+        {/* No auto-check here: the new password is still to come. */}
+        <OtpInput
           label="Reset code"
-          icon="keypad-outline"
           value={code}
-          onChangeText={setCode}
-          placeholder="● ● ● ● ● ●"
-          keyboardType="number-pad"
-          textContentType="oneTimeCode"
-          autoComplete="one-time-code"
-          maxLength={6}
-          autoFocus
-          action={{ label: 'Resend code', onPress: () => sendCode(target) }}
+          onChange={(v) => {
+            setCode(v);
+            setCodeStatus('idle');
+          }}
+          status={codeStatus}
+          disabled={busy}
+          action={{ label: 'Resend code', onPress: () => void sendCode(target) }}
         />
         <Field
           label="New password"

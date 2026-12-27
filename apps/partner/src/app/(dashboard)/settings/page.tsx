@@ -1,5 +1,6 @@
 'use client';
 
+import { AccountSettings } from '@/components/account-settings';
 import { useEffect, useState } from 'react';
 import { INDIA_DISTRICTS, INDIAN_STATES } from '@/lib/india-districts';
 import { DistrictInput } from '@/components/district-input';
@@ -692,6 +693,8 @@ export default function PartnerSettingsPage() {
           </button>
         </div>
       </form>
+
+      <AccountSettings />
     </div>
   );
 }

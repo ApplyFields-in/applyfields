@@ -112,7 +112,7 @@ export default function Bookings() {
   if (!signedIn) {
     return (
       <View style={s.gate}>
-        <Empty icon="calendar-outline" title="Sign in to see your bookings" body="Your centre bookings and start codes show here." />
+        <Empty pose="sign-in" title="Sign in to see your bookings" body="Your centre bookings and start codes show here." />
         <Button label="Sign in" onPress={() => router.push('/login')} style={{ marginHorizontal: S.xl }} />
       </View>
     );
@@ -130,9 +130,9 @@ export default function Bookings() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={C.blue} />}
       ListEmptyComponent={
         error ? (
-          <Empty icon="cloud-offline-outline" title="Could not load" body={error} />
+          <Empty pose="page-error" title="Could not load" body={error} />
         ) : (
-          <Empty icon="calendar-outline" title="No bookings yet" body="Book a MeeSeva or CSC centre and it shows here." />
+          <Empty pose="no-bookings" title="No bookings yet" body="Book a MeeSeva or CSC centre and it shows here." />
         )
       }
     />

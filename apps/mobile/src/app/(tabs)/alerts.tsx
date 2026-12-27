@@ -8,8 +8,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter, type Href } from 'expo-router';
 import { notificationRoute } from '@/lib/deep-link';
 import { useEffect } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
+import { TabFlatList } from '@/components/tab-motion';
 import { AppHeader } from '@/components/app-header';
 import { Button, Empty, Loading, Muted } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -79,7 +80,7 @@ export default function Alerts() {
       ) : !signedIn ? (
         <View style={s.gate}>
           <Empty
-            icon="notifications-outline"
+            pose="sign-in"
             title="Sign in for alerts"
             body="Get a reminder before every last date, and a push when a result or admit card is out."
           />
@@ -88,7 +89,7 @@ export default function Alerts() {
       ) : loading && !refreshing ? (
         <Loading />
       ) : (
-        <FlatList
+        <TabFlatList
           data={data?.items ?? []}
           keyExtractor={(n) => n.id}
           contentContainerStyle={[column, s.list]}
@@ -135,10 +136,10 @@ export default function Alerts() {
           )}
           ListEmptyComponent={
             error ? (
-              <Empty icon="cloud-offline-outline" title="Could not load" body={error} />
+              <Empty pose="page-error" title="Could not load" body={error} />
             ) : (
               <Empty
-                icon="notifications-outline"
+                pose="no-alerts"
                 title="No alerts yet"
                 body="Save a few opportunities and reminders will start arriving here."
               />

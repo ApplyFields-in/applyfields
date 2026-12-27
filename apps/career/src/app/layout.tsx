@@ -8,6 +8,7 @@ import { ToastNotificationProvider } from '@/components/toast-notification-provi
 import { StarSync } from '@/components/star-button';
 import { Navbar } from '@/components/navbar';
 import { Footer } from '@/components/footer';
+import { FloatingGuide } from '@/components/floating-guide';
 import { SITE_URL } from '@/lib/urls';
 
 export const metadata: Metadata = {
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-[#F0F4F8] font-sans text-[#082046] antialiased">
+      <body className="min-h-screen bg-[#FBF8F2] bg-[linear-gradient(#F9EFDC_0,#F9EFDC_120px,transparent_120px)] bg-no-repeat font-sans text-[#082046] antialiased">
         <LanguageProvider>
           <AuthProvider>
             <div className="flex min-h-screen flex-col">
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <ToastNotificationProvider />
             <StarSync />
             <ScrollToTop />
+            <FloatingGuide />
             <FlashToast />
             <OfflineScreen />
           </AuthProvider>

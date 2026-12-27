@@ -28,7 +28,9 @@ export function pageReviewItems(
       ? all.filter((i) => i.missing.length === 0)
       : opts.readiness === 'missing'
         ? all.filter((i) => i.missing.length > 0)
-        : all;
+        : opts.readiness === 'duplicate'
+          ? all.filter((i) => i.duplicates?.length)
+          : all;
   const sorted = [...shown].sort(SORTS[opts.sort ?? 'newest']);
   const pages = Math.max(1, Math.ceil(sorted.length / pageSize));
   const page = Math.min(Math.max(1, Math.floor(opts.page ?? 1)), pages);
@@ -37,6 +39,7 @@ export function pageReviewItems(
     matching: sorted.length,
     ready,
     missing_info: all.length - ready,
+    possible_duplicates: all.filter((i) => i.duplicates?.length).length,
     page,
     page_size: pageSize,
     pages,

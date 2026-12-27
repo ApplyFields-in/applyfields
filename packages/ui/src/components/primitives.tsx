@@ -202,12 +202,15 @@ export function PageHeader({
 
 export function EmptyState({
   icon,
+  art,
   title,
   text,
   action,
   className,
 }: {
   icon?: ReactNode;
+  /** A picture instead of the icon: <BoyArt pose="…" /> */
+  art?: ReactNode;
   title: string;
   text?: string;
   action?: ReactNode;
@@ -220,6 +223,7 @@ export function EmptyState({
         className,
       )}
     >
+      {art}
       {icon && <IconTile tone="tea" className="mb-3 size-12 [&>svg]:size-6">{icon}</IconTile>}
       <p className="font-bold">{title}</p>
       {text && <p className="mt-1 max-w-sm text-sm text-teal/80">{text}</p>}

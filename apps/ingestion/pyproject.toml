@@ -18,6 +18,7 @@ dependencies = [
     "requests>=2.34.2",
     "truststore>=0.10.5",
     "certifi>=2024.2.2",
+    "protego>=0.7.0",
 ]
 
 [dependency-groups]

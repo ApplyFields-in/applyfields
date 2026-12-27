@@ -50,6 +50,8 @@ jobs:
             code=$(curl -sS --max-time 1500 -o out.json -w '%{http_code}' -X POST \
               -H "X-Internal-Token: $TOKEN" "$URL/scrape/$key") || code=000
             jq -c '{status, items_found, new_items, duplicates, failed_items, deferred, detail}' out.json 2>/dev/null || cat out.json
+            # Why each notice failed. Kept as JSON: site text must not start a line with "::".
+            jq -c '.notices[]? | select(.status == "failed") | {error, title, url}' out.json 2>/dev/null || true
             echo "::endgroup::"
             if [ "$code" != "200" ]; then
               echo "::warning::$key answered $code: $(jq -r '.detail // empty' out.json 2>/dev/null | head -c 400)"; failed=$((failed + 1))

@@ -29,8 +29,8 @@ function usePushTaps(status: SessionStatus) {
     if (handled.current === id) return;
     handled.current = id;
     const link = (last.notification.request.content.data as { link?: unknown } | undefined)?.link;
-    // Chat and booking screens exist for centres only; colleges land on Alerts.
-    const route = status === 'centre' ? notificationRoute(typeof link === 'string' ? link : null) : null;
+    // Each workspace opens its own screens (chat/booking for centres, enquiry for colleges), else Alerts.
+    const route = notificationRoute(typeof link === 'string' ? link : null, status);
     router.push(route ?? '/alerts');
   }, [last, status, router]);
 }
@@ -94,11 +94,13 @@ function Navigator() {
       <Stack.Protected guard={status === 'institution'}>
         <Stack.Screen name="(institution)" options={{ headerShown: false }} />
         <Stack.Screen name="enquiry/[id]" options={{ title: 'Enquiry' }} />
+        <Stack.Screen name="programs" options={{ title: 'Programs & seats' }} />
       </Stack.Protected>
 
       <Stack.Protected guard={workspace}>
         <Stack.Screen name="account" options={{ title: 'Account' }} />
         <Stack.Screen name="alerts" options={{ title: 'Alerts' }} />
+        <Stack.Screen name="settings" options={{ title: 'Settings' }} />
       </Stack.Protected>
     </Stack>
   );

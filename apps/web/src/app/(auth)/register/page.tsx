@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { apiPost } from '@/lib/api';
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Mail, User } from 'lucide-react';
 import { CountryPhoneInput, extractNationalDigits, isValidPhone } from '@/components/country-phone-input';
-import { OtpInput } from '@/components/otp-input';
+import { OtpInput, type OtpStatus } from '@/components/otp-input';
 import { AuthDivider, SocialAuthButtons } from '@/components/social-auth-buttons';
 import {
   Checkbox,
@@ -72,6 +72,7 @@ function RegisterForm() {
   const [agreePrivacy, setAgreePrivacy] = useState(false);
 
   const [otpCode, setOtpCode] = useState('');
+  const [otpStatus, setOtpStatus] = useState<OtpStatus>('idle');
   const [target, setTarget] = useState('');
   const [devOtp, setDevOtp] = useState<string | null>(null);
 
@@ -154,8 +155,8 @@ function RegisterForm() {
     setStep('verify');
   }
 
-  async function handleVerifyOtp(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleVerifyOtp(e?: React.FormEvent) {
+    e?.preventDefault();
     setError(null);
 
     if (otpCode.length !== 6) {
@@ -164,6 +165,7 @@ function RegisterForm() {
     }
 
     setLoading(true);
+    setOtpStatus('checking');
     const purpose = target.includes('@') ? 'verify_email' : 'verify_phone';
     const res = await apiPost<{ verified: boolean; message: string }>('/auth/otp/verify', {
       target,
@@ -173,10 +175,12 @@ function RegisterForm() {
 
     if (res.error || !res.data) {
       setLoading(false);
+      setOtpStatus('error');
       setError(res.error || 'Verification failed. Please check the code.');
       return;
     }
 
+    setOtpStatus('success');
     // Auto-login after successful verification — go straight to dashboard. Uses the email/phone
     // that was just verified, so phone-only sign-ups work too and no second code is asked.
     const loginRes = await apiPost<{ user: UserSummary }>('/auth/login', {
@@ -195,7 +199,7 @@ function RegisterForm() {
       flashAppToast('Account created successfully. Welcome to ApplyFields!');
       setTimeout(() => {
         router.push('/');
-      }, 800);
+      }, 1000);
     } else {
       // Fallback: if auto-login fails, send to login page
       setSuccessMsg('Email verified! Redirecting to login...');
@@ -247,7 +251,17 @@ function RegisterForm() {
 
           <div>
             <span className={LABEL}>6-digit code</span>
-            <OtpInput value={otpCode} onChange={setOtpCode} disabled={loading} length={6} />
+            <OtpInput
+              value={otpCode}
+              onChange={(v) => {
+                setOtpCode(v);
+                setOtpStatus('idle');
+              }}
+              status={otpStatus}
+              onComplete={() => void handleVerifyOtp()}
+              disabled={loading}
+              length={6}
+            />
             {devOtp && (
               <p className="mt-1.5 text-xs text-teal/50">
                 Dev mode: the code appears in the API terminal, no {target.includes('@') ? 'email' : 'SMS'} is sent.

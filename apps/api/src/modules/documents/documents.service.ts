@@ -3,12 +3,14 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type {
   DocumentReadinessCheck,
+  DocumentVaultConsentStatus,
   UpdateDocumentDetailsInput,
   UploadDocumentInput,
   UserDocumentListResponse,
@@ -17,6 +19,7 @@ import type {
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { StorageService } from '../../common/storage.service.js';
 import { VaultService } from '../../common/vault.service.js';
+import { VirusScanService } from '../../common/virus-scan.service.js';
 import { sanitizeFields } from './document-fields.js';
 import {
   decodeQrFromPngBuffer,
@@ -24,6 +27,11 @@ import {
   parseUidaiSecureQr,
   type MaskBox,
 } from './aadhaar-qr.js';
+import { validateUploadedDocumentFile } from './file-validation.js';
+import {
+  type RecordVaultConsentInput,
+  VaultConsentService,
+} from './vault-consent.service.js';
 
 export const DOCUMENT_TYPE_LABELS: Record<string, string> = {
   tenth_marksheet: '10th Marksheet / Matriculation Certificate',
@@ -63,16 +71,6 @@ export function codesForRequirement(name: string): string[] {
   return [];
 }
 
-const ALLOWED_MIME_TYPES = new Set([
-  'application/pdf',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'text/plain',
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/gif',
-]);
-
 const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024; // 10 MB
 
 export function maskSensitiveIdentifier(input?: string | null): string | null {
@@ -98,6 +96,8 @@ export function maskSensitiveIdentifier(input?: string | null): string | null {
 @Injectable()
 export class DocumentsService {
   private readonly logger = new Logger(DocumentsService.name);
+  private readonly scanner: VirusScanService;
+  private readonly vaultConsent: VaultConsentService;
 
   // In-memory fallback map for unit tests and local mock storage
   private inMemoryDocs = new Map<string, UserDocumentSummary & { storage_path: string; encrypted_key?: Buffer | null }>();
@@ -106,7 +106,12 @@ export class DocumentsService {
     private readonly prisma: PrismaService,
     private readonly storageService: StorageService,
     private readonly vaultService: VaultService,
-  ) {}
+    @Optional() virusScanService?: VirusScanService,
+    @Optional() vaultConsentService?: VaultConsentService,
+  ) {
+    this.scanner = virusScanService ?? new VirusScanService();
+    this.vaultConsent = vaultConsentService ?? new VaultConsentService(prisma);
+  }
 
   private isPrismaUsable(): boolean {
     return Boolean(this.prisma && process.env.NODE_ENV !== 'test');
@@ -164,11 +169,8 @@ export class DocumentsService {
     if (!dto.documentTypeCode) {
       throw new BadRequestException('Document type code is required.');
     }
-    if (!ALLOWED_MIME_TYPES.has(dto.mimeType)) {
-      throw new BadRequestException(
-        'Unsupported file format. Please upload PDF, PNG, JPG, or DOCX.',
-      );
-    }
+
+    await this.vaultConsent.assertConsented(userId);
 
     const base64Data = dto.fileBase64.includes(';base64,')
       ? dto.fileBase64.split(';base64,')[1]
@@ -179,11 +181,22 @@ export class DocumentsService {
       throw new BadRequestException('Document file exceeds the 10 MB maximum limit.');
     }
 
+    const verifiedMimeType = validateUploadedDocumentFile({
+      buffer,
+      declaredMimeType: dto.mimeType,
+      fileName: dto.fileName,
+    });
+
+    await this.scanner.scanOrThrow(buffer, {
+      fileName: dto.fileName,
+      userId,
+    });
+
     return this.saveDocumentRecord(userId, {
       documentTypeCode: dto.documentTypeCode,
       title: dto.title,
       fileName: dto.fileName,
-      mimeType: dto.mimeType,
+      mimeType: verifiedMimeType,
       buffer,
       issuedOn: dto.issuedOn,
       expiresOn: dto.expiresOn,
@@ -716,6 +729,8 @@ export class DocumentsService {
       maskBoxes?: MaskBox[];
     },
   ): Promise<UserDocumentSummary> {
+    await this.vaultConsent.assertConsented(userId);
+
     const base64Data = dto.fileBase64.includes(';base64,')
       ? dto.fileBase64.split(';base64,')[1]
       : dto.fileBase64;
@@ -727,6 +742,11 @@ export class DocumentsService {
     if (rawBuffer.length > MAX_DOCUMENT_BYTES) {
       throw new BadRequestException('Document file exceeds the 10 MB maximum limit.');
     }
+
+    await this.scanner.scanOrThrow(rawBuffer, {
+      fileName: dto.fileName ?? 'aadhaar.png',
+      userId,
+    });
 
     const decodedQr = decodeQrFromPngBuffer(rawBuffer);
     const qrPayload = decodedQr ?? dto.qrData?.trim() ?? null;
@@ -828,5 +848,17 @@ export class DocumentsService {
       is_fully_ready: isFullyReady,
       required_documents: mapped,
     };
+  }
+
+  getVaultConsentStatus(userId: string): Promise<DocumentVaultConsentStatus> {
+    return this.vaultConsent.getStatus(userId);
+  }
+
+  recordVaultConsent(
+    userId: string,
+    input: RecordVaultConsentInput,
+    ipAddress?: string | null,
+  ): Promise<DocumentVaultConsentStatus> {
+    return this.vaultConsent.recordConsent(userId, input, ipAddress);
   }
 }

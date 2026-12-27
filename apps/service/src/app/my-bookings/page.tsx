@@ -21,7 +21,6 @@ import {
   Copy,
   Check,
   Upload,
-  FileText,
   Search,
   ChevronRight,
   Navigation,
@@ -33,7 +32,7 @@ import { counterFeePaise } from '@applyfields/types/src/fees';
 import { useAuth } from '@/lib/auth-context';
 import { cancelBooking, fileBookingDispute, getMyBookings, sendBookingMessage } from '@/lib/api';
 import { useLanguage } from '@/lib/i18n';
-import { Spinner, SuccessCheck } from '@applyfields/ui';
+import { BoyArt, Spinner, SuccessCheck } from '@applyfields/ui';
 
 export type BookingStage = 'booked' | 'verified_present' | 'in_filing' | 'defective' | 'completed' | 'cancelled';
 
@@ -418,9 +417,7 @@ export default function MyBookingsPage() {
       {/* Bookings List */}
       {filteredBookings.length === 0 ? (
         <div className="rounded-2xl border border-white bg-white p-12 text-center shadow-clay-card space-y-3">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-zinc-50 text-zinc-900">
-            <FileText className="h-7 w-7" />
-          </div>
+          <BoyArt pose="no-bookings" />
           <h3 className="text-base font-bold text-zinc-900">No Bookings Found</h3>
           <p className="text-xs text-zinc-500 max-w-sm mx-auto">
             You do not have any bookings in this section. Browse verified centers to reserve a zero-wait appointment.

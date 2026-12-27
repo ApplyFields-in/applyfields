@@ -157,18 +157,18 @@ export default function CareerProfilePage() {
 
   return (
     <div>
-      <section className="border-y border-[#e5d0aa] bg-[#F4E8D1]">
+      <section className="border-b border-[#f0e3cb] bg-[#F9EFDC]">
         <div className="mx-auto max-w-[1360px] px-4 pt-8 pb-6 sm:pt-10 sm:pb-7 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-[#082046] sm:text-3xl">Your Career Profile</h1>
+              <h1 className="text-3xl font-extrabold tracking-tight text-[#082046] sm:text-[40px] sm:leading-tight">Your Career Profile</h1>
               <p className="mt-1 max-w-2xl text-sm text-[#435775]">
                 Tell us where you study, what you like and where you want to go. We use it to suggest careers and roadmaps.
               </p>
             </div>
             <Link
               href="/explore"
-              className="inline-flex min-h-9 shrink-0 items-center gap-2 self-start rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] shadow-sm transition-colors hover:bg-[#ffffff]"
+              className="inline-flex min-h-9 shrink-0 items-center gap-2 self-start rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-3.5 text-xs font-semibold text-[#082046] shadow-sm transition-colors hover:bg-[#ffffff]"
             >
               <Compass className="size-4 text-[#76562d]" aria-hidden="true" /> Explore careers
             </Link>
@@ -176,13 +176,13 @@ export default function CareerProfilePage() {
         </div>
       </section>
 
-      <div className="bg-[#F2F1ED]">
+      <div className="bg-[#FBF8F2]">
       <div className="mx-auto max-w-[1360px] px-4 py-6 pb-12 sm:px-6 lg:px-8">
       <div className="grid gap-8 lg:grid-cols-3">
         {/* Left 2 Cols: Form */}
         <div className="space-y-6 lg:col-span-2">
           {/* Education Stage */}
-          <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6">
+          <div className="rounded-2xl border border-[#f0e3cb] bg-white p-6">
             <div className="flex items-center gap-2 text-[#082046]">
               <GraduationCap className="size-5" />
               <h2 className="text-lg font-bold">1. Current Education Stage</h2>
@@ -198,7 +198,7 @@ export default function CareerProfilePage() {
                   type="button"
                   onClick={() => setStage(s)}
                   className={cn(
-                    'flex items-center justify-between rounded-md border p-3 text-left text-xs font-semibold transition-all',
+                    'flex items-center justify-between rounded-lg border p-3 text-left text-xs font-semibold transition-all',
                     stage === s
                       ? 'border-[#082046] bg-[#F4E8D1] text-[#082046]'
                       : 'border-[#ebdcc0] bg-[#f8f5ef] text-[#334a69] hover:border-[#dec9a5] hover:bg-[#f8f5ef]',
@@ -212,7 +212,7 @@ export default function CareerProfilePage() {
           </div>
 
           {/* Interests */}
-          <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6">
+          <div className="rounded-2xl border border-[#f0e3cb] bg-white p-6">
             <div className="flex items-center gap-2 text-[#082046]">
               <Lightbulb className="size-5" />
               <h2 className="text-lg font-bold">2. Fields of Interest</h2>
@@ -244,7 +244,7 @@ export default function CareerProfilePage() {
           </div>
 
           {/* Skills */}
-          <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6">
+          <div className="rounded-2xl border border-[#f0e3cb] bg-white p-6">
             <div className="flex items-center gap-2 text-[#082046]">
               <Layers className="size-5" />
               <h2 className="text-lg font-bold">3. Core Skills & Strengths</h2>
@@ -276,7 +276,7 @@ export default function CareerProfilePage() {
           </div>
 
           {/* Preferred Direction */}
-          <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6">
+          <div className="rounded-2xl border border-[#f0e3cb] bg-white p-6">
             <div className="flex items-center gap-2 text-[#082046]">
               <Target className="size-5" />
               <h2 className="text-lg font-bold">4. Preferred Career Trajectory</h2>
@@ -292,7 +292,7 @@ export default function CareerProfilePage() {
                   type="button"
                   onClick={() => setPreferredDirection(dir.id)}
                   className={cn(
-                    'flex w-full items-start justify-between rounded-md border p-3.5 text-left transition-all',
+                    'flex w-full items-start justify-between rounded-lg border p-3.5 text-left transition-all',
                     preferredDirection === dir.id
                       ? 'border-[#082046] bg-[#F4E8D1]'
                       : 'border-[#ebdcc0] bg-[#f8f5ef] hover:border-[#dec9a5] hover:bg-[#f8f5ef]',
@@ -343,7 +343,7 @@ export default function CareerProfilePage() {
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className={'inline-flex min-h-10 items-center gap-2 rounded-md bg-[#082046] px-4 text-sm font-semibold text-[#ffffff] hover:bg-[#0c2e63] disabled:opacity-50'}
+                className={'inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#082046] px-4 text-sm font-semibold text-[#ffffff] hover:bg-[#0c2e63] disabled:opacity-50'}
               >
                 {saving ? (
                   <>
@@ -361,7 +361,7 @@ export default function CareerProfilePage() {
 
         {/* Right Col: Live Matched Careers */}
         <div className="space-y-6">
-          <div className="rounded-md border border-[#dec9a5] bg-[#ffffff] p-6 sticky top-24">
+          <div className="rounded-2xl border border-[#f0e3cb] bg-white p-6 sticky top-24">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-[#082046]">
                 <h3 className="text-base font-bold">Recommended For You</h3>

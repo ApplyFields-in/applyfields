@@ -61,7 +61,7 @@
 
 [data-reading-theme="sepia"] main,
 [data-reading-theme="sepia"] .bg-\[\#F0F4F8\],
-[data-reading-theme="sepia"] .bg-\[\#F2F1ED\],
+[data-reading-theme="sepia"] .bg-\[\#FBF8F2\],
 [data-reading-theme="sepia"] .bg-canvas {
   background-color: #f7f1e3 !important;
 }
@@ -79,7 +79,7 @@
 
 [data-reading-theme="high-contrast"] main,
 [data-reading-theme="high-contrast"] .bg-\[\#F0F4F8\],
-[data-reading-theme="high-contrast"] .bg-\[\#F2F1ED\],
+[data-reading-theme="high-contrast"] .bg-\[\#FBF8F2\],
 [data-reading-theme="high-contrast"] .bg-canvas {
   background-color: #06111f !important;
 }

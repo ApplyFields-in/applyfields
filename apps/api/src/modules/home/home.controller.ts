@@ -1,7 +1,10 @@
 import { SkipThrottle } from '@nestjs/throttler';
 import { Controller, Get, Req, UseGuards } from '@nestjs/common';
 import type { ApiHealth, HomePersonal, HomeSummary, Interest, LocationScope } from '@applyfields/types';
-import { rankByPreferences, rankingState } from './recommend.js';
+import { eligibleSummary, rankByPreferences, rankingState } from './recommend.js';
+
+/** Open listings scanned for the personal home (eligibility is checked on these). */
+const OPEN_SCAN = 200;
 import { pickTopJobs } from './top-jobs.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { CacheService } from '../../common/cache.service.js';
@@ -164,7 +167,7 @@ export class HomeController {
     const mine = { user_id: userId, item_type: 'opportunity' as const };
     const [profile, open, saved, viewed, savedSlugs] = await Promise.all([
       this.eligibility.profile(userId),
-      this.opportunities.list({ take: 200 }),
+      this.opportunities.list({ take: OPEN_SCAN }),
       this.prisma.saved_items.findMany({
         where: mine,
         select: { item_id: true },
@@ -212,6 +215,8 @@ export class HomeController {
     return {
       profile_ready: ready,
       profile_missing: EligibilityService.missing(profile),
+      // Headline numbers: only meaningful once the profile allows checking.
+      ...(ready ? eligibleSummary(eligibleOnly, open.length, OPEN_SCAN) : {}),
       recommended: mark(picks),
       saved: mark(savedCards),
       recently_viewed: mark(viewedCards),

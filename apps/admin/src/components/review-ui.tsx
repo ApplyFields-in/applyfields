@@ -1,5 +1,7 @@
-import type { DateKind, FieldStatus, OpportunityCategory, OpportunityType } from '@applyfields/types';
+import type { DateKind, FieldStatus, OpportunityCategory, OpportunityType, PossibleDuplicate } from '@applyfields/types';
 import { Badge, cn } from '@applyfields/ui';
+import { Copy } from 'lucide-react';
+import Link from 'next/link';
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
 
 /* ------------------------------------------------------------------ labels */
@@ -170,5 +172,53 @@ export function FormSection({ title, note, children }: { title: string; note?: R
       </div>
       {children}
     </section>
+  );
+}
+
+const DUPLICATE_STATUS: Partial<Record<PossibleDuplicate['status'], string>> = {
+  draft: 'another draft',
+  published: 'a live listing',
+  closed: 'a closed listing',
+};
+
+/** Links to listings that may be the same notice. Compact = one short line for the queue. */
+export function DuplicateNote({ items, compact }: { items?: PossibleDuplicate[]; compact?: boolean }) {
+  if (!items?.length) return null;
+  const line = (d: PossibleDuplicate, text: string) => (
+    <>
+      Same {d.same === 'number' ? 'notice number' : 'title'} as{' '}
+      <Link
+        href={d.status === 'draft' ? `/review/${d.id}` : `/opportunities/${d.id}`}
+        className="font-semibold underline underline-offset-2"
+      >
+        {text}
+      </Link>
+    </>
+  );
+  const kind = (d: PossibleDuplicate) => DUPLICATE_STATUS[d.status] ?? 'another listing';
+
+  if (compact) {
+    return (
+      <p className="mt-1 text-xs text-amber-900">
+        <Copy className="mr-1 inline size-3" aria-hidden="true" />
+        Possible duplicate. {line(items[0], kind(items[0]))}
+        {items.length > 1 && ` +${items.length - 1} more`}
+      </p>
+    );
+  }
+  return (
+    <div className="rounded-2xl bg-amber-50 px-4 py-3 text-xs text-amber-900 ring-1 ring-amber-200">
+      <p className="font-semibold">
+        <Copy className="mr-1 inline size-3" aria-hidden="true" />
+        Possible duplicate. Compare before you publish.
+      </p>
+      <ul>
+        {items.map((d) => (
+          <li key={d.id}>
+            {line(d, d.title)} ({kind(d)})
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

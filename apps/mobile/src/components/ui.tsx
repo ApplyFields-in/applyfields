@@ -2,7 +2,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import {
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -12,8 +11,11 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { ScrollView as GestureScrollView } from 'react-native-gesture-handler';
+
 import { C, CHROME_FONT_SCALE, R, S, TAP, card, column } from '../theme';
 import { Spinner } from './animated-icons';
+import { BoyArt, type BoyPose } from './boy-art';
 
 /**
  * True when the screen is effectively narrow: a 320pt phone, or a normal phone
@@ -75,8 +77,9 @@ export function Chips<T extends string>({
   value: T;
   onChange: (value: T) => void;
 }) {
+  // The gesture library's ScrollView: it starts scrolling before a tab swipe would (tab-motion.tsx).
   return (
-    <ScrollView
+    <GestureScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
       // ScrollView defaults to flexGrow/flexShrink 1. Pin the row to its content
@@ -105,7 +108,7 @@ export function Chips<T extends string>({
           </Pressable>
         );
       })}
-    </ScrollView>
+    </GestureScrollView>
   );
 }
 
@@ -170,16 +173,19 @@ export function Loading({ label = 'Loading…' }: { label?: string }) {
 
 export function Empty({
   icon = 'search-outline',
+  pose,
   title,
   body,
 }: {
   icon?: keyof typeof Ionicons.glyphMap;
+  /** The boy instead of the icon. Only on the canvas colour, not inside a Card. */
+  pose?: BoyPose;
   title: string;
   body?: string;
 }) {
   return (
     <View style={s.centre}>
-      <Ionicons name={icon} size={40} color={C.line} />
+      {pose ? <BoyArt pose={pose} /> : <Ionicons name={icon} size={40} color={C.line} />}
       <Text style={[s.title, { marginTop: S.md, textAlign: 'center' }]}>{title}</Text>
       {body ? <Muted style={{ marginTop: S.xs, textAlign: 'center' }}>{body}</Muted> : null}
     </View>

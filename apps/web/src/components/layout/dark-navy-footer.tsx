@@ -11,7 +11,7 @@ export function DarkNavyFooter() {
   const { t } = useLanguage();
 
   return (
-    <footer className="mt-12 border-t border-white/10 bg-[#0B2240] text-[#c8d5e6]">
+    <footer className="mt-12 border-t border-white/10 bg-[#0B2240] pb-[calc(4rem+var(--apply-bar,0px))] text-[#c8d5e6] sm:pb-0">
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 py-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-12">
           {/* Brand Column */}
@@ -75,7 +75,7 @@ export function DarkNavyFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/help" className="hover:text-white transition-colors">
+                <Link href="/contact" className="hover:text-white transition-colors">
                   {t('footer_contact')}
                 </Link>
               </li>
@@ -118,6 +118,26 @@ export function DarkNavyFooter() {
               <li>
                 <Link href="/refund-policy" className="hover:text-white transition-colors">
                   Refund &amp; Cancellation
+                </Link>
+              </li>
+              <li>
+                <Link href="/disclaimer" className="hover:text-white transition-colors">
+                  Disclaimer
+                </Link>
+              </li>
+              <li>
+                <Link href="/safety" className="hover:text-white transition-colors">
+                  Safety &amp; Fraud
+                </Link>
+              </li>
+              <li>
+                <Link href="/grievance" className="hover:text-white transition-colors">
+                  Grievance Redressal
+                </Link>
+              </li>
+              <li>
+                <Link href="/community-guidelines" className="hover:text-white transition-colors">
+                  Community Guidelines
                 </Link>
               </li>
               <li>

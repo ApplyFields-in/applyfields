@@ -10,8 +10,19 @@ import type {
 import type { Prisma } from '../../generated/prisma/client.js';
 import { StorageService } from '../../common/storage.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { duplicateFinder } from './duplicates.js';
 import { pageReviewItems } from './review-paging.js';
 import { todayIst } from '../opportunities/opportunities.service.js';
+
+/** A new draft is compared with these; archived (rejected / old) ones are left out. */
+const COMPARE_WITH = ['draft', 'published', 'closed'] as const;
+const DUPLICATE_FIELDS = {
+  id: true,
+  title: true,
+  status: true,
+  organization_id: true,
+  notification_number: true,
+} as const;
 
 /** Below this confidence a draft is flagged "check carefully" (job-format §4.8). */
 export const CAREFUL_REVIEW_BELOW = 0.6;
@@ -52,11 +63,31 @@ export function publishBlockers(row: PublishCheckRow): string[] {
   return missing;
 }
 
-/** A draft whose last date is already gone can't go live (close or reject it instead). */
-export function expiryBlockers(applicationEnd: Date | null, today = todayIst()): string[] {
-  return applicationEnd && applicationEnd < today
-    ? [`Last date passed (${applicationEnd.toISOString().slice(0, 10)}) — reject it instead`]
-    : [];
+type InterviewDate = { date: Date; end_date: Date | null; is_tentative: boolean };
+/** The rows `expiryBlockers` needs from opportunity_dates. */
+export const INTERVIEW_DATES = {
+  where: { kind: 'interview' },
+  select: { date: true, end_date: true, is_tentative: true },
+} as const;
+
+/**
+ * A draft that is already over can't go live (reject it instead): its last date has passed, or it
+ * has no last date and every walk-in / interview day has passed (tentative days don't count).
+ */
+export function expiryBlockers(
+  applicationEnd: Date | null,
+  interviews: InterviewDate[],
+  today = todayIst(),
+): string[] {
+  if (applicationEnd)
+    return applicationEnd < today
+      ? [`Last date passed (${isoDate(applicationEnd)}) — reject it instead`]
+      : [];
+  const days = interviews.map((i) => i.end_date ?? i.date);
+  if (!days.length || interviews.some((i) => i.is_tentative) || days.some((d) => d >= today))
+    return [];
+  const last = days.reduce((a, b) => (a > b ? a : b));
+  return [`Interview dates passed (${isoDate(last)}) — reject it instead`];
 }
 
 @Injectable()
@@ -86,13 +117,12 @@ export class ReviewService {
       ],
     };
 
-    const [rows, total, needsCareCount, waitingExtraction, sources] =
+    const [rows, total, needsCareCount, waitingExtraction, sources, others] =
       await Promise.all([
         this.prisma.opportunities.findMany({
           where,
           select: {
-            id: true,
-            title: true,
+            ...DUPLICATE_FIELDS,
             type: true,
             source_key: true,
             source_url: true,
@@ -103,6 +133,7 @@ export class ReviewService {
             official_page_url: true,
             application_end: true,
             field_status: true,
+            opportunity_dates: INTERVIEW_DATES,
             organizations: { select: { name: true, short_name: true } },
           },
           orderBy: [
@@ -125,8 +156,13 @@ export class ReviewService {
           select: { source_key: true },
           orderBy: { source_key: 'asc' },
         }),
+        this.prisma.opportunities.findMany({
+          where: { status: { in: [...COMPARE_WITH] } },
+          select: DUPLICATE_FIELDS,
+        }),
       ]);
 
+    const duplicatesOf = duplicateFinder(others);
     const items: ReviewListItem[] = rows.map((r) => {
       const confidence = num(r.confidence);
       return {
@@ -139,8 +175,9 @@ export class ReviewService {
         confidence,
         found_at: (r.source_fetched_at ?? r.created_at).toISOString(),
         needs_care: needsCare(confidence),
-        missing: [...expiryBlockers(r.application_end), ...publishBlockers(r)],
+        missing: [...expiryBlockers(r.application_end, r.opportunity_dates), ...publishBlockers(r)],
         last_date: r.application_end ? r.application_end.toISOString().slice(0, 10) : null,
+        duplicates: duplicatesOf(r),
       };
     });
     const paged = pageReviewItems(items, filter);
@@ -183,6 +220,14 @@ export class ReviewService {
       },
     });
     if (!o) throw new NotFoundException(`No opportunity with id ${id}`);
+
+    const sameOrg = await this.prisma.opportunities.findMany({
+      where: {
+        organization_id: o.organization_id,
+        status: { in: [...COMPARE_WITH] },
+      },
+      select: DUPLICATE_FIELDS,
+    });
 
     const confidence = num(o.confidence);
     const doc = o.scraped_documents[0];
@@ -276,8 +321,15 @@ export class ReviewService {
         note: d.note,
       })),
       pdf,
-      missing: [...expiryBlockers(o.application_end), ...publishBlockers(o)],
+      missing: [
+        ...expiryBlockers(
+          o.application_end,
+          o.opportunity_dates.filter((d) => d.kind === 'interview'),
+        ),
+        ...publishBlockers(o),
+      ],
       needs_care: needsCare(confidence),
+      duplicates: duplicateFinder(sameOrg)(o),
       created_at: o.created_at.toISOString(),
       updated_at: o.updated_at.toISOString(),
     };

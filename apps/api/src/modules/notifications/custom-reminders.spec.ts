@@ -16,7 +16,7 @@ describe('runCustomReminders', () => {
         ]),
       },
     };
-    const svc = new NotificationsService(prisma, {} as any, {} as any);
+    const svc = new NotificationsService(prisma, {} as any, {} as any, {} as any);
     const notifyMany = vi.spyOn(svc as any, 'notifyMany').mockResolvedValue(1);
     return { svc, notifyMany, updateMany, prisma };
   }

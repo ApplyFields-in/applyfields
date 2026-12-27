@@ -1,6 +1,6 @@
 import type { AdminOpportunityList, ReviewList, ReviewReadiness, ReviewSort } from '@applyfields/types';
 import { Card, cn, EmptyState, PageHeader } from '@applyfields/ui';
-import { ArrowRight, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, FileClock, Inbox, TriangleAlert } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Copy, FileClock, Inbox, TriangleAlert } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { connection } from 'next/server';
@@ -9,7 +9,7 @@ import { ApiOffline } from '@/components/admin-shell';
 import { apiGet, apiGetWithStatus } from '@/lib/api';
 import { SECTIONS } from '@/lib/sections';
 import { ReviewQueueClient } from './review-queue-client';
-import { ReviewSortMenu } from './review-sort-menu';
+import { ReviewSortMenu, ReviewSourceMenu } from './review-sort-menu';
 
 export const metadata = { title: SECTIONS.review.title };
 
@@ -19,7 +19,7 @@ export default async function Page({ searchParams }: PageProps<'/review'>) {
   const sp = await searchParams;
   const source = typeof sp.source === 'string' ? sp.source : '';
   const careful = sp.careful === '1';
-  const ready: ReviewReadiness | '' = sp.ready === 'ready' || sp.ready === 'missing' ? sp.ready : '';
+  const ready: ReviewReadiness | '' = sp.ready === 'ready' || sp.ready === 'missing' || sp.ready === 'duplicate' ? sp.ready : '';
   const sort: ReviewSort = sp.sort === 'oldest' || sp.sort === 'closing' || sp.sort === 'confidence' ? sp.sort : 'newest';
   const page = Math.max(1, Number(typeof sp.page === 'string' ? sp.page : 1) || 1);
 
@@ -71,7 +71,7 @@ export default async function Page({ searchParams }: PageProps<'/review'>) {
           <div className="mb-5 grid gap-3 sm:grid-cols-3">
             <Stat icon={<Inbox />} label="Waiting for review" value={data.total} />
             <Stat icon={<TriangleAlert />} label="Check carefully" value={data.needs_care} hint="confidence below 60%" />
-            <Stat icon={<FileClock />} label="Waiting for extraction" value={data.waiting_extraction} hint="downloaded, not read yet" />
+            <Stat icon={<FileClock />} label="Waiting to be read" value={data.waiting_extraction} hint="downloaded notices" />
           </div>
 
           {/* Filters */}
@@ -86,23 +86,17 @@ export default async function Page({ searchParams }: PageProps<'/review'>) {
             <FilterChip href={href({ ready: 'missing' })} active={ready === 'missing'}>
               <CircleAlert aria-hidden="true" /> Missing info <Count n={data.missing_info} />
             </FilterChip>
+            {(ready === 'duplicate' || (data.possible_duplicates ?? 0) > 0) && (
+              <FilterChip href={href({ ready: 'duplicate' })} active={ready === 'duplicate'}>
+                <Copy aria-hidden="true" /> Possible duplicates <Count n={data.possible_duplicates ?? 0} />
+              </FilterChip>
+            )}
             <FilterChip href={href({ careful: !careful })} active={careful}>
               <TriangleAlert aria-hidden="true" /> Check carefully
             </FilterChip>
-
-            {data.sources.length > 0 && <span className="mx-1 h-6 w-px bg-teal/15" aria-hidden="true" />}
-            {data.sources.length > 0 && (
-              <FilterChip href={href({ source: '' })} active={!source}>
-                Every source
-              </FilterChip>
-            )}
-            {data.sources.map((s) => (
-              <FilterChip key={s} href={href({ source: s })} active={source === s}>
-                {s.toUpperCase()}
-              </FilterChip>
-            ))}
           </div>
-          <div className="ml-auto">
+          <div className="flex flex-wrap items-center gap-3 lg:ml-auto">
+            {data.sources.length > 0 && <ReviewSourceMenu value={source} sources={data.sources} />}
             <ReviewSortMenu value={sort} />
           </div>
           </div>

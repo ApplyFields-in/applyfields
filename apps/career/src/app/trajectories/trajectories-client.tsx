@@ -454,10 +454,10 @@ export function TrajectoriesClient() {
       <section className="rounded-2xl border border-[#dec9a5] bg-[#F4E8D1] p-6 sm:p-8 space-y-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-[#dec9a5] bg-[#ffffff] px-2.5 py-1 text-xs font-bold text-[#76562d]">
+            <span className="inline-flex items-center gap-1.5 rounded-2xl border border-[#f0e3cb] bg-white px-2.5 py-1 text-xs font-bold text-[#76562d]">
               <Compass className="size-3.5 text-[#76562d]" /> Trajectories & Syllabus Engine
             </span>
-            <span className="rounded-md bg-[#082046] px-2.5 py-1 text-xs font-bold text-[#ffffff]">
+            <span className="rounded-lg bg-[#082046] px-2.5 py-1 text-xs font-bold text-[#ffffff]">
               {currentExam.categoryLabel}
             </span>
           </div>
@@ -659,7 +659,7 @@ export function TrajectoriesClient() {
           <div className="rounded-2xl border border-[#dec9a5] bg-[#ffffff] p-5 sm:p-6 shadow-sm space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-base font-bold text-[#082046]">
+                <h3 className="text-lg font-extrabold text-[#082046]">
                   {currentExam.name} Preparation Tracker
                 </h3>
                 <p className="text-xs text-[#536780] mt-0.5">
@@ -718,7 +718,7 @@ export function TrajectoriesClient() {
                   type="button"
                   onClick={() => setPhaseFilter(f.id)}
                   className={cn(
-                    'rounded-md px-2.5 py-1 text-xs font-semibold transition',
+                    'rounded-lg px-2.5 py-1 text-xs font-semibold transition',
                     phaseFilter === f.id
                       ? 'bg-[#082046] text-white shadow-xs'
                       : 'bg-[#f8f5ef] text-[#435775] border border-[#dec9a5] hover:bg-white',
@@ -750,7 +750,7 @@ export function TrajectoriesClient() {
                     type="button"
                     onClick={() => handleToggleMilestone(m.id)}
                     className={cn(
-                      'mt-0.5 flex size-5.5 shrink-0 items-center justify-center rounded-md border-2 transition-all',
+                      'mt-0.5 flex size-5.5 shrink-0 items-center justify-center rounded-lg border-2 transition-all',
                       isChecked
                         ? 'border-[#082046] bg-[#082046] text-[#ffffff] shadow-sm'
                         : 'border-[#dec9a5] bg-[#f8f5ef] hover:border-[#082046] hover:bg-[#ffffff]',
@@ -798,7 +798,7 @@ export function TrajectoriesClient() {
                       {m.recommendedSources.map((source, sIdx) => (
                         <span
                           key={sIdx}
-                          className="rounded-md border border-[#dec9a5] bg-[#f8f5ef] px-2 py-0.5 text-[#243b5b]"
+                          className="rounded-lg border border-[#dec9a5] bg-[#f8f5ef] px-2 py-0.5 text-[#243b5b]"
                         >
                           {source}
                         </span>

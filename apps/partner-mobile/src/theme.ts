@@ -1,17 +1,18 @@
 /**
- * The ApplyFields palette, same tokens as packages/ui/src/theme.css.
- * Dark Teal #082046 · Azure Blue #0E7BF4 · Sky #38BDF8 · Ice #E0EDFB
+ * Monochrome palette, same as the partner and admin websites (zinc scale,
+ * apps/admin/src/app/globals.css). Token names are kept from the old navy/blue
+ * palette so screens didn't change: navy/blue = zinc-900 ink and buttons.
  */
 export const C = {
-  navy: '#082046',
-  blue: '#0e7bf4',
-  blueDark: '#0c6fdc',
-  sky: '#38bdf8',
-  ice: '#e0edfb',
+  navy: '#18181b',
+  blue: '#18181b',
+  blueDark: '#09090b',
+  sky: '#a1a1aa',
+  ice: '#f4f4f5',
   white: '#ffffff',
-  canvas: '#f0f4f8',
-  line: '#dbe5f1',
-  muted: '#5b6b82',
+  canvas: '#f5f5f5',
+  line: '#e4e4e7',
+  muted: '#71717a',
   good: '#0f9d58',
   warn: '#b45309',
   bad: '#c0392b',
@@ -37,19 +38,19 @@ export const column = { width: '100%', maxWidth: 720, alignSelf: 'center' } as c
 export const CHROME_FONT_SCALE = 1.35;
 
 /**
- * The website's floating capsule (floating-capsule-navbar.tsx): canvas fill,
- * white rim, soft navy drop shadow.
+ * Floating capsule tab bar: white fill, thin zinc line, faint shadow (the
+ * monochrome workspace has no heavy shadows).
  */
 export const capsule = {
-  backgroundColor: C.canvas,
+  backgroundColor: C.white,
   borderRadius: R.pill,
   borderWidth: 1,
-  borderColor: C.white,
-  shadowColor: C.navy,
-  shadowOpacity: 0.16,
-  shadowRadius: 16,
-  shadowOffset: { width: 6, height: 10 },
-  elevation: 6,
+  borderColor: C.line,
+  shadowColor: '#000000',
+  shadowOpacity: 0.08,
+  shadowRadius: 12,
+  shadowOffset: { width: 0, height: 4 },
+  elevation: 3,
 } as const;
 
 /** Soft card shadow that reads the same on both platforms. */
@@ -58,9 +59,9 @@ export const card = {
   borderRadius: R.lg,
   borderWidth: 1,
   borderColor: C.line,
-  shadowColor: C.navy,
-  shadowOpacity: 0.06,
-  shadowRadius: 10,
-  shadowOffset: { width: 0, height: 4 },
-  elevation: 2,
+  shadowColor: '#000000',
+  shadowOpacity: 0.04,
+  shadowRadius: 2,
+  shadowOffset: { width: 0, height: 1 },
+  elevation: 1,
 } as const;

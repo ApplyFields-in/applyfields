@@ -1,11 +1,12 @@
+import { BoyArt } from '@applyfields/ui';
 import Link from 'next/link';
 
 /** Any broken or old link on the services portal lands here (served with a 404 status). */
 export default function NotFound() {
   return (
     <div className="mx-auto max-w-xl px-4 py-20 text-center">
-      <p className="text-sm font-semibold tracking-wider text-zinc-900">404</p>
-      <h1 className="mt-2 text-2xl font-semibold text-zinc-900 sm:text-3xl">Page not found</h1>
+      <BoyArt pose="not-found" className="max-w-xs" />
+      <h1 className="mt-4 text-2xl font-semibold text-zinc-900 sm:text-3xl">Page not found</h1>
       <p className="mt-2 text-sm text-zinc-600">
         This link is broken or the page has moved. You can still book a service or check your bookings.
       </p>

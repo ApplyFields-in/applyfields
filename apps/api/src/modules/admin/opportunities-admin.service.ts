@@ -20,7 +20,7 @@ import {
   staleEndedWhere,
   todayIst,
 } from '../opportunities/opportunities.service.js';
-import { expiryBlockers, publishBlockers } from './review.service.js';
+import { expiryBlockers, INTERVIEW_DATES, publishBlockers } from './review.service.js';
 
 type Tx = Prisma.TransactionClient;
 
@@ -242,7 +242,11 @@ export class OpportunitiesAdminService {
       const o = await this.load(tx, id);
       if (o.status === 'published')
         throw new ConflictException('Already published');
-      const missing = [...publishBlockers(o), ...expiryBlockers(o.application_end)];
+      const interviews = await tx.opportunity_dates.findMany({
+        ...INTERVIEW_DATES,
+        where: { ...INTERVIEW_DATES.where, opportunity_id: id },
+      });
+      const missing = [...publishBlockers(o), ...expiryBlockers(o.application_end, interviews)];
       if (missing.length)
         throw new BadRequestException({
           message: 'Fix these before publishing',

@@ -1,4 +1,4 @@
-import type { SavedItemType, SavedList } from '@applyfields/types';
+import type { ApplicationTrackerListResponse, SavedItemType, SavedList } from '@applyfields/types';
 import { cookies } from 'next/headers';
 import { API_URL, apiFetch } from './api';
 
@@ -34,6 +34,13 @@ export async function isSaved(itemType: SavedItemType, slug: string): Promise<bo
   if (!(await cookies()).has('accessToken')) return false;
   const list = await apiGetAsUser<SavedList>('/saved');
   return Boolean(list?.items.some((i) => i.item_type === itemType && i.slug === slug));
+}
+
+/** Is this opportunity already in the user's application tracker? (false when logged out) */
+export async function isTracked(slug: string): Promise<boolean> {
+  if (!(await cookies()).has('accessToken')) return false;
+  const list = await apiGetAsUser<ApplicationTrackerListResponse>('/applications');
+  return Boolean(list?.items.some((a) => a.opportunity_id && a.slug === slug));
 }
 
 /**

@@ -29,6 +29,7 @@ import {
 } from './opportunity-actions';
 import { OpenReminderButton, SaveButton } from './save-button';
 import { ReminderButton } from './reminder-button';
+import { TrackApplicationButton } from './track-application-button';
 import { CompareToggleButton } from './opportunity-compare/compare-button';
 import { ReportWrongInfoButton } from './report-wrong-info-modal';
 import { OpportunityAnalyticsTracker, ExternalApplyLink } from './analytics-tracker';
@@ -39,7 +40,8 @@ import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PrintExportButton } from '@/components/print-export-button';
 import { QuickSummaryModal } from '@/components/summary/quick-summary-modal';
 import { StickyMobileActionBar } from '@/components/layout/sticky-mobile-action-bar';
-import { isSaved, apiGetAsUser, apiGetPublic } from '@/lib/server-api';
+import { officialAction } from '@/lib/official-action';
+import { isSaved, isTracked, apiGetAsUser, apiGetPublic } from '@/lib/server-api';
 import { DATE_KIND_LABEL, DeadlineBadge, ageCutoffDate, DeadlineDot, STATE_NAMES, TYPE_META, daysLeftLabel, estimateSalary, formatCurrency, formatDate } from '@/lib/format';
 
 const RELATED_LINK_LABEL: Record<string, string> = {
@@ -57,7 +59,7 @@ const RELATED_LINK_LABEL: Record<string, string> = {
 const todayIstIso = () => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
 
 export async function OpportunityDetailView({ item }: { item: OpportunityDetail }) {
-  const saved = await isSaved('opportunity', item.slug);
+  const [saved, tracked] = await Promise.all([isSaved('opportunity', item.slug), isTracked(item.slug)]);
   // "Remind me when it opens" only while applications haven't opened yet (IST date).
   const opensLater = item.application_start && item.application_start.slice(0, 10) > todayIstIso() ? item.application_start.slice(0, 10) : null;
   const openReminder = opensLater
@@ -165,14 +167,16 @@ export async function OpportunityDetailView({ item }: { item: OpportunityDetail 
         {/* Key facts — label/value pairs like OFFICIAL ROUTE / DEADLINE on the list card */}
         <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-slate-100 pt-5 sm:grid-cols-4">
           <div>
-            <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total vacancies</dt>
+            <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{item.type === 'scholarship' ? 'Scholarships a year' : 'Total vacancies'}</dt>
             <dd className="mt-1 text-base font-semibold text-slate-900">
               {item.vacancies_total !== null ? item.vacancies_total.toLocaleString('en-IN') : 'See notice'}
             </dd>
           </div>
           <div className="min-w-0">
-            <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Salary / pay scale</dt>
+            <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{item.type === 'scholarship' ? 'Amount' : 'Salary / pay scale'}</dt>
             {(() => {
+              if (item.type === 'scholarship')
+                return <dd className="mt-1 text-sm font-semibold text-slate-900">{item.benefits_text ?? 'See guidelines'}</dd>;
               const est = estimateSalary(item.posts[0]?.pay_level || item.posts[0]?.salary_text);
               return (
                 <dd className="mt-1">
@@ -219,6 +223,7 @@ export async function OpportunityDetailView({ item }: { item: OpportunityDetail 
             />
           )}
           <SaveButton itemType="opportunity" slug={item.slug} title={item.title} initial={saved} />
+          <TrackApplicationButton slug={item.slug} title={item.title} initial={tracked} />
           {opensLater && <OpenReminderButton slug={item.slug} opensOn={opensLater} initial={openReminder} />}
           <ReminderButton slug={item.slug} title={item.title} deadline={item.application_end} />
           <ShareButton title={item.title} />
@@ -246,7 +251,6 @@ export async function OpportunityDetailView({ item }: { item: OpportunityDetail 
         <OpportunityTimelineStepper
           dates={item.dates}
           applicationEnd={item.application_end}
-          publishedAt={item.published_at}
           daysLeft={item.days_left}
         />
       </div>
@@ -856,14 +860,13 @@ export async function OpportunityDetailView({ item }: { item: OpportunityDetail 
 
       {/* Sticky Bottom Action Bar for Mobile Viewports */}
       <StickyMobileActionBar
-        title={item.title}
-        badgeText={item.days_left != null ? daysLeftLabel(item.days_left) : (item.application_end ? `Last date: ${item.application_end}` : undefined)}
-        primaryCtaLabel="Apply Online"
-        primaryCtaHref={item.links.apply_url || item.links.official_page_url || meta.base}
-        isExternal={Boolean(item.links.apply_url || item.links.official_page_url)}
+        id={item.id}
         slug={item.slug}
-        itemType="opportunity"
-        category={meta.label}
+        title={item.title}
+        saved={saved}
+        status={opensLater ? `Opens ${formatDate(opensLater)}` : daysLeftLabel(item.days_left)}
+        lastDate={item.application_end ? formatDate(item.application_end) : null}
+        action={officialAction(item.links, !opensLater && (item.days_left ?? 0) >= 0)}
       />
     </>
   );

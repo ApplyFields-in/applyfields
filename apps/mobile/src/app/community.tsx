@@ -61,7 +61,7 @@ export default function Community() {
           renderItem={({ item }) => <ThreadRow t={item} onPress={() => router.push(`/community/${item.id}`)} />}
           ListEmptyComponent={
             error ? (
-              <Empty icon="cloud-offline-outline" title="Could not load" body={error} />
+              <Empty pose="page-error" title="Could not load" body={error} />
             ) : (
               <Empty icon="chatbubbles-outline" title="No discussions here yet" body="Be the first to ask." />
             )

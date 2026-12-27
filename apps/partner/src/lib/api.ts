@@ -33,6 +33,11 @@ const BACKEND_API_URL =
  * stored for THIS site. Calling onrender.com directly made them third-party cookies, which Safari,
  * Brave and incognito Chrome drop — sign-in "worked" and then bounced back to /login.
  */
+/** Citizen website (legal pages, help). applyfields.com is parked, so production falls back to the live Vercel site. */
+export const MAIN_WEB_URL =
+  process.env.NEXT_PUBLIC_MAIN_WEB_URL ||
+  (process.env.NODE_ENV === 'production' ? 'https://applyfields-web-two.vercel.app' : 'http://localhost:3000');
+
 export const API_URL = typeof window === 'undefined' ? BACKEND_API_URL : '/api/v1';
 
 export interface ApiResponse<T> {
