@@ -15,7 +15,7 @@ describe('notifyAccount (partner decisions)', () => {
       notification_preferences: { findMany: vi.fn().mockResolvedValue([{ user_id: 'staff-muted-email' }]) },
       notification_deliveries: { createMany },
     };
-    const svc = new NotificationsService(prisma, {} as any, {} as any);
+    const svc = new NotificationsService(prisma, {} as any, {} as any, {} as any);
     vi.spyOn(svc, 'notify').mockResolvedValue(created);
     const kick = vi.spyOn(svc, 'kick').mockImplementation(() => {});
     return { svc, prisma, createMany, kick };

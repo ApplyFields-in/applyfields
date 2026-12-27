@@ -15,6 +15,7 @@ import type {
   NotificationPreferences,
   NotificationPreferencesInput,
   NotificationType,
+  OpportunityType,
   PushPublicKeyResponse,
   PushSubscriptionInput,
   ScheduledBroadcastItem,
@@ -24,6 +25,7 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import type { staff_role } from '../../generated/prisma/enums.js';
 import { jwtAccessSecret } from '../../common/jwt-secret.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { EligibilityService } from '../eligibility/eligibility.service.js';
 import { addDays, todayIst } from '../opportunities/opportunities.service.js';
 import { renderEmail, sendWithResend, senderFor, SENDERS } from './email.js';
 import { EXPO_BATCH, isExpoPushToken, sendExpoPushBatch } from './expo-push.js';
@@ -44,6 +46,7 @@ import {
 } from './notification-rules.js';
 
 const DAY_MS = 86_400_000;
+const IST_OFFSET_MS = 5.5 * 3_600_000;
 /** Users per notify round trip: keeps IN-lists and insert batches a sane size. */
 export const NOTIFY_CHUNK = 1000;
 /** Browser pushes in flight at once. */
@@ -89,6 +92,30 @@ export interface NewNotification {
   always?: boolean;
 }
 
+const NEW_NOUN: Record<OpportunityType, string> = {
+  govt_job: 'job',
+  exam: 'exam',
+  scholarship: 'scholarship',
+  admission: 'admission',
+};
+
+/** "2 new jobs you qualify for". One listing opens itself; more open the page that lists everything the person qualifies for. */
+function matchMessage(fits: { id: string; title: string; slug: string; type: OpportunityType }[]): NewNotification {
+  const [first] = fits;
+  const one = fits.length === 1;
+  const noun = fits.every((o) => o.type === first.type) ? NEW_NOUN[first.type] : 'listing';
+  const more = fits.length - 3;
+  return {
+    type: 'profile_match',
+    mute_key: 'daily_morning',
+    title: `${fits.length} new ${noun}${one ? '' : 's'} you qualify for`,
+    body: fits.slice(0, 3).map((o) => o.title).join(', ') + (more > 0 ? ` and ${more} more` : ''),
+    link: one ? opportunityPath(first.type, first.slug) : '/eligibility',
+    item_type: one ? 'opportunity' : null,
+    item_id: one ? first.id : null,
+  };
+}
+
 /** One notification for one user (each user may get a different payload). */
 export interface NotifyItem {
   userId: string;
@@ -110,6 +137,7 @@ export class NotificationsService implements OnModuleDestroy {
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
     private readonly sse: SseService,
+    private readonly eligibility: EligibilityService,
   ) {}
 
   /**
@@ -371,7 +399,7 @@ export class NotificationsService implements OnModuleDestroy {
   /**
    * Premium / Subscribed instant dispatch:
    * When an opportunity is published, active subscribers receive an instant alert.
-   * Free candidates receive the consolidated notice in the next 12-hour digest.
+   * Everyone else hears about it in the next morning message, if they qualify (runDailyCadence).
    */
   async notifySubscribersNewOpportunity(opportunityId: string): Promise<number> {
     const opp = await this.prisma.opportunities.findUnique({
@@ -937,59 +965,9 @@ export class NotificationsService implements OnModuleDestroy {
   }
 
   /**
-   * Twice-daily digest (09:00 AM & 09:00 PM IST) for regular candidates:
-   * Compiles new opportunities and updates published in the last 12 hours.
-   */
-  async runTwiceDailyDigest(): Promise<number> {
-    const twelveHoursAgo = new Date(Date.now() - 12 * 3600 * 1000);
-    const [recentOpps, recentUpdates, allActiveUsers] = await Promise.all([
-      this.prisma.opportunities.findMany({
-        where: { status: 'published', published_at: { gte: twelveHoursAgo } },
-        select: { id: true, title: true, type: true, slug: true },
-        take: 10,
-      }),
-      this.prisma.updates.findMany({
-        where: { status: 'published', published_at: { gte: twelveHoursAgo } },
-        select: { id: true, title: true, kind: true },
-        take: 5,
-      }),
-      this.prisma.users.findMany({
-        where: { status: 'active', deleted_at: null },
-        select: { id: true },
-      }),
-    ]);
-
-    if (recentOpps.length === 0 && recentUpdates.length === 0) return 0;
-
-    const summaryParts: string[] = [];
-    if (recentOpps.length > 0) {
-      summaryParts.push(`${recentOpps.length} new ${recentOpps.length === 1 ? 'opportunity' : 'opportunities'}`);
-    }
-    if (recentUpdates.length > 0) {
-      summaryParts.push(`${recentUpdates.length} new ${recentUpdates.length === 1 ? 'admit card/result update' : 'updates'}`);
-    }
-
-    const title = `ApplyFields 12-Hour Digest: ${summaryParts.join(' & ')}`;
-    const topItem = recentOpps[0];
-    const link = topItem ? opportunityPath(topItem.type, topItem.slug) : '/notifications';
-    const body = `New releases today: ${recentOpps.slice(0, 3).map((o) => o.title).join(', ')}. Check eligibility and save before closing dates.`;
-
-    const digestBucket = new Date().toISOString().slice(0, 13);
-    return this.notify(
-      allActiveUsers.map((u) => u.id),
-      {
-        type: 'system',
-        title,
-        body,
-        link,
-      },
-      (userId) => `digest:${digestBucket}:${userId}`,
-    );
-  }
-
-  /**
    * Daily 3-Slot Personalized Cadence:
-   * - Slot 1 (Morning ~09:00 AM IST): Personalized greeting & career recommendation ("Hi {username}, looking good today! ✨ Have you seen this career option: ...")
+   * - Slot 1 (Morning ~09:00 AM IST): "3 new jobs you qualify for" when yesterday's new listings fit the person's profile,
+   *   otherwise a personalized greeting & career recommendation ("Hi {username}, looking good today! ✨ Have you seen this career option: ...")
    * - Slot 2 (Afternoon ~02:00 PM IST): Countdown & Deadline urgency alert ("Deadline Alert, {username} ⏳ ...")
    *   Only when a published opportunity really closes within 7 days — never a generic "closes this week".
    * - Slot 3 (Evening ~07:00 PM IST): Career roadmap & pathway spotlight ("Evening Career Spotlight for {username} 🧭 ...")
@@ -1029,12 +1007,32 @@ export class NotificationsService implements OnModuleDestroy {
     // Nothing real closes this week: no deadline alert (we never claim deadlines we don't have).
     if (slot === 'afternoon' && !closingOpp) return 0;
 
+    // ponytail: new = published yesterday (India time), so nothing is sent twice; a morning the API is down all through is missed.
+    const midnight = new Date(today.getTime() - IST_OFFSET_MS);
+    const fresh =
+      slot === 'morning'
+        ? await this.prisma.opportunities.findMany({
+            where: {
+              status: 'published',
+              published_at: { gte: addDays(midnight, -1), lt: midnight },
+              OR: [{ application_end: null }, { application_end: { gte: today } }],
+            },
+            orderBy: { published_at: 'desc' },
+            select: { id: true, title: true, slug: true, type: true },
+          })
+        : [];
+    const matches = fresh.length
+      ? await this.eligibility.matches(activeUsers.map((u) => u.id), fresh.map((o) => o.slug))
+      : null;
+
     // Build every user's message first, then send them all through the batched notifyMany().
     const items: NotifyItem[] = activeUsers.map((u) => {
       const fullName = u.user_profiles?.full_name?.trim();
       const firstName = fullName ? fullName.split(' ')[0] : 'Friend';
       const key = `daily_cadence:${slot}:${istDate}:${u.id}`;
 
+      const fits = fresh.filter((o) => matches?.get(u.id)?.has(o.slug));
+      if (fits.length) return { userId: u.id, key, n: matchMessage(fits) };
       if (slot === 'morning') {
         return {
           userId: u.id,

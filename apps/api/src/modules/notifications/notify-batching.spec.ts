@@ -27,7 +27,7 @@ describe('notifyMany batching', () => {
       notification_deliveries: { createMany: vi.fn(async (a: any) => ({ count: a.data.length })) },
     };
     const sse = { sendToUser: vi.fn() };
-    const svc = new NotificationsService(prisma, {} as any, sse as any);
+    const svc = new NotificationsService(prisma, {} as any, sse as any, {} as any);
     const items: NotifyItem[] = ids.map((id) => ({
       userId: id,
       key: `k:${id}`,

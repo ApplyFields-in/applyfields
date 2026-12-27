@@ -27,7 +27,6 @@ Readable text: teal on light colours, cream on teal. Don't put small sea-green t
 | `buttonClass({ variant, size })` | Button styles for `<button>`, `<a>` or `<Link>` |
 | `Shell`, `Sidebar`, `NavLink`, `MobileDrawer`, `Logo` | The page frame (sidebar, top bar, phone menu) |
 | `SectionPage`, `Preview`, `BuildStatus` | Template for pages that aren't built yet |
-| `ComingSoon`, `NotBuiltYet` | “Not built yet” screens |
 | `cn()` | Join class names |
 
 ## How to use

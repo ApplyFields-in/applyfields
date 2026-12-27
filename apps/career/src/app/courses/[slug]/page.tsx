@@ -18,7 +18,7 @@ import {
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
-import { apiGet } from '@/lib/api';
+import { apiGet, apiGetWithStatus, ApiNoAnswerError } from '@/lib/api';
 import { TOP_50_COLLEGES } from '@/lib/top-50-colleges-data';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PrintExportButton } from '@/components/print-export-button';
@@ -192,7 +192,9 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
   const { slug } = await params;
   await connection();
 
-  let course = await apiGet<CourseDetail>(`/career/courses/${slug}`);
+  const path = `/career/courses/${slug}`;
+  const res = await apiGetWithStatus<CourseDetail>(path);
+  let course = res.data;
   if (!course) {
     course = STATIC_COURSES[slug] || null;
   }
@@ -257,6 +259,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
   }
 
   if (!course) {
+    if (res.status !== 404) throw new ApiNoAnswerError(path, res.status);
     notFound();
   }
 
