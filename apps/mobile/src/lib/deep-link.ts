@@ -45,6 +45,7 @@ export function notificationRoute(link: string | null | undefined): string | nul
   if (service) return `/service/${service[1]}`;
   if (/\/(my-)?bookings\b/.test(link)) return '/bookings'; // booking updates on the service site
   if (/^\/updates\b/.test(link)) return '/updates';
+  if (/^\/eligibility\b/.test(link)) return '/eligibility'; // new listings the person qualifies for
   if (/^\/(me\/)?applications\b/.test(link)) return '/applications';
   return null;
 }

@@ -5,7 +5,7 @@ import { NotificationsService } from './notifications.service.js';
 describe('notifyStaff', () => {
   it('targets the roles + admins (deduped) and links to the admin website', async () => {
     const findMany = vi.fn(async () => [{ user_id: 'support-1' }, { user_id: 'admin-1' }, { user_id: 'admin-1' }]);
-    const svc = new NotificationsService({ user_roles: { findMany } } as any, {} as any, {} as any);
+    const svc = new NotificationsService({ user_roles: { findMany } } as any, {} as any, {} as any, {} as any);
     const notify = vi.spyOn(svc, 'notify').mockResolvedValue(2);
     process.env.ADMIN_URL = 'https://admin.example.in/';
 
@@ -22,7 +22,7 @@ describe('notifyStaff', () => {
   });
 
   it('sends nothing when there are no staff', async () => {
-    const svc = new NotificationsService({ user_roles: { findMany: async () => [] } } as any, {} as any, {} as any);
+    const svc = new NotificationsService({ user_roles: { findMany: async () => [] } } as any, {} as any, {} as any, {} as any);
     const notify = vi.spyOn(svc, 'notify');
     expect(await svc.notifyStaff(['reviewer'], { title: 'T', body: 'B', path: '/review' }, 'k')).toBe(0);
     expect(notify).not.toHaveBeenCalled();
