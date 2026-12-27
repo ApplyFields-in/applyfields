@@ -9,7 +9,6 @@ export { NavLink } from './components/nav-link';
 export { MobileDrawer } from './components/mobile-drawer';
 export { BuildStatus, Preview, SectionPage } from './components/section-page';
 export type { PreviewItem, SectionInfo, SectionPreview } from './components/section-page';
-export { ComingSoon, NotBuiltYet } from './components/coming-soon';
 export { ScrollToTop, ScrollToTopButton, scrollToPageTop } from './components/scroll-to-top';
 export { GoogleButton } from './components/google-button';
 export { Turnstile } from './components/turnstile';
