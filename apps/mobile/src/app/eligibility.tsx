@@ -121,9 +121,10 @@ export default function Eligibility() {
         !path ? undefined : loading ? (
           <Loading label="Checking open notifications…" />
         ) : loadError ? (
-          <Empty icon="cloud-offline-outline" title="Could not check" body={loadError} />
+          <Empty pose="page-error" title="Could not check" body={loadError} />
         ) : (
           <Empty
+            pose="not-eligible"
             title="Nothing open fits these details"
             body="New notifications come out every week. Check again soon, or change a detail above."
           />

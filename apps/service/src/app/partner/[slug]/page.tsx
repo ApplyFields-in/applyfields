@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { BoyArt } from '@applyfields/ui';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { getPartnerBySlug } from '@/lib/api';
@@ -255,6 +256,7 @@ export default function PartnerStorefrontPage() {
           <p className="text-sm">Loading centre…</p>
         ) : (
           <>
+            <BoyArt pose="not-found" />
             <p className="text-base font-bold text-zinc-900">We couldn&apos;t find this centre</p>
             <Link href="/" className="inline-block rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white">
               See all centres

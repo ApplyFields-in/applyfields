@@ -1,7 +1,7 @@
 import type { OpportunityList, OpportunityType } from '@applyfields/types';
 import { INDIAN_STATES } from '@applyfields/types/src/india-locations';
-import { Card, cn } from '@applyfields/ui';
-import { RotateCcw, Search, UserCheck, WifiOff } from 'lucide-react';
+import { BoyArt, Card, cn } from '@applyfields/ui';
+import { RotateCcw, Search, UserCheck } from 'lucide-react';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { connection } from 'next/server';
@@ -21,9 +21,9 @@ const FIELD =
 
 export function ApiOffline() {
   return (
-    <Card tone="tea" className="flex items-start gap-3 p-5">
-      <WifiOff className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-      <div>
+    <Card tone="tea" className="p-5 text-center">
+      <BoyArt pose="page-error" />
+      <div className="mt-3">
         <p className="font-bold">We couldn’t load this right now</p>
         <p className="mt-1 text-sm">Our server may be waking up. Please refresh in a minute.</p>
         {process.env.NODE_ENV !== 'production' && (
@@ -201,9 +201,10 @@ export function FilterBar({
 
 /* ------------------------------------------------------------------ list page */
 
-function EmptyBox({ title, text, action }: { title: string; text: string; action?: ReactNode }) {
+function EmptyBox({ art, title, text, action }: { art: ReactNode; title: string; text: string; action?: ReactNode }) {
   return (
     <div className="space-y-2 rounded-xl border border-[#c4d2e3] bg-[#F8FBFF] p-8 text-center">
+      {art}
       <h2 className="text-base font-bold text-[#082046]">{title}</h2>
       <p className="text-sm text-[#526987]">{text}</p>
       {action && <div className="pt-2">{action}</div>}
@@ -285,12 +286,14 @@ export async function OpportunityListPage({
       <div className="mx-auto max-w-[1360px] space-y-4 px-4 pt-6 pb-12 sm:px-6 sm:pb-16 lg:px-8">
         {displayData.total === 0 && only ? (
           <EmptyBox
+            art={<BoyArt pose="not-eligible" />}
             title={ended ? `No ended ${meta.plural} match your profile` : `No open ${meta.plural} match your profile`}
             text="Turn off “Eligible for me” to see everything, or add more details to your profile."
             action={<Link href="/profile" className={OUTLINE_BTN}>Update profile</Link>}
           />
         ) : displayData.total === 0 ? (
           <EmptyBox
+            art={<BoyArt pose="no-results" />}
             title={ended ? `No ended ${meta.plural} to show` : hasActiveFilters ? `No matching ${meta.plural} found` : `No open ${meta.plural} yet`}
             text={
               hasActiveFilters

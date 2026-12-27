@@ -80,7 +80,7 @@ export default function Alerts() {
       ) : !signedIn ? (
         <View style={s.gate}>
           <Empty
-            icon="notifications-outline"
+            pose="sign-in"
             title="Sign in for alerts"
             body="Get a reminder before every last date, and a push when a result or admit card is out."
           />
@@ -136,10 +136,10 @@ export default function Alerts() {
           )}
           ListEmptyComponent={
             error ? (
-              <Empty icon="cloud-offline-outline" title="Could not load" body={error} />
+              <Empty pose="page-error" title="Could not load" body={error} />
             ) : (
               <Empty
-                icon="notifications-outline"
+                pose="no-alerts"
                 title="No alerts yet"
                 body="Save a few opportunities and reminders will start arriving here."
               />

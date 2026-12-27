@@ -47,7 +47,7 @@ export default function Thread() {
   const [vote, setVote] = useState<ToggleUpvoteResponse | null>(null);
 
   if (loading && !data) return <Loading />;
-  if (!data) return <Empty icon="cloud-offline-outline" title="Could not open this discussion" body={error ?? undefined} />;
+  if (!data) return <Empty pose="page-error" title="Could not open this discussion" body={error ?? undefined} />;
 
   const comments = [...(data.comments ?? []), ...added.filter((a) => !data.comments?.some((c) => c.id === a.id))].filter(
     (c) => !c.is_hidden,

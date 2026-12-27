@@ -12,7 +12,6 @@ import type {
   UserSummary,
 } from '@applyfields/types';
 import {
-  LogIn,
   Check,
   Camera,
   Share2,
@@ -34,7 +33,7 @@ import { SkillsLanguagesSection } from '@/components/profile/skills-languages-se
 import { PhotoAvatarSection } from '@/components/profile/photo-avatar-section';
 import { ResumeAutofill } from '@/components/profile/resume-autofill-card';
 import type { CompetitiveExamScore } from '@/components/profile/competitive-exam-scores-card';
-import { Spinner } from '@applyfields/ui';
+import { BoyArt, Spinner } from '@applyfields/ui';
 
 export const INDIAN_STATES: { code: string; name: string }[] = [
   { code: 'AP', name: 'Andhra Pradesh' },
@@ -264,9 +263,7 @@ export default function ProfilePage() {
   if (isGuest) {
     return (
       <div className="max-w-md mx-auto px-4 py-16 text-center">
-        <div className="size-16 rounded-2xl bg-blue-50 text-[#0E7BF4] mx-auto flex items-center justify-center mb-4">
-          <LogIn className="size-8" />
-        </div>
+        <BoyArt pose="sign-in" className="mb-4 max-w-xs" />
         <h1 className="text-xl font-bold text-slate-900 mb-2">Sign in to view your profile</h1>
         <p className="text-xs text-slate-500 mb-6 leading-relaxed">
           Create or manage your verified citizen identity, track eligibility for government notifications, and auto-fill applications.

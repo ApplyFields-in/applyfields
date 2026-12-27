@@ -18,4 +18,6 @@ export { GLIDE_PILL_CLASS, HoldToConfirmButton, LiquidIcon, ProgressButton, useG
 export { FieldyMascot, prefetchFieldy } from './components/fieldy-mascot';
 export type { FieldyMood } from './components/fieldy-mascot';
 export { OfflineScreen } from './components/offline-screen';
+export { BoyArt, Lottie } from './components/lottie';
+export type { BoyPose } from './components/lottie';
 export { openRazorpayCheckout, type RazorpayOptions, type RazorpayResult } from './razorpay';

@@ -31,7 +31,7 @@ const LOOPS: Record<AnimatedMood, boolean> = {
   'bored-idle': true,
 };
 
-function useReduceMotion(): boolean {
+export function useReduceMotion(): boolean {
   const [reduce, setReduce] = useState(false);
   useEffect(() => {
     void AccessibilityInfo.isReduceMotionEnabled().then(setReduce);

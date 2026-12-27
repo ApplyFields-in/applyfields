@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import type { ReminderInput, UserReminder } from '@applyfields/types';
-import { cn } from '@applyfields/ui';
-import { BellRing, Pencil, Trash2 } from 'lucide-react';
+import { BoyArt, cn } from '@applyfields/ui';
+import { Pencil, Trash2 } from 'lucide-react';
 import { apiDelete, apiPatch } from '@/lib/api';
 import { TYPE_META } from '@/lib/format';
 import { showAppToast } from '@/components/toast-notification-provider';
@@ -58,7 +58,7 @@ export function RemindersList({ initial }: { initial: UserReminder[] }) {
   if (items.length === 0) {
     return (
       <div className="rounded-2xl border border-[#c4d2e3] bg-white p-8 text-center shadow-sm">
-        <BellRing className="mx-auto size-8 text-[#1f63e0]" aria-hidden="true" />
+        <BoyArt pose="no-alerts" />
         <p className="mt-3 font-bold text-[#082046]">No reminders yet</p>
         <p className="mt-1 text-sm text-[#435775]">
           Open any job, exam or scholarship and tap <strong>Set reminder</strong> to pick a time. Saved items also get

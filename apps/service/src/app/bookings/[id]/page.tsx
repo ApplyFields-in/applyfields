@@ -31,7 +31,7 @@ import {
   markBookingMessagesRead,
   sendBookingMessage,
 } from '@/lib/api';
-import { SuccessCheck } from '@applyfields/ui';
+import { BoyArt, SuccessCheck } from '@applyfields/ui';
 import { counterFeePaise } from '@applyfields/types/src/fees';
 
 interface StoredBooking {
@@ -283,6 +283,7 @@ export default function BookingDetailsPage() {
   if (!booking && notFound) {
     return (
       <div className="max-w-xl mx-auto px-4 py-24 text-center text-zinc-600 space-y-3">
+        <BoyArt pose="not-found" />
         <p className="text-base font-bold text-zinc-900">We couldn&apos;t find this booking</p>
         <p className="text-sm">Check the link, or sign in to see your bookings.</p>
         <a href="/my-bookings" className="inline-block rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white">

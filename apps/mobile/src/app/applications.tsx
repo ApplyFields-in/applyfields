@@ -251,7 +251,7 @@ export default function Applications() {
     return (
       <View style={s.gate}>
         <Empty
-          icon="clipboard-outline"
+          pose="sign-in"
           title="Sign in to track your applications"
           body="Keep every form you filled, its application number, exam date and result in one place."
         />
@@ -299,10 +299,10 @@ export default function Applications() {
       }
       ListEmptyComponent={
         editing ? undefined : error ? (
-          <Empty icon="cloud-offline-outline" title="Could not load" body={error} />
+          <Empty pose="page-error" title="Could not load" body={error} />
         ) : (
           <Empty
-            icon="clipboard-outline"
+            pose="no-applications"
             title={all.length ? 'Nothing at this stage' : 'No applications yet'}
             body={all.length ? undefined : 'Add one here, or tap "Track my application" on any job or exam.'}
           />

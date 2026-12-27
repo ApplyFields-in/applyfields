@@ -130,7 +130,7 @@ export default function OpportunityScreen() {
   if (!data) {
     return (
       <Empty
-        icon="cloud-offline-outline"
+        pose="page-error"
         title="Could not open this one"
         body={error ?? 'It may have been closed or archived.'}
       />

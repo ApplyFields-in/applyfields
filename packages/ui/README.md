@@ -24,6 +24,7 @@ Readable text: teal on light colours, cream on teal. Don't put small sea-green t
 | Export | What it is |
 |---|---|
 | `Card`, `Badge`, `ProgressBar`, `Avatar`, `IconTile`, `SectionTitle`, `PageHeader`, `EmptyState` | Basic pieces |
+| `BoyArt`, `Lottie` | The boy for empty and error screens (files in each app's `public/lottie/boy/`), and the player |
 | `buttonClass({ variant, size })` | Button styles for `<button>`, `<a>` or `<Link>` |
 | `Shell`, `Sidebar`, `NavLink`, `MobileDrawer`, `Logo` | The page frame (sidebar, top bar, phone menu) |
 | `SectionPage`, `Preview`, `BuildStatus` | Template for pages that aren't built yet |

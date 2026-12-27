@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { Badge, buttonClass, Card, IconTile, Logo } from '@applyfields/ui';
-import { ArrowLeft, Search, SearchX } from 'lucide-react';
+import { Badge, BoyArt, buttonClass, Card, Logo } from '@applyfields/ui';
+import { ArrowLeft, Search } from 'lucide-react';
 import Link from 'next/link';
 
 export const metadata: Metadata = { title: 'Page not found' };
@@ -11,11 +11,9 @@ export default function NotFound() {
     <div className="flex min-h-dvh flex-col items-center justify-center gap-8 px-4 py-10">
       <Logo subtitle="Citizen & student portal" />
       <Card className="mx-auto max-w-2xl p-6 sm:p-8">
-        <div className="flex items-start gap-4">
-          <IconTile tone="celadon" className="size-12 rounded-2xl [&>svg]:size-6">
-            <SearchX />
-          </IconTile>
-          <div className="min-w-0">
+        <div className="text-center">
+          <BoyArt pose="not-found" className="max-w-xs" />
+          <div className="mt-4">
             <Badge tone="teal">Page not found</Badge>
             <h1 className="mt-2 text-2xl font-extrabold">We couldn’t find this page</h1>
             <p className="mt-1 text-sm text-teal/80">
@@ -23,7 +21,7 @@ export default function NotFound() {
             </p>
           </div>
         </div>
-        <div className="mt-6 flex flex-wrap gap-2">
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Link href="/search" className={buttonClass()}>
             <Search aria-hidden="true" /> Search
           </Link>

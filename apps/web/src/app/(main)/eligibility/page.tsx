@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { flushSync } from 'react-dom';
+import { BoyArt } from '@applyfields/ui';
 import Link from 'next/link';
-import { BadgeCheck, CheckCircle2, SlidersHorizontal, UserCheck, ShieldCheck } from 'lucide-react';
+import { BadgeCheck, CheckCircle2, SlidersHorizontal, ShieldCheck } from 'lucide-react';
 import { apiGet } from '@/lib/api';
 import type { OpportunityCard, OpportunityList, MeResponse } from '@applyfields/types';
 import { HorizontalOpportunityCard } from '@/components/opportunity/horizontal-opportunity-card';
@@ -396,7 +397,7 @@ export default function EligibilityPage() {
               </div>
             ) : !checked ? null : opportunities.length === 0 ? (
               <div className="rounded-2xl border border-[#c4d2e3] bg-white p-8 text-center">
-                <UserCheck className="mx-auto size-12 text-[#91a8c7]" />
+                <BoyArt pose="not-eligible" />
                 <h3 className="mt-3 text-base font-bold text-[#082046]">
                   No published notifications match yet
                 </h3>

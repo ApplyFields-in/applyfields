@@ -36,7 +36,7 @@ export default function Saved() {
       ) : !signedIn ? (
         <View style={s.gate}>
           <Empty
-            icon="bookmark-outline"
+            pose="sign-in"
             title="Sign in to keep a list"
             body="Saved items get a reminder before the last date, and an alert when the notification changes."
           />
@@ -74,10 +74,10 @@ export default function Saved() {
           }}
           ListEmptyComponent={
             error ? (
-              <Empty icon="cloud-offline-outline" title="Could not load" body={error} />
+              <Empty pose="page-error" title="Could not load" body={error} />
             ) : (
               <Empty
-                icon="bookmark-outline"
+                pose="nothing-saved"
                 title="Nothing saved yet"
                 body="Tap Save on any job, exam, scholarship or service and it lands here."
               />

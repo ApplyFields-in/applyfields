@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { SearchX, RotateCcw, Compass, ArrowRight } from 'lucide-react';
+import { BoyArt } from '@applyfields/ui';
+import { RotateCcw, Compass, ArrowRight } from 'lucide-react';
 import { MAIN_WEB_URL } from '@/lib/urls';
 
 interface PopularChip {
@@ -60,9 +61,7 @@ export function ZeroResultRecovery({
 
   return (
     <div className="rounded-2xl border border-[#f0e3cb] bg-white p-8 text-center shadow-sm space-y-5">
-      <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-[#F4E8D1] text-[#76562d]">
-        <SearchX className="size-6 text-[#76562d]" />
-      </div>
+      <BoyArt pose="no-results" />
 
       <div className="space-y-1.5 max-w-md mx-auto">
         <h3 className="text-lg font-extrabold text-[#082046]">
