@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { apiGet } from '@/lib/api';
+import { apiGet, apiGetWithStatus, ApiNoAnswerError } from '@/lib/api';
 import { SaveButton } from '@/components/save-button';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PrintExportButton } from '@/components/print-export-button';
@@ -171,7 +171,9 @@ function getShortDescription(desc?: string | null): string {
 export default async function CollegeDetailPage({ params }: CollegeDetailPageProps) {
   const { slug } = await params;
 
-  let college = await apiGet<InstitutionDetail>(`/career/colleges/${slug}`);
+  const path = `/career/colleges/${slug}`;
+  const res = await apiGetWithStatus<InstitutionDetail>(path);
+  let college = res.data;
 
   // Static fallback if API is not available or college not found in DB
   if (!college) {
@@ -180,6 +182,7 @@ export default async function CollegeDetailPage({ params }: CollegeDetailPagePro
   }
 
   if (!college) {
+    if (res.status !== 404) throw new ApiNoAnswerError(path, res.status);
     notFound();
   }
 
