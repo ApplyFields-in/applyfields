@@ -23,3 +23,10 @@ for (const [app, dir] of Object.entries(FILES)) {
     assert.deepEqual([...used].sort(), shipped.sort());
   });
 }
+
+for (const app of ['web', 'career', 'service', 'partner']) {
+  test(`${app}: ships the no-internet animation its offline screen loads`, () => {
+    assert.match(readFileSync(`${apps}${app}/src/app/layout.tsx`, 'utf8'), /<OfflineScreen/);
+    assert.ok(existsSync(`${apps}${app}/public/lottie/no-internet.json`));
+  });
+}

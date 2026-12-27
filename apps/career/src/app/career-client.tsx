@@ -200,9 +200,9 @@ export function CareerClient({ initial }: { initial: CareerInitial }) {
                 {text}
               </Link>
             ))}
-            <Link href={'/guidance'} className="ml-auto text-xs font-semibold text-[#0e7bf4] hover:underline">
+            <a href="#ask" className="ml-auto text-xs font-semibold text-[#0e7bf4] hover:underline">
               {t('career_stage_unsure', 'Not sure? Ask career guidance')}
-            </Link>
+            </a>
           </nav>
 
           {searching && (

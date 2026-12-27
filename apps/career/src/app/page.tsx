@@ -227,9 +227,9 @@ export default async function HomePage() {
             <h2 className="text-lg font-extrabold text-[#082046]">Not sure yet? Ask our AI guide</h2>
             <p className="mt-0.5 text-sm text-[#435775]">Ask anything about a career, a course or an exam.</p>
           </div>
-          <Link href="/guidance" className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#082046] px-5 text-sm font-semibold text-white transition hover:bg-[#0c2e63]">
+          <a href="#ask" className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#082046] px-5 text-sm font-semibold text-white transition hover:bg-[#0c2e63]">
             Ask AI <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
+          </a>
         </section>
       </div>
     </div>

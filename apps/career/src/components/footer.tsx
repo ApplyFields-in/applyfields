@@ -24,7 +24,7 @@ export function Footer() {
             {(Object.keys(STAGES) as StageKey[]).map((key) => (
               <li key={key}><Link href={STAGES[key].path} className="transition hover:text-white">{STAGES[key].label}</Link></li>
             ))}
-            <li><Link href="/guidance" className="transition hover:text-white">Ask AI</Link></li>
+            <li><a href="#ask" className="transition hover:text-white">Ask AI</a></li>
           </ul>
         </div>
 

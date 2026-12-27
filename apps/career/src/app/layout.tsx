@@ -8,6 +8,7 @@ import { ToastNotificationProvider } from '@/components/toast-notification-provi
 import { StarSync } from '@/components/star-button';
 import { Navbar } from '@/components/navbar';
 import { Footer } from '@/components/footer';
+import { FloatingGuide } from '@/components/floating-guide';
 import { SITE_URL } from '@/lib/urls';
 
 export const metadata: Metadata = {
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <ToastNotificationProvider />
             <StarSync />
             <ScrollToTop />
+            <FloatingGuide />
             <FlashToast />
             <OfflineScreen />
           </AuthProvider>
