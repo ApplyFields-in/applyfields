@@ -137,17 +137,17 @@ export default function Documents() {
           ) : !signedIn ? (
             <View style={s.gate}>
               <Empty
-                icon="document-text-outline"
+                pose="sign-in"
                 title="Sign in to see your documents"
                 body="Your certificates stay encrypted. Staff can never open them."
               />
               <Button label="Sign in" onPress={() => router.push('/login')} style={s.gateButton} />
             </View>
           ) : error ? (
-            <Empty icon="cloud-offline-outline" title="Could not load" body={error} />
+            <Empty pose="page-error" title="Could not load" body={error} />
           ) : (
             <Empty
-              icon="document-text-outline"
+              pose="no-documents"
               title="No documents yet"
               body="Add them on applyfields.com and they appear here, ready for every form."
             />

@@ -119,10 +119,10 @@ export default function Updates() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={C.blue} />}
           ListEmptyComponent={
             error && !data ? (
-              <Empty icon="cloud-offline-outline" title="Could not load" body={error} />
+              <Empty pose="page-error" title="Could not load" body={error} />
             ) : (
               <Empty
-                icon="megaphone-outline"
+                pose="no-results"
                 title={query || filter !== 'all' ? 'Nothing matches' : 'No updates yet'}
                 body="Admit cards, results and answer keys show here as soon as the official sites publish them."
               />

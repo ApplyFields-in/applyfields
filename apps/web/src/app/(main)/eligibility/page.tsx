@@ -2,12 +2,32 @@
 
 import React, { useState, useEffect } from 'react';
 import { flushSync } from 'react-dom';
+import { BoyArt } from '@applyfields/ui';
 import Link from 'next/link';
-import { BadgeCheck, CheckCircle2, SlidersHorizontal, UserCheck, ShieldCheck } from 'lucide-react';
+import { BadgeCheck, CheckCircle2, SlidersHorizontal, ShieldCheck } from 'lucide-react';
 import { apiGet } from '@/lib/api';
 import type { OpportunityCard, OpportunityList, MeResponse } from '@applyfields/types';
 import { HorizontalOpportunityCard } from '@/components/opportunity/horizontal-opportunity-card';
 import { CATEGORIES, EDUCATION_LEVELS, STATES } from '@/lib/eligibility-options';
+
+/** How each result is shown, best match first. */
+const RESULT_GROUPS = [
+  {
+    status: 'eligible',
+    title: 'You qualify',
+    note: 'Every rule in the notice was checked against your details.',
+  },
+  {
+    status: 'likely_eligible',
+    title: 'You likely qualify',
+    note: 'Your details fit, but the notice has conditions we could not check, such as experience, income or gender. Read them before you apply.',
+  },
+  {
+    status: 'manual_check',
+    title: 'Check the notice yourself',
+    note: 'We could not confirm a main rule here, such as the exact degree.',
+  },
+] as const;
 
 /** Completed years today (display only; the API checks age on each notice's own cut-off date). */
 function ageFrom(dob: string): number | null {
@@ -119,8 +139,13 @@ export default function EligibilityPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const eligibleCount = opportunities.filter((o) => o.eligibility === 'eligible').length;
-  const toCheckCount = opportunities.length - eligibleCount;
+  const groups = RESULT_GROUPS.map((g) => ({
+    ...g,
+    items: opportunities.filter((o) => (o.eligibility ?? 'manual_check') === g.status),
+  }));
+  const [eligibleCount, likelyCount, toCheckCount] = groups.map((g) => g.items.length);
+  // Same meaning as the count on the signed-in home page: eligible + likely eligible.
+  const fitCount = eligibleCount + likelyCount;
 
   return (
     <div className="space-y-8">
@@ -151,7 +176,7 @@ export default function EligibilityPage() {
         </p>
       </div>
 
-      <div className={`grid gap-8 ${started ? 'lg:grid-cols-[380px_minmax(0,1fr)]' : ''}`}>
+      <div className={`grid grid-cols-1 gap-8 ${started ? 'lg:grid-cols-[380px_minmax(0,1fr)]' : ''}`}>
         {/* Left Column: Calculator Card */}
         <div className="space-y-6">
           <div
@@ -291,7 +316,7 @@ export default function EligibilityPage() {
               100% { transform: translateY(60px) rotate(360deg); opacity: 0; }
             }
           `}</style>
-            {!loading && checked && eligibleCount > 0 && (
+            {!loading && checked && fitCount > 0 && (
               <div className="relative overflow-hidden rounded-2xl border border-emerald-300 bg-emerald-50 p-5 shadow-xs">
                 {/* CSS Confetti burst particles */}
                 <div
@@ -328,8 +353,7 @@ export default function EligibilityPage() {
                   <div>
                     <div className="flex items-center gap-2">
                       <h3 className="text-base font-extrabold text-emerald-950">
-                        You&apos;re eligible for {eligibleCount} open notification
-                        {eligibleCount === 1 ? '' : 's'}
+                        {fitCount} open notification{fitCount === 1 ? ' fits' : 's fit'} your details
                       </h3>
                     </div>
                     <p className="mt-1 text-xs font-medium text-emerald-800 leading-relaxed">
@@ -338,8 +362,15 @@ export default function EligibilityPage() {
                         ? ` (with the ${checked.category} relaxation where the notice gives one)`
                         : ''}
                       , its qualification and its state rules, using the details you entered.
-                      {toCheckCount > 0 &&
-                        ` ${toCheckCount} more need a manual check: they have conditions we can't verify automatically.`}
+                    </p>
+                    <p className="mt-2 text-xs font-bold text-emerald-950">
+                      {[
+                        eligibleCount && `${eligibleCount} you qualify for`,
+                        likelyCount && `${likelyCount} you likely qualify for`,
+                        toCheckCount && `${toCheckCount} more to check yourself`,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                     </p>
                   </div>
                 </div>
@@ -366,7 +397,7 @@ export default function EligibilityPage() {
               </div>
             ) : !checked ? null : opportunities.length === 0 ? (
               <div className="rounded-2xl border border-[#c4d2e3] bg-white p-8 text-center">
-                <UserCheck className="mx-auto size-12 text-[#91a8c7]" />
+                <BoyArt pose="not-eligible" />
                 <h3 className="mt-3 text-base font-bold text-[#082046]">
                   No published notifications match yet
                 </h3>
@@ -376,15 +407,22 @@ export default function EligibilityPage() {
                 </p>
               </div>
             ) : (
-              opportunities.map((item) => (
-                <HorizontalOpportunityCard
-                  key={item.slug}
-                  item={{
-                    ...item,
-                    type: item.type,
-                  }}
-                />
-              ))
+              groups.map(
+                (g) =>
+                  g.items.length > 0 && (
+                    <section key={g.status} aria-labelledby={`elig-${g.status}`} className="space-y-3 pt-2">
+                      <div>
+                        <h3 id={`elig-${g.status}`} className="text-base font-bold text-[#082046]">
+                          {g.title} ({g.items.length})
+                        </h3>
+                        <p className="mt-0.5 text-xs text-[#536780]">{g.note}</p>
+                      </div>
+                      {g.items.map((item) => (
+                        <HorizontalOpportunityCard key={item.slug} item={item} />
+                      ))}
+                    </section>
+                  ),
+              )
             )}
 
             <div className="flex items-start gap-2.5 rounded-2xl border border-[#c4d2e3] bg-[#F8FBFF] p-4 text-xs text-[#435775]">

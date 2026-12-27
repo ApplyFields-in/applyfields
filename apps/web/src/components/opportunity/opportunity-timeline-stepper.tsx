@@ -15,18 +15,17 @@ interface TimelineStep {
 export function OpportunityTimelineStepper({
   dates = [],
   applicationEnd,
-  publishedAt,
   daysLeft,
 }: {
   dates?: ReviewDate[];
   applicationEnd?: string | null;
-  publishedAt?: string | null;
   daysLeft?: number | null;
 }) {
   const today = new Date().toISOString().slice(0, 10);
 
   // Find relevant dates by kind
-  const notifDate = dates.find((d) => d.kind === 'notification_date')?.date || publishedAt;
+  // Official date only: our own publish date is not the notification date.
+  const notifDate = dates.find((d) => d.kind === 'notification_date')?.date;
   const appStart = dates.find((d) => d.kind === 'application_start');
   const appEnd = dates.find((d) => d.kind === 'application_end')?.date || applicationEnd;
   const examDateObj = dates.find((d) => d.kind === 'exam_date' || d.kind === 'interview');

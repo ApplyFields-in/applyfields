@@ -15,6 +15,7 @@ import { ScrollView as GestureScrollView } from 'react-native-gesture-handler';
 
 import { C, CHROME_FONT_SCALE, R, S, TAP, card, column } from '../theme';
 import { Spinner } from './animated-icons';
+import { BoyArt, type BoyPose } from './boy-art';
 
 /**
  * True when the screen is effectively narrow: a 320pt phone, or a normal phone
@@ -172,16 +173,19 @@ export function Loading({ label = 'Loading…' }: { label?: string }) {
 
 export function Empty({
   icon = 'search-outline',
+  pose,
   title,
   body,
 }: {
   icon?: keyof typeof Ionicons.glyphMap;
+  /** The boy instead of the icon. Only on the canvas colour, not inside a Card. */
+  pose?: BoyPose;
   title: string;
   body?: string;
 }) {
   return (
     <View style={s.centre}>
-      <Ionicons name={icon} size={40} color={C.line} />
+      {pose ? <BoyArt pose={pose} /> : <Ionicons name={icon} size={40} color={C.line} />}
       <Text style={[s.title, { marginTop: S.md, textAlign: 'center' }]}>{title}</Text>
       {body ? <Muted style={{ marginTop: S.xs, textAlign: 'center' }}>{body}</Muted> : null}
     </View>

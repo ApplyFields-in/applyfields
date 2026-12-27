@@ -24,7 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import type { MeResponse, SavedAddress, SaveAddressInput, UserProfile } from '@applyfields/types';
-import { Spinner, flashToast } from '@applyfields/ui';
+import { BoyArt, Spinner, flashToast } from '@applyfields/ui';
 import { useAuth } from '@/lib/auth-context';
 import {
   apiGet,
@@ -229,9 +229,7 @@ export default function ServiceProfilePage() {
   if (!isLoggedIn) {
     return (
       <div className="mx-auto max-w-md px-4 py-20 text-center space-y-5">
-        <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-900">
-          <LogIn className="size-8" />
-        </div>
+        <BoyArt pose="sign-in" className="max-w-xs" />
         <div className="space-y-2">
           <h1 className="text-2xl font-semibold text-zinc-900">Sign in to view your profile</h1>
           <p className="text-xs text-zinc-600 leading-relaxed">

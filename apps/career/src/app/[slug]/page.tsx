@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import { CareerTabs, type CareerTabId } from '@/components/career-tabs';
-import { apiGet } from '@/lib/api';
+import { apiGetItem } from '@/lib/api';
 import { findSkillGuideSlug } from '@/lib/skill-guides';
 
 interface PageProps {
@@ -15,7 +15,7 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
-  const career = await apiGet<CareerDetail>(`/career/${slug}`);
+  const career = await apiGetItem<CareerDetail>(`/career/${slug}`);
   if (!career) return { title: 'Career Not Found' };
   return {
     title: `${career.title} — Career Pathway & Learning Resources`,
@@ -37,7 +37,7 @@ export default async function CareerDetailPage({ params }: PageProps) {
   const { slug } = await params;
   await connection();
 
-  const career = await apiGet<CareerDetail>(`/career/${slug}`);
+  const career = await apiGetItem<CareerDetail>(`/career/${slug}`);
   if (!career) notFound();
 
   const resources = [...career.learning_resources].sort(

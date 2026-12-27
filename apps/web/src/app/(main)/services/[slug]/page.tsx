@@ -25,7 +25,7 @@ import {
 import Link from 'next/link';
 import { ShareButton } from '@/components/opportunity-actions';
 import { ReportWrongInfoButton } from '@/components/report-wrong-info-modal';
-import { apiGet } from '@/lib/api';
+import { apiGetItem } from '@/lib/api';
 import { formatDate, STATE_NAMES } from '@/lib/format';
 import { SITE_URL } from '@/lib/urls';
 
@@ -35,7 +35,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const item = await apiGet<GovServiceDetail>(`/services/${slug}`);
+  const item = await apiGetItem<GovServiceDetail>(`/services/${slug}`);
 
   if (!item) {
     return {
@@ -80,7 +80,7 @@ export default async function ServiceDetailPage({
 }) {
   await connection();
   const { slug } = await params;
-  const item = await apiGet<GovServiceDetail>(`/services/${slug}`);
+  const item = await apiGetItem<GovServiceDetail>(`/services/${slug}`);
 
   if (!item) {
     notFound();

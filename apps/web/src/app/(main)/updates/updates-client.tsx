@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { BoyArt } from '@applyfields/ui';
 import Link from 'next/link';
 import {
   Megaphone,
@@ -97,7 +98,7 @@ export function UpdatesClient({ updates }: { updates: UpdateItem[] }) {
       <div className="space-y-3">
         {filteredUpdates.length === 0 ? (
           <div className="rounded-3xl border border-[#c4d2e3] bg-white p-10 text-center shadow-sm">
-            <Megaphone className="mx-auto size-12 text-[#91a8c7]" />
+            <BoyArt pose="no-results" />
             <h3 className="mt-3 text-base font-bold text-[#082046]">No updates match your filter</h3>
             <p className="mt-1 text-sm text-[#536780]">
               New admit cards, results, and answer keys are monitored and published as soon as official boards issue them.

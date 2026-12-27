@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import type { OpportunityDetail } from '@applyfields/types';
 import { OpportunityDetailView } from '@/components/opportunity-detail-view';
-import { apiGet } from '@/lib/api';
+import { apiGetItem } from '@/lib/api';
 
 export async function generateMetadata({
   params,
@@ -11,7 +11,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const item = await apiGet<OpportunityDetail>(`/opportunities/${slug}`);
+  const item = await apiGetItem<OpportunityDetail>(`/opportunities/${slug}`);
 
   if (!item) {
     return {
@@ -54,7 +54,7 @@ export default async function Page({
 }) {
   await connection();
   const { slug } = await params;
-  const item = await apiGet<OpportunityDetail>(`/opportunities/${slug}`);
+  const item = await apiGetItem<OpportunityDetail>(`/opportunities/${slug}`);
 
   if (!item || item.type !== 'govt_job') {
     notFound();

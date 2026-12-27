@@ -1,5 +1,5 @@
 import type { SearchResponse, SearchResult, SearchResultType } from '@applyfields/types';
-import { cn } from '@applyfields/ui';
+import { BoyArt, cn } from '@applyfields/ui';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { FilterBar, type ListSearchParams } from '@/components/opportunity';
@@ -88,6 +88,7 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
           </div>
         ) : !data || data.total === 0 ? (
           <div className="space-y-3 rounded-xl border border-[#c4d2e3] bg-[#F8FBFF] p-8 text-center">
+            <BoyArt pose="no-results" />
             <h2 className="text-base font-bold text-[#082046]">No matches</h2>
             <p className="text-sm text-[#526987]">
               Search covers published, open jobs, exams, scholarships, admissions and services. Try fewer words or the

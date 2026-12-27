@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import { BoyArt } from '@applyfields/ui';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -239,8 +240,9 @@ export default function SkillsPage() {
           </p>
 
           {filteredSkills.length === 0 ? (
-            <div className="rounded-lg border border-[#dec9a5] bg-[#f8f5ef] p-6">
-              <h2 className="font-semibold text-[#082046]">No skills match that search.</h2>
+            <div className="rounded-lg border border-[#dec9a5] bg-[#f8f5ef] p-6 text-center">
+              <BoyArt pose="no-results" />
+              <h2 className="mt-3 font-semibold text-[#082046]">No skills match that search.</h2>
               <p className="mt-1 text-sm text-[#536780]">Try a shorter word, or pick “All” above.</p>
             </div>
           ) : (

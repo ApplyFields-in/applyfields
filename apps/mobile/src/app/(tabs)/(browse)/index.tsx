@@ -184,9 +184,10 @@ export default function ApplyFeed() {
           ListHeaderComponent={header}
           ListEmptyComponent={
             error ? (
-              <Empty icon="cloud-offline-outline" title="Could not load" body={error} />
+              <Empty pose="page-error" title="Could not load" body={error} />
             ) : (
               <Empty
+                pose="no-results"
                 title="Nothing matches yet"
                 body="Try another filter, or clear the search box."
               />

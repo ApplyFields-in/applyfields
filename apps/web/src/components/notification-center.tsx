@@ -7,7 +7,7 @@ import type {
   NotificationPreferences,
   NotificationPreferencesInput,
 } from '@applyfields/types';
-import { Badge, buttonClass, Card, cn, EmptyState, SectionTitle } from '@applyfields/ui';
+import { Badge, BoyArt, buttonClass, Card, cn, EmptyState, SectionTitle } from '@applyfields/ui';
 import { Bell, Check } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -68,7 +68,7 @@ export function NotificationInbox({ initial }: { initial: NotificationList }) {
   if (list.items.length === 0) {
     return (
       <EmptyState
-        icon={<Bell />}
+        art={<BoyArt pose="no-alerts" />}
         title={t('notif_empty_title', 'No notifications yet')}
         text={t(
           'notif_empty_desc',

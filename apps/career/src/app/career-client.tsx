@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { BoyArt } from '@applyfields/ui';
 import Link from 'next/link';
 import { Search, X } from 'lucide-react';
 import { apiGet } from '@/lib/api';
@@ -216,8 +217,9 @@ export function CareerClient({ initial }: { initial: CareerInitial }) {
           {loadingCareers || (searching && results === null) ? (
             <p className="rounded-lg border border-[#dec9a5] bg-[#f8f5ef] p-6 text-sm text-[#536780]">{t('career_loading', 'Loading careers…')}</p>
           ) : listed.length === 0 ? (
-            <div className="rounded-lg border border-[#dec9a5] bg-[#f8f5ef] p-6">
-              <h2 className="font-semibold text-[#082046]">
+            <div className="rounded-lg border border-[#dec9a5] bg-[#f8f5ef] p-6 text-center">
+              {apiUnavailable && !searching ? <BoyArt pose="page-error" /> : <BoyArt pose="no-results" />}
+              <h2 className="mt-3 font-semibold text-[#082046]">
                 {searching ? `No careers match “${searched}”.` : apiUnavailable ? 'Career information is unavailable right now.' : 'No careers published in this category yet.'}
               </h2>
               <p className="mt-1 text-sm text-[#536780]">{searching ? 'Try a shorter word, like “engineer” or “doctor”.' : 'Try another category or return later.'}</p>

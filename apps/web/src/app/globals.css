@@ -6,6 +6,18 @@
 /* let Tailwind see the class names used inside the shared components */
 @source "../../../../packages/ui/src";
 
+/* Phones: the job page's Apply bar (sticky-mobile-action-bar.tsx, h-15) lifts everything that floats above the bottom tabs. */
+@media (width < 40rem) {
+  body:has(.apply-bar) {
+    --apply-bar: 3.75rem;
+  }
+  /* packages/ui ScrollToTop: sat on the Home tab. Behind messages and the cookie banner (z-50). */
+  [aria-label='Scroll back to top'] {
+    bottom: calc(5rem + var(--apply-bar, 0px));
+    z-index: 40;
+  }
+}
+
 /* Print & Offline Export Optimization */
 @media print {
   /* Hide navigation, floating bars, footers, interactive buttons, and cookie banners */

@@ -177,10 +177,10 @@ export default function Centres() {
         )}
         ListEmptyComponent={
           error ? (
-            <Empty icon="cloud-offline-outline" title="Could not load" body={error} />
+            <Empty pose="page-error" title="Could not load" body={error} />
           ) : (
             <Empty
-              icon="business-outline"
+              pose="no-results"
               title="No verified centres listed here yet"
               body="Centres join ApplyFields every week. Check back soon."
             />

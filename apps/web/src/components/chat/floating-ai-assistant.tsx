@@ -625,7 +625,7 @@ export function FloatingAiAssistant() {
       {!isOpen && (
         <aside
           aria-label="Fieldy - ApplyFields AI Assistant"
-          className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-3 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 duration-300"
+          className="fixed bottom-[calc(5rem+var(--apply-bar,0px))] right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-3 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 duration-300"
         >
           {/* Friendly Floating Greeting Tooltip */}
           <button

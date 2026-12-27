@@ -1,3 +1,5 @@
+import { INDIAN_STATES } from '@applyfields/types/src/india-locations';
+
 /** Eligibility Check choices, shared by /eligibility and the home quick check (values the API's `edu`, `social`, `domicile` take). */
 export const EDUCATION_LEVELS = [
   { id: '10th', label: 'Class 10th (Secondary)' },
@@ -15,13 +17,4 @@ export const CATEGORIES = [
   { id: 'EWS', label: 'EWS (Economically Weaker Section)' },
 ];
 
-export const STATES = [
-  { code: 'ALL', name: 'All India (Central)' },
-  { code: 'TS', name: 'Telangana' },
-  { code: 'AP', name: 'Andhra Pradesh' },
-  { code: 'KA', name: 'Karnataka' },
-  { code: 'MH', name: 'Maharashtra' },
-  { code: 'DL', name: 'Delhi NCR' },
-  { code: 'TN', name: 'Tamil Nadu' },
-  { code: 'UP', name: 'Uttar Pradesh' },
-];
+export const STATES = [{ code: 'ALL', name: 'All India (Central)' }, ...INDIAN_STATES];

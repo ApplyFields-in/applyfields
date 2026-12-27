@@ -72,9 +72,9 @@ export default function Services() {
           }
           ListEmptyComponent={
             error ? (
-              <Empty icon="cloud-offline-outline" title="Could not load" body={error} />
+              <Empty pose="page-error" title="Could not load" body={error} />
             ) : (
-              <Empty icon="business-outline" title="No services match that search" />
+              <Empty pose="no-results" title="No services match that search" />
             )
           }
         />

@@ -2,8 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Bell, LogIn } from 'lucide-react';
-import { buttonClass, EmptyState, PageHeader } from '@applyfields/ui';
+import { Bell } from 'lucide-react';
+import { BoyArt, buttonClass, EmptyState, PageHeader } from '@applyfields/ui';
 import { useLanguage } from '@/lib/i18n/language-context';
 
 export function NotificationsPageHeader() {
@@ -27,7 +27,7 @@ export function NotificationsLoginRequired() {
 
   return (
     <EmptyState
-      icon={<LogIn />}
+      art={<BoyArt pose="sign-in" />}
       title={t('notif_login_title', 'Log in to see your notifications')}
       text={t(
         'notif_login_desc',
