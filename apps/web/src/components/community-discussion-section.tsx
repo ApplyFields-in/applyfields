@@ -208,7 +208,10 @@ export function CommunityDiscussionSection({
 
     setSubmittingReport(true);
     const payload: ReportContentInput = {
-      item_type: 'opportunity',
+      item_type:
+        reportingItem.type === 'comment'
+          ? 'community_comment'
+          : 'community_thread',
       item_id: reportingItem.id,
       reason: reportReason,
       details: reportDetails.trim() || undefined,

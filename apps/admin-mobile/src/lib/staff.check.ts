@@ -5,7 +5,12 @@ import {
   ESCALATION_ROLES,
   GUIDE_VERIFY_ROLES,
   LOCK_AFTER_MS,
+  USER_BLOCK_ROLES,
+  USER_LIST_ROLES,
+  USER_ROLE_CHANGE_ROLES,
   alertRoute,
+  canDisableUser,
+  canManageUserRoles,
   canUse,
   departmentsForRoles,
   guideNeedsCheck,
@@ -95,4 +100,20 @@ assert.equal(canUse(['reviewer'], ESCALATION_ROLES), false);
 assert.equal(canUse(['support'], GUIDE_VERIFY_ROLES), false);
 assert.equal(canUse(['admin'], GUIDE_VERIFY_ROLES), true);
 
-console.log('admin-mobile alerts + guides rules: ok');
+// ---------- user management rules ----------
+assert.equal(canUse(['support'], USER_LIST_ROLES), true);
+assert.equal(canUse(['reviewer'], USER_LIST_ROLES), false);
+assert.equal(canUse(['support'], USER_BLOCK_ROLES), false);
+assert.equal(canUse(['admin'], USER_BLOCK_ROLES), true);
+assert.equal(canUse(['admin'], USER_ROLE_CHANGE_ROLES), false);
+assert.equal(canUse(['super_admin'], USER_ROLE_CHANGE_ROLES), true);
+assert.equal(canManageUserRoles(['admin']), false);
+assert.equal(canManageUserRoles(['super_admin']), true);
+assert.equal(canDisableUser(['admin'], ['support'], 'a1', 'u1'), true);
+assert.equal(canDisableUser(['admin'], ['super_admin'], 'a1', 'sa1'), false);
+assert.equal(canDisableUser(['admin'], ['admin'], 'a1', 'a1'), false);
+assert.equal(canDisableUser(['super_admin'], ['super_admin'], 'sa1', 'sa2'), true);
+assert.equal(alertRoute('https://admin.applyfields.com/users'), '/users');
+assert.equal(alertRoute(`https://admin.applyfields.com/users/${P}`), `/user/${P}`);
+
+console.log('admin-mobile alerts + guides + users rules: ok');

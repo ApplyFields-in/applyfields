@@ -8,7 +8,7 @@ import type { Ionicons } from '@expo/vector-icons';
 import { CapsuleTabs } from '@/components/capsule-tabs';
 import type { TabMenuItem, TabMenus } from '@/components/tab-motion';
 import { useSession } from '@/lib/session';
-import { ESCALATION_ROLES, GUIDE_LIST_ROLES, TABS, canUse, tabsForRoles, type TabName } from '@/lib/staff';
+import { ESCALATION_ROLES, GUIDE_LIST_ROLES, TABS, USER_LIST_ROLES, canUse, tabsForRoles, type TabName } from '@/lib/staff';
 
 const ICON: Record<TabName, keyof typeof Ionicons.glyphMap> = {
   pulse: 'pulse-outline',
@@ -26,6 +26,7 @@ export default function DeskTabs() {
   const desks: TabMenuItem[] = [
     ...(canUse(roles, ESCALATION_ROLES) ? [{ label: 'Escalations', icon: 'alert-circle-outline', href: '/escalations' } as const] : []),
     ...(canUse(roles, GUIDE_LIST_ROLES) ? [{ label: 'Service guides', icon: 'book-outline', href: '/guides' } as const] : []),
+    ...(canUse(roles, USER_LIST_ROLES) ? [{ label: 'Users', icon: 'people-outline', href: '/users' } as const] : []),
   ];
   const menus: TabMenus = {
     pulse: { title: 'Pulse', items: desks },

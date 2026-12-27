@@ -66,7 +66,12 @@ export default function Pulse() {
         ) : null}
         <Tile icon="alarm-outline" label="Deadlines in 7 days" value={stat('deadlines_week')} />
         <Tile icon="checkmark-done-outline" label="Published this week" value={stat('published_week')} />
-        <Tile icon="people-outline" label="Registered users" value={stat('users')} />
+        <Tile
+          icon="people-outline"
+          label="Registered users"
+          value={stat('users')}
+          href={support ? '/users' : undefined}
+        />
         {reviewer ? (
           <>
             <Tile icon="mail-unread-outline" label="Emails failed" value={notif.data?.counts.failed ?? null} urgent />

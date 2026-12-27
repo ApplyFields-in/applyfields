@@ -65,6 +65,8 @@ export const reportContentSchema = z.object({
     'roadmap',
     'partner',
     'update',
+    'community_thread',
+    'community_comment',
   ]),
   item_id: z.string().uuid(),
   reason: z.enum([

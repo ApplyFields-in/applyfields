@@ -37,6 +37,7 @@ import {
   FilePenLine,
 } from 'lucide-react';
 import { DocumentPreviewExtractorModal } from '@/components/document-preview-extractor-modal';
+import { AadhaarQrModal } from '@/components/documents/aadhaar-qr-modal';
 import { VaultConsentModal } from '@/components/documents/vault-consent-modal';
 import { useLanguage } from '@/lib/i18n/language-context';
 import { RESUME_MAKER_URL, goToResumeMaker } from '@/lib/urls';
@@ -294,11 +295,46 @@ export default function DocumentsPage() {
   const [inspectingDoc, setInspectingDoc] = useState<UserDocumentSummary | null>(null);
   const [isInspectorOpen, setIsInspectorOpen] = useState(false);
 
+  // Aadhaar UIDAI Secure QR extract-and-discard modal state
+  const [isAadhaarQrOpen, setIsAadhaarQrOpen] = useState(false);
+
+  // Delete All confirmation modal state
+  const [isDeleteAllOpen, setIsDeleteAllOpen] = useState(false);
+  const [deleteAllConfirmText, setDeleteAllConfirmText] = useState('');
+  const [deletingAll, setDeletingAll] = useState(false);
+
   function handleDocumentUpdated(updated: UserDocumentSummary) {
     setDocuments((prev) =>
       prev.map((d) => (d.id === updated.id ? updated : d)),
     );
     setInspectingDoc(updated);
+  }
+
+  async function handleDeleteAllDocuments(e: React.FormEvent) {
+    e.preventDefault();
+    if (deleteAllConfirmText.trim().toUpperCase() !== 'DELETE') {
+      setError('Please type DELETE to confirm removing all vault documents.');
+      return;
+    }
+    setDeletingAll(true);
+    setError(null);
+    setMessage(null);
+    try {
+      const res = await apiDelete<{ success: boolean; deleted_count?: number }>('/documents');
+      if (res.error) {
+        throw new Error(res.error);
+      }
+      const count = res.data?.deleted_count ?? documents.length;
+      setDocuments([]);
+      setIsDeleteAllOpen(false);
+      setDeleteAllConfirmText('');
+      setMessage(`Deleted all ${count} document(s) from your encrypted vault.`);
+      await fetchDocuments();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to delete all documents.');
+    } finally {
+      setDeletingAll(false);
+    }
   }
 
   // Readiness checker state
@@ -361,6 +397,12 @@ export default function DocumentsPage() {
   }, [selectedOpportunitySlug, documents]);
 
   function proceedToUploadModal(typeCode: string) {
+    if (typeCode === 'aadhaar') {
+      setError(null);
+      setMessage(null);
+      setIsAadhaarQrOpen(true);
+      return;
+    }
     const config = DOCUMENT_TYPES.find((d) => d.code === typeCode);
     setSelectedDocType(typeCode);
     setDocTitle(config ? getDocTypeLabel(config.code, config.label) : '');
@@ -661,15 +703,31 @@ export default function DocumentsPage() {
         <h1 className="text-2xl font-extrabold tracking-tight text-[#082046] sm:text-3xl">
           {t('doc_title', 'My Documents')}
         </h1>
-        <a
-          href={RESUME_MAKER_URL}
-          onClick={(e) => void goToResumeMaker(e)}
-          className="inline-flex items-center gap-2 self-start sm:self-auto rounded-2xl bg-[#0e7bf4] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#0c6cd7] transition"
-        >
-          <FilePenLine className="size-4" />
-          <span>Resume Maker</span>
-          <ExternalLink className="size-3.5 opacity-80" />
-        </a>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          {isAuthenticated && documents.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteAllConfirmText('');
+                setError(null);
+                setIsDeleteAllOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-100 transition"
+            >
+              <Trash2 className="size-3.5" />
+              <span>Delete All Documents</span>
+            </button>
+          )}
+          <a
+            href={RESUME_MAKER_URL}
+            onClick={(e) => void goToResumeMaker(e)}
+            className="inline-flex items-center gap-2 rounded-2xl bg-[#0e7bf4] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#0c6cd7] transition"
+          >
+            <FilePenLine className="size-4" />
+            <span>Resume Maker</span>
+            <ExternalLink className="size-3.5 opacity-80" />
+          </a>
+        </div>
       </div>
 
       {/* Sign In Required Notice Banner */}
@@ -1042,6 +1100,81 @@ export default function DocumentsPage() {
         onClose={() => setIsInspectorOpen(false)}
         onDocumentUpdated={handleDocumentUpdated}
       />
+
+      {/* Aadhaar Extract-and-Discard UIDAI Secure QR Modal */}
+      <AadhaarQrModal
+        isOpen={isAadhaarQrOpen}
+        onClose={() => setIsAadhaarQrOpen(false)}
+        onSuccess={async (doc) => {
+          setIsAadhaarQrOpen(false);
+          setMessage(
+            `Masked Aadhaar (${doc.masked_identifier || '**** ****'}) saved securely. Original unmasked image was discarded.`,
+          );
+          await fetchDocuments();
+        }}
+      />
+
+      {/* Delete All Documents Confirmation Modal */}
+      {isDeleteAllOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-all-docs-title"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-rose-200 bg-white p-6 shadow-xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 id="delete-all-docs-title" className="text-base font-bold text-rose-800">
+                  Delete All Vault Documents
+                </h2>
+                <p className="mt-1 text-xs text-[#536780]">
+                  This permanently erases all {documents.length} uploaded document(s) and resumes from encrypted storage while keeping your ApplyFields account active.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsDeleteAllOpen(false)}
+                className="rounded-lg p-1 text-[#536780] hover:bg-[#F0F4F8]"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleDeleteAllDocuments} className="mt-4 space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-[#082046]">
+                  Type <span className="font-mono text-rose-700">DELETE</span> to confirm
+                </label>
+                <input
+                  type="text"
+                  value={deleteAllConfirmText}
+                  onChange={(e) => setDeleteAllConfirmText(e.target.value)}
+                  placeholder="DELETE"
+                  required
+                  className="mt-1 w-full rounded-xl border border-[#c4d2e3] bg-white px-3 py-2 text-xs font-mono text-[#082046] outline-none focus:border-rose-500"
+                />
+              </div>
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsDeleteAllOpen(false)}
+                  className="rounded-xl border border-[#c4d2e3] px-4 py-2 text-xs font-semibold text-[#536780] hover:bg-[#F0F4F8]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={deletingAll || deleteAllConfirmText.trim().toUpperCase() !== 'DELETE'}
+                  className="rounded-xl bg-rose-700 px-4 py-2 text-xs font-bold text-white hover:bg-rose-800 disabled:opacity-50"
+                >
+                  {deletingAll ? 'Deleting...' : 'Delete All Documents'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

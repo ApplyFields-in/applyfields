@@ -296,7 +296,7 @@ export function ReportsClient({
                           Hide &amp; Resolve
                         </button>
 
-                        {report.item_type === 'thread' && (
+                        {(report.item_type === 'community_thread' || report.item_type === 'thread') && (
                           <button
                             type="button"
                             onClick={() => handleOpenActionModal(report, 'lock')}

@@ -110,6 +110,35 @@ export function kycRows<D extends KycDoc>(specs: readonly KycSpec[], docs: reado
 export const ESCALATION_ROLES = ['support'] as const;
 export const GUIDE_LIST_ROLES = ['support'] as const;
 export const GUIDE_VERIFY_ROLES = ['admin'] as const;
+export const USER_LIST_ROLES = ['support'] as const;
+export const USER_BLOCK_ROLES = ['admin'] as const;
+export const USER_ROLE_CHANGE_ROLES = ['super_admin'] as const;
+
+export const STAFF_ROLE_OPTIONS = [
+  { role: 'support', label: 'Support', note: 'KYC verification, bookings & user lookup' },
+  { role: 'content_editor', label: 'Content editor', note: 'Create & edit jobs, exams, services' },
+  { role: 'reviewer', label: 'Reviewer', note: 'Publish drafts & moderation' },
+  { role: 'admin', label: 'Admin', note: 'Full desk access, disable accounts & broadcasts' },
+  { role: 'super_admin', label: 'Super admin', note: 'All permissions including staff role changes' },
+] as const;
+
+export type ManagedStaffRole = (typeof STAFF_ROLE_OPTIONS)[number]['role'];
+
+export function canDisableUser(
+  actorRoles: readonly string[],
+  targetRoles: readonly string[] = [],
+  actorId?: string | null,
+  targetId?: string | null,
+): boolean {
+  if (!canUse(actorRoles, USER_BLOCK_ROLES)) return false;
+  if (actorId && targetId && actorId === targetId) return false;
+  if (targetRoles.includes('super_admin') && !actorRoles.includes('super_admin')) return false;
+  return true;
+}
+
+export function canManageUserRoles(actorRoles: readonly string[]): boolean {
+  return canUse(actorRoles, USER_ROLE_CHANGE_ROLES);
+}
 
 /** A published guide needs a fresh check when it was never verified or the last check is older than this. */
 export const GUIDE_STALE_DAYS = 90;
@@ -129,6 +158,9 @@ export function alertRoute(link: string | null | undefined): string | null {
   const path = link.replace(/^https?:\/\/[^/]+/i, '').split(/[?#]/)[0];
   if (path === '/disputes') return '/escalations';
   if (path === '/review') return '/queue';
+  if (path === '/users') return '/users';
+  const user = path.match(/^\/users\/([0-9a-f-]{36})$/i);
+  if (user) return `/user/${user[1]}`;
   const partner = path.match(/^\/partners\/([0-9a-f-]{36})$/i);
   if (partner) return `/kyc/${partner[1]}`;
   return null;

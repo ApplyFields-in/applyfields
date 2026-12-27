@@ -1871,7 +1871,9 @@ export interface ReportContentInput {
     | 'career'
     | 'roadmap'
     | 'partner'
-    | 'update';
+    | 'update'
+    | 'community_thread'
+    | 'community_comment';
   item_id: string;
   reason:
     | 'incorrect_info'
