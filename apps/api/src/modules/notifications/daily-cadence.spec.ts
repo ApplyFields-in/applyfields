@@ -17,7 +17,7 @@ describe('runDailyCadence afternoon', () => {
       },
       careers: { findFirst: vi.fn(async () => null) },
     };
-    const svc = new NotificationsService(prisma, {} as any, {} as any);
+    const svc = new NotificationsService(prisma, {} as any, {} as any, {} as any);
     const notify = vi.spyOn(svc, 'notifyMany').mockImplementation(async (items) => items.length);
     return { svc, notify };
   }

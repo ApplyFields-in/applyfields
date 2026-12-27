@@ -18,6 +18,7 @@ const TYPES: { key: MutableNotificationType; label: string }[] = [
   { key: 'correction_window', label: 'Correction windows' },
   { key: 'date_change', label: 'Date changes and extensions' },
   { key: 'saved_item_changed', label: 'Other updates to saved items' },
+  { key: 'daily_morning', label: 'New listings you qualify for (9 am)' },
   { key: 'daily_afternoon', label: 'Afternoon deadline alert (2 pm)' },
 ];
 const DAYS = [30, 14, 7, 3, 1, 0];

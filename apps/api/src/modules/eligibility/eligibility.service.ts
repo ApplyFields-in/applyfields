@@ -8,6 +8,7 @@ import type {
   SocialCategory,
   UserGender,
 } from '@applyfields/types';
+import type { user_education, user_profiles } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { todayIst } from '../opportunities/opportunities.service.js';
 import { checkEligibility, type EligibilityProfile, type RuleSet } from './check-eligibility.js';
@@ -17,6 +18,9 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 const SOCIAL: SocialCategory[] = ['GEN', 'OBC', 'SC', 'ST', 'EWS'];
 const GENDERS: UserGender[] = ['male', 'female', 'transgender', 'prefer_not_to_say'];
 const EDU: EducationLevel[] = ['10th', '12th', 'iti', 'diploma', 'graduate', 'post_graduate', 'phd'];
+
+const EDUCATION = { level: true, degree: true, stream: true, status: true, score: true, score_type: true } as const;
+type EducationRow = Pick<user_education, keyof typeof EDUCATION>;
 
 const EMPTY: EligibilityProfile = {
   date_of_birth: null,
@@ -39,9 +43,13 @@ export class EligibilityService {
       this.prisma.user_profiles.findUnique({ where: { user_id: userId } }),
       this.prisma.user_education.findMany({
         where: { user_id: userId },
-        select: { level: true, degree: true, stream: true, status: true, score: true, score_type: true },
+        select: EDUCATION,
       }),
     ]);
+    return EligibilityService.toProfile(p, education);
+  }
+
+  private static toProfile(p: user_profiles | null, education: EducationRow[]): EligibilityProfile {
     return {
       ...EMPTY,
       ...(p && {
@@ -104,6 +112,36 @@ export class EligibilityService {
     if (!exists) throw new NotFoundException('Opportunity not found');
     const [profile, sets] = await Promise.all([this.profile(userId), this.ruleSets([slug])]);
     return { slug, ...checkEligibility(profile, sets.get(slug) ?? [], iso(todayIst())) };
+  }
+
+  /**
+   * Which of these listings each user qualifies for: eligible or likely eligible, as on the home page.
+   * Users with no match, or too little in their profile to tell, are left out.
+   */
+  async matches(userIds: string[], slugs: string[]): Promise<Map<string, Set<string>>> {
+    const [people, education, sets] = await Promise.all([
+      this.prisma.user_profiles.findMany({ where: { user_id: { in: userIds } } }),
+      this.prisma.user_education.findMany({
+        where: { user_id: { in: userIds } },
+        select: { user_id: true, ...EDUCATION },
+      }),
+      this.ruleSets(slugs),
+    ]);
+    const studied = new Map<string, EducationRow[]>();
+    for (const { user_id, ...e } of education) studied.set(user_id, [...(studied.get(user_id) ?? []), e]);
+
+    const today = iso(todayIst());
+    const out = new Map<string, Set<string>>();
+    for (const p of people) {
+      const profile = EligibilityService.toProfile(p, studied.get(p.user_id) ?? []);
+      if (!EligibilityService.ready(profile)) continue;
+      const fits = slugs.filter((slug) => {
+        const { status } = checkEligibility(profile, sets.get(slug) ?? [], today);
+        return status === 'eligible' || status === 'likely_eligible';
+      });
+      if (fits.length) out.set(p.user_id, new Set(fits));
+    }
+    return out;
   }
 
   /** Adds an eligibility badge to each card. */

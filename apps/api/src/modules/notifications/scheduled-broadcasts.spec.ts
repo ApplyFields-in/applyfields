@@ -16,7 +16,7 @@ describe('runScheduledBroadcasts', () => {
         update: vi.fn(async () => ({})),
       },
     };
-    const svc = new NotificationsService(prisma, {} as any, {} as any);
+    const svc = new NotificationsService(prisma, {} as any, {} as any, {} as any);
     const broadcast = vi
       .spyOn(svc, 'broadcast')
       .mockImplementation(async (i: any) => {

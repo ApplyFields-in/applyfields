@@ -19,7 +19,7 @@ describe('runOpenReminders', () => {
       opportunities: { findMany: vi.fn(async () => openJobs) },
       subscriptions: { findMany: vi.fn(async () => [{ user_id: 'plus-user' }]) },
     };
-    const svc = new NotificationsService(prisma, {} as any, {} as any);
+    const svc = new NotificationsService(prisma, {} as any, {} as any, {} as any);
     const notify = vi.spyOn(svc, 'notify').mockResolvedValue(1);
     return { svc, notify, updateMany };
   }
