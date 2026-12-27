@@ -26,6 +26,12 @@ export function SaveButton({
 }) {
   const router = useRouter();
   const [saved, setSaved] = useState(initial);
+  // The job page has two of these (header + phone bar): follow the server's answer after the other one is used.
+  const [lastInitial, setLastInitial] = useState(initial);
+  if (initial !== lastInitial) {
+    setLastInitial(initial);
+    setSaved(initial);
+  }
   const [busy, setBusy] = useState(false);
   // Bumped on every click so the pop/burst replays (0 = no animation yet).
   const [pulse, setPulse] = useState(0);

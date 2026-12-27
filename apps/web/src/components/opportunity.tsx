@@ -1,4 +1,5 @@
 import type { OpportunityList, OpportunityType } from '@applyfields/types';
+import { INDIAN_STATES } from '@applyfields/types/src/india-locations';
 import { Card, cn } from '@applyfields/ui';
 import { RotateCcw, Search, UserCheck, WifiOff } from 'lucide-react';
 import { cookies } from 'next/headers';
@@ -132,19 +133,9 @@ export function FilterBar({
 
           <select name="state" defaultValue={currentState} aria-label="Filter by state" className={FIELD}>
             <option value="">All states / All India</option>
-            <option value="AP">Andhra Pradesh</option>
-            <option value="TS">Telangana</option>
-            <option value="KA">Karnataka</option>
-            <option value="TN">Tamil Nadu</option>
-            <option value="MH">Maharashtra</option>
-            <option value="KL">Kerala</option>
-            <option value="DL">Delhi</option>
-            <option value="UP">Uttar Pradesh</option>
-            <option value="WB">West Bengal</option>
-            <option value="GJ">Gujarat</option>
-            <option value="RJ">Rajasthan</option>
-            <option value="MP">Madhya Pradesh</option>
-            <option value="BR">Bihar</option>
+            {INDIAN_STATES.map((st) => (
+              <option key={st.code} value={st.code}>{st.name}</option>
+            ))}
           </select>
 
           <select name="qualification" defaultValue={currentQual} aria-label="Filter by qualification" className={FIELD}>

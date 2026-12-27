@@ -1,113 +1,53 @@
-'use client';
-
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { ExternalLink, PictureInPicture } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
+import { ExternalApplyLink } from '@/components/analytics-tracker';
 import { SaveButton } from '@/components/save-button';
-import { ShareModal } from '@/components/share/share-modal';
-import { PipApplyButton } from '@/components/apply/pip-apply-button';
+import type { officialAction } from '@/lib/official-action';
 
-export interface StickyMobileActionBarProps {
-  title: string;
-  badgeText?: string;
-  primaryCtaLabel?: string;
-  primaryCtaHref: string;
-  isExternal?: boolean;
-  slug: string;
-  itemType: 'opportunity' | 'institution';
-  category?: string;
-  scrollThreshold?: number;
-}
-
+/**
+ * Phones only: last date, Save and the official link, docked on top of the bottom tabs.
+ * While it is on the page, `.apply-bar` lifts the other floating items above it (globals.css).
+ */
 export function StickyMobileActionBar({
-  title,
-  badgeText,
-  primaryCtaLabel = 'Apply Online',
-  primaryCtaHref,
-  isExternal = false,
+  id,
   slug,
-  itemType,
-  category = 'Details',
-  scrollThreshold = 280,
-}: StickyMobileActionBarProps) {
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      if (typeof window !== 'undefined') {
-        setIsVisible(window.scrollY > scrollThreshold);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, [scrollThreshold]);
-
-  if (!isVisible) return null;
-
+  title,
+  saved,
+  status,
+  lastDate,
+  action,
+}: {
+  id: string;
+  slug: string;
+  title: string;
+  saved: boolean;
+  status: string;
+  lastDate: string | null;
+  action: ReturnType<typeof officialAction>;
+}) {
+  const linkClass =
+    'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-[#082046] px-4 text-xs font-bold text-white hover:bg-[#0c2e63] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e7bf4]';
   return (
-    <div className="print:hidden sm:hidden fixed bottom-20 inset-x-0 z-30 px-3 pb-2 pt-1 transition-all duration-300 pointer-events-none">
-      <div className="pointer-events-auto flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 backdrop-blur-md p-2.5 shadow-xl animate-in slide-in-from-bottom-3 duration-200">
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold text-[#082046] truncate">{title}</p>
-          {badgeText && (
-            <span className="text-[10px] font-semibold text-[#0E7BF4] block truncate">
-              {badgeText}
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1.5 shrink-0">
-          <ShareModal
-            variant="icon"
-            title={title}
-            category={category}
-            buttonClassName="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl"
-          />
-
-          <SaveButton
-            itemType={itemType}
-            slug={slug}
-            title={title}
-          />
-
-          {isExternal && (
-            <PipApplyButton
-              title={title}
-              applyUrl={primaryCtaHref}
-              slug={slug}
-              variant="secondary"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-2.5 text-xs font-bold text-[#082046] hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#0e7bf4] focus-visible:outline-none transition-colors shadow-xs"
-            >
-              <PictureInPicture className="size-4 text-[#0e7bf4]" />
-            </PipApplyButton>
-          )}
-
-          {isExternal ? (
-            <a
-              href={primaryCtaHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#082046] px-4 text-xs font-bold text-white hover:bg-[#0c2e63] focus-visible:ring-2 focus-visible:ring-[#0e7bf4] focus-visible:outline-none transition-colors shadow-sm"
-            >
-              <span>{primaryCtaLabel}</span>
-              <ExternalLink className="size-3.5" />
-            </a>
-          ) : (
-            <Link
-              href={primaryCtaHref}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#082046] px-4 text-xs font-bold text-white hover:bg-[#0c2e63] focus-visible:ring-2 focus-visible:ring-[#0e7bf4] focus-visible:outline-none transition-colors shadow-sm"
-            >
-              <span>{primaryCtaLabel}</span>
-            </Link>
-          )}
-        </div>
+    <div
+      role="region"
+      aria-label="Apply and save"
+      className="apply-bar print:hidden fixed inset-x-0 bottom-16 z-30 flex h-15 items-center gap-2 border-t border-slate-200 bg-white/95 px-4 backdrop-blur-md sm:hidden"
+    >
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-xs font-bold text-[#082046]">{status}</p>
+        {lastDate && <p className="truncate text-[11px] text-[#536780]">Last date {lastDate}</p>}
       </div>
+      <div className="[&_button]:size-11">
+        <SaveButton itemType="opportunity" slug={slug} title={title} initial={saved} />
+      </div>
+      {action?.isApply ? (
+        <ExternalApplyLink opportunityId={id} opportunitySlug={slug} href={action.href} className={linkClass}>
+          {action.label} <ExternalLink className="size-3.5" aria-hidden="true" />
+        </ExternalApplyLink>
+      ) : action ? (
+        <a href={action.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+          {action.label} <ExternalLink className="size-3.5" aria-hidden="true" />
+        </a>
+      ) : null}
     </div>
   );
 }
-

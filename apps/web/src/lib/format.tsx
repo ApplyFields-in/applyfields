@@ -1,4 +1,5 @@
 import type { EligibilityStatus, OpportunityType, SearchResultType, UpdateKind } from '@applyfields/types';
+import { INDIAN_STATES } from '@applyfields/types/src/india-locations';
 import { Award, BookOpen, Briefcase, Building, CircleCheck, CircleDashed, CircleHelp, CircleX, Compass, GraduationCap, Landmark, School } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Badge } from '@applyfields/ui';
@@ -142,25 +143,8 @@ export const DATE_KIND_LABEL: Record<string, string> = {
 };
 
 export const STATE_NAMES: Record<string, string> = {
-  AP: 'Andhra Pradesh',
-  TS: 'Telangana',
-  KA: 'Karnataka',
-  TN: 'Tamil Nadu',
-  MH: 'Maharashtra',
-  KL: 'Kerala',
-  DL: 'Delhi',
-  UP: 'Uttar Pradesh',
-  WB: 'West Bengal',
-  GJ: 'Gujarat',
-  RJ: 'Rajasthan',
-  MP: 'Madhya Pradesh',
-  BR: 'Bihar',
-  PB: 'Punjab',
-  HR: 'Haryana',
-  OD: 'Odisha',
-  AS: 'Assam',
-  JH: 'Jharkhand',
   ALL: 'All India',
+  ...Object.fromEntries(INDIAN_STATES.map((s) => [s.code, s.name])),
 };
 
 export function formatCurrency(amount: number | null | undefined): string {

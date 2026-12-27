@@ -63,6 +63,12 @@ export default function Eligibility() {
   const { data, loading, error: loadError } = useApi<OpportunityList>(path);
   const items = useMemo(() => (path ? (data?.items ?? []) : []), [path, data]);
   const eligible = items.filter((o) => o.eligibility === 'eligible').length;
+  const likely = items.filter((o) => o.eligibility === 'likely_eligible').length;
+  const counts = [
+    eligible && `${eligible} you qualify for`,
+    likely && `${likely} you likely qualify for`,
+    items.length > eligible + likely && `${items.length - eligible - likely} to check yourself`,
+  ];
 
   const form = (
     <View style={{ gap: S.md, marginBottom: S.md }}>
@@ -98,9 +104,7 @@ export default function Eligibility() {
       {error ? <Text style={s.error}>{error}</Text> : null}
       <Button label="Check eligibility" icon="checkmark-done" onPress={() => check()} />
       {path && !loading && items.length ? (
-        <Muted>
-          {eligible} you qualify for{items.length > eligible ? ` · ${items.length - eligible} to double-check` : ''}
-        </Muted>
+        <Muted>{counts.filter(Boolean).join(' · ')}</Muted>
       ) : null}
     </View>
   );

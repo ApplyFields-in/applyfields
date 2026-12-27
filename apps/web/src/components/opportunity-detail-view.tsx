@@ -40,6 +40,7 @@ import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PrintExportButton } from '@/components/print-export-button';
 import { QuickSummaryModal } from '@/components/summary/quick-summary-modal';
 import { StickyMobileActionBar } from '@/components/layout/sticky-mobile-action-bar';
+import { officialAction } from '@/lib/official-action';
 import { isSaved, isTracked, apiGetAsUser, apiGetPublic } from '@/lib/server-api';
 import { DATE_KIND_LABEL, DeadlineBadge, ageCutoffDate, DeadlineDot, STATE_NAMES, TYPE_META, daysLeftLabel, estimateSalary, formatCurrency, formatDate } from '@/lib/format';
 
@@ -250,7 +251,6 @@ export async function OpportunityDetailView({ item }: { item: OpportunityDetail 
         <OpportunityTimelineStepper
           dates={item.dates}
           applicationEnd={item.application_end}
-          publishedAt={item.published_at}
           daysLeft={item.days_left}
         />
       </div>
@@ -860,14 +860,13 @@ export async function OpportunityDetailView({ item }: { item: OpportunityDetail 
 
       {/* Sticky Bottom Action Bar for Mobile Viewports */}
       <StickyMobileActionBar
-        title={item.title}
-        badgeText={item.days_left != null ? daysLeftLabel(item.days_left) : (item.application_end ? `Last date: ${item.application_end}` : undefined)}
-        primaryCtaLabel="Apply Online"
-        primaryCtaHref={item.links.apply_url || item.links.official_page_url || meta.base}
-        isExternal={Boolean(item.links.apply_url || item.links.official_page_url)}
+        id={item.id}
         slug={item.slug}
-        itemType="opportunity"
-        category={meta.label}
+        title={item.title}
+        saved={saved}
+        status={opensLater ? `Opens ${formatDate(opensLater)}` : daysLeftLabel(item.days_left)}
+        lastDate={item.application_end ? formatDate(item.application_end) : null}
+        action={officialAction(item.links, !opensLater && (item.days_left ?? 0) >= 0)}
       />
     </>
   );
