@@ -34,7 +34,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Before first paint: does this browser hold a session? The home page hides its signed-out hero with it. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "try{if(localStorage.getItem('currentUser'))document.documentElement.classList.add('has-session')}catch(e){}",
+          }}
+        />
+      </head>
       <body className="min-h-screen bg-white font-sans text-zinc-900 antialiased">
         <LanguageProvider>
           <AuthProvider>
