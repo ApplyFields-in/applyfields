@@ -77,7 +77,8 @@ export function DocumentPreviewExtractorModal({
 
   if (!isOpen || !document) return null;
 
-  const isPdf = document.mime_type?.includes('pdf') || document.file_name?.toLowerCase().endsWith('.pdf');
+  const hasFile = Boolean(document.file_name && !document.details?.no_file_stored);
+  const isPdf = hasFile && (document.mime_type?.includes('pdf') || document.file_name?.toLowerCase().endsWith('.pdf'));
   const previewUrl = `${API_URL}/documents/${document.id}/preview`;
   const downloadUrl = `${API_URL}/documents/${document.id}/download`;
 
@@ -181,7 +182,7 @@ export function DocumentPreviewExtractorModal({
                   {document.title || document.file_name}
                 </h3>
                 <span className="shrink-0 rounded-md bg-slate-200/80 px-2 py-0.5 text-[11px] font-mono font-bold text-slate-700">
-                  {isPdf ? 'PDF' : 'IMAGE'}
+                  {!hasFile ? 'DETAILS' : isPdf ? 'PDF' : 'IMAGE'}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-bold text-blue-800">
                   <Lock className="size-3" />
@@ -189,23 +190,26 @@ export function DocumentPreviewExtractorModal({
                 </span>
               </div>
               <p className="truncate text-xs text-slate-500">
-                {document.file_name} •{' '}
-                {document.size_bytes ? `${(document.size_bytes / 1024).toFixed(1)} KB` : ''} •{' '}
-                Uploaded on {new Date(document.created_at).toLocaleDateString('en-IN')}
+                {hasFile
+                  ? `${document.file_name} • ${document.size_bytes ? `${(document.size_bytes / 1024).toFixed(1)} KB • ` : ''}`
+                  : 'QR details only (no image stored) • '}
+                Added on {new Date(document.created_at).toLocaleDateString('en-IN')}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <a
-              href={downloadUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition"
-            >
-              <Download className="size-3.5 text-[#0e7bf4]" />
-              <span className="hidden sm:inline">Download</span>
-            </a>
+            {hasFile && (
+              <a
+                href={downloadUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition"
+              >
+                <Download className="size-3.5 text-[#0e7bf4]" />
+                <span className="hidden sm:inline">Download</span>
+              </a>
+            )}
             <button
               type="button"
               onClick={onClose}
@@ -224,59 +228,84 @@ export function DocumentPreviewExtractorModal({
             {/* Viewer Controls */}
             <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950 px-4 py-2 text-xs text-slate-300">
               <span className="font-mono text-[11px] text-slate-400">
-                Live Viewer • {isPdf ? 'Embedded PDF Stream' : `${Math.round(zoom * 100)}%`}
+                {!hasFile
+                  ? 'Privacy Mode • Image discarded'
+                  : `Live Viewer • ${isPdf ? 'Embedded PDF Stream' : `${Math.round(zoom * 100)}%`}`}
               </span>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => setZoom((z) => Math.max(0.6, z - 0.2))}
-                  title="Zoom Out"
-                  className="rounded-lg p-1.5 hover:bg-slate-800 hover:text-white"
-                >
-                  <ZoomOut className="size-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setZoom(1);
-                    setRotation(0);
-                  }}
-                  title="Reset Zoom"
-                  className="rounded-lg px-2 py-1 text-[11px] hover:bg-slate-800 hover:text-white"
-                >
-                  Reset
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setZoom((z) => Math.min(2.5, z + 0.2))}
-                  title="Zoom In"
-                  className="rounded-lg p-1.5 hover:bg-slate-800 hover:text-white"
-                >
-                  <ZoomIn className="size-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRotation((r) => (r + 90) % 360)}
-                  title="Rotate 90°"
-                  className="rounded-lg p-1.5 hover:bg-slate-800 hover:text-white"
-                >
-                  <RotateCw className="size-3.5" />
-                </button>
-                <a
-                  href={previewUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  title="Open in Full Window"
-                  className="rounded-lg p-1.5 hover:bg-slate-800 hover:text-white ml-1"
-                >
-                  <ExternalLink className="size-3.5" />
-                </a>
-              </div>
+              {hasFile && (
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setZoom((z) => Math.max(0.6, z - 0.2))}
+                    title="Zoom Out"
+                    className="rounded-lg p-1.5 hover:bg-slate-800 hover:text-white"
+                  >
+                    <ZoomOut className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setZoom(1);
+                      setRotation(0);
+                    }}
+                    title="Reset Zoom"
+                    className="rounded-lg px-2 py-1 text-[11px] hover:bg-slate-800 hover:text-white"
+                  >
+                    Reset
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setZoom((z) => Math.min(2.5, z + 0.2))}
+                    title="Zoom In"
+                    className="rounded-lg p-1.5 hover:bg-slate-800 hover:text-white"
+                  >
+                    <ZoomIn className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRotation((r) => (r + 90) % 360)}
+                    title="Rotate 90°"
+                    className="rounded-lg p-1.5 hover:bg-slate-800 hover:text-white"
+                  >
+                    <RotateCw className="size-3.5" />
+                  </button>
+                  <a
+                    href={previewUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    title="Open in Full Window"
+                    className="rounded-lg p-1.5 hover:bg-slate-800 hover:text-white ml-1"
+                  >
+                    <ExternalLink className="size-3.5" />
+                  </a>
+                </div>
+              )}
             </div>
 
             {/* Viewer Content Canvas */}
             <div className="relative flex-1 overflow-auto p-4 flex items-center justify-center">
-              {isPdf ? (
+              {!hasFile ? (
+                <div className="max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6 text-center text-slate-200 space-y-3">
+                  <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400">
+                    <ShieldCheck className="size-6" />
+                  </div>
+                  <h4 className="text-sm font-bold text-white">No Aadhaar Image Stored</h4>
+                  <p className="text-xs leading-relaxed text-slate-300">
+                    To make sure your full 12-digit Aadhaar number can never leak, your photo or PDF was discarded immediately after reading the QR. Only your masked number (<code className="font-mono text-white">{document.masked_identifier || '**** ****'}</code>) and the QR details on the right were kept.
+                  </p>
+                  <span
+                    className={`inline-block rounded-full px-3 py-1 text-[11px] font-semibold ${
+                      document.details?.aadhaar_qr_verified
+                        ? 'bg-emerald-500/20 text-emerald-300'
+                        : 'bg-amber-500/20 text-amber-200'
+                    }`}
+                  >
+                    {document.details?.aadhaar_qr_verified
+                      ? 'UIDAI Signature Verified'
+                      : 'QR Parsed (Signature Not Verified)'}
+                  </span>
+                </div>
+              ) : isPdf ? (
                 <div className="size-full overflow-hidden rounded-2xl bg-white shadow-xl">
                   <iframe
                     src={`${previewUrl}#toolbar=1&navpanes=0`}

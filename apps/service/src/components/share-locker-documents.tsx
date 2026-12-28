@@ -56,15 +56,35 @@ export function ShareLockerDocuments({
         <p className="text-[11px] text-zinc-500">Your Document Locker is empty.</p>
       ) : (
         <ul className="space-y-1.5">
-          {docs.map((d) => (
-            <li key={d.id}>
-              <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-zinc-200 bg-zinc-100 px-3 py-2 text-xs">
-                <input type="checkbox" checked={selected.includes(d.id)} onChange={() => toggle(d.id)} className="accent-zinc-900" />
-                <FileText className="h-4 w-4 shrink-0 text-zinc-900" />
-                <span className="truncate font-semibold">{d.title || d.document_type_name || d.file_name || d.document_type_code}</span>
-              </label>
-            </li>
-          ))}
+          {docs.map((d) => {
+            const hasFile = Boolean(d.file_name && !d.details?.no_file_stored);
+            return (
+              <li key={d.id}>
+                <label
+                  className={`flex items-center gap-2.5 rounded-xl border border-zinc-200 px-3 py-2 text-xs ${
+                    hasFile ? 'cursor-pointer bg-zinc-100' : 'cursor-not-allowed bg-zinc-50 opacity-60'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    disabled={!hasFile}
+                    checked={hasFile && selected.includes(d.id)}
+                    onChange={() => hasFile && toggle(d.id)}
+                    className="accent-zinc-900"
+                  />
+                  <FileText className="h-4 w-4 shrink-0 text-zinc-900" />
+                  <span className="truncate font-semibold">
+                    {d.title || d.document_type_name || d.file_name || d.document_type_code}
+                  </span>
+                  {!hasFile && (
+                    <span className="ml-auto shrink-0 text-[10px] font-medium text-zinc-500">
+                      Details only · no file
+                    </span>
+                  )}
+                </label>
+              </li>
+            );
+          })}
         </ul>
       )}
       {signedIn && (

@@ -1947,12 +1947,13 @@ export class UsersStore implements OnModuleInit {
         }),
         this.prisma.users.delete({ where: { id: userId } }),
       ]);
-      return docs.map((d) => d.storage_path);
+      return docs.map((d) => d.storage_path).filter(Boolean);
     }
 
     const paths = Array.from(this.documents.values())
       .filter((d) => d.user_id === userId)
-      .map((d) => d.storage_path);
+      .map((d) => d.storage_path)
+      .filter(Boolean);
     for (const [id, d] of this.documents.entries()) {
       if (d.user_id === userId) this.documents.delete(id);
     }

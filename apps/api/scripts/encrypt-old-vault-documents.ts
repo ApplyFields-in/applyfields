@@ -133,7 +133,7 @@ async function run() {
   try {
     const [citizenDocs, partnerDocs, bookingSlips] = await Promise.all([
       prisma.user_documents.findMany({
-        where: { encrypted_key: null, deleted_at: null },
+        where: { encrypted_key: null, deleted_at: null, storage_path: { not: '' } },
         select: { id: true, storage_path: true, mime_type: true, file_name: true },
       }),
       prisma.partner_documents.findMany({
