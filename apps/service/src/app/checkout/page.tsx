@@ -123,7 +123,8 @@ export default function CheckoutPage() {
     let appointmentAt: string | undefined = undefined;
     try {
       if (selectedDate && selectedSlot.startTime) {
-        appointmentAt = new Date(`${selectedDate}T${selectedSlot.startTime}:00`).toISOString();
+        // Slots are in the centre's time (IST), whatever time zone this browser is set to
+        appointmentAt = new Date(`${selectedDate}T${selectedSlot.startTime}:00+05:30`).toISOString();
       }
     } catch {}
 

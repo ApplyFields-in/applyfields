@@ -6,6 +6,7 @@ import {
   formatSlotTimeRange,
   getPeriod,
   holidayOverrideSchema,
+  matchesSlot,
   minutesToTime,
   partnerDirectoryQuerySchema,
   partnerDocumentUploadSchema,
@@ -353,6 +354,16 @@ describe('Session 18: Schedule & Slot Reservation Engine', () => {
     const partnerId = '00000000-0000-0000-0000-000000000001';
     const testDate = '2026-10-26'; // Monday (dayOfWeek = 1)
 
+    it('counts a booking in its own IST slot only', () => {
+      const at = new Date('2026-10-26T16:30:00+05:30'); // 11:00 in UTC
+      expect(matchesSlot(at, testDate, '16:30', '17:00')).toBe(true);
+      expect(matchesSlot(at, testDate, '11:00', '11:30')).toBe(false);
+      expect(matchesSlot(at, testDate, '16:00', '16:30')).toBe(false); // the end time is not part of a slot
+      expect(matchesSlot(at, '2026-10-27', '16:30', '17:00')).toBe(false);
+      // before 5:30 am IST the UTC date is still the day before
+      expect(matchesSlot(new Date('2026-10-26T05:00:00+05:30'), testDate, '05:00', '05:30')).toBe(true);
+    });
+
     it('slices operating hours into discrete slots and excludes lunch break', async () => {
       const mockPrisma: any = {
         partners: {
@@ -438,10 +449,10 @@ describe('Session 18: Schedule & Slot Reservation Engine', () => {
         service_requests: {
           findMany: vi.fn().mockResolvedValue([
             // 2 active bookings for 09:00 slot (at capacity)
-            { id: 'b1', appointment_at: new Date('2026-10-26T09:00:00.000Z') },
-            { id: 'b2', appointment_at: new Date('2026-10-26T09:15:00.000Z') },
+            { id: 'b1', appointment_at: new Date('2026-10-26T09:00:00+05:30') },
+            { id: 'b2', appointment_at: new Date('2026-10-26T09:15:00+05:30') },
             // 1 active booking for 09:30 slot (1 spot left)
-            { id: 'b3', appointment_at: new Date('2026-10-26T09:30:00.000Z') },
+            { id: 'b3', appointment_at: new Date('2026-10-26T09:30:00+05:30') },
           ]),
         },
       };
