@@ -13,7 +13,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { C, R, S, TAP } from '@/theme';
 
 const NO_INTERNET = require('../../assets/lottie/no-internet.json');
-const BACKGROUND = '#f1f1f1'; // the animation's own backdrop, so the letterbox doesn't show
 
 export function OfflineScreen() {
   const net = useNetworkState();
@@ -72,7 +71,7 @@ export function OfflineScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { backgroundColor: BACKGROUND, zIndex: 90 }, // under the launch intro (100)
+  root: { backgroundColor: C.canvas, zIndex: 90 }, // under the launch intro (100)
   safe: { flex: 1, justifyContent: 'center', padding: S.xl },
   anim: { width: '100%', aspectRatio: 16 / 9 },
   copy: { alignItems: 'center', marginTop: S.lg, gap: S.sm },

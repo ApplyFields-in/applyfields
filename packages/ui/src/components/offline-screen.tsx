@@ -5,7 +5,7 @@ import { WifiOff } from 'lucide-react';
 
 /**
  * Full-screen "No internet" overlay with a looping Lottie. Shows when the browser goes offline,
- * hides when it's back. The player and the animation (~1.3 MB, 127 frames) can't be fetched once
+ * hides when it's back. The player and the animation (~1.6 MB, 127 frames) can't be fetched once
  * the connection is gone, so they're loaded ahead into memory when the page is idle; skipped on
  * Data Saver, where the overlay shows without the animation.
  * Each app serves the file at public/lottie/no-internet.json.
@@ -26,15 +26,6 @@ function warm(): Promise<[Player, unknown]> {
   });
   return preload;
 }
-
-/** The frames have a vignette; fade their edges into the page so no rectangle shows. */
-const EDGES = 'linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent)';
-const FADE_EDGES = {
-  maskImage: EDGES,
-  maskComposite: 'intersect',
-  WebkitMaskImage: EDGES,
-  WebkitMaskComposite: 'source-in',
-} as const;
 
 export function OfflineScreen() {
   const [offline, setOffline] = useState(false);
@@ -95,9 +86,9 @@ export function OfflineScreen() {
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="offline-title"
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-y-auto bg-[#f1f1f1] px-4 py-8 text-center"
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-y-auto bg-white px-4 py-8 text-center"
     >
-      <div className="relative aspect-video w-full max-w-2xl" style={FADE_EDGES} aria-hidden="true">
+      <div className="relative aspect-video w-full max-w-2xl" aria-hidden="true">
         {/* lottie owns this node's children, so React keeps the fallback outside it */}
         <div ref={box} className="absolute inset-0" />
         {!animated && <WifiOff className="absolute inset-0 m-auto size-16 text-teal/40" />}
