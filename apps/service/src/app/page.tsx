@@ -9,6 +9,7 @@ import type { SavedAddress } from '@applyfields/types';
 import { LocationPicker, readPicked } from '@/components/location-picker';
 import { MapPin, Star, Phone, ArrowRight, Search, LocateFixed, Plus } from 'lucide-react';
 import { useCart, CartPartner } from '@/lib/cart-context';
+import { NextVisit } from '@/components/next-visit';
 import { OpenStreetMap, MapCenterPin } from '@/components/open-street-map';
 import { isVisakhapatnam, VIZAG_SAMPLE_CENTRES } from '@/lib/sample-centres';
 
@@ -110,7 +111,7 @@ export default function ServicesHomePage() {
   const [pickerMode, setPickerMode] = useState<null | 'pick' | 'locate'>(null);
   const [loaded, setLoaded] = useState(false);
 
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, loading: authLoading } = useAuth();
   const { addItem } = useCart();
 
   useEffect(() => {
@@ -340,11 +341,44 @@ export default function ServicesHomePage() {
   }
 
   const count = filteredCenters.length;
+  const DirectoryTitle = isLoggedIn ? 'h1' : 'h2';
+
+  const searchForm = (
+    <form
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        document.getElementById('centres')?.scrollIntoView({ behavior: 'smooth' });
+      }}
+      className="flex items-center gap-2 rounded-lg border border-zinc-300 bg-white p-1.5 focus-within:border-zinc-900"
+    >
+      <Search className="ml-2 size-4 shrink-0 text-zinc-500" aria-hidden="true" />
+      <label htmlFor="centre-search" className="sr-only">
+        Search centres
+      </label>
+      <input
+        id="centre-search"
+        type="search"
+        placeholder="PIN code, centre name or service, like PAN card"
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        className="w-full bg-transparent px-1 py-2 text-[15px] outline-none placeholder:text-zinc-400"
+      />
+      <button
+        type="submit"
+        className={`shrink-0 rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
+      >
+        Search
+      </button>
+    </form>
+  );
 
   return (
     <div className="text-zinc-900">
-      {/* Hero: the promise and the search on the left, how a visit works on the right */}
-      <section className="mx-auto grid max-w-6xl gap-12 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[1fr_21rem] lg:items-end lg:pb-20 lg:pt-20">
+      {/* Signed out only. Hero: the promise and the search on the left, how a visit works on the right.
+          Until we know who it is, layout.tsx's has-session flag keeps it from flashing for signed-in people. */}
+      {!isLoggedIn && (
+      <section className={`${authLoading ? '[.has-session_&]:hidden ' : ''}mx-auto grid max-w-6xl gap-12 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[1fr_21rem] lg:items-end lg:pb-20 lg:pt-20`}>
         <div>
           <h1 className="max-w-[15ch] text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[3.5rem]">
             Book a time at a centre near you.
@@ -354,33 +388,7 @@ export default function ServicesHomePage() {
             details once, and skip the queue at the counter.
           </p>
 
-          <form
-            role="search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              document.getElementById('centres')?.scrollIntoView({ behavior: 'smooth' });
-            }}
-            className="mt-8 flex max-w-xl items-center gap-2 rounded-lg border border-zinc-300 bg-white p-1.5 focus-within:border-zinc-900"
-          >
-            <Search className="ml-2 size-4 shrink-0 text-zinc-500" aria-hidden="true" />
-            <label htmlFor="centre-search" className="sr-only">
-              Search centres
-            </label>
-            <input
-              id="centre-search"
-              type="search"
-              placeholder="PIN code, centre name or service, like PAN card"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-transparent px-1 py-2 text-[15px] outline-none placeholder:text-zinc-400"
-            />
-            <button
-              type="submit"
-              className={`shrink-0 rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
-            >
-              Search
-            </button>
-          </form>
+          <div className="mt-8 max-w-xl">{searchForm}</div>
 
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
             <button type="button" onClick={() => setPickerMode('locate')} className={textLink}>
@@ -392,41 +400,6 @@ export default function ServicesHomePage() {
               {savedAddresses.length > 0 ? `Saved addresses (${savedAddresses.length})` : 'Pick an area'}
             </button>
           </div>
-
-          {isLoggedIn && (
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-              {savedAddresses.length > 0 ? (
-                <>
-                  {savedAddresses.map((addr) => {
-                    const isSelected = activeLocation === addr.area;
-                    return (
-                      <button
-                        key={addr.id}
-                        type="button"
-                        aria-pressed={isSelected}
-                        onClick={() => setSavedAddress(addr)}
-                        className={`inline-flex max-w-[16rem] items-center gap-1.5 rounded-full border px-3 py-1 ${focusRing} ${
-                          isSelected
-                            ? 'border-zinc-900 bg-zinc-900 text-white'
-                            : 'border-zinc-300 text-zinc-700 hover:border-zinc-900'
-                        }`}
-                      >
-                        <span className="font-medium">{addr.label}</span>
-                        <span className={`truncate ${isSelected ? 'text-zinc-300' : 'text-zinc-500'}`}>{addr.area}</span>
-                      </button>
-                    );
-                  })}
-                  <Link href="/profile" className={`${textLink} text-zinc-600`}>
-                    Manage
-                  </Link>
-                </>
-              ) : (
-                <Link href="/profile" className={`${textLink} text-zinc-600`}>
-                  Save an address in your profile to find centres in one tap
-                </Link>
-              )}
-            </div>
-          )}
         </div>
 
         <ol className="space-y-6 border-t border-zinc-200 pt-8 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
@@ -439,18 +412,26 @@ export default function ServicesHomePage() {
           ))}
         </ol>
       </section>
+      )}
 
       {/* The directory: what people came for */}
-      <section id="centres" className="scroll-mt-16 border-t border-zinc-200" aria-labelledby="centres-heading">
-        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 lg:py-16">
+      <section id="centres" className={`scroll-mt-16 ${isLoggedIn ? '' : 'border-t border-zinc-200'}`} aria-labelledby="centres-heading">
+        <div className={`mx-auto max-w-6xl px-5 sm:px-8 ${isLoggedIn ? 'pb-14 pt-8 lg:pb-16 lg:pt-10' : 'py-14 lg:py-16'}`}>
+          {isLoggedIn && <NextVisit />}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 id="centres-heading" className="text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">
-                Verified centres
-              </h2>
+              <DirectoryTitle id="centres-heading" className="text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">
+                {isLoggedIn && placeName && count > 0 ? `Verified centres near ${placeName}` : 'Verified centres'}
+              </DirectoryTitle>
               <p className="mt-1.5 text-[15px] text-zinc-600">
                 {count} {count === 1 ? 'centre' : 'centres'}
                 {userLocation && count > 0 ? ', nearest first' : ''}
+                {isLoggedIn && (
+                  <button type="button" onClick={() => setPickerMode('pick')} className={`${textLink} ml-3`}>
+                    <MapPin className="size-4" aria-hidden="true" />
+                    {placeName || userLocation ? 'Change location' : 'Set location'}
+                  </button>
+                )}
               </p>
               {filteredCenters.some((c) => c.sample) && (
                 <p className="mt-1 text-sm text-zinc-500">
@@ -474,6 +455,38 @@ export default function ServicesHomePage() {
               ))}
             </div>
           </div>
+
+          {isLoggedIn && (
+            <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center">
+              <div className="w-full max-w-xl">{searchForm}</div>
+              {savedAddresses.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  {savedAddresses.map((addr) => {
+                    const isSelected = activeLocation === addr.area;
+                    return (
+                      <button
+                        key={addr.id}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => setSavedAddress(addr)}
+                        className={`inline-flex max-w-[16rem] items-center gap-1.5 rounded-full border px-3 py-1 ${focusRing} ${
+                          isSelected
+                            ? 'border-zinc-900 bg-zinc-900 text-white'
+                            : 'border-zinc-300 text-zinc-700 hover:border-zinc-900'
+                        }`}
+                      >
+                        <span className="font-medium">{addr.label}</span>
+                        <span className={`truncate ${isSelected ? 'text-zinc-300' : 'text-zinc-500'}`}>{addr.area}</span>
+                      </button>
+                    );
+                  })}
+                  <Link href="/profile" className={`${textLink} text-zinc-600`}>
+                    Manage
+                  </Link>
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="mt-6 flex gap-1 overflow-x-auto border-b border-zinc-200 text-sm" role="group" aria-label="Filter by kind">
             {CATEGORIES.map((cat) => (
