@@ -4,7 +4,6 @@ import {
   Controller,
   Delete,
   Get,
-  NotFoundException,
   Param,
   Patch,
   Post,
@@ -13,7 +12,6 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import { existsSync } from 'node:fs';
 import { z } from 'zod';
 import { clientIp } from '../../common/client-ip.js';
 import { ZodPipe } from '../../common/zod.pipe.js';
@@ -35,19 +33,7 @@ const uploadDocumentSchema = z.object({
 
 const uploadAadhaarQrSchema = z.object({
   fileName: z.string().trim().max(200).optional(),
-  fileBase64: z.string().min(10, 'Aadhaar PNG content is required'),
-  qrData: z.string().trim().min(10).max(20000).optional(),
-  maskBoxes: z
-    .array(
-      z.object({
-        x: z.number().min(0).max(1),
-        y: z.number().min(0).max(1),
-        width: z.number().min(0.01).max(1),
-        height: z.number().min(0.01).max(1),
-      }),
-    )
-    .max(10)
-    .optional(),
+  fileBase64: z.string().min(10, 'Aadhaar image content is required'),
 });
 
 const grantVaultConsentSchema = z.object({

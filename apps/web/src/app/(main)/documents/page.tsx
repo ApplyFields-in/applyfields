@@ -74,19 +74,19 @@ const CUSTOM_SLOT: DocTypeConfig = {
 };
 
 /**
- * Off until the upload makes sure the full Aadhaar number is really covered. Set to true to bring it back.
- * An Aadhaar saved earlier still shows, so it can be opened, downloaded or deleted.
+ * Re-enabled: Aadhaar uploads route through AadhaarQrModal + /documents/aadhaar-qr,
+ * which reads the QR, saves only last 4 digits + QR details, and stores no image file.
  */
-const AADHAAR_UPLOAD_ON: boolean = false;
+const AADHAAR_UPLOAD_ON: boolean = true;
 const canUpload = (typeCode: string) => typeCode !== 'aadhaar' || AADHAAR_UPLOAD_ON;
 
 const DOCUMENT_TYPES: DocTypeConfig[] = [
   {
     code: 'aadhaar',
     label: 'Aadhaar Card',
-    description: 'UIDAI Aadhaar card. Only the last 4 digits are ever shown (**** **** 1234).',
+    description: 'UIDAI Aadhaar QR details only (**** **** 1234). No card photo or full number is stored.',
     icon: <IdCard className="size-5 text-cyan-600" />,
-    allowedFormats: 'PDF, JPG, PNG (Max 5MB)',
+    allowedFormats: 'JPG, PNG, PDF (QR read only)',
     hasIdentifier: true,
     identifierLabel: 'Aadhaar Number',
     identifierPlaceholder: 'e.g. 1234 5678 9012',
@@ -540,7 +540,9 @@ export default function DocumentsPage() {
   const customDocs = documents.filter((d) => d.document_type_code === CUSTOM_DOC_CODE);
 
   /** One document slot card: empty (upload) or filled (preview / download / replace / delete). */
-  const slotCard = (typeConfig: DocTypeConfig, uploaded?: UserDocumentSummary) => (
+  const slotCard = (typeConfig: DocTypeConfig, uploaded?: UserDocumentSummary) => {
+    const hasStoredFile = Boolean(uploaded && uploaded.file_name && !uploaded.details?.no_file_stored);
+    return (
               <Card
                 key={uploaded?.id ?? typeConfig.code}
                 className={`relative flex flex-col justify-between rounded-2xl border p-5 shadow-sm transition ${
@@ -576,10 +578,14 @@ export default function DocumentsPage() {
                     <div className="mt-3 rounded-2xl bg-[#F0F4F8] p-3 text-xs space-y-2 border border-slate-200/60">
                       <div className="flex items-center justify-between gap-1">
                         <span className="truncate font-bold text-[#082046]">
-                          {uploaded.title || uploaded.file_name}
+                          {uploaded.title || uploaded.file_name || typeConfig.label}
                         </span>
                         <span className="shrink-0 rounded bg-white px-1.5 py-0.5 text-[10px] font-mono font-bold text-slate-700 border border-slate-200">
-                          {uploaded.file_name?.toLowerCase().endsWith('.pdf') ? 'PDF' : 'IMG'}
+                          {!hasStoredFile
+                            ? 'DETAILS'
+                            : uploaded.file_name?.toLowerCase().endsWith('.pdf')
+                              ? 'PDF'
+                              : 'IMG'}
                         </span>
                       </div>
 
@@ -612,7 +618,11 @@ export default function DocumentsPage() {
                         <span>
                           {uploaded.size_bytes
                             ? `${(uploaded.size_bytes / 1024).toFixed(1)} KB`
-                            : t('doc_verified', 'Document verified')}
+                            : uploaded.details?.no_file_stored
+                              ? uploaded.details?.aadhaar_qr_verified
+                                ? 'QR Verified · No image stored'
+                                : 'Details only · Signature not verified'
+                              : t('doc_verified', 'Document verified')}
                         </span>
                         <span>
                           {new Date(uploaded.updated_at || uploaded.created_at).toLocaleDateString('en-IN')}
@@ -635,18 +645,20 @@ export default function DocumentsPage() {
                         className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0e7bf4] py-2 px-3 text-xs font-bold text-white shadow-sm hover:bg-[#0c6cd7] transition"
                       >
                         <Eye className="size-3.5" />
-                        <span>{t('doc_btn_preview_copy', 'Preview & Copy')}</span>
+                        <span>{hasStoredFile ? t('doc_btn_preview_copy', 'Preview & Copy') : 'View & Copy'}</span>
                       </button>
 
                       <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleDownload(uploaded.id, uploaded.file_name || 'doc.pdf')}
-                          title="Download document"
-                          className="rounded-xl border border-[#c4d2e3] p-2 text-[#536780] hover:text-[#082046] hover:bg-[#F0F4F8] transition"
-                        >
-                          <Download className="size-3.5" />
-                        </button>
+                        {hasStoredFile && (
+                          <button
+                            type="button"
+                            onClick={() => handleDownload(uploaded.id, uploaded.file_name || 'doc.pdf')}
+                            title="Download document"
+                            className="rounded-xl border border-[#c4d2e3] p-2 text-[#536780] hover:text-[#082046] hover:bg-[#F0F4F8] transition"
+                          >
+                            <Download className="size-3.5" />
+                          </button>
+                        )}
                         {/* Custom documents are each their own file — "Add document" adds another */}
                         {typeConfig.code !== CUSTOM_DOC_CODE && canUpload(typeConfig.code) && (
                           <button
@@ -702,7 +714,8 @@ export default function DocumentsPage() {
                   )}
                 </div>
               </Card>
-  );
+    );
+  };
 
   return (
     <div className="space-y-8">
@@ -975,8 +988,16 @@ export default function DocumentsPage() {
                 <select
                   value={selectedDocType}
                   onChange={(e) => {
-                    setSelectedDocType(e.target.value);
-                    const cfg = DOCUMENT_TYPES.find((d) => d.code === e.target.value);
+                    const nextCode = e.target.value;
+                    if (nextCode === 'aadhaar') {
+                      setIsUploadModalOpen(false);
+                      setError(null);
+                      setMessage(null);
+                      setIsAadhaarQrOpen(true);
+                      return;
+                    }
+                    setSelectedDocType(nextCode);
+                    const cfg = DOCUMENT_TYPES.find((d) => d.code === nextCode);
                     setDocTitle(cfg ? getDocTypeLabel(cfg.code, cfg.label) : ''); // custom: person names it
                   }}
                   className="mt-1 w-full rounded-xl border border-[#c4d2e3] bg-white p-2.5 text-xs text-[#082046] outline-none focus:border-[#0e7bf4]"
@@ -1116,7 +1137,7 @@ export default function DocumentsPage() {
         onSuccess={async (doc) => {
           setIsAadhaarQrOpen(false);
           setMessage(
-            `Masked Aadhaar (${doc.masked_identifier || '**** ****'}) saved securely. Original unmasked image was discarded.`,
+            `Aadhaar last 4 digits (${doc.masked_identifier || '**** ****'}) and QR details saved. No image was stored.`,
           );
           await fetchDocuments();
         }}

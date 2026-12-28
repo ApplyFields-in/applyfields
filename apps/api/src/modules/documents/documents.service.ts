@@ -22,10 +22,9 @@ import { VaultService } from '../../common/vault.service.js';
 import { VirusScanService } from '../../common/virus-scan.service.js';
 import { sanitizeFields } from './document-fields.js';
 import {
-  decodeQrFromPngBuffer,
-  maskAadhaarPngBuffer,
+  decodeQrFromImageBuffer,
   parseUidaiSecureQr,
-  type MaskBox,
+  type ParsedAadhaarQr,
 } from './aadhaar-qr.js';
 import { validateUploadedDocumentFile } from './file-validation.js';
 import {
@@ -168,6 +167,11 @@ export class DocumentsService {
   ): Promise<UserDocumentSummary> {
     if (!dto.documentTypeCode) {
       throw new BadRequestException('Document type code is required.');
+    }
+    if (dto.documentTypeCode === 'aadhaar') {
+      throw new BadRequestException(
+        'Aadhaar must be uploaded via the Aadhaar QR flow so full numbers and card images are never stored.',
+      );
     }
 
     await this.vaultConsent.assertConsented(userId);
@@ -445,6 +449,7 @@ export class DocumentsService {
     let mimeType = 'application/pdf';
     let encryptedKey: Buffer | null = null;
     let foundDocId: string | undefined;
+    let isDetailsOnly = false;
 
     if (this.isPrismaUsable()) {
       try {
@@ -457,13 +462,15 @@ export class DocumentsService {
           mimeType = doc.mime_type || mimeType;
           encryptedKey = doc.encrypted_key ? Buffer.from(doc.encrypted_key) : null;
           foundDocId = doc.id;
+          isDetailsOnly =
+            !doc.storage_path || Boolean((doc.details as Record<string, any>)?.no_file_stored);
         }
       } catch (err) {
         this.logger.warn(`Failed to find document from DB: ${(err as Error).message}`);
       }
     }
 
-    if (!storagePath) {
+    if (!foundDocId) {
       const memDoc = this.inMemoryDocs.get(docId);
       if (memDoc && memDoc.user_id === userId) {
         storagePath = memDoc.storage_path;
@@ -471,7 +478,14 @@ export class DocumentsService {
         mimeType = memDoc.mime_type || mimeType;
         encryptedKey = memDoc.encrypted_key || null;
         foundDocId = memDoc.id;
+        isDetailsOnly = !memDoc.storage_path || Boolean(memDoc.details?.no_file_stored);
       }
+    }
+
+    if (foundDocId && isDetailsOnly) {
+      throw new NotFoundException(
+        'No image file is stored for this Aadhaar record (only last 4 digits and QR details are kept).',
+      );
     }
 
     if (!storagePath) {
@@ -714,19 +728,17 @@ export class DocumentsService {
   }
 
   /**
-   * Aadhaar extract-and-discard flow using UIDAI Secure QR:
-   * reads the QR from the uploaded PNG (or pre-scanned QR payload), extracts ONLY
-   * the last 4 Aadhaar digits + safe metadata, blacks out the first 8 digits on
-   * a freshly re-encoded PNG buffer, discards the unmasked original buffer, and
-   * saves only the encrypted masked PNG + last-4 identifier.
+   * Aadhaar extract-and-discard flow using UIDAI QR:
+   * decodes the QR directly from the uploaded image/PDF buffer on the server (never accepting
+   * client-supplied QR text), extracts ONLY the last 4 Aadhaar digits + safe metadata, checks any
+   * configured UIDAI signing certificates without falsely marking unverified payloads as verified,
+   * discards the image buffer immediately, and saves NO picture anywhere in storage or disk.
    */
   async uploadAadhaarSecureQr(
     userId: string,
     dto: {
       fileBase64: string;
       fileName?: string;
-      qrData?: string;
-      maskBoxes?: MaskBox[];
     },
   ): Promise<UserDocumentSummary> {
     await this.vaultConsent.assertConsented(userId);
@@ -744,40 +756,143 @@ export class DocumentsService {
     }
 
     await this.scanner.scanOrThrow(rawBuffer, {
-      fileName: dto.fileName ?? 'aadhaar.png',
+      fileName: dto.fileName ?? 'aadhaar-qr',
       userId,
     });
 
-    const decodedQr = decodeQrFromPngBuffer(rawBuffer);
-    const qrPayload = decodedQr ?? dto.qrData?.trim() ?? null;
+    let qrPayload: string | null;
+    try {
+      qrPayload = await decodeQrFromImageBuffer(rawBuffer);
+    } finally {
+      // Discard the uploaded image bytes immediately; nothing touches storage or disk.
+      rawBuffer = null;
+    }
+
     if (!qrPayload) {
       throw new BadRequestException(
-        'Could not detect a UIDAI Secure QR code on the uploaded Aadhaar image. Please upload a clearer image showing the QR code.',
+        'Could not detect a UIDAI QR code on the uploaded Aadhaar image. Please upload a clearer, well-lit photo or e-Aadhaar page showing the QR code.',
       );
     }
 
     const extracted = parseUidaiSecureQr(qrPayload);
-    const maskedPng = maskAadhaarPngBuffer(rawBuffer, dto.maskBoxes);
+    return this.saveAadhaarDetailsRecord(userId, extracted);
+  }
 
-    // Explicitly discard reference to the unmasked original upload immediately after extraction & masking
-    rawBuffer = null;
+  private async saveAadhaarDetailsRecord(
+    userId: string,
+    extracted: ParsedAadhaarQr,
+  ): Promise<UserDocumentSummary> {
+    const docId = randomUUID();
+    const typeCode = 'aadhaar';
+    const typeLabel = DOCUMENT_TYPE_LABELS[typeCode] || typeCode;
+    const title = `Aadhaar Card (Details only · **** **** ${extracted.last4})`;
+    const maskedId = `**** **** ${extracted.last4}`;
+    const issuingAuthority = 'Unique Identification Authority of India (UIDAI)';
+    const extractedFields = sanitizeFields(extracted.extractedFields);
 
-    return this.saveDocumentRecord(userId, {
-      documentTypeCode: 'aadhaar',
-      title: `Aadhaar Card (Masked · **** **** ${extracted.last4})`,
-      fileName: `aadhaar_masked_${extracted.last4}.png`,
-      mimeType: 'image/png',
-      buffer: maskedPng,
-      issuingAuthority: 'Unique Identification Authority of India (UIDAI)',
-      identifierNumber: `XXXXXXXX${extracted.last4}`,
-      details: {
-        aadhaar_qr_verified: true,
-        qr_format: extracted.format,
-        masked_only: true,
-        last4: extracted.last4,
-        extracted_fields: extracted.extractedFields,
-      },
-    });
+    const details: Record<string, any> = {
+      aadhaar_qr_verified: extracted.signatureVerified,
+      qr_signature_verified: extracted.signatureVerified,
+      verification_status: extracted.verificationStatus,
+      qr_format: extracted.format,
+      masked_only: true,
+      no_file_stored: true,
+      last4: extracted.last4,
+      masked_identifier: maskedId,
+      extracted_fields: extractedFields,
+      uploaded_at: new Date().toISOString(),
+    };
+
+    if (this.isPrismaUsable()) {
+      try {
+        await this.prisma.user_documents.updateMany({
+          where: {
+            user_id: userId,
+            document_type_code: typeCode,
+            deleted_at: null,
+          },
+          data: { deleted_at: new Date() },
+        });
+
+        await this.prisma.document_types.upsert({
+          where: { code: typeCode },
+          create: {
+            code: typeCode,
+            name: typeLabel,
+            category: 'citizen_identity',
+          },
+          update: {},
+        });
+
+        const created = await this.prisma.user_documents.create({
+          data: {
+            id: docId,
+            user_id: userId,
+            document_type_code: typeCode,
+            title,
+            storage_path: '',
+            encrypted_key: null,
+            file_name: null,
+            mime_type: null,
+            size_bytes: null,
+            issuing_authority: issuingAuthority,
+            details: details as any,
+          },
+        });
+
+        return {
+          id: created.id,
+          user_id: created.user_id,
+          document_type_code: created.document_type_code,
+          document_type_name: typeLabel,
+          title: created.title,
+          file_name: null,
+          mime_type: null,
+          size_bytes: null,
+          issued_on: null,
+          expires_on: null,
+          issuing_authority: created.issuing_authority,
+          masked_identifier: maskedId,
+          details,
+          source: 'upload',
+          created_at: created.created_at.toISOString(),
+          updated_at: created.updated_at.toISOString(),
+        };
+      } catch (err) {
+        this.logger.warn(`Failed to store Aadhaar details in DB: ${(err as Error).message}`);
+      }
+    }
+
+    const now = new Date().toISOString();
+    const docSummary: UserDocumentSummary & { storage_path: string } = {
+      id: docId,
+      user_id: userId,
+      document_type_code: typeCode,
+      document_type_name: typeLabel,
+      title,
+      file_name: null,
+      mime_type: null,
+      size_bytes: null,
+      issued_on: null,
+      expires_on: null,
+      issuing_authority: issuingAuthority,
+      masked_identifier: maskedId,
+      details,
+      source: 'upload',
+      created_at: now,
+      updated_at: now,
+      storage_path: '',
+    };
+
+    for (const [key, val] of this.inMemoryDocs.entries()) {
+      if (val.user_id === userId && val.document_type_code === typeCode) {
+        this.inMemoryDocs.delete(key);
+      }
+    }
+    this.inMemoryDocs.set(docId, { ...docSummary, encrypted_key: null });
+
+    const { storage_path: _, ...resSummary } = docSummary;
+    return resSummary;
   }
 
   async checkReadiness(

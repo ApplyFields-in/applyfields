@@ -1057,9 +1057,14 @@ export class BookingsService {
     const ids = [...new Set(documentIds)];
     const owned = await this.prisma.user_documents.findMany({
       where: { id: { in: ids }, user_id: userId, deleted_at: null },
-      select: { id: true },
+      select: { id: true, storage_path: true },
     });
     if (owned.length !== ids.length) throw new BadRequestException('Some documents are not in your locker.');
+    if (owned.some((d) => d.storage_path === '')) {
+      throw new BadRequestException(
+        'Aadhaar entries save only masked details (no image file) and cannot be shared as a file.',
+      );
+    }
 
     const now = new Date();
     const expires = new Date(Math.max(booking.appointment_at?.getTime() ?? 0, now.getTime()) + SHARE_GRACE_MS);
@@ -1174,6 +1179,9 @@ export class BookingsService {
     }
 
     const storagePath = share.user_documents.storage_path;
+    if (!storagePath) {
+      throw new NotFoundException('This document stores details only and has no image file.');
+    }
     let rawBytes: Buffer | null = null;
     if (existsSync(storagePath)) {
       rawBytes = readFileSync(storagePath);

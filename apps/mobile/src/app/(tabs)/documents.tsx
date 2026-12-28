@@ -93,6 +93,7 @@ export default function Documents() {
         ListHeaderComponent={offline.length ? <OnThisPhone files={offline} /> : undefined}
         renderItem={({ item }) => {
           const expired = item.expires_on ? new Date(item.expires_on) < new Date() : false;
+          const hasFile = Boolean(item.file_name && !item.details?.no_file_stored);
           const saved = savedKeys.has(`doc:${item.id}`);
           return (
             <View style={[card, s.row]}>
@@ -100,7 +101,9 @@ export default function Documents() {
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={s.title}>{docTitle(item)}</Text>
                 <Muted numberOfLines={1}>
-                  {[item.file_name, size(item.size_bytes)].filter(Boolean).join(' · ')}
+                  {hasFile
+                    ? [item.file_name, size(item.size_bytes)].filter(Boolean).join(' · ')
+                    : 'Details only · no image kept'}
                 </Muted>
                 {item.masked_identifier ? <Muted>{item.masked_identifier}</Muted> : null}
                 {item.expires_on ? (
@@ -110,24 +113,28 @@ export default function Documents() {
                   </Muted>
                 ) : null}
               </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={saved ? 'Saved on this phone' : 'Save to this phone for offline use'}
-                disabled={saved || busy !== null}
-                onPress={() => keepOffline(item)}
-                hitSlop={10}
-                style={s.keep}
-              >
-                {busy === item.id ? (
-                  <Spinner color={C.blue} />
-                ) : (
-                  <Ionicons
-                    name={saved ? 'checkmark-circle' : 'cloud-download-outline'}
-                    size={22}
-                    color={saved ? C.good : C.blue}
-                  />
-                )}
-              </Pressable>
+              {hasFile ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={saved ? 'Saved on this phone' : 'Save to this phone for offline use'}
+                  disabled={saved || busy !== null}
+                  onPress={() => keepOffline(item)}
+                  hitSlop={10}
+                  style={s.keep}
+                >
+                  {busy === item.id ? (
+                    <Spinner color={C.blue} />
+                  ) : (
+                    <Ionicons
+                      name={saved ? 'checkmark-circle' : 'cloud-download-outline'}
+                      size={22}
+                      color={saved ? C.good : C.blue}
+                    />
+                  )}
+                </Pressable>
+              ) : (
+                <Ionicons name="shield-checkmark-outline" size={20} color={C.muted} />
+              )}
             </View>
           );
         }}
