@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createSlotOverrideSchema,
   dayScheduleSchema,
@@ -789,5 +789,67 @@ describe('Partner decision notices', () => {
     expect(n.title).toBe('Your service & centre are approved on ApplyFields');
     expect(n.link).toMatch(/\/dashboard$/);
     expect(key).toMatch(/^partner_status:p1:verified:\d+$/);
+  });
+});
+
+describe('Next free slot in the directory', () => {
+  const NOW = new Date('2026-12-28T09:10:00.000Z'); // Monday 2:40 pm IST
+  const centre = { id: 'c1', slug: 'c1', type: 'meeseva', business_name: 'C1', is_available: true, working_hours: {}, partner_services: [] };
+  const hours = (day_of_week: number, more = {}) => ({
+    partner_id: 'c1', day_of_week, open_time: '09:00', close_time: '16:00', has_break: false, break_start: null,
+    break_end: null, slot_duration_minutes: 30, max_concurrent_bookings: 1, is_active: true, ...more,
+  });
+  const allWeek = (more = {}) => [0, 1, 2, 3, 4, 5, 6].map((d) => hours(d, more));
+  const booked = (iso: string) => ({ partner_id: 'c1', appointment_at: new Date(iso) });
+
+  beforeEach(() => void vi.useFakeTimers({ now: NOW, toFake: ['Date'] }));
+  afterEach(() => void vi.useRealTimers());
+
+  async function next(db: { schedules?: any[]; closures?: any[]; bookings?: any[]; partner?: any; fail?: boolean }) {
+    const list = (rows: any[] = []) => ({ findMany: db.fail ? vi.fn().mockRejectedValue(new Error('down')) : vi.fn().mockResolvedValue(rows) });
+    const prisma: any = {
+      partners: { count: vi.fn().mockResolvedValue(1), findMany: vi.fn().mockResolvedValue([{ ...centre, ...db.partner }]) },
+      partner_schedules: list(db.schedules),
+      partner_slot_overrides: list(db.closures),
+      service_requests: list(db.bookings),
+    };
+    return (await new PartnersService(prisma).listDirectory({})).items[0];
+  }
+
+  it('skips slots that already started today', async () => {
+    expect((await next({ schedules: allWeek() })).next_slot_at).toBe('2026-12-28T09:30:00.000Z'); // 3:00 pm IST
+  });
+
+  it('skips full slots', async () => {
+    const item = await next({ schedules: allWeek(), bookings: [booked('2026-12-28T09:30:00.000Z')] });
+    expect(item.next_slot_at).toBe('2026-12-28T10:00:00.000Z'); // 3:30 pm IST
+  });
+
+  it('moves past the end of today, a holiday and a weekly day off', async () => {
+    const schedules = allWeek({ close_time: '14:00' }).map((h) => (h.day_of_week === 3 ? { ...h, is_active: false } : h));
+    const closures = [{ partner_id: 'c1', override_date: new Date('2026-12-29T00:00:00.000Z') }];
+    expect((await next({ schedules, closures })).next_slot_at).toBe('2026-12-31T03:30:00.000Z'); // Thursday 9:00 am IST
+  });
+
+  it('is null when nothing is free in the next 7 days', async () => {
+    expect((await next({ schedules: allWeek({ is_active: false }) })).next_slot_at).toBeNull();
+  });
+
+  it('is left out for a paused centre, and when the times cannot be loaded', async () => {
+    expect(await next({ partner: { is_available: false } })).not.toHaveProperty('next_slot_at');
+    const item = await next({ fail: true });
+    expect(item.slug).toBe('c1');
+    expect(item).not.toHaveProperty('next_slot_at');
+  });
+
+  it('matches the first free time on the booking page', async () => {
+    const one = { findUnique: vi.fn().mockResolvedValue(hours(1)) };
+    const res = await new PartnersService({
+      partners: { findUnique: vi.fn().mockResolvedValue(centre) },
+      partner_slot_overrides: { findUnique: vi.fn().mockResolvedValue(null) },
+      partner_schedules: one,
+      service_requests: { findMany: vi.fn().mockResolvedValue([]) },
+    } as any).getAvailableSlots('c1', '2026-12-28');
+    expect(res.slots.map((s) => s.startTime)).toEqual(['15:00', '15:30']);
   });
 });

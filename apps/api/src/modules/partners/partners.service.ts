@@ -52,6 +52,7 @@ import type {
   partner_type,
   verification_status,
 } from '../../generated/prisma/enums.js';
+import type { partner_schedules } from '../../generated/prisma/client.js';
 const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
 
 export const partnerDirectoryQuerySchema = z.object({
@@ -372,6 +373,119 @@ export function matchesSlot(
   return false;
 }
 
+/** Days ahead a citizen can book: same as the 7 dates in the services portal's slot picker. */
+const BOOKING_DAYS = 7;
+
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
+/** The IST calendar day `addDays` from now, as YYYY-MM-DD. */
+export function istDay(now: Date, addDays = 0): string {
+  return new Date(now.getTime() + IST_OFFSET_MS + addDays * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** When a slot starts: centres work in IST. */
+export const slotStart = (dateStr: string, startTime: string) => new Date(`${dateStr}T${startTime}:00+05:30`);
+
+type DayHours = Pick<
+  partner_schedules,
+  | 'is_active'
+  | 'open_time'
+  | 'close_time'
+  | 'has_break'
+  | 'break_start'
+  | 'break_end'
+  | 'slot_duration_minutes'
+  | 'max_concurrent_bookings'
+>;
+
+/** A day's slots from the centre's hours, before bookings are counted. Slots that already started today are left out. */
+export function buildDaySlots(
+  workingHours: unknown,
+  daySchedule: DayHours | null | undefined,
+  dateStr: string,
+  now: Date,
+): { slots: TimeSlot[]; closedReason?: string } {
+  const dayOfWeek = new Date(`${dateStr}T00:00:00.000Z`).getUTCDay();
+  let openTime = '09:00';
+  let closeTime = '20:00';
+  let hasBreak = true;
+  let breakStart: string | null = '13:00';
+  let breakEnd: string | null = '14:00';
+  let slotDuration = 30;
+  let maxConcurrent = 2;
+
+  if (daySchedule) {
+    if (!daySchedule.is_active) {
+      return { slots: [], closedReason: 'Center is closed on this day of the week' };
+    }
+    openTime = daySchedule.open_time;
+    closeTime = daySchedule.close_time;
+    hasBreak = daySchedule.has_break;
+    breakStart = daySchedule.break_start;
+    breakEnd = daySchedule.break_end;
+    slotDuration = daySchedule.slot_duration_minutes || 30;
+    maxConcurrent = daySchedule.max_concurrent_bookings || 2;
+  } else {
+    // Fallback: check the working_hours JSON or default schedule
+    const dayName = DAY_NAMES[dayOfWeek] ?? '';
+    const wh = (workingHours as Record<string, string[]>) || {};
+    const whTimes = wh[dayName.toLowerCase()];
+    if (whTimes && whTimes.length >= 2) {
+      openTime = whTimes[0];
+      closeTime = whTimes[1];
+    } else if (dayOfWeek === 0) {
+      return { slots: [], closedReason: 'Center is closed on Sundays' };
+    }
+  }
+
+  const slots: TimeSlot[] = [];
+  const startMin = timeToMinutes(openTime);
+  const endMin = timeToMinutes(closeTime);
+  const bStartMin = hasBreak && breakStart ? timeToMinutes(breakStart) : null;
+  const bEndMin = hasBreak && breakEnd ? timeToMinutes(breakEnd) : null;
+
+  let curMin = startMin;
+  while (curMin + slotDuration <= endMin) {
+    const slotStartMin = curMin;
+    const slotEndMin = curMin + slotDuration;
+    curMin += slotDuration;
+
+    // Exclude lunch break times
+    if (bStartMin !== null && bEndMin !== null) {
+      if (slotStartMin < bEndMin && slotEndMin > bStartMin) {
+        continue;
+      }
+    }
+
+    const startTimeStr = minutesToTime(slotStartMin);
+    const endTimeStr = minutesToTime(slotEndMin);
+    const period = getPeriod(slotStartMin);
+    const timeLabel = formatSlotTimeRange(startTimeStr, endTimeStr);
+    const slotId = `slot-${dateStr}-${startTimeStr.replace(':', '')}`;
+
+    slots.push({
+      id: slotId,
+      time: timeLabel,
+      startTime: startTimeStr,
+      endTime: endTimeStr,
+      period,
+      remainingCapacity: maxConcurrent,
+      totalCapacity: maxConcurrent,
+      isAvailable: true,
+    });
+  }
+  return { slots: dateStr === istDay(now) ? slots.filter((s) => slotStart(dateStr, s.startTime) > now) : slots };
+}
+
+/** Take the booked places off each slot. */
+export function countBookings(slots: TimeSlot[], bookedAt: (Date | null)[], dateStr: string): void {
+  for (const slot of slots) {
+    const booked = bookedAt.filter((at) => at && matchesSlot(at, dateStr, slot.startTime, slot.endTime)).length;
+    slot.remainingCapacity = Math.max(0, slot.totalCapacity - booked);
+    slot.isAvailable = slot.remainingCapacity > 0;
+  }
+}
+
 @Injectable()
 export class PartnersService {
   private readonly logger = new Logger(PartnersService.name);
@@ -540,7 +654,7 @@ export class PartnersService {
 
     const items: PartnerSummary[] = rows.map((p) => this.mapToSummary(p));
 
-    return { total, items };
+    return { total, items: await this.withNextSlots(items) };
   }
 
   /**
@@ -573,7 +687,55 @@ export class PartnersService {
       const row = byId.get(p.id);
       return row ? [{ ...this.mapToSummary(row), distance_km: Math.round(p.km * 10) / 10 }] : [];
     });
-    return { total: ranked.length, items };
+    return { total: ranked.length, items: await this.withNextSlots(items) };
+  }
+
+  /**
+   * Adds each centre's next free slot, using the same rules as getAvailableSlots. Three queries for
+   * the whole page, whatever its size. If they fail the directory still loads, without the times.
+   */
+  private async withNextSlots(items: PartnerSummary[], now = new Date()): Promise<PartnerSummary[]> {
+    const ids = items.filter((p) => p.is_available).map((p) => p.id);
+    if (!ids.length) return items;
+    const days = Array.from({ length: BOOKING_DAYS }, (_, i) => istDay(now, i));
+    const first = new Date(`${days[0]}T00:00:00.000Z`);
+    const last = new Date(`${days[days.length - 1]}T00:00:00.000Z`);
+    try {
+      const [schedules, closures, bookings] = await Promise.all([
+        this.prisma.partner_schedules.findMany({ where: { partner_id: { in: ids } } }),
+        this.prisma.partner_slot_overrides.findMany({
+          where: { partner_id: { in: ids }, is_closed: true, override_date: { gte: first, lte: last } },
+          select: { partner_id: true, override_date: true },
+        }),
+        this.prisma.service_requests.findMany({
+          where: {
+            partner_id: { in: ids },
+            status: { notIn: ['cancelled', 'rejected'] },
+            // a day either side, as in getAvailableSlots: matchesSlot does the exact match
+            appointment_at: { gte: new Date(first.getTime() - 86_400_000), lt: new Date(last.getTime() + 2 * 86_400_000) },
+          },
+          select: { partner_id: true, appointment_at: true },
+        }),
+      ]);
+
+      const nextSlot = (p: PartnerSummary): string | null => {
+        const booked = bookings.filter((b) => b.partner_id === p.id).map((b) => b.appointment_at);
+        for (const day of days) {
+          if (closures.some((c) => c.partner_id === p.id && c.override_date.toISOString().slice(0, 10) === day)) continue;
+          const weekday = new Date(`${day}T00:00:00.000Z`).getUTCDay();
+          const hours = schedules.find((s) => s.partner_id === p.id && s.day_of_week === weekday);
+          const { slots } = buildDaySlots(p.working_hours, hours, day, now);
+          countBookings(slots, booked, day);
+          const free = slots.find((s) => s.isAvailable);
+          if (free) return slotStart(day, free.startTime).toISOString();
+        }
+        return null;
+      };
+      return items.map((p) => (p.is_available ? { ...p, next_slot_at: nextSlot(p) } : p));
+    } catch (err) {
+      this.logger.warn(`Next free slots failed: ${(err as Error).message}`);
+      return items;
+    }
   }
 
   async getBySlug(slug: string): Promise<PartnerDetail> {
@@ -1398,92 +1560,19 @@ export class PartnersService {
       },
     });
 
-    let openTime = '09:00';
-    let closeTime = '20:00';
-    let hasBreak = true;
-    let breakStart: string | null = '13:00';
-    let breakEnd: string | null = '14:00';
-    let slotDuration = 30;
-    let maxConcurrent = 2;
-
-    if (daySchedule) {
-      if (!daySchedule.is_active) {
-        return {
-          partnerId: partner.id,
-          date: dateStr,
-          dayOfWeek,
-          isClosed: true,
-          closedReason: 'Center is closed on this day of the week',
-          totalSlots: 0,
-          availableSlotsCount: 0,
-          slots: [],
-        };
-      }
-      openTime = daySchedule.open_time;
-      closeTime = daySchedule.close_time;
-      hasBreak = daySchedule.has_break;
-      breakStart = daySchedule.break_start;
-      breakEnd = daySchedule.break_end;
-      slotDuration = daySchedule.slot_duration_minutes || 30;
-      maxConcurrent = daySchedule.max_concurrent_bookings || 2;
-    } else {
-      // Fallback: check partner.working_hours JSON or default schedule
-      const dayName = DAY_NAMES[dayOfWeek] ?? '';
-      const wh = (partner.working_hours as Record<string, string[]>) || {};
-      const whTimes = wh[dayName.toLowerCase()];
-      if (whTimes && whTimes.length >= 2) {
-        openTime = whTimes[0];
-        closeTime = whTimes[1];
-      } else if (dayOfWeek === 0) {
-        return {
-          partnerId: partner.id,
-          date: dateStr,
-          dayOfWeek,
-          isClosed: true,
-          closedReason: 'Center is closed on Sundays',
-          totalSlots: 0,
-          availableSlotsCount: 0,
-          slots: [],
-        };
-      }
-    }
-
-    // 4. Generate discrete slots
-    const slots: TimeSlot[] = [];
-    const startMin = timeToMinutes(openTime);
-    const endMin = timeToMinutes(closeTime);
-    const bStartMin = hasBreak && breakStart ? timeToMinutes(breakStart) : null;
-    const bEndMin = hasBreak && breakEnd ? timeToMinutes(breakEnd) : null;
-
-    let curMin = startMin;
-    while (curMin + slotDuration <= endMin) {
-      const slotStartMin = curMin;
-      const slotEndMin = curMin + slotDuration;
-      curMin += slotDuration;
-
-      // Exclude lunch break times
-      if (bStartMin !== null && bEndMin !== null) {
-        if (slotStartMin < bEndMin && slotEndMin > bStartMin) {
-          continue;
-        }
-      }
-
-      const startTimeStr = minutesToTime(slotStartMin);
-      const endTimeStr = minutesToTime(slotEndMin);
-      const period = getPeriod(slotStartMin);
-      const timeLabel = formatSlotTimeRange(startTimeStr, endTimeStr);
-      const slotId = `slot-${dateStr}-${startTimeStr.replace(':', '')}`;
-
-      slots.push({
-        id: slotId,
-        time: timeLabel,
-        startTime: startTimeStr,
-        endTime: endTimeStr,
-        period,
-        remainingCapacity: maxConcurrent,
-        totalCapacity: maxConcurrent,
-        isAvailable: true,
-      });
+    // 4. Discrete slots for the day
+    const { slots, closedReason } = buildDaySlots(partner.working_hours, daySchedule, dateStr, new Date());
+    if (closedReason) {
+      return {
+        partnerId: partner.id,
+        date: dateStr,
+        dayOfWeek,
+        isClosed: true,
+        closedReason,
+        totalSlots: 0,
+        availableSlotsCount: 0,
+        slots: [],
+      };
     }
 
     // 5. Query active bookings for capacity deduction
@@ -1504,15 +1593,7 @@ export class PartnersService {
       },
     });
 
-    for (const slot of slots) {
-      const bookedCount = activeBookings.filter(
-        (b) =>
-          b.appointment_at &&
-          matchesSlot(b.appointment_at, dateStr, slot.startTime, slot.endTime),
-      ).length;
-      slot.remainingCapacity = Math.max(0, slot.totalCapacity - bookedCount);
-      slot.isAvailable = slot.remainingCapacity > 0;
-    }
+    countBookings(slots, activeBookings.map((b) => b.appointment_at), dateStr);
 
     return {
       partnerId: partner.id,
