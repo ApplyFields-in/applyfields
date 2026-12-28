@@ -1,7 +1,7 @@
 import { Skeleton } from '@applyfields/ui';
 
-/** Home dashboard skeleton — shown while /home API data loads */
-export default function HomeLoading() {
+/** Shown to signed-in people while their dashboard loads. Not a loading.tsx: that would hide the public home too. */
+export function HomeSkeleton() {
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
       <div className="min-w-0 space-y-6">

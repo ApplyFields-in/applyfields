@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { WifiOff } from 'lucide-react';
+import { afterPageLoad } from '../after-page-load';
 
 /**
  * Full-screen "No internet" overlay with a looping Lottie. Shows when the browser goes offline,
  * hides when it's back. The player and the animation (~1.6 MB, 127 frames) can't be fetched once
- * the connection is gone, so they're loaded ahead into memory when the page is idle; skipped on
+ * the connection is gone, so they're loaded ahead into memory 10 s after the page is ready; skipped on
  * Data Saver, where the overlay shows without the animation.
  * Each app serves the file at public/lottie/no-internet.json.
  */
@@ -43,10 +44,10 @@ export function OfflineScreen() {
     window.addEventListener('offline', sync);
 
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 3000));
-    if (!saveData && navigator.onLine) idle(() => void warm().catch(() => null));
+    const cancelWarm = saveData ? undefined : afterPageLoad(() => navigator.onLine && void warm().catch(() => null), 10_000);
 
     return () => {
+      cancelWarm?.();
       window.removeEventListener('online', sync);
       window.removeEventListener('offline', sync);
     };

@@ -1,8 +1,11 @@
 'use client';
 
 import React, { useEffect, useState, useCallback, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import type { HomeSummary } from '@applyfields/types';
-import { LoggedInDashboard } from '@/components/dashboard/logged-in-dashboard';
+
+// Its code is only sent to people who are signed in.
+const LoggedInDashboard = dynamic(() => import('@/components/dashboard/logged-in-dashboard').then((m) => m.LoggedInDashboard));
 
 interface ClientAuthDashboardSwitchProps {
   home: HomeSummary | null;

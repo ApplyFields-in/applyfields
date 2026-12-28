@@ -17,6 +17,7 @@ export { BellIcon, BookmarkIcon, Spinner, SuccessCheck } from './components/anim
 export { GLIDE_PILL_CLASS, HoldToConfirmButton, LiquidIcon, ProgressButton, useGlide } from './components/interactions';
 export { FieldyMascot, prefetchFieldy } from './components/fieldy-mascot';
 export type { FieldyMood } from './components/fieldy-mascot';
+export { afterPageLoad } from './after-page-load';
 export { OfflineScreen } from './components/offline-screen';
 export { BoyArt, Lottie } from './components/lottie';
 export type { BoyPose } from './components/lottie';
