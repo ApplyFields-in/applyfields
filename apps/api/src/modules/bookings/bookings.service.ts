@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   HttpException,
   HttpStatus,
@@ -34,6 +35,12 @@ import { VaultService } from '../../common/vault.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { PaymentsService } from '../payments/payments.service.js';
 import { MessagesService } from '../messages/messages.service.js';
+import {
+  buildDaySlots,
+  countBookings,
+  istDay,
+  matchesSlot,
+} from '../partners/partners.service.js';
 import type { request_status } from '../../generated/prisma/enums.js';
 import {
   START_CODE_MAX_WRONG,
@@ -276,6 +283,25 @@ export class BookingsService {
       throw new NotFoundException(`Partner center with ID "${input.partner_id}" not found`);
     }
 
+    const now = new Date();
+    let appointmentAt: Date | null = null;
+    if (input.appointment_at) {
+      appointmentAt = new Date(input.appointment_at);
+      if (Number.isNaN(appointmentAt.getTime())) {
+        throw new BadRequestException('Invalid appointment time.');
+      }
+      if (partner.is_available === false) {
+        throw new BadRequestException(
+          'Center is temporarily closed / emergency paused today.',
+        );
+      }
+      const dateStr = istDay(appointmentAt);
+      const todayStr = istDay(now);
+      if (dateStr < todayStr || appointmentAt.getTime() <= now.getTime()) {
+        throw new BadRequestException('Cannot book a time slot that has already passed.');
+      }
+    }
+
     let initialQuotedPaise: number | null = null;
     if (input.partner_service_id) {
       const partnerService = await this.prisma.partner_services.findUnique({
@@ -287,6 +313,10 @@ export class BookingsService {
     }
 
     const created = await this.prisma.$transaction(async (tx) => {
+      if (appointmentAt) {
+        await this.assertSlotAvailableTx(tx, partner, appointmentAt, now);
+      }
+
       const req = await tx.service_requests.create({
         data: {
           user_id: userId,
@@ -295,7 +325,7 @@ export class BookingsService {
           service_id: input.service_id ?? null,
           opportunity_id: input.opportunity_id ?? null,
           status: 'new',
-          appointment_at: input.appointment_at ? new Date(input.appointment_at) : null,
+          appointment_at: appointmentAt,
           user_note: input.user_note ?? null,
           quoted_paise: initialQuotedPaise,
         },
@@ -337,6 +367,111 @@ export class BookingsService {
         .catch((err: Error) => this.logger.warn(`Order-placed notification failed for ${detail.id}: ${err.message}`));
     }
     return detail;
+  }
+
+  /**
+   * Serializes slot capacity checks per (centre, IST day) using a transaction-scoped PostgreSQL
+   * advisory lock, then verifies holidays, centre schedule, and slot capacity with the shared
+   * `buildDaySlots` / `countBookings` rules from `partners.service.ts`.
+   */
+  private async assertSlotAvailableTx(
+    tx: any,
+    partner: { id: string; is_available?: boolean; working_hours?: unknown },
+    appointmentAt: Date,
+    now: Date,
+  ): Promise<void> {
+    const dateStr = istDay(appointmentAt);
+    const [year, month, day] = dateStr.split('-').map(Number);
+    const overrideDate = new Date(`${dateStr}T00:00:00.000Z`);
+    const dayOfWeek = overrideDate.getUTCDay();
+
+    if (typeof tx.$executeRaw === 'function') {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${partner.id}), hashtext(${dateStr}))`;
+    }
+
+    const override = await tx.partner_slot_overrides.findUnique({
+      where: {
+        partner_id_override_date: {
+          partner_id: partner.id,
+          override_date: overrideDate,
+        },
+      },
+    });
+    if (override?.is_closed) {
+      throw new BadRequestException(
+        override.reason || 'Center is closed for holiday or scheduled event',
+      );
+    }
+
+    const daySchedule = await tx.partner_schedules.findUnique({
+      where: {
+        partner_id_day_of_week: {
+          partner_id: partner.id,
+          day_of_week: dayOfWeek,
+        },
+      },
+    });
+
+    const { slots, closedReason } = buildDaySlots(
+      partner.working_hours,
+      daySchedule,
+      dateStr,
+      now,
+    );
+    if (closedReason) {
+      throw new BadRequestException(closedReason);
+    }
+
+    const activeBookings = await tx.service_requests.findMany({
+      where: {
+        partner_id: partner.id,
+        status: {
+          notIn: ['cancelled', 'rejected'],
+        },
+        appointment_at: {
+          gte: new Date(Date.UTC(year, month - 1, day - 1, 0, 0, 0)),
+          lte: new Date(Date.UTC(year, month - 1, day + 1, 23, 59, 59)),
+        },
+      },
+      select: {
+        id: true,
+        appointment_at: true,
+      },
+    });
+
+    countBookings(
+      slots,
+      activeBookings.map((b: { appointment_at: Date | null }) => b.appointment_at),
+      dateStr,
+    );
+
+    const matchedSlot = slots.find((slot) =>
+      matchesSlot(appointmentAt, dateStr, slot.startTime, slot.endTime),
+    );
+    if (!matchedSlot) {
+      const fullDaySlots = buildDaySlots(
+        partner.working_hours,
+        daySchedule,
+        dateStr,
+        new Date(0),
+      ).slots;
+      if (
+        fullDaySlots.some((slot) =>
+          matchesSlot(appointmentAt, dateStr, slot.startTime, slot.endTime),
+        )
+      ) {
+        throw new BadRequestException('Cannot book a time slot that has already passed.');
+      }
+      throw new BadRequestException(
+        'Selected time does not match an open slot for this center.',
+      );
+    }
+
+    if (!matchedSlot.isAvailable || matchedSlot.remainingCapacity <= 0) {
+      throw new ConflictException(
+        `The ${matchedSlot.time} slot on ${dateStr} is full. Please choose another slot.`,
+      );
+    }
   }
 
   /**
