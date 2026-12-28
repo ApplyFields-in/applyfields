@@ -342,6 +342,7 @@ export function getPeriod(
   return 'evening';
 }
 
+/** Is this appointment in this slot? Slots are IST wall-clock times; appointments are stored as exact instants. */
 export function matchesSlot(
   appointmentAt: Date,
   dateStr: string,
@@ -351,26 +352,9 @@ export function matchesSlot(
   const startMin = timeToMinutes(slotStart);
   const endMin = timeToMinutes(slotEnd);
 
-  // UTC comparison
-  const utcIso = appointmentAt.toISOString();
-  const utcDate = utcIso.slice(0, 10);
-  const utcMin =
-    appointmentAt.getUTCHours() * 60 + appointmentAt.getUTCMinutes();
-  if (utcDate === dateStr && utcMin >= startMin && utcMin < endMin) {
-    return true;
-  }
-
-  // IST (UTC+05:30) comparison
-  const istOffsetMs = 5.5 * 60 * 60 * 1000;
-  const istDateObj = new Date(appointmentAt.getTime() + istOffsetMs);
-  const istIso = istDateObj.toISOString();
-  const istDate = istIso.slice(0, 10);
-  const istMin = istDateObj.getUTCHours() * 60 + istDateObj.getUTCMinutes();
-  if (istDate === dateStr && istMin >= startMin && istMin < endMin) {
-    return true;
-  }
-
-  return false;
+  const ist = new Date(appointmentAt.getTime() + IST_OFFSET_MS);
+  const istMin = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  return istDay(appointmentAt) === dateStr && istMin >= startMin && istMin < endMin;
 }
 
 /** Days ahead a citizen can book: same as the 7 dates in the services portal's slot picker. */
