@@ -22,14 +22,14 @@ export function HomeIntro() {
 /* ------------------------------------------------------------------ doors */
 
 /** Apply (its own subdomain once NEXT_PUBLIC_ROOT_DOMAIN is set, proxy.ts) and the Services portal. Career is a separate portal. */
-export function HomeDoors({ openJobs }: { openJobs: number }) {
+export function HomeDoors({ openJobs }: { /** null while it loads: keeps the line's place, so nothing jumps */ openJobs: number | null }) {
   const { t } = useLanguage();
   const card =
     'group flex items-start gap-4 rounded-2xl border border-[#d5e1ef] bg-white p-5 shadow-xs transition hover:border-[#0e7bf4]/50 hover:shadow-md';
   const doors = [
     { key: 'apply', href: '/apply', icon: BriefcaseBusiness, title: t('door_apply'), desc: t('door_apply_desc'), count: openJobs },
   ];
-  const body = (Icon: typeof Landmark, title: string, desc: string, count: number) => (
+  const body = (Icon: typeof Landmark, title: string, desc: string, count: number | null) => (
     <>
       <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#eef5fe] text-[#0e7bf4]">
         <Icon className="size-5" aria-hidden="true" />
@@ -39,9 +39,9 @@ export function HomeDoors({ openJobs }: { openJobs: number }) {
           {title} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
         </span>
         <span className="mt-1 block text-sm text-[#536780]">{desc}</span>
-        {count > 0 && (
-          <span className="mt-2 inline-block text-xs font-bold text-[#0e7bf4] tabular-nums">
-            {count.toLocaleString('en-IN')} {t('door_open_jobs')}
+        {count !== 0 && (
+          <span className={cn('mt-2 inline-block text-xs font-bold text-[#0e7bf4] tabular-nums', count === null && 'invisible')}>
+            {count?.toLocaleString('en-IN')} {t('door_open_jobs')}
           </span>
         )}
       </span>

@@ -25,7 +25,7 @@ import {
 import { apiGet, apiGetWithStatus, apiPost, apiPut } from '@/lib/api';
 import { showAppToast } from '@/components/toast-notification-provider';
 import { usePipApply } from '@/context/pip-apply-context';
-import { FieldyMascot, prefetchFieldy, type FieldyMood } from '@applyfields/ui';
+import { afterPageLoad, FieldyMascot, prefetchFieldy, type FieldyMood } from '@applyfields/ui';
 import type {
   ChatbotAction,
   ChatbotQueryInput,
@@ -208,7 +208,7 @@ export function FloatingAiAssistant() {
   // Fieldy's mood follows the conversation: wave on open, "working" while you type,
   // thinking (looping) until the answer lands, a cheer when it does, dozing when left alone.
   const [mood, setMood] = useState<FieldyMood>('greeting');
-  const [orbMood, setOrbMood] = useState<FieldyMood>('greeting');
+  const [orbMood, setOrbMood] = useState<FieldyMood>('idle');
   const [replay, setReplay] = useState(0);
   const [orbHover, setOrbHover] = useState(false);
   const boredTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -328,11 +328,17 @@ export function FloatingAiAssistant() {
     window.addEventListener('auth-changed', handleAuthChanged);
     window.addEventListener('storage', handleAuthChanged);
 
-    const orbTimer = setTimeout(() => setOrbMood('bored-idle'), 3000);
+    // He waves once the page is ready (still picture until then), so his files don't slow the page down.
+    let orbTimer: ReturnType<typeof setTimeout> | undefined;
+    const cancelWave = afterPageLoad(() => {
+      setOrbMood((m) => (m === 'idle' ? 'greeting' : m));
+      orbTimer = setTimeout(() => setOrbMood('bored-idle'), 3000);
+    });
     return () => {
       active = false;
       window.removeEventListener('auth-changed', handleAuthChanged);
       window.removeEventListener('storage', handleAuthChanged);
+      cancelWave();
       clearTimeout(orbTimer);
     };
   }, [pathname]);
