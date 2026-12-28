@@ -73,6 +73,13 @@ const CUSTOM_SLOT: DocTypeConfig = {
   group: 'other',
 };
 
+/**
+ * Off until the upload makes sure the full Aadhaar number is really covered. Set to true to bring it back.
+ * An Aadhaar saved earlier still shows, so it can be opened, downloaded or deleted.
+ */
+const AADHAAR_UPLOAD_ON: boolean = false;
+const canUpload = (typeCode: string) => typeCode !== 'aadhaar' || AADHAAR_UPLOAD_ON;
+
 const DOCUMENT_TYPES: DocTypeConfig[] = [
   {
     code: 'aadhaar',
@@ -526,8 +533,9 @@ export default function DocumentsPage() {
   }
 
   // Fixed slots only — custom named documents don't count toward "x of N slots filled"
-  const uploadedCount = DOCUMENT_TYPES.filter((d) => existingMap.has(d.code)).length;
-  const readyPercentage = Math.round((uploadedCount / DOCUMENT_TYPES.length) * 100);
+  const slots = DOCUMENT_TYPES.filter((d) => canUpload(d.code) || existingMap.has(d.code));
+  const uploadedCount = slots.filter((d) => existingMap.has(d.code)).length;
+  const readyPercentage = Math.round((uploadedCount / slots.length) * 100);
 
   const customDocs = documents.filter((d) => d.document_type_code === CUSTOM_DOC_CODE);
 
@@ -640,7 +648,7 @@ export default function DocumentsPage() {
                           <Download className="size-3.5" />
                         </button>
                         {/* Custom documents are each their own file — "Add document" adds another */}
-                        {typeConfig.code !== CUSTOM_DOC_CODE && (
+                        {typeConfig.code !== CUSTOM_DOC_CODE && canUpload(typeConfig.code) && (
                           <button
                             type="button"
                             onClick={() => openUploadModal(typeConfig.code)}
@@ -860,7 +868,7 @@ export default function DocumentsPage() {
                     )}
                     <span className="font-medium truncate">{item.name}</span>
                   </div>
-                  {!item.matched && (
+                  {!item.matched && canUpload(docCodeForRequirement(item.name)) && (
                     isAuthenticated ? (
                       <button
                         type="button"
@@ -891,7 +899,7 @@ export default function DocumentsPage() {
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-[#082046]">{t('doc_required_heading', 'Required Applicant Documents')}</h2>
           <span className="text-xs font-semibold text-[#536780]">
-            {uploadedCount} of {DOCUMENT_TYPES.length} {t('doc_slots_filled', 'slots filled')}
+            {uploadedCount} of {slots.length} {t('doc_slots_filled', 'slots filled')}
           </span>
         </div>
 
@@ -900,7 +908,7 @@ export default function DocumentsPage() {
             <section key={g.key}>
               <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-[#536780]">{g.title}</h3>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {DOCUMENT_TYPES.filter((d) => d.group === g.key).map((d) => slotCard(d, existingMap.get(d.code)))}
+                {slots.filter((d) => d.group === g.key).map((d) => slotCard(d, existingMap.get(d.code)))}
               </div>
             </section>
           ))}
@@ -975,7 +983,7 @@ export default function DocumentsPage() {
                 >
                   {DOC_GROUPS.map((g) => (
                     <optgroup key={g.key} label={g.title}>
-                      {DOCUMENT_TYPES.filter((d) => d.group === g.key).map((cfg) => (
+                      {DOCUMENT_TYPES.filter((d) => d.group === g.key && canUpload(d.code)).map((cfg) => (
                         <option key={cfg.code} value={cfg.code}>
                           {getDocTypeLabel(cfg.code, cfg.label)}
                         </option>
