@@ -1429,6 +1429,8 @@ export interface PartnerSummary {
   services: PartnerServiceSummary[];
   /** Straight-line km from the caller; only set when the directory was asked with lat/lng. */
   distance_km?: number;
+  /** Next free slot (ISO), directory only. null = none in the next 7 days; missing = not known. */
+  next_slot_at?: string | null;
 }
 
 /** GET /partners/me/earnings — real ledger from completed bookings + ApplyFields payouts. Paise everywhere. */

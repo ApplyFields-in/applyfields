@@ -7,7 +7,7 @@ import { listDirectoryPartners, listMyAddresses, MAIN_WEB_URL, PARTNER_PORTAL_UR
 import { useAuth } from '@/lib/auth-context';
 import type { SavedAddress } from '@applyfields/types';
 import { LocationPicker, readPicked } from '@/components/location-picker';
-import { MapPin, Star, Phone, ArrowRight, Search, LocateFixed, Plus } from 'lucide-react';
+import { MapPin, Star, Phone, Clock, ArrowRight, Search, LocateFixed, Plus } from 'lucide-react';
 import { useCart, CartPartner } from '@/lib/cart-context';
 import { NextVisit } from '@/components/next-visit';
 import { OpenStreetMap, MapCenterPin } from '@/components/open-street-map';
@@ -33,6 +33,8 @@ export interface VerifiedCenter {
   lat: number | null;
   lng: number | null;
   landmark?: string;
+  /** Next free slot (ISO). null = none in the next 7 days; missing = not known, so nothing is shown. */
+  nextSlotAt?: string | null;
   /** Demo listing (lib/sample-centres.ts): labelled, not bookable. */
   sample?: boolean;
   rateCard: {
@@ -94,6 +96,17 @@ function withDistance(list: VerifiedCenter[], at: { lat: number; lng: number }):
       distanceKm: c.lat != null && c.lng != null ? calculateHaversineDistance(at.lat, at.lng, c.lat, c.lng) : null,
     }))
     .sort((a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity));
+}
+
+/** "Today, 4:30 pm", "Tomorrow, 9:00 am" or "Wed 30 Dec, 9:00 am", in the centre's time (IST). */
+function slotLabel(iso: string): string {
+  const at = new Date(iso);
+  const tz = { timeZone: 'Asia/Kolkata' } as const;
+  const day = (d: Date) => d.toLocaleDateString('en-CA', tz);
+  const time = at.toLocaleTimeString('en-IN', { ...tz, hour: 'numeric', minute: '2-digit' });
+  if (day(at) === day(new Date())) return `Today, ${time}`;
+  if (day(at) === day(new Date(Date.now() + 86_400_000))) return `Tomorrow, ${time}`;
+  return `${at.toLocaleDateString('en-IN', { ...tz, weekday: 'short', day: 'numeric', month: 'short' })}, ${time}`;
 }
 
 export default function ServicesHomePage() {
@@ -212,6 +225,7 @@ export default function ServicesHomePage() {
               lat: p.latitude ?? null,
               lng: p.longitude ?? null,
               landmark: p.district || undefined,
+              nextSlotAt: p.next_slot_at,
               rateCard: (p.services ?? [])
                 .filter((s) => s.charge_paise != null)
                 .map((s) => ({
@@ -604,6 +618,21 @@ export default function ServicesHomePage() {
                         <p className="mt-1 inline-flex items-center gap-1.5 text-sm tabular-nums text-zinc-600">
                           <Phone className="size-3.5" aria-hidden="true" />
                           {center.phone}
+                        </p>
+                      )}
+
+                      {(center.sample || center.nextSlotAt !== undefined) && (
+                        <p className="mt-3 inline-flex items-center gap-1.5 text-sm text-zinc-600">
+                          <Clock className="size-3.5 shrink-0" aria-hidden="true" />
+                          {center.sample ? (
+                            'Example: next free tomorrow, 10:00 am'
+                          ) : center.nextSlotAt ? (
+                            <span>
+                              Next free <span className="font-medium text-zinc-900">{slotLabel(center.nextSlotAt)}</span>
+                            </span>
+                          ) : (
+                            'No free times in the next 7 days'
+                          )}
                         </p>
                       )}
 
