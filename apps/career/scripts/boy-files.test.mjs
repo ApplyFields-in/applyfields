@@ -21,7 +21,17 @@ for (const [app, dir] of Object.entries(FILES)) {
     const shipped = existsSync(folder) ? readdirSync(folder).map((f) => f.replace('.json', '')) : [];
     assert.ok(used.size > 0, 'no pose found: did the component or prop get renamed?');
     assert.deepEqual([...used].sort(), shipped.sort());
+    for (const pose of shipped) assertSeeThrough(`${folder}/${pose}.json`);
+    assertSeeThrough(`${apps}${app}/${dir}/../no-internet.json`);
   });
+}
+
+/** Every picture in the animation is a WebP with an alpha channel, so no white or grey box shows around the boy. */
+function assertSeeThrough(file) {
+  for (const { id, p } of JSON.parse(readFileSync(file, 'utf8')).assets) {
+    const head = Buffer.from(p.slice(p.indexOf(',') + 1, p.indexOf(',') + 45), 'base64');
+    assert.ok(head.toString('latin1', 12, 16) === 'VP8X' && head[20] & 0x10, `${file} picture ${id} has a solid background`);
+  }
 }
 
 for (const app of ['web', 'career', 'service', 'partner']) {

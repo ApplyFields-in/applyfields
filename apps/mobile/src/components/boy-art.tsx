@@ -1,6 +1,6 @@
 /**
- * The boy, for empty and error screens (same art as the websites). The frames sit on the app's canvas
- * colour, so use it only on C.canvas, not inside a white card.
+ * The boy, for empty and error screens (same art as the websites). The background is
+ * see-through, so it can sit on any light colour.
  */
 import LottieView, { type AnimationObject } from 'lottie-react-native';
 import { View } from 'react-native';

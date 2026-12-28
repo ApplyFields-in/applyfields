@@ -56,8 +56,8 @@ export type BoyPose =
 
 /**
  * The boy, for empty and error screens (help and success screens use Fieldy). Each site serves the poses it
- * uses at public/lottie/boy/<pose>.json. The frames are on white: multiply makes the white take the colour behind it.
+ * uses at public/lottie/boy/<pose>.json. The background is see-through, so it can sit on any light colour.
  */
 export function BoyArt({ pose, className = 'max-w-64' }: { pose: BoyPose; className?: string }) {
-  return <Lottie src={`/lottie/boy/${pose}.json`} className={cn('mx-auto aspect-4/3 w-full mix-blend-multiply', className)} />;
+  return <Lottie src={`/lottie/boy/${pose}.json`} className={cn('mx-auto aspect-4/3 w-full', className)} />;
 }
