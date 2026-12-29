@@ -78,7 +78,7 @@ const INDIAN_STATES = [
 
 export default function ServiceProfilePage() {
   const { user, isLoggedIn, loading: authLoading } = useAuth();
-  const { locale, tr } = useLanguage();
+  const { locale, tr, trError } = useLanguage();
   const [me, setMe] = useState<MeResponse | null>(null);
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
   const [loadingData, setLoadingData] = useState(true);
@@ -141,7 +141,7 @@ export default function ServiceProfilePage() {
     });
     setSavingProfile(false);
     if (res.error || !res.data) {
-      flashToast(res.error || tr('Could not update profile.', 'ప్రొఫైల్ మారలేదు.'));
+      flashToast(trError(res.error, 'Could not update profile.', 'ప్రొఫైల్ మారలేదు.'), 'error');
       return;
     }
     setMe((prev) => (prev ? { ...prev, profile: res.data! } : prev));
@@ -200,7 +200,7 @@ export default function ServiceProfilePage() {
     const res = await saveMyAddress(payload);
     setSavingAddr(false);
     if (res.error || !res.data) {
-      flashToast(res.error || tr('Could not save address.', 'చిరునామా సేవ్ కాలేదు.'));
+      flashToast(trError(res.error, 'Could not save address.', 'చిరునామా సేవ్ కాలేదు.'), 'error');
       return;
     }
     setAddresses(res.data);

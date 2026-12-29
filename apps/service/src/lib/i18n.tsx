@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { serverErrorTe } from './server-errors';
 
 export type SupportedLocale = 'en' | 'te' | 'hi' | 'kn' | 'mr';
 
@@ -161,6 +162,8 @@ interface LanguageContextType {
   t: (key: keyof TranslationDictionary, fallback?: string) => string;
   /** Page text: the Telugu when Telugu is chosen, otherwise the English. */
   tr: (en: string, te: string) => string;
+  /** A server's error in the reader's language. `en` / `te` is what to say when it sent nothing we can show. */
+  trError: (message: string | null | undefined, en: string, te: string) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType>({
@@ -168,6 +171,7 @@ const LanguageContext = createContext<LanguageContextType>({
   setLocale: () => {},
   t: (key, fallback) => fallback || key,
   tr: (en) => en,
+  trError: (message, en) => message || en,
 });
 
 const STORAGE_KEY = 'applyfields_service_locale';
@@ -202,9 +206,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   };
 
   const tr = (en: string, te: string) => (locale === 'te' ? te : en);
+  const trError = (message: string | null | undefined, en: string, te: string) =>
+    locale === 'te' ? (serverErrorTe(message) ?? te) : message || en;
 
   return (
-    <LanguageContext.Provider value={{ locale, setLocale, t, tr }}>
+    <LanguageContext.Provider value={{ locale, setLocale, t, tr, trError }}>
       {children}
     </LanguageContext.Provider>
   );

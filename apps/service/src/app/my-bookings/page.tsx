@@ -32,7 +32,7 @@ import { counterFeePaise } from '@applyfields/types/src/fees';
 import { useAuth } from '@/lib/auth-context';
 import { cancelBooking, fileBookingDispute, getMyBookings, sendBookingMessage } from '@/lib/api';
 import { useLanguage } from '@/lib/i18n';
-import { BoyArt, Spinner, SuccessCheck } from '@applyfields/ui';
+import { BoyArt, Spinner, SuccessCheck, flashToast } from '@applyfields/ui';
 
 export type BookingStage = 'booked' | 'verified_present' | 'in_filing' | 'defective' | 'completed' | 'cancelled';
 
@@ -166,7 +166,7 @@ function fromApi(b: BookingDetail, te: boolean): CitizenBookingItem {
 
 export default function MyBookingsPage() {
   const { user } = useAuth();
-  const { locale, t, tr } = useLanguage();
+  const { locale, t, tr, trError } = useLanguage();
   const te = locale === 'te';
   const inr = tr('INR ', '₹');
 
@@ -236,7 +236,7 @@ export default function MyBookingsPage() {
     const res = await cancelBooking(b.id, 'Cancelled by citizen');
     setBusyId(null);
     if (!res.data) {
-      setActionError(res.error || tr('Could not cancel. Please contact the centre.', 'రద్దు కాలేదు. దయచేసి కేంద్రానికి ఫోన్ చేయండి.'));
+      flashToast(trError(res.error, 'Could not cancel. Please contact the centre.', 'రద్దు కాలేదు. దయచేసి కేంద్రానికి ఫోన్ చేయండి.'), 'error');
       return;
     }
     setBookings((prev) => prev.map((x) => (x.id === b.id ? { ...x, status: 'cancelled' } : x)));
@@ -253,7 +253,7 @@ export default function MyBookingsPage() {
       sender_name: user?.full_name || 'Applicant',
     });
     if (!res.data) {
-      setActionError(res.error || tr('Could not send your correction. Please try again.', 'మీ సవరణ వెళ్ళలేదు. మళ్ళీ ప్రయత్నించండి.'));
+      setActionError(trError(res.error, 'Could not send your correction. Please try again.', 'మీ సవరణ వెళ్ళలేదు. మళ్ళీ ప్రయత్నించండి.'));
       return;
     }
     setBookings((prev) => prev.map((b) => (b.id === correctingBooking.id ? { ...b, correctionUploaded: true } : b)));
@@ -277,7 +277,7 @@ export default function MyBookingsPage() {
       claim_paise: claim > 0 ? Math.round(claim * 100) : undefined,
     });
     if (!res.data) {
-      setActionError(res.error || tr('Could not send your complaint. Please try again.', 'మీ ఫిర్యాదు వెళ్ళలేదు. మళ్ళీ ప్రయత్నించండి.'));
+      setActionError(trError(res.error, 'Could not send your complaint. Please try again.', 'మీ ఫిర్యాదు వెళ్ళలేదు. మళ్ళీ ప్రయత్నించండి.'));
       return;
     }
     const view = toDisputeView(res.data);

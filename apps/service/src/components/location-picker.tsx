@@ -60,7 +60,7 @@ export function LocationPicker({
   /** Start finding the user's location as soon as it opens (the home page's "Use my location"). */
   autoLocate?: boolean;
 }) {
-  const { locale, tr } = useLanguage();
+  const { locale, tr, trError } = useLanguage();
   const { isLoggedIn } = useAuth();
   const titleId = useId();
   const [query, setQuery] = useState('');
@@ -165,7 +165,7 @@ export function LocationPicker({
       setAddresses(r.data);
       window.dispatchEvent(new CustomEvent('applyfields:addresses-change', { detail: r.data }));
     }
-    else setError(r.error || tr('Could not save this address.', 'ఈ చిరునామా సేవ్ కాలేదు.'));
+    else setError(trError(r.error, 'Could not save this address.', 'ఈ చిరునామా సేవ్ కాలేదు.'));
   }
 
   async function remove(id: string) {

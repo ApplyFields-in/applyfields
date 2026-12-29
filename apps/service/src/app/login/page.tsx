@@ -47,7 +47,7 @@ function ServiceLoginForm() {
   const redirectTarget = rawRedirect && rawRedirect !== '/login' ? rawRedirect : '/';
 
   const { login } = useAuth();
-  const { locale, tr } = useLanguage();
+  const { locale, tr, trError } = useLanguage();
 
   // Sign in = Google or mobile/email + password. Codes only for sign-up and forgot password.
   const [credType, setCredType] = useState<'phone' | 'email'>('phone');
@@ -97,7 +97,7 @@ function ServiceLoginForm() {
     setLoading(false);
 
     if (res.error || !res.data) {
-      setError(res.error || (codeTo ? tr('That code did not work. Check it or send a new one.', 'ఆ కోడ్ సరిపోలేదు. మళ్ళీ చూడండి లేదా కొత్త కోడ్ పంపండి.') : tr('Invalid phone/email or password. Please try again.', 'ఫోన్/ఈమెయిల్ లేదా పాస్‌వర్డ్ తప్పు. మళ్ళీ ప్రయత్నించండి.')));
+      setError(codeTo ? trError(res.error, 'That code did not work. Check it or send a new one.', 'సైన్ ఇన్ కాలేదు. కోడ్ సరిచూడండి లేదా కొత్త కోడ్ పంపండి.') : trError(res.error, 'Invalid phone/email or password. Please try again.', 'సైన్ ఇన్ కాలేదు. మళ్ళీ ప్రయత్నించండి.'));
       return;
     }
     if ('verificationRequired' in res.data) {
@@ -130,7 +130,7 @@ function ServiceLoginForm() {
     });
     setLoading(false);
     if (res.error || !res.data) {
-      setError(res.error || tr('Google sign-in failed. Please try again.', 'గూగుల్ సైన్ ఇన్ కాలేదు. మళ్ళీ ప్రయత్నించండి.'));
+      setError(trError(res.error, 'Google sign-in failed. Please try again.', 'గూగుల్ సైన్ ఇన్ కాలేదు. మళ్ళీ ప్రయత్నించండి.'));
       return;
     }
     login(res.data.user, res.data.accessToken);

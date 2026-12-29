@@ -35,7 +35,7 @@ export default function CheckoutPage() {
   const orderTotal = subtotal + counterFee;
   const { user } = useAuth();
   // Page text only: what we send to the centre (user_note) stays in English for its desk
-  const { locale, tr } = useLanguage();
+  const { locale, tr, trError } = useLanguage();
   const router = useRouter();
 
   // Selected date & slot
@@ -155,7 +155,7 @@ export default function CheckoutPage() {
           bookingRecordId = bookingRes.data.id;
           token = `AF-${bookingRes.data.id.slice(0, 8).toUpperCase()}`;
         } else {
-          setSubmitError(bookingRes.error || tr('The centre could not take this booking. Please try another time.', 'కేంద్రం ఈ బుకింగ్ తీసుకోలేకపోయింది. వేరే సమయం ప్రయత్నించండి.'));
+          setSubmitError(trError(bookingRes.error, 'The centre could not take this booking. Please try another time.', 'కేంద్రం ఈ బుకింగ్ తీసుకోలేకపోయింది. వేరే సమయం ప్రయత్నించండి.'));
         }
       } catch {
         setSubmitError(tr('We could not reach the server. Please check your internet and try again.', 'సర్వర్‌కు చేరలేకపోయాం. మీ ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి.'));

@@ -21,7 +21,7 @@ export function ShareLockerDocuments({
 }) {
   const [docs, setDocs] = useState<UserDocumentSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const { tr } = useLanguage();
+  const { tr, trError } = useLanguage();
 
   const load = useCallback(async () => {
     setError(null);
@@ -51,7 +51,7 @@ export function ShareLockerDocuments({
       {!signedIn ? (
         <p className="text-[11px] text-zinc-500">{tr('Sign in to share files from your Document Locker, or bring them to the centre.', 'మీ పత్రాల లాకర్ నుండి పంపడానికి సైన్ ఇన్ చేయండి, లేదా పత్రాలు కేంద్రానికి తీసుకురండి.')}</p>
       ) : error !== null ? (
-        <p role="alert" className="text-[11px] font-semibold text-rose-600">{error || tr('Could not load your documents.', 'మీ పత్రాలు రాలేదు.')}</p>
+        <p role="alert" className="text-[11px] font-semibold text-rose-600">{trError(error, 'Could not load your documents.', 'మీ పత్రాలు రాలేదు.')}</p>
       ) : !docs ? (
         <p className="text-[11px] text-zinc-500">{tr('Loading your documents…', 'మీ పత్రాలు వస్తున్నాయి…')}</p>
       ) : docs.length === 0 ? (

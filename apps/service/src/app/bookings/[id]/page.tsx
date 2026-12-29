@@ -88,7 +88,7 @@ export default function BookingDetailsPage() {
   const params = useParams();
   const router = useRouter();
   const bookingId = params?.id as string;
-  const { tr } = useLanguage();
+  const { tr, trError } = useLanguage();
 
   const [booking, setBooking] = useState<StoredBooking | null>(null);
   const [startQr, setStartQr] = useState<string | null>(null);
@@ -419,7 +419,8 @@ export default function BookingDetailsPage() {
               disabled={pdfBusy}
               onClick={async () => {
                 setPdfBusy(true);
-                setPdfError(await downloadBookingSummary(booking.id));
+                const failed = await downloadBookingSummary(booking.id);
+                setPdfError(failed && trError(failed, failed, 'PDF ఇప్పుడు తయారు కాలేదు. మళ్ళీ ప్రయత్నించండి.'));
                 setPdfBusy(false);
               }}
               className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-700 disabled:opacity-60"
@@ -503,7 +504,7 @@ export default function BookingDetailsPage() {
                   // Signed URL is sent as an attachment, so this downloads without leaving the page
                   // (window.open after an await gets popup-blocked).
                   if (res.data?.url) window.location.assign(res.data.url);
-                  else setSlipError(res.error ?? tr('Could not open the slip.', 'స్లిప్ తెరుచుకోలేదు.'));
+                  else setSlipError(trError(res.error, 'Could not open the slip.', 'స్లిప్ తెరుచుకోలేదు.'));
                 }}
                 className="cut-corner-btn inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 shadow-sm"
               >

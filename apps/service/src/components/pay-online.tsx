@@ -27,7 +27,7 @@ const rs = (p: number) => `₹${(p / 100).toLocaleString('en-IN')}`;
 export function PayOnline({ bookingId }: { bookingId: string }) {
   const [info, setInfo] = useState<BookingPayment | null>(null);
   const [busy, setBusy] = useState(false);
-  const { tr } = useLanguage();
+  const { tr, trError } = useLanguage();
   const [error, setError] = useState<string | null>(null);
 
   const load = () => apiGet<BookingPayment>(`/payments/bookings/${bookingId}`).then((r) => setInfo(r.data));
@@ -42,7 +42,7 @@ export function PayOnline({ bookingId }: { bookingId: string }) {
     setError(null);
     try {
       const order = await apiPost<{ key_id: string; order_id: string; amount_paise: number }>(`/payments/bookings/${bookingId}/order`);
-      if (!order.data) return setError(order.error || tr('Could not start the payment.', 'చెల్లింపు మొదలుపెట్టలేకపోయాం.'));
+      if (!order.data) return setError(trError(order.error, 'Could not start the payment.', 'చెల్లింపు మొదలుపెట్టలేకపోయాం.'));
       const result = await openRazorpayCheckout({
         key_id: order.data.key_id,
         order_id: order.data.order_id,
@@ -54,7 +54,7 @@ export function PayOnline({ bookingId }: { bookingId: string }) {
       if (ok.error) setError(tr('Payment received, but not confirmed yet. Refresh in a minute.', 'డబ్బు అందింది, కానీ ఇంకా ఖరారు కాలేదు. ఒక నిమిషం తర్వాత మళ్ళీ చూడండి.'));
       await load();
     } catch (err) {
-      setError((err as Error).message);
+      setError(trError((err as Error).message, 'Could not start the payment.', 'చెల్లింపు మొదలుపెట్టలేకపోయాం.'));
     } finally {
       setBusy(false);
     }
