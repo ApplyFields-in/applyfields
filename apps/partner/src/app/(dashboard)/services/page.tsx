@@ -342,11 +342,13 @@ export default function ServicesPage() {
   }
 
   // Remove Service
-  function handleRemoveService(id: string) {
-    setActiveServices((prev) => prev.filter((s) => s.id !== id));
+  async function handleRemoveService(id: string) {
+    // Presets and new custom rows are not on the server until the rate card is saved.
     if (!id.startsWith('pre-') && !id.startsWith('custom-')) {
-      deletePartnerService(id).catch(() => {});
+      const res = await deletePartnerService(id);
+      if (res.error) return showToast(`Could not remove the service: ${res.error}`);
     }
+    setActiveServices((prev) => prev.filter((s) => s.id !== id));
     showToast('Service removed from your catalog.');
   }
 
@@ -701,7 +703,7 @@ export default function ServicesPage() {
                       </span>
                     )}
 
-                    <DeleteButton label="Remove" aria-label={`Remove ${service.title} from your rate card`} onClick={() => handleRemoveService(service.id)} />
+                    <DeleteButton label="Remove" aria-label={`Remove ${service.title} from your rate card`} onClick={() => void handleRemoveService(service.id)} />
                   </div>
                 </div>
               </div>

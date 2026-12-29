@@ -6,7 +6,7 @@ import { kindLabel, SERVICE_KINDS, serviceKind, type ServiceKind } from '@applyf
 import Link from 'next/link';
 import { listDirectoryPartners, listMyAddresses, MAIN_WEB_URL, PARTNER_PORTAL_URL } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
-import { useLanguage } from '@/lib/i18n';
+import { addressLabel, useLanguage } from '@/lib/i18n';
 import type { SavedAddress } from '@applyfields/types';
 import { LocationPicker, readPicked } from '@/components/location-picker';
 import { MapPin, Star, Phone, Clock, ArrowRight, Search, LocateFixed, Plus, X } from 'lucide-react';
@@ -561,7 +561,7 @@ export default function ServicesHomePage() {
                             : 'border-zinc-300 bg-white text-zinc-700 hover:border-crimson'
                         }`}
                       >
-                        <span className="font-medium">{addr.label}</span>
+                        <span className="font-medium">{addressLabel(addr.label, locale)}</span>
                         <span className={`truncate ${isSelected ? 'text-white/80' : 'text-zinc-500'}`}>{addr.area}</span>
                       </button>
                     );

@@ -215,6 +215,8 @@ export default function ServiceProfilePage() {
     if (res.data) {
       setAddresses(res.data);
       flashToast(tr('Address removed.', 'చిరునామా తీసివేశాం.'));
+    } else {
+      flashToast(trError(res.error, 'Could not remove this address. Please try again.', 'ఈ చిరునామా తీసివేయలేకపోయాం. మళ్లీ ప్రయత్నించండి.'), 'error');
     }
   }
 

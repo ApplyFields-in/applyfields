@@ -518,8 +518,11 @@ export default function DocumentsPage() {
   async function handleDelete(docId: string, docName: string) {
     if (!confirm(`Are you sure you want to remove "${docName}" from your vault?`)) return;
 
+    setError(null);
+    setMessage(null);
     try {
-      await apiDelete(`/documents/${docId}`);
+      const res = await apiDelete(`/documents/${docId}`);
+      if (res.error) throw new Error(res.error);
       setMessage(`"${docName}" removed from vault.`);
       await fetchDocuments();
     } catch {
@@ -671,6 +674,7 @@ export default function DocumentsPage() {
                           </button>
                         )}
                         <DeleteButton
+                          label={t('apps_btn_delete', 'Delete')}
                           aria-label={`Delete ${uploaded.title || typeConfig.label} from your locker`}
                           onClick={() => handleDelete(uploaded.id, uploaded.title || typeConfig.label)}
                         />

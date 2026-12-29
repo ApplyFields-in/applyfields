@@ -174,6 +174,8 @@ export function LocationPicker({
     if (r.data) {
       setAddresses(r.data);
       window.dispatchEvent(new CustomEvent('applyfields:addresses-change', { detail: r.data }));
+    } else {
+      setError(trError(r.error, 'Could not remove this address. Please try again.', 'ఈ చిరునామా తీసివేయలేకపోయాం. మళ్లీ ప్రయత్నించండి.'));
     }
   }
 
