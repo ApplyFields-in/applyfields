@@ -9,6 +9,7 @@ const UPSC = 'Union Public Service Commission (UPSC)';
 const RRB = 'Railway Recruitment Board (RRB)';
 const IBPS = 'Institute of Banking Personnel Selection (IBPS)';
 const SBI = 'State Bank of India (SBI)';
+const NTA = 'National Testing Agency (NTA)';
 
 describe('prepGuideFor', () => {
   it.each([
@@ -29,8 +30,12 @@ describe('prepGuideFor', () => {
     ['Combined Defence Services Examination (I), 2027', UPSC, 'cds'],
     ['Agniveer General Duty Rally', 'Indian Army', 'army-agniveer'],
     ['SCT Sub Inspector of Police (Civil)', 'AP State Level Police Recruitment Board', 'police-sub-inspector'],
+    ['Press Note regarding Recruitment for SCT SIs,Scientific Assistants, PCs, Firemen & Warders', 'AP State Level Police Recruitment Board (AP Police)', 'police-sub-inspector'],
+    ['Sub Inspector, Platoon Commander and other uniformed posts, Uttarakhand', 'Uttarakhand Subordinate Service Selection Commission (UKSSSC)', 'police-sub-inspector'],
     ['CTET February 2027', 'Central Board of Secondary Education (CBSE)', 'ctet'],
     ['UGC - NET June 2027', 'National Testing Agency (NTA)', 'ugc-net'],
+    ['CUET (PG) 2027', NTA, 'cuet-pg'],
+    ['Common University Entrance Test (Postgraduate) 2027', NTA, 'cuet-pg'],
   ])('%s → %s', (title, org, expected) => {
     expect(slug(title, org)).toBe(expected);
     expect(slug(title, org, 'exam')).toBe(expected);
@@ -51,6 +56,12 @@ describe('prepGuideFor', () => {
     ['Assistant Professor', 'University of Hyderabad'],
     ['Polytechnic Lecturers', 'Andhra Pradesh Public Service Commission (APPSC)'],
     ['Officers in Grade A', 'Reserve Bank of India (RBI)'],
+    ['CUET (UG) 2027', NTA],
+    ['Common University Entrance Test (Undergraduate) 2027', NTA],
+    ['Sub Inspector (Excise)', 'Uttarakhand Subordinate Service Selection Commission (UKSSSC)'],
+    ['Platoon Commander', 'Home Guards Department'],
+    ['SCT SIs (Communications)', 'AP State Level Police Recruitment Board'],
+    ['Sub-Inspector (Confidential) and Assistant Sub-Inspector (Clerk, Accounts) 2026, UP Police', 'Uttar Pradesh Police Recruitment and Promotion Board (UPPRPB)'],
   ])('no guide for %s (%s)', (title, org) => {
     expect(slug(title, org)).toBeNull();
   });
