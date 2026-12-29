@@ -37,3 +37,8 @@
     color: #ffffff;
   }
 }
+
+/* Letter spacing splits joined Telugu letters (part of the letter goes missing). Codes and numbers keep theirs. */
+html[lang='te'] [class*='tracking-']:not(.font-mono) {
+  letter-spacing: normal;
+}

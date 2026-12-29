@@ -10,6 +10,7 @@ import {
   Layers,
   FileText,
 } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n';
 
 export interface XeroxUploadedFile {
   id: string;
@@ -40,6 +41,8 @@ export function XeroxIntakeForm({
   onChange,
   onValidationChange,
 }: XeroxIntakeFormProps) {
+  // Labels only: ids and option values are sent to the centre and stay in English
+  const { tr } = useLanguage();
   const [files, setFiles] = useState<XeroxUploadedFile[]>(
     initialData?.files || [],
   );
@@ -125,23 +128,23 @@ export function XeroxIntakeForm({
         <div>
           <div className="flex items-center gap-2">
             <span className="cut-corner-badge bg-zinc-100 px-2.5 py-1 text-[11px] font-bold text-zinc-900">
-              High-Speed Xerox &amp; Print Desk
+              {tr('High-Speed Xerox & Print Desk', 'జిరాక్స్, ప్రింట్')}
             </span>
-            <span className="text-xs text-zinc-500 font-medium">Zero-Wait Counter Token</span>
+            <span className="text-xs text-zinc-500 font-medium">{tr('Zero-Wait Counter Token', 'వేచి ఉండక్కర్లేదు')}</span>
           </div>
-          <h3 className="text-base font-semibold text-zinc-900 mt-1.5 tracking-tight">Printing &amp; Finishing Specifications</h3>
+          <h3 className="text-base font-semibold text-zinc-900 mt-1.5 tracking-tight">{tr('Printing & Finishing Specifications', 'ప్రింట్ ఎలా కావాలి?')}</h3>
         </div>
 
         <div className="inline-flex items-center gap-1.5 cut-corner-badge bg-zinc-900 text-zinc-400 px-3.5 py-1.5 text-xs font-bold shadow-sm">
           <Calculator className="h-3.5 w-3.5 text-zinc-400" />
-          <span>Estimated: ₹{estimatedCost} ({totalOriginalPages * copies} pages)</span>
+          <span>{tr('Estimated:', 'అంచనా ధర:')} ₹{estimatedCost} ({totalOriginalPages * copies} {tr('pages', 'పేజీలు')})</span>
         </div>
       </div>
 
       {/* Drag & Drop File Upload Area */}
       <div>
         <label className="block text-xs font-bold text-zinc-900 mb-1.5">
-          Upload PDF / Document Files for Printing <span className="text-rose-500">*</span>
+          {tr('Upload PDF / Document Files for Printing', 'ప్రింట్ చేయాల్సిన ఫైళ్ళు')} <span className="text-rose-500">*</span>
         </label>
         <div className="relative border-2 border-dashed border-zinc-900/30 hover:border-zinc-900 transition-all rounded-2xl p-6 text-center bg-zinc-100 shadow-clay-inset group">
           <input
@@ -157,10 +160,10 @@ export function XeroxIntakeForm({
             </div>
             <div>
               <p className="text-xs font-bold text-zinc-900">
-                Click or drag &amp; drop PDF documents here
+                {tr('Click or drag & drop PDF documents here', 'ఫైళ్ళు ఎంచుకోవడానికి ఇక్కడ నొక్కండి')}
               </p>
               <p className="text-[11px] text-zinc-500 mt-0.5 font-medium">
-                Pick the files to estimate the cost, then enter each file&apos;s page count. Bring them on a pen drive or share them below from your Document Locker.
+                {tr("Pick the files to estimate the cost, then enter each file's page count. Bring them on a pen drive or share them below from your Document Locker.", 'ధర అంచనా కోసం ఫైళ్ళు ఎంచుకుని, ఎన్ని పేజీలో రాయండి. ఫైళ్ళను పెన్ డ్రైవ్‌లో తీసుకురండి, లేదా కింద మీ పత్రాల లాకర్ నుండి పంపండి.')}
               </p>
             </div>
           </div>
@@ -184,10 +187,10 @@ export function XeroxIntakeForm({
                       max={999}
                       value={file.pageCount}
                       onChange={(e) => setPages(file.id, Number(e.target.value))}
-                      aria-label={`Pages in ${file.name}`}
+                      aria-label={tr(`Pages in ${file.name}`, `${file.name}: పేజీలు`)}
                       className="w-14 rounded-md border border-zinc-200 bg-white px-1.5 py-0.5 font-mono"
                     />
-                    pages · {file.sizeMb} MB
+                    {tr('pages', 'పేజీలు')} · {file.sizeMb} MB
                   </label>
                 </div>
                 <button
@@ -207,12 +210,12 @@ export function XeroxIntakeForm({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-bold text-zinc-900 mb-1.5">
-            Colour Mode
+            {tr('Colour Mode', 'రంగు')}
           </label>
           <div className="grid grid-cols-2 gap-2.5">
             {[
-              { id: 'black_and_white', label: 'Black & White', price: '₹2 / page' },
-              { id: 'color', label: 'Vibrant Colour', price: '₹10 / page' },
+              { id: 'black_and_white', label: tr('Black & White', 'నలుపు తెలుపు'), price: tr('₹2 / page', '₹2 / పేజీ') },
+              { id: 'color', label: tr('Vibrant Colour', 'రంగుల్లో'), price: tr('₹10 / page', '₹10 / పేజీ') },
             ].map((mode) => (
               <button
                 key={mode.id}
@@ -238,13 +241,13 @@ export function XeroxIntakeForm({
 
         <div>
           <label className="block text-xs font-bold text-zinc-900 mb-1.5">
-            Paper Size &amp; Format
+            {tr('Paper Size & Format', 'కాగితం సైజు')}
           </label>
           <div className="grid grid-cols-3 gap-2">
             {[
-              { id: 'A4', label: 'A4 Standard', desc: '80 GSM' },
-              { id: 'Legal', label: 'Legal / Deed', desc: 'Court format' },
-              { id: 'A3', label: 'A3 Chart', desc: 'Large format' },
+              { id: 'A4', label: tr('A4 Standard', 'A4 మామూలు'), desc: '80 GSM' },
+              { id: 'Legal', label: tr('Legal / Deed', 'లీగల్'), desc: tr('Court format', 'కోర్టు పత్రాలకు') },
+              { id: 'A3', label: tr('A3 Chart', 'A3 చార్ట్'), desc: tr('Large format', 'పెద్ద సైజు') },
             ].map((size) => (
               <button
                 key={size.id}
@@ -273,7 +276,7 @@ export function XeroxIntakeForm({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <label className="block text-xs font-bold text-zinc-900 mb-1">
-            Print Sides
+            {tr('Print Sides', 'ఎన్ని వైపులా?')}
           </label>
           <select
             value={sides}
@@ -284,14 +287,14 @@ export function XeroxIntakeForm({
             }}
             className="w-full rounded-xl border border-zinc-200 bg-zinc-100 px-3 py-2 text-xs text-zinc-900 font-medium shadow-clay-inset focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/20"
           >
-            <option value="single_sided">Single-Sided (One page per sheet)</option>
-            <option value="double_sided">Double-Sided / Duplex (Paper saver)</option>
+            <option value="single_sided">{tr('Single-Sided (One page per sheet)', 'ఒక వైపు')}</option>
+            <option value="double_sided">{tr('Double-Sided / Duplex (Paper saver)', 'రెండు వైపులా (కాగితం ఆదా)')}</option>
           </select>
         </div>
 
         <div>
           <label className="block text-xs font-bold text-zinc-900 mb-1">
-            Number of Complete Copies
+            {tr('Number of Complete Copies', 'ఎన్ని కాపీలు?')}
           </label>
           <input
             type="number"
@@ -309,7 +312,7 @@ export function XeroxIntakeForm({
 
         <div>
           <label className="block text-xs font-bold text-zinc-900 mb-1">
-            Finishing &amp; Binding
+            {tr('Finishing & Binding', 'బైండింగ్')}
           </label>
           <select
             value={finishing}
@@ -320,11 +323,11 @@ export function XeroxIntakeForm({
             }}
             className="w-full rounded-xl border border-zinc-200 bg-zinc-100 px-3 py-2 text-xs text-zinc-900 font-medium shadow-clay-inset focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/20"
           >
-            <option value="none">No Binding (Loose sheets)</option>
-            <option value="corner_staple">Corner Staple (Free)</option>
-            <option value="spiral_binding">Spiral / Coil Binding (+₹35)</option>
-            <option value="hard_cover_project_binding">Hard Cover Golden Embossed (+₹150)</option>
-            <option value="lamination">Thermal Lamination (+₹20/sheet)</option>
+            <option value="none">{tr('No Binding (Loose sheets)', 'బైండింగ్ వద్దు (విడి కాగితాలు)')}</option>
+            <option value="corner_staple">{tr('Corner Staple (Free)', 'మూలలో పిన్ (ఉచితం)')}</option>
+            <option value="spiral_binding">{tr('Spiral / Coil Binding (+₹35)', 'స్పైరల్ బైండింగ్ (+₹35)')}</option>
+            <option value="hard_cover_project_binding">{tr('Hard Cover Golden Embossed (+₹150)', 'గట్టి అట్ట బైండింగ్ (+₹150)')}</option>
+            <option value="lamination">{tr('Thermal Lamination (+₹20/sheet)', 'లామినేషన్ (+₹20/కాగితం)')}</option>
           </select>
         </div>
       </div>

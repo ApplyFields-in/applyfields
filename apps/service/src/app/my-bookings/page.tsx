@@ -83,13 +83,23 @@ export interface CitizenBookingItem {
   };
 }
 
-const DISPUTE_LABEL: Record<BookingDisputeStatus, string> = {
-  open: 'Received, waiting for review',
-  in_review: 'Being reviewed',
-  resolved: 'Resolved',
-  rejected: 'Not upheld',
-  closed: 'Closed',
+const DISPUTE_LABEL: Record<BookingDisputeStatus, [en: string, te: string]> = {
+  open: ['Received, waiting for review', 'అందింది, పరిశీలించాల్సి ఉంది'],
+  in_review: ['Being reviewed', 'పరిశీలిస్తున్నాం'],
+  resolved: ['Resolved', 'పరిష్కరించాం'],
+  rejected: ['Not upheld', 'అంగీకరించలేదు'],
+  closed: ['Closed', 'ముగిసింది'],
 };
+
+/** Complaint reasons. The English one is what gets saved; the Telugu one is only shown. */
+const DISPUTE_REASONS: [en: string, te: string][] = [
+  ['Partner Overcharged Above Rate Card', 'చెప్పిన ధర కంటే ఎక్కువ తీసుకున్నారు'],
+  ['Severe Service Delay / Slot Not Honored', 'చాలా ఆలస్యం / ఇచ్చిన సమయానికి చేయలేదు'],
+  ['Incorrect Application Details Submitted to Government Portal', 'దరఖాస్తులో తప్పు వివరాలు నింపారు'],
+  ['Center Closed / Staff Unresponsive', 'కేంద్రం మూసి ఉంది / సిబ్బంది స్పందించలేదు'],
+  ['Other Discrepancy', 'ఇతర సమస్య'],
+];
+const reasonTe = (en: string) => DISPUTE_REASONS.find((r) => r[0] === en)?.[1] ?? en;
 
 function toDisputeView(d: NonNullable<BookingDetail['disputes']>[number]): CitizenBookingItem['dispute'] {
   return {
@@ -104,7 +114,8 @@ function toDisputeView(d: NonNullable<BookingDetail['disputes']>[number]): Citiz
 }
 
 /** A real booking from GET /bookings/my in this page's shape. The PIN is the start code (until work starts); queue isn't tracked. */
-function fromApi(b: BookingDetail): CitizenBookingItem {
+function fromApi(b: BookingDetail, te: boolean): CitizenBookingItem {
+  const dateLocale = te ? 'te-IN' : 'en-IN';
   const at = b.appointment_at ? new Date(b.appointment_at) : null;
   const pricePaise = b.final_paise ?? b.quoted_paise;
   const services = (pricePaise ?? 0) / 100;
@@ -125,8 +136,8 @@ function fromApi(b: BookingDetail): CitizenBookingItem {
     token: `AF-${b.id.slice(0, 8).toUpperCase()}`,
     candidateName: '',
     candidatePhone: '',
-    slotDate: at ? at.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not scheduled',
-    slotTime: at ? at.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : '',
+    slotDate: at ? at.toLocaleDateString(dateLocale, { day: 'numeric', month: 'short', year: 'numeric' }) : te ? 'సమయం ఇంకా లేదు' : 'Not scheduled',
+    slotTime: at ? at.toLocaleTimeString(dateLocale, { hour: 'numeric', minute: '2-digit' }) : '',
     status: stage,
     securityPin: b.start_code ?? '',
     queuePosition: -1,
@@ -140,13 +151,13 @@ function fromApi(b: BookingDetail): CitizenBookingItem {
       district: '',
       phone: b.partner_phone ?? '',
     },
-    items: [{ title: b.service_name ?? 'Service request', price: services, quantity: 1, category: 'Service' }],
+    items: [{ title: b.service_name ?? (te ? 'సేవ' : 'Service request'), price: services, quantity: 1, category: 'Service' }],
     total,
     paymentMode: 'counter',
     isPaid: false,
     requiredDocuments: [],
     portalRegNumber: b.official_app_number ?? undefined,
-    defectReason: b.status === 'needs_fix' ? (b.partner_note ?? 'The centre needs you to fix a document.') : undefined,
+    defectReason: b.status === 'needs_fix' ? (b.partner_note ?? (te ? 'కేంద్రం ఒక పత్రం సరిచేయమని అడిగింది.' : 'The centre needs you to fix a document.')) : undefined,
     createdAt: b.created_at,
     partnerEmail: b.partner_email ?? undefined,
     dispute: b.disputes?.[0] ? toDisputeView(b.disputes[0]) : undefined,
@@ -155,7 +166,9 @@ function fromApi(b: BookingDetail): CitizenBookingItem {
 
 export default function MyBookingsPage() {
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { locale, t, tr } = useLanguage();
+  const te = locale === 'te';
+  const inr = tr('INR ', '₹');
 
   const [bookings, setBookings] = useState<CitizenBookingItem[]>([]);
   const [activeTab, setActiveTab] = useState<'all' | 'active' | 'completed' | 'defective'>('all');
@@ -184,10 +197,14 @@ export default function MyBookingsPage() {
       queueMicrotask(() => setBookings([]));
       return;
     }
+    let live = true; // a language switch reloads; ignore the answer to the older request
     getMyBookings()
-      .then((res) => setBookings((res.data?.items ?? []).map(fromApi)))
-      .catch(() => setBookings([]));
-  }, [user]);
+      .then((res) => live && setBookings((res.data?.items ?? []).map((b) => fromApi(b, te))))
+      .catch(() => live && setBookings([]));
+    return () => {
+      live = false;
+    };
+  }, [user, te]);
 
   // Copy token helper
   function handleCopyToken(token: string) {
@@ -199,27 +216,27 @@ export default function MyBookingsPage() {
   // Email the booking details (to yourself or anyone): opens the user's own mail app.
   function handleEmailShare(b: CitizenBookingItem) {
     const lines = [
-      'ApplyFields appointment',
-      `Token: ${b.token}`,
-      `Time: ${b.slotDate}${b.slotTime ? ` (${b.slotTime})` : ''}`,
-      `Centre: ${b.partner.name}`,
-      b.partner.address ? `Address: ${b.partner.address}` : '',
-      `Services: ${b.items.map((i) => i.title).join(', ')}`,
-      `Fee: INR ${b.total} (${b.isPaid ? 'Paid' : 'Pay at the counter'})`,
-      `Slip: https://service.applyfields.com/bookings/${b.id}`,
+      tr('ApplyFields appointment', 'ApplyFields బుకింగ్'),
+      `${tr('Token', 'టోకెన్')}: ${b.token}`,
+      `${tr('Time', 'సమయం')}: ${b.slotDate}${b.slotTime ? ` (${b.slotTime})` : ''}`,
+      `${tr('Centre', 'కేంద్రం')}: ${b.partner.name}`,
+      b.partner.address ? `${tr('Address', 'చిరునామా')}: ${b.partner.address}` : '',
+      `${tr('Services', 'సేవలు')}: ${b.items.map((i) => i.title).join(', ')}`,
+      `${tr('Fee', 'ధర')}: ${inr}${b.total} (${b.isPaid ? tr('Paid', 'చెల్లించారు') : tr('Pay at the counter', 'కౌంటర్ వద్ద చెల్లించాలి')})`,
+      `${tr('Slip', 'స్లిప్')}: https://service.applyfields.com/bookings/${b.id}`,
     ].filter(Boolean);
-    window.location.href = `mailto:?subject=${encodeURIComponent(`ApplyFields appointment ${b.token}`)}&body=${encodeURIComponent(lines.join('\n'))}`;
+    window.location.href = `mailto:?subject=${encodeURIComponent(`${tr('ApplyFields appointment', 'ApplyFields బుకింగ్')} ${b.token}`)}&body=${encodeURIComponent(lines.join('\n'))}`;
   }
 
   // Cancel a booking that hasn't started yet (POST /bookings/:id/cancel).
   async function handleCancel(b: CitizenBookingItem) {
-    if (!window.confirm(`Cancel booking ${b.token} at ${b.partner.name}?`)) return;
+    if (!window.confirm(tr(`Cancel booking ${b.token} at ${b.partner.name}?`, `${b.partner.name} లో ${b.token} బుకింగ్ రద్దు చేయాలా?`))) return;
     setActionError(null);
     setBusyId(b.id);
     const res = await cancelBooking(b.id, 'Cancelled by citizen');
     setBusyId(null);
     if (!res.data) {
-      setActionError(res.error || 'Could not cancel. Please contact the centre.');
+      setActionError(res.error || tr('Could not cancel. Please contact the centre.', 'రద్దు కాలేదు. దయచేసి కేంద్రానికి ఫోన్ చేయండి.'));
       return;
     }
     setBookings((prev) => prev.map((x) => (x.id === b.id ? { ...x, status: 'cancelled' } : x)));
@@ -236,7 +253,7 @@ export default function MyBookingsPage() {
       sender_name: user?.full_name || 'Applicant',
     });
     if (!res.data) {
-      setActionError(res.error || 'Could not send your correction. Please try again.');
+      setActionError(res.error || tr('Could not send your correction. Please try again.', 'మీ సవరణ వెళ్ళలేదు. మళ్ళీ ప్రయత్నించండి.'));
       return;
     }
     setBookings((prev) => prev.map((b) => (b.id === correctingBooking.id ? { ...b, correctionUploaded: true } : b)));
@@ -260,12 +277,17 @@ export default function MyBookingsPage() {
       claim_paise: claim > 0 ? Math.round(claim * 100) : undefined,
     });
     if (!res.data) {
-      setActionError(res.error || 'Could not send your complaint. Please try again.');
+      setActionError(res.error || tr('Could not send your complaint. Please try again.', 'మీ ఫిర్యాదు వెళ్ళలేదు. మళ్ళీ ప్రయత్నించండి.'));
       return;
     }
     const view = toDisputeView(res.data);
     setBookings((prev) => prev.map((b) => (b.id === disputingBooking.id ? { ...b, dispute: view } : b)));
-    setDisputeSuccessToast(`Complaint received (ref ${view?.id}). Our team will review it and notify you.`);
+    setDisputeSuccessToast(
+      tr(
+        `Complaint received (ref ${view?.id}). Our team will review it and notify you.`,
+        `మీ ఫిర్యాదు అందింది (నంబర్ ${view?.id}). మా బృందం చూసి మీకు తెలియజేస్తుంది.`,
+      ),
+    );
     setDisputingBooking(null);
     setDisputeDetails('');
     setTimeout(() => setDisputeSuccessToast(null), 6000);
@@ -301,16 +323,16 @@ export default function MyBookingsPage() {
         <div>
           <div className="flex items-center gap-2 text-xs font-bold text-zinc-500 uppercase tracking-wider">
             <Link href="/" className="hover:text-zinc-900 transition">
-              Citizen Services
+              {tr('Citizen Services', 'పౌర సేవలు')}
             </Link>
             <span>/</span>
-            <span className="text-zinc-900">My Bookings &amp; Digital Slips</span>
+            <span className="text-zinc-900">{tr('My Bookings & Digital Slips', 'నా బుకింగ్‌లు')}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-900 mt-1">
-            {t('myBookings')} &amp; Token Desk
+            {t('myBookings')}{tr(' & Token Desk', '')}
           </h1>
           <p className="text-xs sm:text-sm font-medium text-zinc-500 mt-0.5">
-            Track live queue positions, view your 4-digit security PIN, download slips, and resolve document corrections.
+            {tr('Track live queue positions, view your 4-digit security PIN, download slips, and resolve document corrections.', 'మీ బుకింగ్‌లు, 4 అంకెల కోడ్, స్లిప్‌లు ఇక్కడ చూడండి. పత్రాల సవరణలు ఇక్కడే పంపండి.')}
           </p>
         </div>
 
@@ -320,7 +342,7 @@ export default function MyBookingsPage() {
             className="inline-flex items-center gap-1.5 rounded-2xl border border-zinc-200 bg-white px-4 py-2 text-xs font-bold text-zinc-900 shadow-sm hover:border-zinc-900 hover:text-zinc-900 transition"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Book New Service</span>
+            <span>{tr('Book New Service', 'కొత్త సేవ బుక్ చేయండి')}</span>
           </Link>
         </div>
       </div>
@@ -335,13 +357,16 @@ export default function MyBookingsPage() {
               </div>
               <div>
                 <span className="rounded bg-rose-200/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-rose-900 border border-rose-300">
-                  Action Required: Document Correction
+                  {tr('Action Required: Document Correction', 'మీరు చేయాల్సింది: పత్రం సవరణ')}
                 </span>
                 <h3 className="text-sm font-bold text-rose-950 mt-1">
-                  Operator requested a replacement scan for {defectCount} application{defectCount > 1 ? 's' : ''}.
+                  {tr(
+                    `Operator requested a replacement scan for ${defectCount} application${defectCount > 1 ? 's' : ''}.`,
+                    `${defectCount} బుకింగ్‌కు కేంద్రం సరైన పత్రం మళ్ళీ అడిగింది.`,
+                  )}
                 </h3>
                 <p className="text-xs text-rose-800 mt-0.5">
-                  Upload the corrected file online to avoid visiting the center again.
+                  {tr('Upload the corrected file online to avoid visiting the center again.', 'ఇక్కడి నుండే పంపితే మళ్ళీ కేంద్రానికి వెళ్ళక్కర్లేదు.')}
                 </p>
               </div>
             </div>
@@ -351,7 +376,7 @@ export default function MyBookingsPage() {
               onClick={() => setActiveTab('defective')}
               className="inline-flex items-center gap-1.5 rounded-xl bg-rose-700 px-4 py-2 text-xs font-bold text-white hover:bg-rose-800 transition shadow-sm"
             >
-              <span>View Needs Correction</span>
+              <span>{tr('View Needs Correction', 'సవరణలు చూడండి')}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -368,7 +393,7 @@ export default function MyBookingsPage() {
               activeTab === 'all' ? 'bg-zinc-900 text-white shadow-sm' : 'text-zinc-600 hover:text-zinc-900'
             }`}
           >
-            All Bookings ({bookings.length})
+            {tr('All Bookings', 'అన్నీ')} ({bookings.length})
           </button>
           <button
             type="button"
@@ -377,7 +402,7 @@ export default function MyBookingsPage() {
               activeTab === 'active' ? 'bg-zinc-900 text-white shadow-sm' : 'text-zinc-600 hover:text-zinc-900'
             }`}
           >
-            Active Appointments ({activeCount})
+            {tr('Active Appointments', 'ప్రస్తుతం ఉన్నవి')} ({activeCount})
           </button>
           <button
             type="button"
@@ -386,7 +411,7 @@ export default function MyBookingsPage() {
               activeTab === 'completed' ? 'bg-zinc-900 text-white shadow-sm' : 'text-zinc-600 hover:text-zinc-900'
             }`}
           >
-            Completed ({completedCount})
+            {tr('Completed', 'పూర్తయినవి')} ({completedCount})
           </button>
           {defectCount > 0 && (
             <button
@@ -397,7 +422,7 @@ export default function MyBookingsPage() {
               }`}
             >
               <AlertCircle className="h-3.5 w-3.5" />
-              <span>Needs Correction ({defectCount})</span>
+              <span>{tr('Needs Correction', 'సవరణ అవసరం')} ({defectCount})</span>
             </button>
           )}
         </div>
@@ -408,7 +433,7 @@ export default function MyBookingsPage() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search token, center, service..."
+            placeholder={tr('Search token, center, service...', 'టోకెన్, కేంద్రం, సేవ వెతకండి...')}
             className="h-10 w-full rounded-2xl border border-zinc-200 bg-white pl-9 pr-3 text-xs font-semibold text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:outline-none"
           />
         </div>
@@ -418,16 +443,16 @@ export default function MyBookingsPage() {
       {filteredBookings.length === 0 ? (
         <div className="rounded-2xl border border-white bg-white p-12 text-center shadow-clay-card space-y-3">
           <BoyArt pose="no-bookings" />
-          <h3 className="text-base font-bold text-zinc-900">No Bookings Found</h3>
+          <h3 className="text-base font-bold text-zinc-900">{tr('No Bookings Found', 'బుకింగ్‌లు లేవు')}</h3>
           <p className="text-xs text-zinc-500 max-w-sm mx-auto">
-            You do not have any bookings in this section. Browse verified centers to reserve a zero-wait appointment.
+            {tr('You do not have any bookings in this section. Browse verified centers to reserve a zero-wait appointment.', 'ఇక్కడ మీ బుకింగ్‌లు ఏమీ లేవు. ఒక కేంద్రం ఎంచుకుని సమయం బుక్ చేయండి.')}
           </p>
           <div className="pt-2">
             <Link
               href="/"
               className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-700 transition"
             >
-              <span>Explore Centers</span>
+              <span>{tr('Explore Centers', 'కేంద్రాలు చూడండి')}</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -459,32 +484,32 @@ export default function MyBookingsPage() {
                         type="button"
                         onClick={() => handleCopyToken(b.token)}
                         className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-600 hover:bg-zinc-200 transition"
-                        title="Copy Token"
+                        title={tr('Copy Token', 'టోకెన్ కాపీ చేయండి')}
                       >
                         {copiedToken === b.token ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
-                        <span>{copiedToken === b.token ? 'Copied' : 'Copy'}</span>
+                        <span>{copiedToken === b.token ? tr('Copied', 'కాపీ అయింది') : tr('Copy', 'కాపీ')}</span>
                       </button>
 
                       {/* Status Badge */}
                       {isCompleted ? (
                         <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 uppercase">
                           <CheckCircle2 className="h-3 w-3" />
-                          <span>Sealed &amp; Completed</span>
+                          <span>{tr('Sealed & Completed', 'పూర్తయింది')}</span>
                         </span>
                       ) : isDefective ? (
                         <span className="inline-flex items-center gap-1 rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-800 uppercase animate-pulse">
                           <AlertTriangle className="h-3 w-3" />
-                          <span>Correction Required</span>
+                          <span>{tr('Correction Required', 'సవరణ అవసరం')}</span>
                         </span>
                       ) : b.correctionUploaded ? (
                         <span className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-zinc-800 uppercase">
                           <Spinner size={12} />
-                          <span>Correction Uploaded</span>
+                          <span>{tr('Correction Uploaded', 'సవరణ పంపారు')}</span>
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-zinc-800 uppercase">
                           <Clock className="h-3 w-3" />
-                          <span>Active: {b.slotDate}</span>
+                          <span>{tr('Active:', 'బుక్ అయింది:')} {b.slotDate}</span>
                         </span>
                       )}
                     </div>
@@ -507,7 +532,7 @@ export default function MyBookingsPage() {
                     </div>
                     <div className="h-8 w-px bg-zinc-300" />
                     <div className="text-[10px] text-zinc-500 font-medium max-w-[110px] leading-tight">
-                      Tell the centre this code to start your work
+                      {tr('Tell the centre this code to start your work', 'పని మొదలుపెట్టడానికి ఈ కోడ్ కేంద్రానికి చెప్పండి')}
                     </div>
                   </div>
                   )}
@@ -522,10 +547,10 @@ export default function MyBookingsPage() {
                       </div>
                       <div>
                         <p className="font-bold text-zinc-900">
-                          {b.queuePosition === 0 ? 'Now Serving at Counter' : `${b.queuePosition} people ahead in queue`} - {b.counterName}
+                          {b.queuePosition === 0 ? tr('Now Serving at Counter', 'ఇప్పుడు మీ వంతు') : tr(`${b.queuePosition} people ahead in queue`, `మీ ముందు ${b.queuePosition} మంది ఉన్నారు`)} - {b.counterName}
                         </p>
                         <p className="text-[11px] text-zinc-600">
-                          Scheduled Slot: {b.slotDate} ({b.slotTime})
+                          {tr('Scheduled Slot:', 'మీ సమయం:')} {b.slotDate} ({b.slotTime})
                         </p>
                       </div>
                     </div>
@@ -533,7 +558,7 @@ export default function MyBookingsPage() {
                     <div className="flex items-center gap-2">
                       <Clock className="h-4 w-4 text-zinc-900" />
                       <span className="text-xs font-bold text-zinc-900">
-                        Estimated Wait: {b.estimatedWaitMinutes > 0 ? `~${b.estimatedWaitMinutes} minutes` : 'Immediate'}
+                        {tr('Estimated Wait:', 'వేచి ఉండాల్సింది:')} {b.estimatedWaitMinutes > 0 ? tr(`~${b.estimatedWaitMinutes} minutes`, `~${b.estimatedWaitMinutes} నిమిషాలు`) : tr('Immediate', 'వెంటనే')}
                       </span>
                     </div>
                   </div>
@@ -544,24 +569,24 @@ export default function MyBookingsPage() {
                   <div className="grid grid-cols-4 gap-2 text-center text-[11px]">
                     <div className="space-y-1">
                       <div className="mx-auto h-2 w-full rounded-full bg-emerald-500" />
-                      <span className="font-bold text-emerald-800">1. Booked</span>
+                      <span className="font-bold text-emerald-800">{tr('1. Booked', '1. బుక్ అయింది')}</span>
                     </div>
                     <div className="space-y-1">
                       <div className={`mx-auto h-2 w-full rounded-full ${isInProgress || isCompleted ? 'bg-emerald-500' : 'bg-zinc-200'}`} />
                       <span className={`font-bold ${isInProgress || isCompleted ? 'text-emerald-800' : 'text-zinc-400'}`}>
-                        2. PIN Verified
+                        {tr('2. PIN Verified', '2. కోడ్ చెప్పారు')}
                       </span>
                     </div>
                     <div className="space-y-1">
                       <div className={`mx-auto h-2 w-full rounded-full ${isInProgress || isCompleted ? 'bg-emerald-500' : 'bg-zinc-200'}`} />
                       <span className={`font-bold ${isInProgress || isCompleted ? 'text-emerald-800' : 'text-zinc-400'}`}>
-                        3. In Filing
+                        {tr('3. In Filing', '3. పని జరుగుతోంది')}
                       </span>
                     </div>
                     <div className="space-y-1">
                       <div className={`mx-auto h-2 w-full rounded-full ${isCompleted ? 'bg-emerald-500' : 'bg-zinc-200'}`} />
                       <span className={`font-bold ${isCompleted ? 'text-emerald-800' : 'text-zinc-400'}`}>
-                        4. Slip Sealed
+                        {tr('4. Slip Sealed', '4. పూర్తయింది')}
                       </span>
                     </div>
                   </div>
@@ -574,7 +599,7 @@ export default function MyBookingsPage() {
                       <AlertTriangle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
                       <div className="space-y-1 flex-1">
                         <h4 className="text-xs font-bold text-rose-950 uppercase tracking-wide">
-                          Correction Note From Center Operator
+                          {tr('Correction Note From Center Operator', 'కేంద్రం చెప్పిన సవరణ')}
                         </h4>
                         <p className="text-xs text-rose-800 leading-relaxed font-medium">
                           {b.defectReason}
@@ -592,7 +617,7 @@ export default function MyBookingsPage() {
                         className="inline-flex items-center gap-1.5 rounded-xl bg-rose-700 px-4 py-2 text-xs font-bold text-white hover:bg-rose-800 transition shadow-sm"
                       >
                         <Upload className="h-4 w-4" />
-                        <span>Upload Replacement Document</span>
+                        <span>{tr('Upload Replacement Document', 'సరిచేసినది పంపండి')}</span>
                       </button>
                     </div>
                   </div>
@@ -602,11 +627,11 @@ export default function MyBookingsPage() {
                 {isCompleted && b.portalRegNumber && (
                   <div className="my-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs flex items-center justify-between">
                     <div>
-                      <span className="block text-[10px] font-bold text-emerald-800 uppercase">Official Portal Registration Number</span>
+                      <span className="block text-[10px] font-bold text-emerald-800 uppercase">{tr('Official Portal Registration Number', 'ప్రభుత్వ వెబ్‌సైట్ దరఖాస్తు నంబర్')}</span>
                       <strong className="font-mono text-sm font-semibold text-emerald-950">{b.portalRegNumber}</strong>
                     </div>
                     <span className="rounded-md bg-emerald-200/60 px-2 py-0.5 text-[10px] font-bold text-emerald-900">
-                      Digitally Verified
+                      {tr('Digitally Verified', 'సరిచూశాం')}
                     </span>
                   </div>
                 )}
@@ -622,16 +647,16 @@ export default function MyBookingsPage() {
                   }`}>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold uppercase tracking-wider text-[10px]">
-                        Complaint {b.dispute.id} · {DISPUTE_LABEL[b.dispute.status]}
+                        {tr('Complaint', 'ఫిర్యాదు')} {b.dispute.id} · {tr(...DISPUTE_LABEL[b.dispute.status])}
                       </span>
                       {b.dispute.refundClaim > 0 && (
-                        <span className="font-mono font-bold">Asked back: INR {b.dispute.refundClaim}</span>
+                        <span className="font-mono font-bold">{tr('Asked back:', 'తిరిగి అడిగినది:')} {inr}{b.dispute.refundClaim}</span>
                       )}
                     </div>
-                    <p className="font-medium text-zinc-700">{b.dispute.reason}: {b.dispute.details}</p>
+                    <p className="font-medium text-zinc-700">{tr(b.dispute.reason, reasonTe(b.dispute.reason))}: {b.dispute.details}</p>
                     {b.dispute.adminNote && (
                       <p className="pt-1 text-[11px] border-t border-zinc-200 text-zinc-700">
-                        <strong>ApplyFields reply:</strong> {b.dispute.adminNote}
+                        <strong>{tr('ApplyFields reply:', 'ApplyFields సమాధానం:')}</strong> {b.dispute.adminNote}
                       </p>
                     )}
                   </div>
@@ -655,7 +680,7 @@ export default function MyBookingsPage() {
                         className="inline-flex items-center gap-1 text-[11px] font-bold text-zinc-900 hover:underline"
                       >
                         <Navigation className="h-3 w-3" />
-                        <span>Open Directions in Maps</span>
+                        <span>{tr('Open Directions in Maps', 'మ్యాప్‌లో దారి చూడండి')}</span>
                       </a>
                       <span className="text-zinc-300">-</span>
                       <a
@@ -670,7 +695,7 @@ export default function MyBookingsPage() {
 
                   <div className="space-y-1">
                     <span className="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-                      Documents To Bring
+                      {tr('Documents To Bring', 'తీసుకురావాల్సిన పత్రాలు')}
                     </span>
                     <ul className="space-y-0.5 text-[11px] text-zinc-600">
                       {b.requiredDocuments.map((doc, idx) => (
@@ -686,7 +711,7 @@ export default function MyBookingsPage() {
                 {/* Action Bar */}
                 <div className="mt-4 pt-3 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs text-zinc-500">
-                    Total Fee: <strong className="font-mono text-zinc-900">INR {b.total}.00</strong> ({b.paymentMode === 'online' ? 'Paid Online' : 'Pay at Counter'})
+                    {tr('Total Fee:', 'మొత్తం ధర:')} <strong className="font-mono text-zinc-900">{inr}{b.total}.00</strong> ({b.paymentMode === 'online' ? tr('Paid Online', 'ఆన్‌లైన్‌లో చెల్లించారు') : tr('Pay at Counter', 'కౌంటర్ వద్ద చెల్లించాలి')})
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
@@ -695,10 +720,10 @@ export default function MyBookingsPage() {
                       type="button"
                       onClick={() => handleEmailShare(b)}
                       className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 hover:border-zinc-300 transition"
-                      title="Email these booking details"
+                      title={tr('Email these booking details', 'బుకింగ్ వివరాలు ఈమెయిల్ చేయండి')}
                     >
                       <Share2 className="h-3.5 w-3.5 text-zinc-900" />
-                      <span>Email details</span>
+                      <span>{tr('Email details', 'వివరాలు ఈమెయిల్')}</span>
                     </button>
 
                     {b.partnerEmail && (
@@ -707,7 +732,7 @@ export default function MyBookingsPage() {
                         className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 hover:border-zinc-300 transition"
                       >
                         <MessageSquare className="h-3.5 w-3.5 text-zinc-900" />
-                        <span>Email centre</span>
+                        <span>{tr('Email centre', 'కేంద్రానికి ఈమెయిల్')}</span>
                       </a>
                     )}
 
@@ -722,7 +747,7 @@ export default function MyBookingsPage() {
                         className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 hover:border-zinc-300 transition"
                       >
                         <Upload className="h-3.5 w-3.5 text-zinc-900" />
-                        <span>Send a correction</span>
+                        <span>{tr('Send a correction', 'సవరణ పంపండి')}</span>
                       </button>
                     )}
 
@@ -735,7 +760,7 @@ export default function MyBookingsPage() {
                         className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-bold text-zinc-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition disabled:opacity-50"
                       >
                         <X className="h-3.5 w-3.5" />
-                        <span>{busyId === b.id ? 'Cancelling…' : 'Cancel booking'}</span>
+                        <span>{busyId === b.id ? tr('Cancelling…', 'రద్దవుతోంది…') : tr('Cancel booking', 'బుకింగ్ రద్దు చేయండి')}</span>
                       </button>
                     )}
 
@@ -745,7 +770,7 @@ export default function MyBookingsPage() {
                       className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 hover:border-zinc-300 transition"
                     >
                       <MessageSquare className="h-3.5 w-3.5 text-zinc-900" />
-                      <span>Chat with Desk</span>
+                      <span>{tr('Chat with Desk', 'కేంద్రంతో చాట్')}</span>
                     </Link>
 
                     {/* Raise Grievance / Dispute Button */}
@@ -761,7 +786,7 @@ export default function MyBookingsPage() {
                         className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-bold text-zinc-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition"
                       >
                         <AlertCircle className="h-3.5 w-3.5 text-rose-500" />
-                        <span>Report a problem</span>
+                        <span>{tr('Report a problem', 'సమస్య చెప్పండి')}</span>
                       </button>
                     )}
 
@@ -792,7 +817,7 @@ export default function MyBookingsPage() {
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-5 w-5 text-zinc-900" />
-                <h3 className="text-base font-bold text-zinc-900">Official Appointment &amp; Token Slip</h3>
+                <h3 className="text-base font-bold text-zinc-900">{tr('Official Appointment & Token Slip', 'మీ బుకింగ్ స్లిప్')}</h3>
               </div>
               <div className="flex items-center gap-2">
                 <div className="flex rounded-xl border border-zinc-200 bg-zinc-100 p-0.5 text-xs font-bold">
@@ -801,14 +826,14 @@ export default function MyBookingsPage() {
                     onClick={() => setSlipPrintFormat('a4')}
                     className={`rounded-lg px-2.5 py-1 transition ${slipPrintFormat === 'a4' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500'}`}
                   >
-                    A4 Standard
+                    {tr('A4 Standard', 'A4 కాగితం')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setSlipPrintFormat('thermal')}
                     className={`rounded-lg px-2.5 py-1 transition ${slipPrintFormat === 'thermal' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500'}`}
                   >
-                    80mm Thermal
+                    {tr('80mm Thermal', 'చిన్న స్లిప్')}
                   </button>
                 </div>
                 <button
@@ -827,8 +852,8 @@ export default function MyBookingsPage() {
                 {/* Header */}
                 <div className="flex items-center justify-between border-b-2 border-zinc-900 pb-3">
                   <div>
-                    <h2 className="text-base font-semibold uppercase text-zinc-900">ApplyFields Citizen Services</h2>
-                    <p className="text-[10px] text-zinc-500">Government Applications &amp; MeeSeva Booking Portal</p>
+                    <h2 className="text-base font-semibold uppercase text-zinc-900">{tr('ApplyFields Citizen Services', 'ApplyFields పౌర సేవలు')}</h2>
+                    <p className="text-[10px] text-zinc-500">{tr('Government Applications & MeeSeva Booking Portal', 'ప్రభుత్వ దరఖాస్తులు, మీసేవ బుకింగ్')}</p>
                   </div>
                   <div className="text-right">
                     <span className="font-mono text-sm font-semibold text-zinc-900">{selectedSlipBooking.token}</span>
@@ -839,35 +864,35 @@ export default function MyBookingsPage() {
                 {/* Grid Info */}
                 <div className="grid grid-cols-2 gap-3 font-mono text-xs">
                   <div>
-                    <span className="text-[10px] text-zinc-500 block uppercase">Candidate Name</span>
+                    <span className="text-[10px] text-zinc-500 block uppercase">{tr('Candidate Name', 'పేరు')}</span>
                     <strong className="text-sm font-bold text-zinc-900">{selectedSlipBooking.candidateName}</strong>
                   </div>
                   <div>
-                    <span className="text-[10px] text-zinc-500 block uppercase">Security Presence PIN</span>
+                    <span className="text-[10px] text-zinc-500 block uppercase">{tr('Security Presence PIN', 'ప్రారంభ కోడ్')}</span>
                     <strong className="font-mono text-base font-semibold text-zinc-900">{selectedSlipBooking.securityPin}</strong>
                   </div>
                   <div>
-                    <span className="text-[10px] text-zinc-500 block uppercase">Slot Time</span>
+                    <span className="text-[10px] text-zinc-500 block uppercase">{tr('Slot Time', 'సమయం')}</span>
                     <strong className="text-xs font-bold text-zinc-900">{selectedSlipBooking.slotDate} ({selectedSlipBooking.slotTime})</strong>
                   </div>
                   <div>
-                    <span className="text-[10px] text-zinc-500 block uppercase">Center Name</span>
+                    <span className="text-[10px] text-zinc-500 block uppercase">{tr('Center Name', 'కేంద్రం')}</span>
                     <strong className="text-xs font-bold text-zinc-900">{selectedSlipBooking.partner.name}</strong>
                   </div>
                 </div>
 
                 {/* Services Table */}
                 <div className="rounded-xl border border-zinc-200 bg-white p-3 space-y-1.5">
-                  <div className="font-bold text-zinc-900 border-b border-zinc-100 pb-1">Services Booked</div>
+                  <div className="font-bold text-zinc-900 border-b border-zinc-100 pb-1">{tr('Services Booked', 'బుక్ చేసిన సేవలు')}</div>
                   {selectedSlipBooking.items.map((it, idx) => (
                     <div key={idx} className="flex justify-between text-zinc-700">
                       <span>{it.quantity}x {it.title}</span>
-                      <span className="font-mono font-bold">INR {it.price}.00</span>
+                      <span className="font-mono font-bold">{inr}{it.price}.00</span>
                     </div>
                   ))}
                   <div className="border-t border-zinc-100 pt-1 flex justify-between font-bold text-zinc-900">
-                    <span>Total Amount:</span>
-                    <span className="font-mono">INR {selectedSlipBooking.total}.00</span>
+                    <span>{tr('Total Amount:', 'మొత్తం:')}</span>
+                    <span className="font-mono">{inr}{selectedSlipBooking.total}.00</span>
                   </div>
                 </div>
 
@@ -875,7 +900,7 @@ export default function MyBookingsPage() {
                 <div className="border-t border-zinc-200 pt-3">
                   <div className="space-y-0.5 text-[10px] text-zinc-500">
                     <p className="font-bold text-zinc-900">{selectedSlipBooking.partner.address}</p>
-                    <p>Customer Support: support@applyfields.com - Phone: {selectedSlipBooking.partner.phone}</p>
+                    <p>{tr('Customer Support:', 'సహాయం:')} support@applyfields.com - {tr('Phone:', 'ఫోన్:')} {selectedSlipBooking.partner.phone}</p>
                   </div>
                 </div>
               </div>
@@ -883,28 +908,28 @@ export default function MyBookingsPage() {
               /* 80mm Thermal Slip Layout */
               <div className="mx-auto max-w-[340px] rounded-2xl border border-zinc-300 bg-white p-4 font-mono text-[11px] text-zinc-950 space-y-2 shadow-sm">
                 <div className="text-center border-b border-dashed border-zinc-400 pb-2">
-                  <p className="text-sm font-semibold uppercase tracking-tight">APPLYFIELDS KIOSK</p>
+                  <p className="text-sm font-semibold uppercase tracking-tight">{tr('APPLYFIELDS KIOSK', 'APPLYFIELDS కేంద్రం')}</p>
                   <p className="text-[10px] text-zinc-600">{selectedSlipBooking.partner.name}</p>
                   <p className="text-[9px] text-zinc-500">{selectedSlipBooking.partner.address}</p>
                 </div>
 
                 <div className="flex justify-between border-b border-dashed border-zinc-300 py-1">
-                  <span>TOKEN:</span>
+                  <span>{tr('TOKEN:', 'టోకెన్:')}</span>
                   <strong className="text-xs font-semibold">{selectedSlipBooking.token}</strong>
                 </div>
 
                 <div className="flex justify-between border-b border-dashed border-zinc-300 py-1">
-                  <span>PRESENCE PIN:</span>
+                  <span>{tr('PRESENCE PIN:', 'ప్రారంభ కోడ్:')}</span>
                   <strong className="text-sm font-semibold">{selectedSlipBooking.securityPin}</strong>
                 </div>
 
                 <div className="space-y-0.5 border-b border-dashed border-zinc-300 py-1">
                   <div className="flex justify-between">
-                    <span>NAME:</span>
+                    <span>{tr('NAME:', 'పేరు:')}</span>
                     <span className="font-bold">{selectedSlipBooking.candidateName}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>SLOT:</span>
+                    <span>{tr('SLOT:', 'సమయం:')}</span>
                     <span>{selectedSlipBooking.slotDate} {selectedSlipBooking.slotTime}</span>
                   </div>
                 </div>
@@ -917,13 +942,13 @@ export default function MyBookingsPage() {
                     </div>
                   ))}
                   <div className="flex justify-between font-semibold pt-1">
-                    <span>TOTAL:</span>
-                    <span>INR {selectedSlipBooking.total}.00</span>
+                    <span>{tr('TOTAL:', 'మొత్తం:')}</span>
+                    <span>{inr}{selectedSlipBooking.total}.00</span>
                   </div>
                 </div>
 
                 <div className="text-center pt-1 space-y-1">
-                  <p className="text-[8px] text-zinc-500 uppercase">Show this slip at the counter</p>
+                  <p className="text-[8px] text-zinc-500 uppercase">{tr('Show this slip at the counter', 'ఈ స్లిప్ కౌంటర్ వద్ద చూపించండి')}</p>
                   <p className="text-[8px] text-zinc-400">service.applyfields.com</p>
                 </div>
               </div>
@@ -936,7 +961,7 @@ export default function MyBookingsPage() {
                 onClick={() => setSelectedSlipBooking(null)}
                 className="rounded-xl border border-zinc-200 px-4 py-2 text-xs font-bold text-zinc-600 hover:bg-zinc-50"
               >
-                Close
+                {tr('Close', 'మూసివేయండి')}
               </button>
               <button
                 type="button"
@@ -944,7 +969,7 @@ export default function MyBookingsPage() {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-800 transition shadow-sm"
               >
                 <Printer className="h-4 w-4" />
-                <span>Print {slipPrintFormat === 'a4' ? 'A4 Slip' : '80mm Thermal Slip'}</span>
+                <span>{slipPrintFormat === 'a4' ? tr('Print A4 Slip', 'A4 స్లిప్ ప్రింట్') : tr('Print 80mm Thermal Slip', 'చిన్న స్లిప్ ప్రింట్')}</span>
               </button>
             </div>
           </div>
@@ -958,7 +983,7 @@ export default function MyBookingsPage() {
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="h-5 w-5 text-rose-600" />
-                <h3 className="text-base font-bold text-zinc-900">Send a correction to the centre</h3>
+                <h3 className="text-base font-bold text-zinc-900">{tr('Send a correction to the centre', 'కేంద్రానికి సవరణ పంపండి')}</h3>
               </div>
               <button
                 type="button"
@@ -971,7 +996,7 @@ export default function MyBookingsPage() {
 
             {correctingBooking.defectReason && (
               <div className="rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-900 space-y-1">
-                <span className="font-bold block uppercase text-[10px] text-rose-800">What the centre asked for</span>
+                <span className="font-bold block uppercase text-[10px] text-rose-800">{tr('What the centre asked for', 'కేంద్రం అడిగినది')}</span>
                 <p className="leading-relaxed">{correctingBooking.defectReason}</p>
               </div>
             )}
@@ -979,23 +1004,23 @@ export default function MyBookingsPage() {
             {uploadSuccessMessage ? (
               <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center text-xs font-bold text-emerald-800 space-y-2">
                 <SuccessCheck size={32} className="text-emerald-600 mx-auto" />
-                <p className="text-sm">Sent to {correctingBooking.partner.name}</p>
+                <p className="text-sm">{tr(`Sent to ${correctingBooking.partner.name}`, `${correctingBooking.partner.name} కు పంపాం`)}</p>
                 <p className="text-emerald-700 font-normal">
-                  The operator sees it in your booking chat. Open the booking to follow up or attach a document.
+                  {tr('The operator sees it in your booking chat. Open the booking to follow up or attach a document.', 'కేంద్రం మీ బుకింగ్ చాట్‌లో చూస్తుంది. ఇంకా ఏమైనా చెప్పాలంటే బుకింగ్ తెరవండి.')}
                 </p>
               </div>
             ) : (
               <form onSubmit={handleResolveCorrection} className="space-y-4 text-xs">
                 <div>
                   <label htmlFor="correction-text" className="block text-xs font-bold text-zinc-900 mb-1.5">
-                    What should the centre correct?
+                    {tr('What should the centre correct?', 'ఏం సరిచేయాలి?')}
                   </label>
                   <textarea
                     id="correction-text"
                     rows={4}
                     value={correctionText}
                     onChange={(e) => setCorrectionText(e.target.value)}
-                    placeholder="e.g. My father's name is spelled wrong: it should be 'Venkata Rao', not 'Venkat Rao'."
+                    placeholder={tr("e.g. My father's name is spelled wrong: it should be 'Venkata Rao', not 'Venkat Rao'.", "ఉదా: మా నాన్న పేరు తప్పుగా ఉంది. 'Venkat Rao' కాదు, 'Venkata Rao'.")}
                     className="w-full rounded-xl border border-zinc-200 bg-white p-3 text-xs text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
                   />
                   {actionError && (
@@ -1011,7 +1036,7 @@ export default function MyBookingsPage() {
                     onClick={() => setCorrectingBooking(null)}
                     className="rounded-xl border border-zinc-200 px-4 py-2 text-xs font-bold text-zinc-600 hover:bg-zinc-50"
                   >
-                    Cancel
+                    {tr('Cancel', 'వద్దు')}
                   </button>
                   <button
                     type="submit"
@@ -1019,7 +1044,7 @@ export default function MyBookingsPage() {
                     className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-800 disabled:opacity-50 transition"
                   >
                     <Upload className="h-4 w-4" />
-                    <span>Send to centre</span>
+                    <span>{tr('Send to centre', 'కేంద్రానికి పంపండి')}</span>
                   </button>
                 </div>
               </form>
@@ -1034,7 +1059,7 @@ export default function MyBookingsPage() {
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-5 w-5 text-rose-600" />
-                <h3 className="text-base font-bold text-zinc-900">Report a problem with this booking</h3>
+                <h3 className="text-base font-bold text-zinc-900">{tr('Report a problem with this booking', 'ఈ బుకింగ్ సమస్య చెప్పండి')}</h3>
               </div>
               <button
                 type="button"
@@ -1047,39 +1072,39 @@ export default function MyBookingsPage() {
 
             <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-3.5 text-xs text-zinc-600 space-y-1">
               <div className="flex justify-between font-bold text-zinc-900">
-                <span>Token: {disputingBooking.token}</span>
-                <span>Center: {disputingBooking.partner.name}</span>
+                <span>{tr('Token:', 'టోకెన్:')} {disputingBooking.token}</span>
+                <span>{tr('Center:', 'కేంద్రం:')} {disputingBooking.partner.name}</span>
               </div>
-              <p>Booking Fee Paid: INR {disputingBooking.total}.00 ({disputingBooking.paymentMode})</p>
+              <p>{tr('Booking Fee Paid:', 'బుకింగ్ ధర:')} {inr}{disputingBooking.total}.00 ({tr(disputingBooking.paymentMode, disputingBooking.paymentMode === 'online' ? 'ఆన్‌లైన్' : 'కౌంటర్')})</p>
             </div>
 
             <form onSubmit={handleFileDispute} className="space-y-4 text-xs">
               <div>
                 <label className="block text-xs font-bold text-zinc-900 mb-1">
-                  Reason for Grievance
+                  {tr('Reason for Grievance', 'ఏం సమస్య?')}
                 </label>
                 <select
                   value={disputeReason}
                   onChange={(e) => setDisputeReason(e.target.value)}
                   className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs font-medium text-zinc-800 focus:border-zinc-900 focus:outline-none"
                 >
-                  <option value="Partner Overcharged Above Rate Card">Partner Overcharged Above Rate Card</option>
-                  <option value="Severe Service Delay / Slot Not Honored">Severe Service Delay / Slot Not Honored</option>
-                  <option value="Incorrect Application Details Submitted to Government Portal">Incorrect Application Details Submitted to Government Portal</option>
-                  <option value="Center Closed / Staff Unresponsive">Center Closed / Staff Unresponsive</option>
-                  <option value="Other Discrepancy">Other Discrepancy</option>
+                  {DISPUTE_REASONS.map(([en, telugu]) => (
+                    <option key={en} value={en}>
+                      {tr(en, telugu)}
+                    </option>
+                  ))}
                 </select>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-zinc-900 mb-1">
-                  Details & Evidence
+                  {tr('Details & Evidence', 'ఏం జరిగింది?')}
                 </label>
                 <textarea
                   rows={3}
                   value={disputeDetails}
                   onChange={(e) => setDisputeDetails(e.target.value)}
-                  placeholder="Describe exactly what happened at the counter, unauthorized extra charges, or filing errors..."
+                  placeholder={tr('Describe exactly what happened at the counter, unauthorized extra charges, or filing errors...', 'కౌంటర్ వద్ద ఏం జరిగిందో, ఎంత ఎక్కువ తీసుకున్నారో రాయండి...')}
                   required
                   className="w-full rounded-xl border border-zinc-200 bg-white p-3 text-xs text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
                 />
@@ -1087,7 +1112,7 @@ export default function MyBookingsPage() {
 
               <div>
                 <label className="block text-xs font-bold text-zinc-900 mb-1">
-                  Amount you want back (INR, optional)
+                  {tr('Amount you want back (INR, optional)', 'మీకు తిరిగి కావాల్సిన డబ్బు (₹, మీ ఇష్టం)')}
                 </label>
                 <input
                   type="number"
@@ -1098,15 +1123,14 @@ export default function MyBookingsPage() {
                   className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-mono font-bold text-zinc-900 focus:border-zinc-900 focus:outline-none"
                 />
                 <span className="text-[11px] text-zinc-400 mt-0.5 block">
-                  Leave 0 if you aren&apos;t asking for money back.
+                  {tr("Leave 0 if you aren't asking for money back.", 'డబ్బు తిరిగి వద్దంటే 0 రాయండి.')}
                 </span>
               </div>
 
               <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-[11px] text-amber-900 space-y-0.5">
-                <p className="font-bold">What happens next</p>
+                <p className="font-bold">{tr('What happens next', 'తర్వాత ఏం జరుగుతుంది')}</p>
                 <p>
-                  The ApplyFields team checks with the centre and replies to you with a notification. Any refund is
-                  arranged by our team.
+                  {tr('The ApplyFields team checks with the centre and replies to you with a notification. Any refund is arranged by our team.', 'ApplyFields బృందం కేంద్రంతో మాట్లాడి మీకు నోటిఫికేషన్‌లో తెలియజేస్తుంది. డబ్బు తిరిగి రావాలంటే మా బృందమే చూస్తుంది.')}
                 </p>
               </div>
               {actionError && (
@@ -1121,14 +1145,14 @@ export default function MyBookingsPage() {
                   onClick={() => setDisputingBooking(null)}
                   className="rounded-xl border border-zinc-200 px-4 py-2 text-xs font-bold text-zinc-600 hover:bg-zinc-50"
                 >
-                  Cancel
+                  {tr('Cancel', 'వద్దు')}
                 </button>
                 <button
                   type="submit"
                   disabled={disputeDetails.trim().length < 10}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-5 py-2 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-50 transition shadow-sm"
                 >
-                  <span>Send complaint</span>
+                  <span>{tr('Send complaint', 'ఫిర్యాదు పంపండి')}</span>
 
                 </button>
               </div>

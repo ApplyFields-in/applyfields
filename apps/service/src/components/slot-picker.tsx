@@ -5,6 +5,7 @@ import type { AvailableSlotsResponse } from '@applyfields/types';
 import Link from 'next/link';
 import { apiGet } from '@/lib/api';
 import { useCart } from '@/lib/cart-context';
+import { useLanguage } from '@/lib/i18n';
 import { Calendar, Clock, ChevronRight, ChevronLeft, Check, AlertCircle } from 'lucide-react';
 
 export interface TimeSlot {
@@ -29,7 +30,8 @@ interface SlotPickerProps {
 }
 
 // Generate next 7 dates
-function generateUpcomingDays() {
+function generateUpcomingDays(te: boolean) {
+  const dateLocale = te ? 'te-IN' : 'en-US';
   const days: { dateStr: string; dayName: string; dayNumber: number; monthName: string }[] = [];
   const base = new Date();
   for (let i = 0; i < 7; i++) {
@@ -37,9 +39,9 @@ function generateUpcomingDays() {
     d.setDate(base.getDate() + i);
     days.push({
       dateStr: d.toISOString().split('T')[0],
-      dayName: i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : d.toLocaleDateString('en-US', { weekday: 'short' }),
+      dayName: i === 0 ? (te ? 'ఈ రోజు' : 'Today') : i === 1 ? (te ? 'రేపు' : 'Tomorrow') : d.toLocaleDateString(dateLocale, { weekday: 'short' }),
       dayNumber: d.getDate(),
-      monthName: d.toLocaleDateString('en-US', { month: 'short' }),
+      monthName: d.toLocaleDateString(dateLocale, { month: 'short' }),
     });
   }
   return days;
@@ -51,10 +53,12 @@ export function SlotPicker({
   selectedSlotId,
   onSelectDate,
   onSelectSlot,
-  partnerName = 'Partner Center',
+  partnerName: givenName,
   partnerId,
 }: SlotPickerProps) {
-  const days = generateUpcomingDays();
+  const { locale, tr } = useLanguage();
+  const partnerName = givenName ?? tr('Partner Center', 'కేంద్రం');
+  const days = generateUpcomingDays(locale === 'te');
   const key = partnerId && selectedDate ? `${partnerId}|${selectedDate}` : null;
   const { clearCart } = useCart();
   const [loaded, setLoaded] = useState<{ key: string; data: AvailableSlotsResponse | null; status: number } | null>(null);
@@ -77,9 +81,9 @@ export function SlotPicker({
   const centreGone = loaded?.key === key && loaded?.status === 404;
   const slots = data?.slots ?? [];
   const PERIODS = [
-    { id: 'morning', label: 'Morning' },
-    { id: 'afternoon', label: 'Afternoon' },
-    { id: 'evening', label: 'Evening' },
+    { id: 'morning', label: tr('Morning', 'ఉదయం') },
+    { id: 'afternoon', label: tr('Afternoon', 'మధ్యాహ్నం') },
+    { id: 'evening', label: tr('Evening', 'సాయంత్రం') },
   ] as const;
 
   return (
@@ -89,9 +93,9 @@ export function SlotPicker({
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4 text-zinc-900" />
-            <h3 className="text-sm font-semibold text-zinc-900">Select Appointment Date</h3>
+            <h3 className="text-sm font-semibold text-zinc-900">{tr('Select Appointment Date', 'తేదీ ఎంచుకోండి')}</h3>
           </div>
-          <span className="text-[11px] text-zinc-600 font-semibold">Operating: Mon – Sat (09:00 – 19:30)</span>
+          <span className="text-[11px] text-zinc-600 font-semibold">{tr('Operating: Mon – Sat (09:00 – 19:30)', 'పని వేళలు: సోమ – శని (09:00 – 19:30)')}</span>
         </div>
 
         {/* 7-Day Horizontal Scroller */}
@@ -129,50 +133,54 @@ export function SlotPicker({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4 text-zinc-900" />
-            <h3 className="text-sm font-semibold text-zinc-900">Open time slots</h3>
+            <h3 className="text-sm font-semibold text-zinc-900">{tr('Open time slots', 'ఖాళీ సమయాలు')}</h3>
           </div>
 
           {/* Legend */}
           <div className="flex items-center gap-3 text-[10px] text-zinc-600 font-semibold">
             <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" /> Available
+              <span className="h-2 w-2 rounded-full bg-emerald-500" /> {tr('Available', 'ఖాళీ')}
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-amber-500" /> Fast Filling
+              <span className="h-2 w-2 rounded-full bg-amber-500" /> {tr('Fast Filling', 'కొన్నే')}
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-zinc-300" /> Booked Out
+              <span className="h-2 w-2 rounded-full bg-zinc-300" /> {tr('Booked Out', 'నిండింది')}
             </span>
           </div>
         </div>
 
         {!partnerId ? (
           <p className="rounded-xl bg-zinc-100 p-3 text-xs font-medium text-zinc-600">
-            Choose a centre first to see its open times.
+            {tr('Choose a centre first to see its open times.', 'ఖాళీ సమయాలు చూడటానికి ముందు కేంద్రం ఎంచుకోండి.')}
           </p>
         ) : loading ? (
-          <p className="text-xs font-medium text-zinc-600">Loading {partnerName}&apos;s open times…</p>
+          <p className="text-xs font-medium text-zinc-600">{tr(`Loading ${partnerName}'s open times…`, `${partnerName}: ఖాళీ సమయాలు వస్తున్నాయి…`)}</p>
         ) : centreGone ? (
           <div className="flex flex-col gap-3 rounded-xl bg-amber-50 p-3 text-xs font-medium text-amber-800 sm:flex-row sm:items-center sm:justify-between">
             <span className="flex items-start gap-2">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              {partnerName} is no longer available on ApplyFields. Please choose another centre.
+              {tr(`${partnerName} is no longer available on ApplyFields. Please choose another centre.`, `${partnerName} ఇప్పుడు ApplyFields లో లేదు. వేరే కేంద్రం ఎంచుకోండి.`)}
             </span>
             <Link
               href="/"
               onClick={clearCart}
               className="shrink-0 rounded-lg bg-zinc-900 px-3 py-2 text-center text-xs font-bold text-white hover:bg-zinc-900"
             >
-              Empty cart &amp; choose a centre
+              {tr('Empty cart & choose a centre', 'కార్ట్ ఖాళీ చేసి కేంద్రం ఎంచుకోండి')}
             </Link>
           </div>
         ) : !data ? (
           <p className="rounded-xl bg-amber-50 p-3 text-xs font-medium text-amber-800">
-            Couldn&apos;t load open times right now. Please try again in a minute.
+            {tr("Couldn't load open times right now. Please try again in a minute.", 'ఖాళీ సమయాలు ఇప్పుడు రాలేదు. ఒక నిమిషం తర్వాత మళ్ళీ ప్రయత్నించండి.')}
           </p>
         ) : data.isClosed || slots.length === 0 ? (
           <p className="rounded-xl bg-zinc-100 p-3 text-xs font-medium text-zinc-600">
-            {data.closedReason || `${partnerName} has no open times on this day.`} Please pick another day.
+            {/* closedReason comes from the API in English only */}
+            {tr(
+              `${data.closedReason || `${partnerName} has no open times on this day.`} Please pick another day.`,
+              `${data.isClosed ? 'ఆ రోజు కేంద్రం మూసి ఉంటుంది.' : 'ఆ రోజు ఖాళీ సమయాలు లేవు.'} వేరే రోజు ఎంచుకోండి.`,
+            )}
           </p>
         ) : (
           PERIODS.filter((p) => slots.some((sl) => sl.period === p.id)).map((p) => (
@@ -207,11 +215,12 @@ function SlotCard({
   isSelected: boolean;
   onSelect: () => void;
 }) {
+  const { tr } = useLanguage();
   if (!slot.isAvailable) {
     return (
       <div className="flex items-center justify-between p-2.5 rounded-xl border border-zinc-100 bg-zinc-100 opacity-50 cursor-not-allowed text-xs">
         <span className="font-mono text-zinc-400 font-semibold">{slot.time.split('–')[0].trim()}</span>
-        <span className="text-[10px] text-zinc-400 font-bold uppercase">Booked</span>
+        <span className="text-[10px] text-zinc-400 font-bold uppercase">{tr('Booked', 'నిండింది')}</span>
       </div>
     );
   }
@@ -234,11 +243,11 @@ function SlotCard({
       <div className="flex items-center gap-1 text-[10px]">
         {slot.remainingCapacity === 1 ? (
           <span className="font-bold text-amber-600 bg-amber-50 px-1.5 py-0.2 rounded-md">
-            1 slot left
+            {tr('1 slot left', '1 మాత్రమే')}
           </span>
         ) : (
           <span className="font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded-md">
-            {slot.remainingCapacity} slots
+            {slot.remainingCapacity} {tr('slots', 'ఖాళీ')}
           </span>
         )}
         {isSelected && <Check className="h-3.5 w-3.5 text-zinc-900" />}

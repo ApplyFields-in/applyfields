@@ -5,6 +5,7 @@ import { CreditCard } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { apiGet, apiPost } from '@/lib/api';
 import { SuccessCheck } from '@applyfields/ui';
+import { useLanguage } from '@/lib/i18n';
 
 interface BookingPayment {
   enabled: boolean;
@@ -26,6 +27,7 @@ const rs = (p: number) => `₹${(p / 100).toLocaleString('en-IN')}`;
 export function PayOnline({ bookingId }: { bookingId: string }) {
   const [info, setInfo] = useState<BookingPayment | null>(null);
   const [busy, setBusy] = useState(false);
+  const { tr } = useLanguage();
   const [error, setError] = useState<string | null>(null);
 
   const load = () => apiGet<BookingPayment>(`/payments/bookings/${bookingId}`).then((r) => setInfo(r.data));
@@ -40,7 +42,7 @@ export function PayOnline({ bookingId }: { bookingId: string }) {
     setError(null);
     try {
       const order = await apiPost<{ key_id: string; order_id: string; amount_paise: number }>(`/payments/bookings/${bookingId}/order`);
-      if (!order.data) return setError(order.error || 'Could not start the payment.');
+      if (!order.data) return setError(order.error || tr('Could not start the payment.', 'చెల్లింపు మొదలుపెట్టలేకపోయాం.'));
       const result = await openRazorpayCheckout({
         key_id: order.data.key_id,
         order_id: order.data.order_id,
@@ -49,7 +51,7 @@ export function PayOnline({ bookingId }: { bookingId: string }) {
       });
       if (!result) return;
       const ok = await apiPost('/payments/verify', { kind: 'order', ...result });
-      if (ok.error) setError('Payment received, but not confirmed yet. Refresh in a minute.');
+      if (ok.error) setError(tr('Payment received, but not confirmed yet. Refresh in a minute.', 'డబ్బు అందింది, కానీ ఇంకా ఖరారు కాలేదు. ఒక నిమిషం తర్వాత మళ్ళీ చూడండి.'));
       await load();
     } catch (err) {
       setError((err as Error).message);
@@ -64,8 +66,14 @@ export function PayOnline({ bookingId }: { bookingId: string }) {
       <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-bold text-emerald-800">
         <SuccessCheck />
         {info.status === 'refunded'
-          ? `Refunded ${rs(info.refunded_paise)} to your original payment method.`
-          : `Paid online ${rs(info.total_paise)}${info.refunded_paise ? ` · ${rs(info.refunded_paise)} refunded` : ''}. Nothing more to pay at the centre for this booking.`}
+          ? tr(
+              `Refunded ${rs(info.refunded_paise)} to your original payment method.`,
+              `${rs(info.refunded_paise)} మీరు చెల్లించిన ఖాతాకే తిరిగి పంపాం.`,
+            )
+          : tr(
+              `Paid online ${rs(info.total_paise)}${info.refunded_paise ? ` · ${rs(info.refunded_paise)} refunded` : ''}. Nothing more to pay at the centre for this booking.`,
+              `ఆన్‌లైన్‌లో ${rs(info.total_paise)} చెల్లించారు${info.refunded_paise ? ` · ${rs(info.refunded_paise)} తిరిగి ఇచ్చాం` : ''}. ఈ బుకింగ్‌కు కేంద్రంలో ఇంకేమీ చెల్లించనక్కర్లేదు.`,
+            )}
       </div>
     );
   }
@@ -73,15 +81,15 @@ export function PayOnline({ bookingId }: { bookingId: string }) {
 
   return (
     <div className="rounded-2xl border border-zinc-200 bg-white p-4 space-y-3 shadow-sm">
-      <span className="text-xs font-semibold text-zinc-900">Pay online (optional)</span>
+      <span className="text-xs font-semibold text-zinc-900">{tr('Pay online (optional)', 'ఆన్‌లైన్‌లో చెల్లించండి (మీ ఇష్టం)')}</span>
       <dl className="space-y-1 text-xs text-zinc-600">
-        <div className="flex justify-between"><dt>Centre&apos;s charge</dt><dd className="font-mono font-bold text-zinc-900">{rs(info.charge_paise)}</dd></div>
+        <div className="flex justify-between"><dt>{tr("Centre's charge", 'కేంద్రం ధర')}</dt><dd className="font-mono font-bold text-zinc-900">{rs(info.charge_paise)}</dd></div>
         {info.fee_paise > 0 && (
-          <div className="flex justify-between"><dt>Counter fee</dt><dd className="font-mono font-bold text-zinc-900">{rs(info.fee_paise)}</dd></div>
+          <div className="flex justify-between"><dt>{tr('Counter fee', 'కౌంటర్ రుసుము')}</dt><dd className="font-mono font-bold text-zinc-900">{rs(info.fee_paise)}</dd></div>
         )}
-        <div className="flex justify-between border-t border-zinc-200 pt-1 font-semibold text-zinc-900"><dt>Total</dt><dd className="font-mono">{rs(info.total_paise)}</dd></div>
+        <div className="flex justify-between border-t border-zinc-200 pt-1 font-semibold text-zinc-900"><dt>{tr('Total', 'మొత్తం')}</dt><dd className="font-mono">{rs(info.total_paise)}</dd></div>
       </dl>
-      <p className="text-[11px] text-zinc-600">Or pay at the centre. If the booking is cancelled, an online payment is refunded in full.</p>
+      <p className="text-[11px] text-zinc-600">{tr('Or pay at the centre. If the booking is cancelled, an online payment is refunded in full.', 'లేదా కేంద్రంలో చెల్లించండి. బుకింగ్ రద్దయితే ఆన్‌లైన్‌లో చెల్లించిన డబ్బు మొత్తం తిరిగి వస్తుంది.')}</p>
       {error && <p role="alert" className="text-xs font-semibold text-rose-700">{error}</p>}
       <button
         type="button"
@@ -89,7 +97,7 @@ export function PayOnline({ bookingId }: { bookingId: string }) {
         onClick={() => void pay()}
         className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-zinc-700 disabled:opacity-60"
       >
-        <CreditCard className="h-4 w-4" /> {busy ? 'Please wait…' : `Pay ${rs(info.total_paise)} online`}
+        <CreditCard className="h-4 w-4" /> {busy ? tr('Please wait…', 'ఆగండి…') : tr(`Pay ${rs(info.total_paise)} online`, `${rs(info.total_paise)} ఆన్‌లైన్‌లో చెల్లించండి`)}
       </button>
     </div>
   );

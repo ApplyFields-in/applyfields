@@ -80,7 +80,7 @@ const TRANSLATIONS: { en: TranslationDictionary } & Record<SupportedLocale, Part
     allBookings: 'అన్ని బుకింగ్‌లు',
     readyCompleted: 'పూర్తయినవి',
     needsCorrection: 'సవరణ అవసరం',
-    counterPin: 'కౌంటర్ పిన్',
+    counterPin: 'ప్రారంభ కోడ్',
     queueStatus: 'క్యూ స్థితి',
     estimatedWait: 'వేచి ఉండాల్సిన సమయం',
     downloadSlip: 'స్లిప్ డౌన్‌లోడ్ చేయండి',
@@ -184,6 +184,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  // Screen readers and the Telugu spacing rule in globals.css read this
+  useEffect(() => {
+    document.documentElement.lang = locale === 'te' ? 'te' : 'en';
+  }, [locale]);
+
   const setLocale = (lang: SupportedLocale) => {
     setLocaleState(lang);
     if (typeof window !== 'undefined') {
@@ -209,3 +214,6 @@ export function useLanguage() {
   return useContext(LanguageContext);
 }
 
+/** A saved address's label. "Home", "Work" and "Other" are stored in English; anything else is the person's own word. */
+export const addressLabel = (label: string, locale: string) =>
+  (locale === 'te' && { Home: 'ఇల్లు', Work: 'ఆఫీసు', Other: 'ఇతరం' }[label]) || label;

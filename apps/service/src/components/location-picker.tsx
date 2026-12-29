@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { LocateFixed, Loader2, MapPin, Search, Trash2, X } from 'lucide-react';
 import type { LocationPlace, SavedAddress } from '@applyfields/types';
 import { useAuth } from '@/lib/auth-context';
-import { useLanguage } from '@/lib/i18n';
+import { addressLabel, useLanguage } from '@/lib/i18n';
 import { deleteMyAddress, listMyAddresses, nearestPlace, saveMyAddress, searchPlaces } from '@/lib/api';
 
 /** What the portal remembers about "where you are" (same keys the home page already reads). */
@@ -60,7 +60,7 @@ export function LocationPicker({
   /** Start finding the user's location as soon as it opens (the home page's "Use my location"). */
   autoLocate?: boolean;
 }) {
-  const { tr } = useLanguage();
+  const { locale, tr } = useLanguage();
   const { isLoggedIn } = useAuth();
   const titleId = useId();
   const [query, setQuery] = useState('');
@@ -309,14 +309,14 @@ export function LocationPicker({
                       >
                         <MapPin className="mt-0.5 size-4 shrink-0 text-[#00a884]" aria-hidden />
                         <span>
-                          <span className="block text-sm font-semibold text-zinc-900">{a.label}</span>
+                          <span className="block text-sm font-semibold text-zinc-900">{addressLabel(a.label, locale)}</span>
                           <span className="block text-xs text-zinc-600">{[a.area, placeLine(a)].filter(Boolean).join(', ')}</span>
                         </span>
                       </button>
                       <button
                         type="button"
                         onClick={() => void remove(a.id)}
-                        aria-label={tr(`Remove ${a.label}`, `${a.label} తీసివేయండి`)}
+                        aria-label={tr(`Remove ${a.label}`, `${addressLabel(a.label, locale)} తీసివేయండి`)}
                         className="grid size-10 place-items-center rounded-xl text-zinc-500 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-900"
                       >
                         <Trash2 className="size-4" />

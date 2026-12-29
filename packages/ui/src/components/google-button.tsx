@@ -33,11 +33,14 @@ export function GoogleButton({
   onCredential,
   text = 'continue_with',
   theme = 'outline',
+  locale,
 }: {
   clientId: string | undefined;
   onCredential: (credential: string) => void;
   text?: 'signin_with' | 'signup_with' | 'continue_with';
   theme?: 'outline' | 'filled_blue' | 'filled_black';
+  /** Button language, e.g. 'te'. Left out: Google uses the browser's. */
+  locale?: string;
 }) {
   // Hosting dashboards sometimes save the ID with a trailing newline; Google then says "client not found".
   const clientId = rawClientId?.trim();
@@ -77,6 +80,7 @@ export function GoogleButton({
         size: 'large',
         shape: 'pill',
         text,
+        ...(locale && { locale }),
         width: Math.min(holder.current.offsetWidth || 400, 400),
       });
     };
@@ -91,7 +95,7 @@ export function GoogleButton({
     }
     script.addEventListener('load', render);
     return () => script?.removeEventListener('load', render);
-  }, [clientId, text, theme]);
+  }, [clientId, text, theme, locale]);
 
   if (!clientId) return null;
   if (inApp) {
@@ -107,7 +111,7 @@ export function GoogleButton({
           <path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6.1z" />
           <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z" />
         </svg>
-        {text === 'signup_with' ? 'Sign up with Google' : text === 'signin_with' ? 'Sign in with Google' : 'Continue with Google'}
+        {locale === 'te' ? 'గూగుల్‌తో కొనసాగండి' : text === 'signup_with' ? 'Sign up with Google' : text === 'signin_with' ? 'Sign in with Google' : 'Continue with Google'}
       </button>
     );
   }

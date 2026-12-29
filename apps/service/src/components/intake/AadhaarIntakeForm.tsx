@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
+import { useLanguage } from '@/lib/i18n';
 import { ShieldCheck, User, FileText, Check, AlertCircle } from 'lucide-react';
 
 export interface AadhaarIntakeData {
@@ -31,6 +32,8 @@ export function AadhaarIntakeForm({
   onValidationChange,
 }: AadhaarIntakeFormProps) {
   const { user } = useAuth();
+  // Labels only: ids and option values are sent to the centre and stay in English
+  const { tr } = useLanguage();
   const [formData, setFormData] = useState<AadhaarIntakeData>({
     serviceSubtype: initialData?.serviceSubtype || 'address_update_assistance',
     applicantName: initialData?.applicantName || '',
@@ -90,11 +93,11 @@ export function AadhaarIntakeForm({
         <div>
           <div className="flex items-center gap-2">
             <span className="cut-corner-badge rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold uppercase text-zinc-900">
-              UIDAI Facilitation
+              {tr('UIDAI Facilitation', 'ఆధార్ సహాయం')}
             </span>
-            <span className="text-xs text-zinc-600 font-semibold">Security Encrypted &amp; Masked</span>
+            <span className="text-xs text-zinc-600 font-semibold">{tr('Security Encrypted & Masked', 'మీ నంబర్ సురక్షితం')}</span>
           </div>
-          <h3 className="text-sm font-semibold text-zinc-900 mt-1">Aadhaar Center Assistance Intake</h3>
+          <h3 className="text-sm font-semibold text-zinc-900 mt-1">{tr('Aadhaar Center Assistance Intake', 'ఆధార్ సేవ వివరాలు')}</h3>
         </div>
 
         <button
@@ -108,11 +111,11 @@ export function AadhaarIntakeForm({
         >
           {vaultAutofilled ? (
             <>
-              <Check className="h-3.5 w-3.5" /> Autofilled from Vault
+              <Check className="h-3.5 w-3.5" /> {tr('Autofilled from Vault', 'వివరాలు నింపాం')}
             </>
           ) : (
             <>
-              <Check className="h-3.5 w-3.5" /> 1-Click Vault Autofill
+              <Check className="h-3.5 w-3.5" /> {tr('1-Click Vault Autofill', 'నా వివరాలు నింపండి')}
             </>
           )}
         </button>
@@ -122,7 +125,7 @@ export function AadhaarIntakeForm({
         <div className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2 text-xs font-bold text-emerald-800">
           <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
           <span>
-            Candidate profile &amp; masked UID credentials mapped securely. Full UID numbers are never stored per UIDAI regulations.
+            {tr('Candidate profile & masked UID credentials mapped securely. Full UID numbers are never stored per UIDAI regulations.', 'మీ ఖాతాలోని వివరాలు ఇక్కడ నింపాం. పూర్తి ఆధార్ నంబర్‌ను మేము ఎప్పుడూ దాచుకోము.')}
           </span>
         </div>
       )}
@@ -130,15 +133,15 @@ export function AadhaarIntakeForm({
       {/* Assistance Service Subtype */}
       <div>
         <label className="block text-xs font-bold text-zinc-600 mb-1.5">
-          Select Required Assistance Mode <span className="text-rose-500">*</span>
+          {tr('Select Required Assistance Mode', 'మీకు ఏం కావాలి?')} <span className="text-rose-500">*</span>
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
           {[
-            { id: 'address_update_assistance', label: 'Online Address Update Assistance', desc: 'POA upload & digital portal filing' },
-            { id: 'pvc_card_order', label: 'Official PVC Smart Card Order', desc: 'Secure weatherproof card delivered to home' },
-            { id: 'name_correction_support', label: 'Demographic Name/DOB Correction', desc: 'Document verification & prep' },
-            { id: 'biometric_slot_guidance', label: 'Biometric / Iris / Fingerprint Slot', desc: 'Direct token for mandatory in-center scan' },
-            { id: 'mobile_linking_token', label: 'Mobile Number Seeding Token', desc: 'OTP verification preparation' },
+            { id: 'address_update_assistance', label: tr('Online Address Update Assistance', 'చిరునామా మార్పు (ఆన్‌లైన్)'), desc: tr('POA upload & digital portal filing', 'చిరునామా రుజువు అప్‌లోడ్, దరఖాస్తు') },
+            { id: 'pvc_card_order', label: tr('Official PVC Smart Card Order', 'ఆధార్ PVC కార్డ్ ఆర్డర్'), desc: tr('Secure weatherproof card delivered to home', 'గట్టి కార్డ్ మీ ఇంటికే వస్తుంది') },
+            { id: 'name_correction_support', label: tr('Demographic Name/DOB Correction', 'పేరు / పుట్టిన తేదీ సవరణ'), desc: tr('Document verification & prep', 'పత్రాలు సరిచూసి సిద్ధం చేస్తారు') },
+            { id: 'biometric_slot_guidance', label: tr('Biometric / Iris / Fingerprint Slot', 'వేలిముద్ర / కళ్ళ స్కాన్ సమయం'), desc: tr('Direct token for mandatory in-center scan', 'దీనికి మీరు కేంద్రానికి రావాలి') },
+            { id: 'mobile_linking_token', label: tr('Mobile Number Seeding Token', 'మొబైల్ నంబర్ లింక్ చేయడం'), desc: tr('OTP verification preparation', 'OTP కోసం మీ ఫోన్ తీసుకురండి') },
           ].map((item) => (
             <label
               key={item.id}
@@ -169,14 +172,14 @@ export function AadhaarIntakeForm({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-bold text-zinc-600 mb-1">
-            Applicant Name (As on Aadhaar) <span className="text-rose-500">*</span>
+            {tr('Applicant Name (As on Aadhaar)', 'మీ పేరు (ఆధార్‌లో ఉన్నట్లు)')} <span className="text-rose-500">*</span>
           </label>
           <div className="relative">
             <User className="absolute left-3 top-2.5 h-4 w-4 text-zinc-500" />
             <input
               type="text"
               required
-              placeholder="Full name as printed on card"
+              placeholder={tr('Full name as printed on card', 'కార్డ్‌పై ఉన్న పూర్తి పేరు')}
               value={formData.applicantName}
               onChange={(e) => updateField('applicantName', e.target.value)}
               className="w-full rounded-xl bg-zinc-100 border border-zinc-200 pl-9 pr-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-zinc-900 outline-none font-semibold"
@@ -186,7 +189,7 @@ export function AadhaarIntakeForm({
 
         <div>
           <label className="block text-xs font-bold text-zinc-600 mb-1">
-            Masked Aadhaar Number (UID) <span className="font-medium text-zinc-500">(optional)</span>
+            {tr('Masked Aadhaar Number (UID)', 'ఆధార్ చివరి 4 అంకెలు')} <span className="font-medium text-zinc-500">{tr('(optional)', '(మీ ఇష్టం)')}</span>
           </label>
           <input
             type="text"
@@ -197,7 +200,7 @@ export function AadhaarIntakeForm({
             className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 font-mono font-bold placeholder-zinc-500 focus:border-zinc-900 outline-none"
           />
           <p className="mt-1 text-[10px] text-zinc-600">
-            For privacy, only enter masked format or last 4 digits (e.g. XXXX-XXXX-4567).
+            {tr('For privacy, only enter masked format or last 4 digits (e.g. XXXX-XXXX-4567).', 'మీ భద్రత కోసం చివరి 4 అంకెలు మాత్రమే రాయండి (ఉదా: XXXX-XXXX-4567).')}
           </p>
         </div>
       </div>
@@ -206,7 +209,7 @@ export function AadhaarIntakeForm({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-bold text-zinc-600 mb-1">
-            Active Mobile Number (For OTP Verification) <span className="font-medium text-zinc-500">(optional)</span>
+            {tr('Active Mobile Number (For OTP Verification)', 'మొబైల్ నంబర్ (OTP కోసం)')} <span className="font-medium text-zinc-500">{tr('(optional)', '(మీ ఇష్టం)')}</span>
           </label>
           <input
             type="tel"
@@ -219,19 +222,19 @@ export function AadhaarIntakeForm({
 
         <div>
           <label className="block text-xs font-bold text-zinc-600 mb-1">
-            Supporting Document Available
+            {tr('Supporting Document Available', 'మీ దగ్గర ఉన్న పత్రం')}
           </label>
           <select
             value={formData.supportingDocType}
             onChange={(e) => updateField('supportingDocType', e.target.value)}
             className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3 py-2 text-xs text-zinc-900 focus:border-zinc-900 outline-none font-medium"
           >
-            <option value="Electricity Bill (Latest)">Electricity / Utility Bill (Past 3 Months)</option>
-            <option value="Bank Passbook / Statement">Bank Passbook with Stamped Photo</option>
-            <option value="Voter ID Card">Voter ID / Election Identity Card</option>
-            <option value="Ration / Food Security Card">Ration Card / Food Security Card</option>
-            <option value="Registered Rent Agreement">Registered Rent Agreement</option>
-            <option value="Gazette Notification">Gazette Notification (Name Change)</option>
+            <option value="Electricity Bill (Latest)">{tr('Electricity / Utility Bill (Past 3 Months)', 'కరెంటు బిల్లు (గత 3 నెలలు)')}</option>
+            <option value="Bank Passbook / Statement">{tr('Bank Passbook with Stamped Photo', 'ఫోటో, ముద్ర ఉన్న బ్యాంకు పాస్‌బుక్')}</option>
+            <option value="Voter ID Card">{tr('Voter ID / Election Identity Card', 'ఓటరు కార్డ్')}</option>
+            <option value="Ration / Food Security Card">{tr('Ration Card / Food Security Card', 'రేషన్ కార్డ్')}</option>
+            <option value="Registered Rent Agreement">{tr('Registered Rent Agreement', 'రిజిస్టర్ అయిన అద్దె ఒప్పందం')}</option>
+            <option value="Gazette Notification">{tr('Gazette Notification (Name Change)', 'గెజిట్ నోటిఫికేషన్ (పేరు మార్పు)')}</option>
           </select>
         </div>
       </div>
@@ -239,7 +242,7 @@ export function AadhaarIntakeForm({
       <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-[11px] text-amber-900 flex items-start gap-2.5">
         <AlertCircle className="h-4 w-4 shrink-0 text-amber-700 mt-0.5" />
         <span>
-          <strong>Important Note:</strong> ApplyFields operators facilitate official UIDAI portal filings and priority appointment tokens. In-person biometric captures (iris &amp; fingerprint scanning) must take place at the certified partner kiosk.
+          <strong>{tr('Important Note:', 'ముఖ్య గమనిక:')}</strong> {tr('ApplyFields operators facilitate official UIDAI portal filings and priority appointment tokens. In-person biometric captures (iris & fingerprint scanning) must take place at the certified partner kiosk.', 'దరఖాస్తు నింపడంలో, సమయం తీసుకోవడంలో కేంద్రం సహాయం చేస్తుంది. వేలిముద్రలు, కళ్ళ స్కాన్ కోసం మీరే ఆధార్ కేంద్రానికి వెళ్ళాలి.')}
         </span>
       </div>
     </div>

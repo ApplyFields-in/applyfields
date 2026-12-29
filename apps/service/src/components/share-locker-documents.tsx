@@ -4,6 +4,7 @@ import type { UserDocumentSummary } from '@applyfields/types';
 import { FileText, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { listMyDocuments, MAIN_WEB_URL } from '@/lib/api';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Pick Document Locker files the centre may open for this booking. Shared after the booking is
@@ -20,12 +21,13 @@ export function ShareLockerDocuments({
 }) {
   const [docs, setDocs] = useState<UserDocumentSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { tr } = useLanguage();
 
   const load = useCallback(async () => {
     setError(null);
     const res = await listMyDocuments();
     if (res.data) setDocs(res.data.items);
-    else setError(res.error || 'Could not load your documents.');
+    else setError(res.error || '');
   }, []);
 
   useEffect(() => {
@@ -39,21 +41,21 @@ export function ShareLockerDocuments({
   return (
     <div className="space-y-3 rounded-2xl border border-white bg-white p-5 shadow-clay-card text-zinc-900">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-bold">Share documents with the centre (optional)</p>
+        <p className="text-xs font-bold">{tr('Share documents with the centre (optional)', 'కేంద్రానికి పత్రాలు చూపించండి (మీ ఇష్టం)')}</p>
         {signedIn && (
           <button type="button" onClick={() => void load()} className="inline-flex items-center gap-1 text-[11px] font-bold text-zinc-900">
-            <RefreshCw className="h-3 w-3" /> Refresh
+            <RefreshCw className="h-3 w-3" /> {tr('Refresh', 'రీఫ్రెష్')}
           </button>
         )}
       </div>
       {!signedIn ? (
-        <p className="text-[11px] text-zinc-500">Sign in to share files from your Document Locker, or bring them to the centre.</p>
-      ) : error ? (
-        <p role="alert" className="text-[11px] font-semibold text-rose-600">{error}</p>
+        <p className="text-[11px] text-zinc-500">{tr('Sign in to share files from your Document Locker, or bring them to the centre.', 'మీ పత్రాల లాకర్ నుండి పంపడానికి సైన్ ఇన్ చేయండి, లేదా పత్రాలు కేంద్రానికి తీసుకురండి.')}</p>
+      ) : error !== null ? (
+        <p role="alert" className="text-[11px] font-semibold text-rose-600">{error || tr('Could not load your documents.', 'మీ పత్రాలు రాలేదు.')}</p>
       ) : !docs ? (
-        <p className="text-[11px] text-zinc-500">Loading your documents…</p>
+        <p className="text-[11px] text-zinc-500">{tr('Loading your documents…', 'మీ పత్రాలు వస్తున్నాయి…')}</p>
       ) : docs.length === 0 ? (
-        <p className="text-[11px] text-zinc-500">Your Document Locker is empty.</p>
+        <p className="text-[11px] text-zinc-500">{tr('Your Document Locker is empty.', 'మీ పత్రాల లాకర్ ఖాళీగా ఉంది.')}</p>
       ) : (
         <ul className="space-y-1.5">
           {docs.map((d) => {
@@ -78,7 +80,7 @@ export function ShareLockerDocuments({
                   </span>
                   {!hasFile && (
                     <span className="ml-auto shrink-0 text-[10px] font-medium text-zinc-500">
-                      Details only · no file
+                      {tr('Details only · no file', 'వివరాలు మాత్రమే · ఫైల్ లేదు')}
                     </span>
                   )}
                 </label>
@@ -89,10 +91,10 @@ export function ShareLockerDocuments({
       )}
       {signedIn && (
         <a href={`${MAIN_WEB_URL}/documents`} target="_blank" rel="noreferrer" className="inline-block text-[11px] font-bold text-zinc-900">
-          Add files to your Document Locker →
+          {tr('Add files to your Document Locker →', 'మీ పత్రాల లాకర్‌లో ఫైళ్ళు చేర్చండి →')}
         </a>
       )}
-      <p className="text-[10px] text-zinc-500">Only this centre can open them, and only until a week after your visit. Every view is logged.</p>
+      <p className="text-[10px] text-zinc-500">{tr('Only this centre can open them, and only until a week after your visit. Every view is logged.', 'ఈ కేంద్రం మాత్రమే వీటిని చూడగలదు, అది కూడా మీరు వెళ్ళిన వారం వరకే. ఎవరు ఎప్పుడు చూశారో నమోదవుతుంది.')}</p>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { MeesevaIntakeForm, type MeesevaIntakeData } from './MeesevaIntakeForm';
 import { XeroxIntakeForm, type XeroxIntakeData } from './XeroxIntakeForm';
 import { FileCheck, AlertCircle } from 'lucide-react';
 import type { CartItem } from '@/lib/cart-context';
+import { useLanguage } from '@/lib/i18n';
 
 export interface CombinedIntakePayload {
   panData?: PanIntakeData;
@@ -29,6 +30,7 @@ export function DynamicIntakeForm({
 }: DynamicIntakeFormProps) {
   const [payload, setPayload] = useState<CombinedIntakePayload>({});
   const [generalNotes, setGeneralNotes] = useState('');
+  const { tr } = useLanguage();
 
   // Classify requirements from cart items
   const hasPan = items.some(
@@ -107,11 +109,11 @@ export function DynamicIntakeForm({
       {/* General Instructions & Candidate specific Notes */}
       <div className="cut-corner-card rounded-2xl border border-white bg-white p-5 space-y-2 shadow-clay-card">
         <label className="block text-xs font-semibold text-zinc-900">
-          Special Instructions for the Operator (Optional)
+          {tr('Special Instructions for the Operator (Optional)', 'కేంద్రానికి ఏమైనా చెప్పాలా? (మీ ఇష్టం)')}
         </label>
         <textarea
           rows={2}
-          placeholder="Mention any urgent deadline, specific regional language requirement, or custom instructions..."
+          placeholder={tr('Mention any urgent deadline, specific regional language requirement, or custom instructions...', 'ఉదా: చివరి తేదీ దగ్గర పడింది, తెలుగులో కావాలి...')}
           value={generalNotes}
           onChange={(e) => {
             setGeneralNotes(e.target.value);
@@ -120,7 +122,7 @@ export function DynamicIntakeForm({
           className="w-full rounded-xl bg-zinc-100 border border-zinc-200 p-3 text-xs text-zinc-900 placeholder-zinc-500 focus:border-zinc-900 focus:outline-none font-medium"
         />
         <p className="text-[11px] text-zinc-600">
-          This note is securely transmitted to the partner desk alongside your slot reservation.
+          {tr('This note is securely transmitted to the partner desk alongside your slot reservation.', 'మీరు రాసినది బుకింగ్‌తో పాటు కేంద్రానికి వెళ్తుంది.')}
         </p>
       </div>
     </div>
