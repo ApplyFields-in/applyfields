@@ -4,7 +4,7 @@ import { Suspense, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FieldyMascot, GoogleButton, type FieldyMood } from '@applyfields/ui';
+import { FieldyMascot, type FieldyMood, GoogleButton, OtpInput } from '@applyfields/ui';
 import { apiPost, getMyPartner } from '@/lib/api';
 import { partnerHome, usePartnerAuth } from '@/lib/auth-context';
 import { Building2, Eye, EyeOff, Store } from 'lucide-react';
@@ -307,15 +307,17 @@ function LoginFormContent() {
                     <label htmlFor="login-code" className={label}>
                       6-digit code sent to {codeTo}
                     </label>
-                    <input
+                    <OtpInput
                       id="login-code"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      maxLength={6}
-                      autoFocus
+                      className="mt-2"
                       value={code}
-                      onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                      className={`mt-1.5 ${input} text-center text-lg tracking-[0.4em] tabular-nums`}
+                      onChange={(v) => {
+                        setCode(v);
+                        if (v) setError(null);
+                      }}
+                      status={mood === 'success' ? 'success' : loading && code.length === 6 ? 'checking' : error ? 'error' : 'idle'}
+                      disabled={loading}
+                      onComplete={() => void handlePasswordLogin()}
                     />
                     <div className="mt-2 flex justify-between text-[13px] font-semibold">
                       <button

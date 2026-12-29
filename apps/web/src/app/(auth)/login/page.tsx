@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { apiPost } from '@/lib/api';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, KeyRound, Mail } from 'lucide-react';
 import { CountryPhoneInput, extractNationalDigits, isValidPhone } from '@/components/country-phone-input';
-import { OtpInput, type OtpStatus } from '@/components/otp-input';
+import { OtpInput, type OtpStatus } from '@applyfields/ui';
 import { AuthDivider, SocialAuthButtons } from '@/components/social-auth-buttons';
 import { PasskeySignInButton } from '@/components/passkeys';
 import {

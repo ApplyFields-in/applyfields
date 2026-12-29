@@ -14,11 +14,11 @@ import {
   type PublicKeyCredentialCreationOptionsJSON,
   type PublicKeyCredentialRequestOptionsJSON,
 } from '@simplewebauthn/browser';
-import { Fingerprint, KeyRound, Trash2 } from 'lucide-react';
+import { Fingerprint, KeyRound } from 'lucide-react';
 import type { AuthResponse } from '@applyfields/types';
 import { apiDelete, apiGet, apiPost } from '@/lib/api';
 import { flashAppToast } from '@/components/toast-notification-provider';
-import { Spinner } from '@applyfields/ui';
+import { DeleteButton, Spinner } from '@applyfields/ui';
 
 type Passkey = {
   id: string;
@@ -173,15 +173,7 @@ export function PasskeysCard() {
                   Added {day(p.created_at)} · last used {day(p.last_used_at)}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => void remove(p)}
-                disabled={busy}
-                aria-label={`Remove passkey ${p.name ?? ''}`}
-                className="grid size-9 place-items-center rounded-lg text-[#536780] hover:bg-rose-50 hover:text-rose-700"
-              >
-                <Trash2 className="size-4" />
-              </button>
+              <DeleteButton label="Remove" aria-label={`Remove passkey ${p.name ?? ''}`} disabled={busy} onClick={() => void remove(p)} />
             </li>
           ))}
         </ul>

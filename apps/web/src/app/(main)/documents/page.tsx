@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Badge, Card, ProgressButton } from '@applyfields/ui';
+import { Badge, Card, DeleteButton, ProgressButton } from '@applyfields/ui';
 import { apiGet, apiGetWithStatus, apiPost, apiDelete, API_URL } from '@/lib/api';
 import { convertFileToBase64 } from '@/lib/resume-parser';
 import type {
@@ -670,16 +670,10 @@ export default function DocumentsPage() {
                             <RefreshCw className="size-3.5" />
                           </button>
                         )}
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleDelete(uploaded.id, uploaded.title || typeConfig.label)
-                          }
-                          title="Delete from locker"
-                          className="rounded-xl border border-rose-200 p-2 text-rose-600 hover:bg-rose-50 transition"
-                        >
-                          <Trash2 className="size-3.5" />
-                        </button>
+                        <DeleteButton
+                          aria-label={`Delete ${uploaded.title || typeConfig.label} from your locker`}
+                          onClick={() => handleDelete(uploaded.id, uploaded.title || typeConfig.label)}
+                        />
                       </div>
                     </>
                   ) : isAuthenticated ? (

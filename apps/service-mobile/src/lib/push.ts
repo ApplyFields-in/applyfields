@@ -39,7 +39,7 @@ export async function registerForPush(accessToken: string): Promise<string | nul
     await Notifications.setNotificationChannelAsync('default', {
       name: 'Service bookings & updates',
       importance: Notifications.AndroidImportance.DEFAULT,
-      lightColor: '#0e7bf4',
+      lightColor: '#a01321',
     });
   }
 

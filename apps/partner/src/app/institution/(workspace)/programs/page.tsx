@@ -6,10 +6,11 @@
  * New programs are picked from the published course catalogue (GET /career/courses?q=).
  */
 import React, { useEffect, useState } from 'react';
-import { BookOpen, Edit3, Plus, Save, Search, Trash2, X } from 'lucide-react';
+import { Edit3, Plus, Save, Search, X } from 'lucide-react';
 import type { CourseSummary, InstitutionProgram, UpsertInstitutionProgramInput } from '@applyfields/types';
 import { apiDelete, apiGet, apiPut } from '@/lib/api';
-import { Spinner } from '@applyfields/ui';
+import { DeleteButton, Spinner } from '@applyfields/ui';
+import { StepArt } from '@/components/step-art';
 
 const PATH = '/career/colleges/partner/programs';
 const MODES = ['regular', 'distance', 'online', 'part_time'] as const;
@@ -248,7 +249,7 @@ export default function ProgramsPage() {
         <p className="text-xs text-zinc-500">Loading programs…</p>
       ) : programs.length === 0 && !adding ? (
         <div className="rounded-2xl border border-dashed border-zinc-200 p-10 text-center">
-          <BookOpen className="mx-auto h-8 w-8 text-zinc-400" />
+          <StepArt kind="college" className="mx-auto h-28" />
           <p className="mt-3 text-sm font-semibold text-zinc-900">No programs yet</p>
           <p className="mt-1 text-xs text-zinc-500">Add the courses you offer so students can find them.</p>
         </div>
@@ -278,15 +279,7 @@ export default function ProgramsPage() {
                       >
                         <Edit3 className="h-3.5 w-3.5" />
                       </button>
-                      <button
-                        type="button"
-                        aria-label={`Remove ${p.name}`}
-                        disabled={busy}
-                        onClick={() => void remove(p)}
-                        className="rounded-lg border border-zinc-200 bg-[#F5F5F5] p-2 text-zinc-700 hover:text-rose-700"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      <DeleteButton label="Remove" aria-label={`Remove ${p.name}`} disabled={busy} onClick={() => void remove(p)} />
                     </div>
                   )}
                 </div>

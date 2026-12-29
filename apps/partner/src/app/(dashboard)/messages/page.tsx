@@ -1,5 +1,7 @@
 'use client';
 
+import { OtpInput } from '@applyfields/ui';
+import { StepArt } from '@/components/step-art';
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import {
@@ -404,9 +406,10 @@ export default function PartnerMessagesPage() {
           {/* Conversation list */}
           <div className="flex-1 overflow-y-auto divide-y divide-[#e4e4e7]">
             {filteredThreads.length === 0 && (
-              <p className="p-4 text-xs text-zinc-500">
+              <div className="p-4 text-center text-xs text-zinc-500">
+                <StepArt kind="chat" className="mx-auto mb-2 h-24" />
                 No conversations yet. When a citizen books your centre, their chat appears here.
-              </p>
+              </div>
             )}
             {filteredThreads.map((thread) => {
               const isActive = thread.token === activeThread?.token;
@@ -515,18 +518,18 @@ export default function PartnerMessagesPage() {
                       </p>
                     )}
                   </div>
-                  <input
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    maxLength={4}
+                  <OtpInput
+                    length={4}
+                    label="Start code"
+                    className="w-52"
+                    paste={false}
+                    autoFocus={false}
                     value={startCode}
-                    onChange={(e) => {
-                      setTypedCode(e.target.value.replace(/\D/g, '').slice(0, 4));
-                      setStartCodeError(null);
+                    onChange={(v) => {
+                      setTypedCode(v);
+                      if (v) setStartCodeError(null);
                     }}
-                    aria-label="Start code"
-                    placeholder="••••"
-                    className="w-28 rounded-xl border border-zinc-200 bg-[#F7F7F7] py-2 text-center font-mono text-2xl font-black tracking-[0.4em] text-zinc-900 outline-none focus:border-zinc-500"
+                    status={startingWork ? 'checking' : startCodeError ? 'error' : 'idle'}
                   />
                   <button
                     type="submit"

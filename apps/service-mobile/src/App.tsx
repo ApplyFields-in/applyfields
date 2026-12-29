@@ -196,7 +196,7 @@ function ServiceWebShell() {
 
       {loading && !hasError && (
         <View style={styles.loaderOverlay} pointerEvents="none">
-          <ActivityIndicator size="large" color="#0E7BF4" />
+          <ActivityIndicator size="large" color="#a01321" />
         </View>
       )}
     </SafeAreaView>
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   retryButton: {
-    backgroundColor: '#0E7BF4',
+    backgroundColor: '#a01321',
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 999,

@@ -15,7 +15,7 @@ import {
   Phone,
   ShieldCheck,
 } from 'lucide-react';
-import { flashToast, GoogleButton, SuccessCheck } from '@applyfields/ui';
+import { flashToast, GoogleButton, OtpInput, SuccessCheck } from '@applyfields/ui';
 import { apiPost, MAIN_WEB_URL } from '@/lib/api';
 import { useAuth, type CitizenUser } from '@/lib/auth-context';
 
@@ -42,6 +42,7 @@ function ResumeLoginForm() {
   const [code, setCode] = useState('');
 
   const [loading, setLoading] = useState(false);
+  const [verified, setVerified] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -86,6 +87,7 @@ function ResumeLoginForm() {
       return;
     }
 
+    setVerified(true);
     await login(res.data.user, res.data.accessToken);
     setSuccess('Signed in! Returning to your resume...');
     flashToast('Signed in successfully!');
@@ -240,14 +242,17 @@ function ResumeLoginForm() {
               <label htmlFor="login-code" className="block text-xs font-bold text-slate-700">
                 6-digit code sent to {codeTo}
               </label>
-              <input
+              <OtpInput
                 id="login-code"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
+                className="mt-2"
                 value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                className="mt-1.5 block h-12 w-full rounded-2xl border border-slate-200 bg-white text-center font-mono text-lg font-bold tracking-[0.4em] text-[#082046] outline-none focus:border-[#082046]"
+                onChange={(v) => {
+                  setCode(v);
+                  if (v) setError(null);
+                }}
+                status={verified ? 'success' : loading && code.length === 6 ? 'checking' : error ? 'error' : 'idle'}
+                disabled={loading}
+                onComplete={() => void handlePasswordLogin()}
               />
             </div>
           )}

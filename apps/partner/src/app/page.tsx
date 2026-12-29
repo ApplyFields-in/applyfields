@@ -6,6 +6,8 @@ import Link from 'next/link';
 import type { PartnerDirectoryResponse } from '@applyfields/types';
 import { apiGet } from '@/lib/api';
 import { partnerHome, usePartnerAuth } from '@/lib/auth-context';
+import { DeskPreview } from '@/components/desk-preview';
+import { StepArt, type StepArtKind } from '@/components/step-art';
 
 /* Public home of the partner portal: centres and colleges deciding whether to join.
    Monochrome to match the workspace they will land in. Everything here describes what the
@@ -28,19 +30,11 @@ const FEATURES = [
   },
 ];
 
-const STEPS = [
-  { title: 'Register', body: "Your centre's name, services, prices and address." },
-  { title: 'Upload documents', body: "Trade licence, a shop-front photo and the owner's Aadhaar or PAN." },
-  { title: 'Get verified', body: 'ApplyFields staff check your documents, usually within two working days.' },
-  { title: 'Go live', body: 'Citizens can find your centre and book a slot.' },
-];
-
-/* Sample rows for the desk preview. Illustrative only: marked as an example for screen readers. */
-const SAMPLE_QUEUE = [
-  { time: '10:00', service: 'PAN card, new application', status: 'Done' },
-  { time: '10:30', service: 'Aadhaar address update', status: 'At counter' },
-  { time: '11:15', service: 'Caste certificate', status: 'Booked' },
-  { time: 'Walk-in', service: 'Xerox and lamination', status: 'Waiting' },
+const STEPS: { title: string; body: string; art: StepArtKind }[] = [
+  { title: 'Register', body: "Your centre's name, services, prices and address.", art: 'register' },
+  { title: 'Upload documents', body: "Trade licence, a shop-front photo and the owner's Aadhaar or PAN.", art: 'documents' },
+  { title: 'Get verified', body: 'ApplyFields staff check your documents, usually within two working days.', art: 'verified' },
+  { title: 'Go live', body: 'Citizens can find your centre and book a slot.', art: 'live' },
 ];
 
 export default function PartnerLandingPage() {
@@ -156,7 +150,8 @@ export default function PartnerLandingPage() {
             <h2 className="text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">From sign-up to your first booking</h2>
             <ol className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
               {STEPS.map((s, i) => (
-                <li key={s.title} className="border-t border-zinc-300 pt-5">
+                <li key={s.title}>
+                  <StepArt kind={s.art} className="mb-5 h-32 w-full rounded-2xl border border-zinc-200 bg-[#FAFAFA] py-3" />
                   <span className="text-sm tabular-nums text-zinc-500">Step {i + 1}</span>
                   <h3 className="mt-2 text-lg font-semibold">{s.title}</h3>
                   <p className="mt-1.5 text-[15px] leading-[1.7] text-zinc-600">{s.body}</p>
@@ -168,9 +163,12 @@ export default function PartnerLandingPage() {
 
         <section id="colleges" className="scroll-mt-16">
           <div className="mx-auto grid max-w-6xl gap-8 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:py-28">
-            <h2 className="max-w-[16ch] text-3xl font-semibold leading-tight tracking-[-0.025em] sm:text-4xl">
-              An admissions desk students can reach
-            </h2>
+            <div>
+              <h2 className="max-w-[16ch] text-3xl font-semibold leading-tight tracking-[-0.025em] sm:text-4xl">
+                An admissions desk students can reach
+              </h2>
+              <StepArt kind="college" className="mt-8 h-36 w-auto" />
+            </div>
             <div>
               <p className="max-w-[34rem] text-[17px] leading-[1.7] text-zinc-600">
                 Colleges get their own desk on ApplyFields. Publish your programmes and admission details, answer
@@ -229,43 +227,4 @@ function useNetworkLine() {
       .catch(() => {});
   }, []);
   return line;
-}
-
-/** A small, static picture of the desk a centre gets: today's queue and a start code. */
-function DeskPreview() {
-  return (
-    <figure aria-label="Example of a centre's desk on ApplyFields" className="w-full">
-      <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-[0_1px_0_rgba(0,0,0,0.04),0_24px_48px_-24px_rgba(0,0,0,0.18)]">
-        <div className="flex items-baseline justify-between border-b border-zinc-200 bg-[#F5F5F5] px-5 py-3.5">
-          <span className="text-sm font-semibold">Today</span>
-          <span className="text-xs text-zinc-500">4 bookings</span>
-        </div>
-        <ul className="divide-y divide-zinc-100">
-          {SAMPLE_QUEUE.map((row) => (
-            <li key={row.service} className="grid grid-cols-[4rem_1fr_auto] items-center gap-3 px-5 py-3 text-sm">
-              <span className="tabular-nums text-zinc-500">{row.time}</span>
-              <span className={row.status === 'Done' ? 'text-zinc-400 line-through' : 'text-zinc-900'}>{row.service}</span>
-              <span className={`text-xs ${row.status === 'At counter' ? 'font-semibold text-zinc-900' : 'text-zinc-500'}`}>
-                {row.status}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <div className="border-t border-zinc-200 px-5 py-5">
-          <p className="text-xs text-zinc-500">Start code from the citizen&apos;s app</p>
-          <div className="mt-2.5 flex gap-2" aria-hidden>
-            {['4', '8', '1', '7'].map((d, i) => (
-              <span
-                key={i}
-                className="grid h-14 w-12 place-items-center rounded-lg border border-zinc-300 text-2xl font-semibold tabular-nums"
-              >
-                {d}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-      <figcaption className="mt-3 text-xs text-zinc-500">Example desk. Your real bookings appear after you go live.</figcaption>
-    </figure>
-  );
 }

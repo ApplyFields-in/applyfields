@@ -7,7 +7,6 @@ import {
   Clock,
   Coffee,
   AlertTriangle,
-  Trash2,
   Plus,
   RotateCcw,
   Save,
@@ -21,7 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiGet, apiPut, apiPost, getMyPartner, updatePartner } from '@/lib/api';
-import { SuccessCheck } from '@applyfields/ui';
+import { DeleteButton, SuccessCheck } from '@applyfields/ui';
 
 interface DaySchedule {
   dayOfWeek: number; // 0 = Sun, 1 = Mon ... 6 = Sat
@@ -553,14 +552,7 @@ export default function SchedulePage() {
                   </div>
                   <p className="text-xs font-medium text-zinc-900 mt-1">{hol.reason}</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleRemoveOverride(hol.id)}
-                  className="rounded-lg p-2 text-zinc-400 hover:text-rose-600 transition"
-                  title="Remove holiday override"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                <DeleteButton label="Remove" aria-label={`Remove holiday on ${hol.date}`} onClick={() => handleRemoveOverride(hol.id)} />
               </div>
             ))}
           </div>

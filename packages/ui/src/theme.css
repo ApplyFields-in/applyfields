@@ -142,3 +142,155 @@
   .af-liquid-wave, .af-progress-check { animation: none; stroke-dashoffset: 0; }
   .af-progress-btn[data-phase='busy'] .af-progress-fill { animation: none; width: 60%; }
 }
+
+/* ---------- Action buttons (components/action-buttons.tsx) ---------- */
+
+/* Delete: from Uiverse.io by vinodjangid07 (MIT), https://uiverse.io/vinodjangid07/smart-emu-83
+   Scoped to .af-del and sized by --s, so it fits list rows. The wrapper keeps the closed size: no layout shift. */
+.af-del { --s: 2.25rem; position: relative; display: inline-block; flex-shrink: 0; width: var(--s); height: var(--s); vertical-align: middle; }
+.af-del-btn {
+  position: absolute; top: 0; right: 0; display: flex; align-items: center; justify-content: center;
+  width: var(--s); height: var(--s); overflow: hidden; border: 0; border-radius: 50px; cursor: pointer;
+  background-color: rgb(20, 20, 20); box-shadow: 0 0 20px rgba(0, 0, 0, 0.164); font-weight: 600;
+  transition-duration: 0.3s;
+}
+.af-del-btn:disabled { cursor: not-allowed; opacity: 0.5; }
+.af-del-icon { width: calc(var(--s) * 0.28); transition-duration: 0.3s; }
+.af-del-icon path { fill: white; }
+.af-del-btn::before { content: attr(data-label); position: absolute; top: -20px; color: white; font-size: 2px; white-space: nowrap; transition-duration: 0.3s; }
+.af-del-btn:focus-visible { outline: 2px solid rgb(20, 20, 20); outline-offset: 2px; }
+.af-del-btn:active:not(:disabled) { background-color: rgb(214, 40, 40); }
+@media (hover: hover) {
+  .af-del-btn:not(:disabled):is(:hover, :focus-visible) { z-index: 10; width: calc(var(--s) * 2.8); background-color: rgb(255, 69, 69); }
+  .af-del-btn:not(:disabled):is(:hover, :focus-visible) .af-del-icon { width: var(--s); transform: translateY(60%); }
+  .af-del-btn:not(:disabled):is(:hover, :focus-visible)::before { font-size: 13px; transform: translateY(calc(var(--s) * 0.17 + 18px)); }
+}
+
+/* Pay: from Uiverse.io by fthisilak (MIT), https://uiverse.io/fthisilak/bitter-termite-36 */
+.af-pay {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 12px 24px; border: 0; border-radius: 8px; background: #1a1a1a; color: white; font-size: 16px; font-weight: 600;
+  cursor: pointer; transition: all 0.3s ease;
+}
+.af-pay:disabled { cursor: not-allowed; opacity: 0.7; }
+.af-pay:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+.af-pay-icons { position: relative; width: 24px; height: 24px; flex-shrink: 0; }
+.af-pay-icon { position: absolute; inset: 0; width: 24px; height: 24px; color: #22c55e; opacity: 0; visibility: hidden; }
+.af-pay-wallet { opacity: 1; visibility: visible; }
+@media (hover: hover) {
+  .af-pay:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4); }
+  .af-pay:hover .af-pay-wallet { opacity: 0; visibility: hidden; }
+  .af-pay:hover .af-pay-card { animation: af-pay-rotate 2.5s infinite; }
+  .af-pay:hover .af-pay-payment { animation: af-pay-rotate 2.5s 0.5s infinite; }
+  .af-pay:hover .af-pay-rupee { animation: af-pay-rotate 2.5s 1s infinite; }
+  .af-pay:hover .af-pay-check { animation: af-pay-rotate 2.5s 1.5s infinite; }
+}
+.af-pay:active:not(:disabled) .af-pay-icon { animation: none; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+.af-pay:active:not(:disabled) .af-pay-check { animation: af-pay-tick 0.6s ease forwards; visibility: visible; }
+@keyframes af-pay-rotate {
+  0% { opacity: 0; visibility: hidden; transform: translateY(10px) scale(0.5); }
+  5%, 15% { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+  20%, 100% { opacity: 0; visibility: hidden; transform: translateY(-10px) scale(0.5); }
+}
+@keyframes af-pay-tick {
+  0% { opacity: 0; transform: scale(0.5) rotate(-45deg); }
+  50% { opacity: 0.5; transform: scale(1.2) rotate(0deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+/* Download: arrow drops, ring fills, tick draws */
+.af-dl { overflow: visible; }
+.af-dl-track, .af-dl-ring { opacity: 0; transition: opacity 0.2s; }
+.af-dl-ring { stroke-dasharray: 1; stroke-dashoffset: 1; transform: rotate(-90deg); transform-origin: center; }
+.af-dl-arrow { transform-origin: center; transition: opacity 0.2s, transform 0.3s; }
+.af-dl-tick { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.af-dl[data-phase='busy'] .af-dl-track { opacity: 0.25; }
+.af-dl[data-phase='busy'] .af-dl-ring { opacity: 1; animation: af-dl-fill 7s cubic-bezier(0.1, 0.7, 0.2, 1) forwards; }
+.af-dl[data-phase='busy'] .af-dl-arrow { animation: af-dl-drop 0.9s ease-in-out infinite; }
+.af-dl[data-phase='done'] circle { opacity: 1; stroke: #16a34a; stroke-dashoffset: 0; }
+.af-dl[data-phase='done'] .af-dl-track { fill: #16a34a; animation: af-code-pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3); transform-origin: center; }
+.af-dl[data-phase='done'] .af-dl-arrow { opacity: 0; transform: translateY(6px); }
+.af-dl[data-phase='done'] .af-dl-tick { opacity: 1; stroke: #fff; animation: af-check-draw 0.3s 0.1s ease-out forwards; }
+@keyframes af-dl-fill { to { stroke-dashoffset: 0.08; } }
+@keyframes af-dl-drop { 0%, 100% { transform: scale(0.72) translateY(-1px); } 50% { transform: scale(0.72) translateY(3px); } }
+
+/* Submit steps: a reel of steps rolls through the button */
+.af-steps { position: relative; }
+.af-steps[data-running='true'] { opacity: 1; overflow: visible; z-index: 20; }
+.af-steps-reel { position: absolute; inset: 0; pointer-events: none; }
+.af-steps-row {
+  position: absolute; left: 50%; top: 50%; display: inline-flex; align-items: center; gap: 0.5rem; height: 2.1rem; margin-top: -1.05rem;
+  padding: 0 0.75rem; border-radius: 0.6rem; background: #fff; color: #18181b; font-size: 0.8125rem; font-weight: 600; white-space: nowrap;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.1); translate: -50% 0; transition: transform 0.45s cubic-bezier(0.3, 1.2, 0.4, 1), opacity 0.35s;
+}
+.af-steps-row[data-now='true'] { background: transparent; color: inherit; box-shadow: none; }
+
+/* Upload: a page travels through the pill and the pill stretches round it */
+.af-up {
+  --skin: #ececeb; position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center;
+  width: 11rem; height: 2.5rem; cursor: pointer; color: #18181b; font-size: 0.8125rem; font-weight: 600; transition: width 0.35s cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+.af-up-skin { position: absolute; inset: 0; filter: url(#af-up-goo) drop-shadow(0 1px 2px rgb(0 0 0 / 0.18)); }
+.af-up-base { position: absolute; inset: 0; border-radius: 999px; background: var(--skin); transition: background-color 0.25s; }
+.af-up-bulge { position: absolute; top: 50%; left: 0; width: 2.9rem; height: 3.6rem; margin-top: -1.8rem; border-radius: 45%; background: var(--skin); opacity: 0; }
+.af-up-text { position: relative; display: inline-flex; min-width: 0; max-width: 100%; align-items: center; gap: 0.45rem; padding: 0 0.9rem; }
+.af-up-doc { position: absolute; top: 50%; left: 0.6rem; width: 1.6rem; height: 2.1rem; margin-top: -1.05rem; padding: 0.4rem 0.3rem; border-radius: 0.2rem; background: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / 0.18); opacity: 0; }
+.af-up-doc i { display: block; height: 2px; margin-bottom: 3px; border-radius: 2px; background: #c9c9c7; }
+.af-up-doc i:last-child { width: 55%; height: 5px; margin-top: 5px; background: #dc2626; }
+.af-up:hover { --skin: #e2e2e0; }
+.af-up:focus-within { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 999px; }
+.af-up:focus-within:not(:has(:focus-visible)) { outline: none; }
+.af-up[data-phase='over'] { --skin: #d9f0e3; }
+.af-up[data-phase='over'] .af-up-text { outline: 1.5px dashed #15803d; outline-offset: 0.45rem; border-radius: 999px; }
+.af-up[data-phase='busy'] { cursor: progress; }
+.af-up[data-phase='busy'] :is(.af-up-bulge, .af-up-doc) { opacity: 1; animation: af-up-travel 2.4s ease-in-out infinite alternate; }
+.af-up[data-phase='busy'] .af-up-text { opacity: 0.65; }
+.af-up[data-phase='done'] { --skin: #16914f; width: 8rem; color: #fff; }
+.af-up[data-phase='done'] .af-up-text { animation: af-code-pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+@keyframes af-up-travel { from { left: 0.4rem; } to { left: 7.9rem; } }
+
+/* ---------- Code entry (components/code-input.tsx) ---------- */
+.af-code { position: relative; display: flex; justify-content: center; }
+.af-code-pill {
+  position: relative; width: 100%; max-width: calc(var(--n) * 3.6rem); height: 3.5rem; padding: 0.3rem; border-radius: 1.75rem;
+  background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.07), 0 10px 24px -10px rgb(0 0 0 / 0.25);
+  transition: max-width 0.45s cubic-bezier(0.3, 1.2, 0.4, 1), background-color 0.25s;
+}
+.af-code[data-phase='idle'] .af-code-pill { animation: af-code-open 0.5s cubic-bezier(0.3, 1.1, 0.4, 1); }
+.af-code-cells { position: relative; display: flex; height: 100%; transition: opacity 0.2s, filter 0.2s; }
+.af-code-cell { position: relative; display: grid; flex: 1; place-items: center; color: #18181b; font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.af-code-cell::before { content: ''; position: absolute; inset: 0 0.14rem; border-radius: 0.8rem; background: #eeeeec; transition: background-color 0.2s; }
+.af-code :is(.af-code-cell, .af-code-cursor)[data-edge='start']::before { left: 0; border-radius: 1.45rem 0.8rem 0.8rem 1.45rem; }
+.af-code :is(.af-code-cell, .af-code-cursor)[data-edge='end']::before { right: 0; border-radius: 0.8rem 1.45rem 1.45rem 0.8rem; }
+.af-code-digit { position: relative; animation: af-code-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+.af-code-cursor { position: absolute; inset: 0 auto 0 0; display: grid; width: calc(100% / var(--n)); place-items: center; transition: transform 0.22s cubic-bezier(0.3, 1.2, 0.4, 1); }
+.af-code-cursor::before { content: ''; position: absolute; inset: 0 0.14rem; border: 2px solid #18181b; border-radius: 0.8rem; background: #fff; }
+.af-code-cursor i { position: relative; width: 2px; height: 1.35rem; border-radius: 2px; background: #18181b; animation: af-code-caret 1s steps(1) infinite; }
+.af-code-state { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 0.5rem; color: #18181b; font-size: 0.95rem; font-weight: 600; animation: af-code-in 0.3s 0.12s ease-out backwards; }
+.af-code:is([data-phase='checking'], [data-phase='success']) .af-code-pill { max-width: 10rem; }
+.af-code:is([data-phase='checking'], [data-phase='success']) .af-code-cells { opacity: 0; filter: blur(4px); }
+.af-code[data-phase='success'] .af-code-pill { background: #16914f; animation: af-code-pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.af-code[data-phase='success'] .af-code-state { color: #fff; }
+.af-code[data-phase='error'] .af-code-pill { animation: af-code-shake 0.7s ease-in-out; }
+.af-code[data-phase='error'] .af-code-cell { color: #dc2626; }
+.af-code[data-phase='error'] .af-code-cell::before { background: #fde0de; }
+.af-code-burst { position: absolute; left: 50%; top: 50%; pointer-events: none; }
+.af-code-burst i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #16914f; animation: af-code-spark 0.8s 0.08s ease-out both; }
+@keyframes af-code-open { from { max-width: 9rem; } }
+@keyframes af-code-in { from { transform: translateY(55%); opacity: 0; filter: blur(4px); } }
+@keyframes af-code-caret { 50% { opacity: 0; } }
+@keyframes af-code-pop { 0% { transform: scale(0.7); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes af-code-shake { 0%, 72%, 100% { transform: translateX(0); } 12% { transform: translateX(-10px); } 24% { transform: translateX(9px); } 36% { transform: translateX(-7px); } 48% { transform: translateX(5px); } 60% { transform: translateX(-3px); } }
+@keyframes af-code-spark {
+  0% { transform: rotate(var(--a)) translateX(1.5rem) scale(1); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: rotate(var(--a)) translateX(calc(var(--d) + 2.4rem)) scale(0.3); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .af-pay-icon, .af-dl-arrow, .af-code-cursor i, .af-up[data-phase='busy'] :is(.af-up-bulge, .af-up-doc) { animation: none !important; }
+  .af-pay:hover .af-pay-wallet { opacity: 1; visibility: visible; }
+  .af-dl[data-phase='busy'] .af-dl-ring { animation: none; stroke-dashoffset: 0.4; }
+  .af-dl-tick { stroke-dashoffset: 0; }
+  .af-code-burst { display: none; }
+}

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import type { InstitutionSummary } from '@applyfields/types';
-import { Badge, buttonClass, Card, cn, EmptyState } from '@applyfields/ui';
+import { Badge, buttonClass, Card, cn, DeleteButton, EmptyState } from '@applyfields/ui';
 import {
   AlertCircle,
   Award,
@@ -16,7 +16,6 @@ import {
   MapPin,
   Plus,
   Search,
-  Trash2,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -346,19 +345,7 @@ export function CollegesTableClient({
                           <ExternalLink className="size-3.5" />
                         </a>
 
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(c)}
-                          disabled={isPending}
-                          className={buttonClass({
-                            variant: 'ghost',
-                            size: 'sm',
-                            className: 'h-8 w-8 p-0 text-rose-600 hover:bg-rose-50 hover:text-rose-700',
-                          })}
-                          title="Delete college"
-                        >
-                          <Trash2 className="size-3.5" />
-                        </button>
+                        <DeleteButton aria-label={`Delete ${c.name}`} disabled={isPending} onClick={() => handleDelete(c)} />
                       </div>
                     </td>
                   </tr>

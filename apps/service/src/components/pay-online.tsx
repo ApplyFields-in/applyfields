@@ -1,7 +1,6 @@
 'use client';
 
-import { openRazorpayCheckout } from '@applyfields/ui';
-import { CreditCard } from 'lucide-react';
+import { openRazorpayCheckout, PayButton } from '@applyfields/ui';
 import { useEffect, useState } from 'react';
 import { apiGet, apiPost } from '@/lib/api';
 import { SuccessCheck } from '@applyfields/ui';
@@ -91,14 +90,9 @@ export function PayOnline({ bookingId }: { bookingId: string }) {
       </dl>
       <p className="text-[11px] text-zinc-600">{tr('Or pay at the centre. If the booking is cancelled, an online payment is refunded in full.', 'లేదా కేంద్రంలో చెల్లించండి. బుకింగ్ రద్దయితే ఆన్‌లైన్‌లో చెల్లించిన డబ్బు మొత్తం తిరిగి వస్తుంది.')}</p>
       {error && <p role="alert" className="text-xs font-semibold text-rose-700">{error}</p>}
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => void pay()}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-crimson px-4 py-2.5 text-xs font-bold text-white hover:bg-burgundy disabled:opacity-60"
-      >
-        <CreditCard className="h-4 w-4" /> {busy ? tr('Please wait…', 'ఆగండి…') : tr(`Pay ${rs(info.total_paise)} online`, `${rs(info.total_paise)} ఆన్‌లైన్‌లో చెల్లించండి`)}
-      </button>
+      <PayButton busy={busy} onClick={() => void pay()} className="w-full">
+        {busy ? tr('Please wait…', 'ఆగండి…') : tr(`Pay ${rs(info.total_paise)} online`, `${rs(info.total_paise)} ఆన్‌లైన్‌లో చెల్లించండి`)}
+      </PayButton>
     </div>
   );
 }

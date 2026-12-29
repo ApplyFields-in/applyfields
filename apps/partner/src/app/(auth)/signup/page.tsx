@@ -4,7 +4,7 @@ import { Suspense, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { flashToast, Turnstile } from '@applyfields/ui';
+import { flashToast, OtpInput, Turnstile } from '@applyfields/ui';
 import { apiPost, MAIN_WEB_URL } from '@/lib/api';
 import { usePartnerAuth } from '@/lib/auth-context';
 
@@ -35,6 +35,7 @@ function SignupForm() {
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [verified, setVerified] = useState(false);
   // Turnstile token: single-use, so clear it and reset the widget after every request that used one.
   const [captcha, setCaptcha] = useState('');
   const [captchaReset, setCaptchaReset] = useState(0);
@@ -74,8 +75,8 @@ function SignupForm() {
     if (res.data.devOtp) setCode(res.data.devOtp);
   }
 
-  async function verify(e: React.FormEvent) {
-    e.preventDefault();
+  async function verify(e?: React.FormEvent) {
+    e?.preventDefault();
     if (!target) return;
     setError(null);
     if (!/^\d{6}$/.test(code)) return setError('Enter the 6-digit code.');
@@ -87,6 +88,7 @@ function SignupForm() {
       setLoading(false);
       return setError(ok.error);
     }
+    setVerified(true);
     // Verified now, so a plain password sign-in gives a session straight away.
     const login = await apiPost<{ user: unknown }>('/auth/login', { identifier: target, password, rememberMe: true });
     setLoading(false);
@@ -216,14 +218,17 @@ function SignupForm() {
               <label htmlFor="code" className={label}>
                 Code
               </label>
-              <input
+              <OtpInput
                 id="code"
-                inputMode="numeric"
-                maxLength={6}
-                className={`${input} mt-1 tracking-[0.4em]`}
+                className="mt-2"
                 value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                autoComplete="one-time-code"
+                onChange={(v) => {
+                  setCode(v);
+                  if (v) setError(null);
+                }}
+                status={verified ? 'success' : loading && code.length === 6 ? 'checking' : error ? 'error' : 'idle'}
+                disabled={loading}
+                onComplete={() => void verify()}
               />
             </div>
             <button type="submit" disabled={loading} className={primary}>

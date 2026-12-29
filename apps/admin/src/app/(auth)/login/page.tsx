@@ -3,7 +3,7 @@
 import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { AdminMeResponse } from '@applyfields/types';
-import { GoogleButton, Logo, cn } from '@applyfields/ui';
+import { cn, GoogleButton, Logo, OtpInput } from '@applyfields/ui';
 import { ChevronLeft, Eye, EyeOff, Loader2, Mail, ShieldAlert, ShieldCheck, Smartphone } from 'lucide-react';
 import { API_URL } from '@/lib/api';
 import { DEPARTMENTS, canOpenPath, departmentsForRoles } from '@/lib/nav';
@@ -76,6 +76,7 @@ function StaffLoginForm() {
   const [code, setCode] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null); // set once the code is sent → step 2
   const [loading, setLoading] = useState(false);
+  const [verified, setVerified] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   function switchMethod(next: Method) {
@@ -130,7 +131,13 @@ function StaffLoginForm() {
   const verifyCode = () =>
     run(async () => {
       await post('/auth/login/verify', { identifier: identifier.trim(), password, code: code.trim() });
-      await enterPortal();
+      try {
+        await enterPortal();
+      } catch (e) {
+        setSentTo(null); // the code was right and is now used up: back to step 1 with the reason
+        throw e;
+      }
+      setVerified(true);
     });
 
   // Google's button. The API checks the token with Google; the browser never vouches for the email.
@@ -287,17 +294,17 @@ function StaffLoginForm() {
                   <label htmlFor="code" className="sr-only">
                     Verification code
                   </label>
-                  <input
+                  <OtpInput
                     id="code"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    pattern="\d{6}"
-                    maxLength={6}
-                    required
-                    autoFocus
+                    className="mt-2"
                     value={code}
-                    onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                    className={cn(input, 'h-12 text-center text-lg font-bold tracking-[0.45em] tabular-nums')}
+                    onChange={(v) => {
+                      setCode(v);
+                      if (v) setError(null);
+                    }}
+                    status={verified ? 'success' : loading && code.length === 6 ? 'checking' : error ? 'error' : 'idle'}
+                    disabled={loading}
+                    onComplete={() => void verifyCode()}
                   />
                   <button type="submit" disabled={loading || code.length !== 6} className={primary}>
                     {loading && <Loader2 className="size-4 animate-spin" />} Verify and sign in
