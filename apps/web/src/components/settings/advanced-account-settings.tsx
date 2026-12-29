@@ -127,7 +127,7 @@ export function AdvancedAccountSettings() {
       });
     } catch {
       showAppToast({
-        message: 'Could not log out that device. It may still be signed in. Please try again.',
+        message: 'Device not logged out. Please try again.',
         type: 'info',
       });
     } finally {
