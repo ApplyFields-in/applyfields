@@ -7,6 +7,8 @@ import type {
   EligibilityResponse,
   OpenReminderStatus,
   OpportunityDetail,
+  PrepareGuide,
+  PrepareResponse,
   ReviewEligibility,
 } from '@applyfields/types';
 import { Ionicons } from '@expo/vector-icons';
@@ -65,6 +67,9 @@ export default function OpportunityScreen() {
   const { data: eligibility } = useApi<EligibilityResponse>(
     slug && signedIn ? `/opportunities/${slug}/eligibility` : null,
   );
+
+  // Books, channels and a plan; the API leaves out what only Plus members get.
+  const { data: prepare } = useApi<PrepareResponse>(slug ? `/opportunities/${slug}/prepare` : null);
 
   const [saved, setSaved] = useState<boolean | null>(null);
 
@@ -352,6 +357,8 @@ export default function OpportunityScreen() {
         </Card>
       ) : null}
 
+      {prepare?.guide ? <PrepareCard guide={prepare.guide} /> : null}
+
       {data.required_documents.length ? (
         <Card style={s.card}>
           <SectionTitle>Documents to keep ready</SectionTitle>
@@ -486,6 +493,69 @@ function KeepOffline({ fileKey, title, url }: { fileKey: string; title: string; 
   );
 }
 
+function PrepareCard({ guide }: { guide: PrepareGuide }) {
+  const books = [guide.book, ...(guide.more?.books ?? [])].filter((b) => b !== null);
+  const channels = [guide.channel, ...(guide.more?.channels ?? [])].filter((c) => c !== null);
+  const more = (n: number, word: string) => (n > 0 ? `${n} more ${word}${n === 1 ? '' : 's'}` : null);
+  const locked = [
+    more(guide.locked.books, 'book'),
+    more(guide.locked.channels, 'channel'),
+    guide.locked.plan_weeks > 0 ? `a ${guide.locked.plan_weeks}-week study plan` : null,
+  ]
+    .filter(Boolean)
+    .join(', ');
+  return (
+    <Card style={s.card}>
+      <SectionTitle>How to prepare for {guide.exam}</SectionTitle>
+      {guide.topics.map((t) => (
+        <View key={t} style={s.ruleRow}>
+          <Ionicons name="checkmark" size={15} color={C.muted} />
+          <Text style={s.ruleText}>{t}</Text>
+        </View>
+      ))}
+      {books.length ? <Text style={s.prepHead}>Books</Text> : null}
+      {books.map((b) => (
+        <View key={b.title} style={s.ruleRow}>
+          <Ionicons name="book-outline" size={15} color={C.muted} />
+          <View style={{ flex: 1 }}>
+            <Text style={s.prepTitle}>{b.title}</Text>
+            <Muted>{b.author === b.publisher ? b.publisher : `${b.author} · ${b.publisher}`}</Muted>
+            <Muted>{b.use_for}</Muted>
+          </View>
+        </View>
+      ))}
+      {channels.length ? <Text style={s.prepHead}>YouTube channels</Text> : null}
+      {channels.map((c) => (
+        <View key={c.url}>
+          <LinkRow label={c.name} url={c.url} />
+          <Muted>{`${c.use_for} · ${c.language}`}</Muted>
+        </View>
+      ))}
+      {guide.more?.plan.length ? <Text style={s.prepHead}>Suggested study plan</Text> : null}
+      {guide.more?.plan.map((w) => (
+        <View key={w.from} style={s.ruleRow}>
+          <Text style={s.prepWeek}>{w.from === w.to ? `Week ${w.from}` : `Weeks ${w.from}–${w.to}`}</Text>
+          <Text style={s.ruleText}>{w.focus}</Text>
+        </View>
+      ))}
+      {/* No price or buy button here: app stores want their own billing for digital content. */}
+      {!guide.more && locked ? (
+        <View style={s.prepLocked}>
+          <Ionicons name="lock-closed" size={15} color={C.navy} />
+          <View style={{ flex: 1 }}>
+            <Text style={s.prepTitle}>{locked}</Text>
+            <Muted>Part of ApplyFields Plus</Muted>
+          </View>
+        </View>
+      ) : null}
+      <Muted style={{ marginTop: S.sm }}>
+        Suggestions from ApplyFields, last checked on {formatDate(guide.checked_on)}. The official syllabus always comes
+        first.
+      </Muted>
+    </Card>
+  );
+}
+
 function LinkRow({ label, url }: { label: string; url: string }) {
   return (
     <Pressable
@@ -538,4 +608,16 @@ const s = StyleSheet.create({
   },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: S.sm, paddingVertical: 6 },
   link: { color: C.blue, fontSize: 13.5, fontWeight: '600', flex: 1 },
+  prepHead: { color: C.navy, fontSize: 13, fontWeight: '800', marginTop: S.md, marginBottom: 2 },
+  prepTitle: { color: C.navy, fontSize: 13.5, fontWeight: '700', lineHeight: 20 },
+  prepWeek: { color: C.navy, fontSize: 13, fontWeight: '700', lineHeight: 20, width: 92 },
+  prepLocked: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: S.sm,
+    marginTop: S.md,
+    padding: S.md,
+    borderRadius: R.md,
+    backgroundColor: C.ice,
+  },
 });

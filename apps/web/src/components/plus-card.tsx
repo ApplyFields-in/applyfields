@@ -101,7 +101,7 @@ export function PlusCard({
       </div>
 
       <p className="text-sm text-[#334a69]">
-        Everything on ApplyFields stays free. Plus adds a few extras for people applying to many exams.
+        Jobs, alerts and applying stay free. Plus adds a few extras for people applying to many exams.
       </p>
 
       {benefits.length > 0 && (

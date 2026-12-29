@@ -791,6 +791,45 @@ export interface OpenReminderStatus {
   opens_on: string | null;
 }
 
+// ---------- How to prepare (GET /opportunities/:slug/prepare) ----------
+export interface PrepBook {
+  title: string;
+  author: string;
+  publisher: string;
+  use_for: string;
+}
+export interface PrepChannel {
+  name: string;
+  url: string;
+  language: string;
+  use_for: string;
+}
+/** Weeks `from` to `to` (inclusive) of our suggested plan. */
+export interface PrepWeek {
+  from: number;
+  to: number;
+  focus: string;
+}
+export interface PrepareGuide {
+  exam: string;
+  topics: string[];
+  /** Free for everyone. */
+  book: PrepBook | null;
+  channel: PrepChannel | null;
+  /** YYYY-MM-DD: when a person last checked these books and links. */
+  checked_on: string;
+  /** The user has an active ApplyFields Plus subscription. */
+  plus: boolean;
+  /** How much more Plus members get. */
+  locked: { books: number; channels: number; plan_weeks: number };
+  /** The rest of the list: Plus members only, null for everyone else. */
+  more: { books: PrepBook[]; channels: PrepChannel[]; plan: PrepWeek[] } | null;
+}
+export interface PrepareResponse {
+  /** null = we have no checked guide for this one, so show nothing. */
+  guide: PrepareGuide | null;
+}
+
 // ---------- Notifications (GET /notifications, /notifications/preferences) ----------
 
 export type NotificationType =

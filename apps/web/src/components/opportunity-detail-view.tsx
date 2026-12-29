@@ -1,4 +1,4 @@
-import type { OpenReminderStatus, OpportunityCard, OpportunityDetail } from '@applyfields/types';
+import type { OpenReminderStatus, OpportunityCard, OpportunityDetail, PrepareResponse } from '@applyfields/types';
 import { Badge, Card, SectionTitle } from '@applyfields/ui';
 import {
   BookOpen,
@@ -34,6 +34,7 @@ import { CompareToggleButton } from './opportunity-compare/compare-button';
 import { ReportWrongInfoButton } from './report-wrong-info-modal';
 import { OpportunityAnalyticsTracker, ExternalApplyLink } from './analytics-tracker';
 import { OpportunityTimelineStepper } from './opportunity/opportunity-timeline-stepper';
+import { PrepareCard } from './opportunity/prepare-card';
 import { VacanciesDonutChart } from './opportunity/vacancies-donut-chart';
 import { PipApplyButton } from './apply/pip-apply-button';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
@@ -59,7 +60,14 @@ const RELATED_LINK_LABEL: Record<string, string> = {
 const todayIstIso = () => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
 
 export async function OpportunityDetailView({ item }: { item: OpportunityDetail }) {
-  const [saved, tracked] = await Promise.all([isSaved('opportunity', item.slug), isTracked(item.slug)]);
+  const [saved, tracked, prepare] = await Promise.all([
+    isSaved('opportunity', item.slug),
+    isTracked(item.slug),
+    // As the user: Plus members get the full list.
+    item.type === 'govt_job' || item.type === 'exam'
+      ? apiGetAsUser<PrepareResponse>(`/opportunities/${encodeURIComponent(item.slug)}/prepare`)
+      : null,
+  ]);
   // "Remind me when it opens" only while applications haven't opened yet (IST date).
   const opensLater = item.application_start && item.application_start.slice(0, 10) > todayIstIso() ? item.application_start.slice(0, 10) : null;
   const openReminder = opensLater
@@ -570,6 +578,9 @@ export async function OpportunityDetailView({ item }: { item: OpportunityDetail 
               )}
             </Card>
           )}
+
+          {/* Section: How to prepare (books, channels, plan) */}
+          {prepare?.guide && <PrepareCard guide={prepare.guide} />}
 
           {/* Section: Apply Guide (Official vs ApplyFields) */}
           <ApplyGuide

@@ -7,7 +7,9 @@ describe('runDailyCadence morning', () => {
   beforeEach(() => void vi.useFakeTimers({ now: new Date('2027-01-05T04:00:00Z'), toFake: ['Date'] })); // 09:30 IST
   afterEach(() => void vi.useRealTimers());
 
-  const opp = (slug: string, type = 'govt_job') => ({ id: `id-${slug}`, slug, type, title: slug.toUpperCase() });
+  const opp = (slug: string, type = 'govt_job') => ({
+    id: `id-${slug}`, slug, type, title: slug.toUpperCase(), organizations: { name: 'Some Board', short_name: null },
+  });
   const rule = (slug: string, over = {}) => ({
     opportunities: { slug }, opportunity_posts: null, age_min: null, age_max: null, age_as_on_date: null, age_relaxations: [],
     qualification_level: null, qualification_streams: [], min_percentage: null, final_year_allowed: null, gender: 'any',
