@@ -23,7 +23,7 @@ import {
   Check,
 } from 'lucide-react';
 import { listPartnerBookings, sharedDocumentUrl, updatePartnerBookingStatus } from '@/lib/api';
-import { BoyArt, SuccessCheck } from '@applyfields/ui';
+import { BoyArt, OtpInput, type OtpStatus, SuccessCheck } from '@applyfields/ui';
 
 export type BookingStatus = 'scheduled' | 'arrived' | 'needs_fix' | 'completed' | 'cancelled';
 
@@ -89,6 +89,7 @@ export default function BookingsPage() {
   const [startingBooking, setStartingBooking] = useState<CitizenBooking | null>(null);
   const [startCodeInput, setStartCodeInput] = useState('');
   const [startCodeError, setStartCodeError] = useState<string | null>(null);
+  const [startPhase, setStartPhase] = useState<OtpStatus>('idle');
   const [completionAckNumber, setCompletionAckNumber] = useState('');
 
   // Split-Screen Form-Filling Assistant Modal
@@ -198,17 +199,23 @@ export default function BookingsPage() {
       setStartCodeError('Enter the 4 digits from the citizen’s app.');
       return;
     }
+    setStartCodeError(null);
+    setStartPhase('checking');
     const res = await updatePartnerBookingStatus(startingBooking.id, {
       status: 'in_progress',
       start_code: code,
       partner_note: 'Citizen arrived at counter (start code checked)',
     });
     if (!res.data) {
+      setStartPhase('idle');
       setStartCodeError(res.error || 'Could not start the booking. Please try again.');
       return;
     }
     const id = startingBooking.id;
     setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, status: 'arrived' } : b)));
+    setStartPhase('success');
+    await new Promise((r) => setTimeout(r, 900)); // let the operator see it matched
+    setStartPhase('idle');
     setStartingBooking(null);
     setStartCodeInput('');
     setStartCodeError(null);
@@ -619,19 +626,18 @@ export default function BookingsPage() {
                 their ApplyFields booking (they can also send it in the chat). The work starts only with the right code.
               </p>
             </div>
-            <input
-              autoFocus
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={4}
+            <OtpInput
+              length={4}
+              label="Start code"
+              className="w-full"
+              paste={false}
+              autoFocus={true}
               value={startCodeInput}
-              onChange={(e) => {
-                setStartCodeInput(e.target.value.replace(/\D/g, '').slice(0, 4));
-                setStartCodeError(null);
+              onChange={(v) => {
+                setStartCodeInput(v);
+                if (v) setStartCodeError(null);
               }}
-              aria-label="Start code"
-              placeholder="••••"
-              className="w-full rounded-xl border border-zinc-200 bg-[#F7F7F7] py-3 text-center font-mono text-3xl font-black tracking-[0.5em] text-zinc-900 outline-none focus:border-zinc-500"
+              status={startPhase !== 'idle' ? startPhase : startCodeError ? 'error' : 'idle'}
             />
             {startCodeError && (
               <p role="alert" className="text-xs font-semibold text-rose-600">
@@ -650,7 +656,7 @@ export default function BookingsPage() {
               >
                 Cancel
               </button>
-              <button type="submit" className="flex-1 rounded-lg bg-zinc-900 py-2 text-xs font-semibold text-white hover:bg-zinc-800">
+              <button type="submit" disabled={startPhase !== 'idle'} className="flex-1 rounded-lg bg-zinc-900 py-2 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60">
                 Start work
               </button>
             </div>

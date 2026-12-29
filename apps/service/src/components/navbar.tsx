@@ -62,7 +62,7 @@ export function Navbar() {
         <nav className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-8" aria-label="Main">
           <div className="flex items-center gap-6">
             <Link href="/" className={`flex shrink-0 items-center gap-2.5 rounded ${focusRing}`}>
-              <Image src="/logo-mark.png" alt="" width={28} height={28} className="size-7 object-contain" priority />
+              <Image src="/services-mark.png" alt="" width={28} height={28} className="size-7 object-contain" priority />
               <span className="text-[15px] font-semibold tracking-tight text-zinc-900">
                 ApplyFields <span className="hidden font-normal text-zinc-500 sm:inline">Services</span>
               </span>

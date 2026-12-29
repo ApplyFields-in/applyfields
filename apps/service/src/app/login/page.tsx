@@ -17,7 +17,7 @@ import {
   Circle,
   ExternalLink,
 } from 'lucide-react';
-import { GoogleButton } from '@applyfields/ui';
+import { GoogleButton, OtpInput } from '@applyfields/ui';
 import { apiPost, MAIN_WEB_URL } from '@/lib/api';
 import { useAuth, type CitizenUser } from '@/lib/auth-context';
 import { flashToast } from '@applyfields/ui';
@@ -62,6 +62,7 @@ function ServiceLoginForm() {
   const [code, setCode] = useState('');
 
   const [loading, setLoading] = useState(false);
+  const [verified, setVerified] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -112,6 +113,7 @@ function ServiceLoginForm() {
       return;
     }
 
+    setVerified(true);
     login(res.data.user, res.data.accessToken);
     setSuccess(tr('Signed in successfully! Redirecting...', 'సైన్ ఇన్ అయ్యారు! తీసుకెళ్తున్నాం...'));
     flashToast(tr('Logged in successfully. Welcome back!', 'సైన్ ఇన్ అయ్యారు. మళ్ళీ స్వాగతం!'));
@@ -318,15 +320,23 @@ function ServiceLoginForm() {
                   <label htmlFor="login-code" className="block text-xs font-bold text-zinc-700">
                     {tr(`6-digit code sent to ${codeTo}`, `${codeTo} కు పంపిన 6 అంకెల కోడ్`)}
                   </label>
-                  <input
+                  <OtpInput
                     id="login-code"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    maxLength={6}
-                    autoFocus
+                    className="mt-2"
                     value={code}
-                    onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                    className="mt-1.5 block h-12 w-full rounded-2xl border border-zinc-200 bg-white text-center font-mono text-lg font-bold tracking-[0.4em] text-zinc-900 focus:border-azure focus:outline-none focus:ring-2 focus:ring-azure/15"
+                    onChange={(v) => {
+                      setCode(v);
+                      if (v) setError(null);
+                    }}
+                    status={verified ? 'success' : loading && code.length === 6 ? 'checking' : error ? 'error' : 'idle'}
+                    disabled={loading}
+                    onComplete={() => void handlePasswordLogin()}
+                    text={{
+                      checking: tr('Verifying', 'సరిచూస్తున్నాం'),
+                      success: tr('Verified', 'సరిపోయింది'),
+                      error: tr('Wrong code', 'తప్పు కోడ్'),
+                      paste: tr('Paste code', 'కోడ్ పేస్ట్ చేయండి'),
+                    }}
                   />
                   <div className="mt-2 flex justify-between text-xs font-semibold">
                     <button

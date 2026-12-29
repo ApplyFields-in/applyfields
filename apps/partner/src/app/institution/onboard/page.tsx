@@ -23,7 +23,7 @@ import {
   searchCollegesDirectory,
 } from '@/lib/api';
 import type { InstitutionSummary } from '@applyfields/types';
-import { flashToast } from '@applyfields/ui';
+import { flashToast, StepsButton } from '@applyfields/ui';
 import { usePartnerAuth } from '@/lib/auth-context';
 import { INDIA_DISTRICTS, INDIAN_STATES } from '@/lib/india-districts';
 import { DistrictInput } from '@/components/district-input';
@@ -71,7 +71,7 @@ export default function InstitutionOnboardPage() {
   const [agreed, setAgreed] = useState(true);
 
   // General State
-  const [submitting, setSubmitting] = useState(false);
+  const [submitStep, setSubmitStep] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Search colleges
@@ -125,7 +125,7 @@ export default function InstitutionOnboardPage() {
       return;
     }
 
-    setSubmitting(true);
+    setSubmitStep(0);
 
     try {
       const regRes = await registerPartner({
@@ -147,16 +147,16 @@ export default function InstitutionOnboardPage() {
 
       if (regRes.error || !regRes.data) {
         setError(regRes.error || 'Registration failed. Please check credentials.');
-        setSubmitting(false);
+        setSubmitStep(null);
         return;
       }
 
+      setSubmitStep(1);
       flashToast('Institution registered successfully. We will review it soon.');
       router.push('/institution/under-review');
     } catch (err: any) {
       setError(err?.message || 'Unexpected error while registering institution.');
-    } finally {
-      setSubmitting(false);
+      setSubmitStep(null);
     }
   }
 
@@ -651,24 +651,16 @@ export default function InstitutionOnboardPage() {
                 >
                   ← Back
                 </button>
-                <button
-                  type="button"
-                  disabled={submitting}
+                <StepsButton
                   onClick={handleSubmit}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#18181b] px-7 py-3 text-sm font-bold text-white hover:bg-[#3f3f46] shadow-xl shadow-[#18181b]/20 transition disabled:opacity-40"
+                  steps={['Registering your college']}
+                  step={submitStep}
+                  doneLabel="Submitted"
+                  className="rounded-xl bg-[#18181b] px-7 py-3 text-sm font-bold text-white shadow-xl shadow-[#18181b]/20 transition hover:bg-[#3f3f46]"
                 >
-                  {submitting ? (
-                    <>
-                      <Spinner size={16} />
-                      Submitting Registration...
-                    </>
-                  ) : (
-                    <>
-                      Complete Registration &amp; Submit
-                      <CheckCircle2 className="h-4 w-4" />
-                    </>
-                  )}
-                </button>
+                  Complete Registration &amp; Submit
+                  <CheckCircle2 className="h-4 w-4" />
+                </StepsButton>
               </div>
             </div>
           )}

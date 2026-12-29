@@ -1,5 +1,6 @@
 'use client';
 
+import { OtpInput } from '@applyfields/ui';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -562,18 +563,18 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
             )}
           </div>
           <div className="flex items-center gap-2">
-            <input
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={4}
+            <OtpInput
+              length={4}
+              label="Start code"
+              className="w-52"
+              paste={false}
+              autoFocus={false}
               value={startCodeInput}
-              onChange={(e) => {
-                setStartCodeInput(e.target.value.replace(/\D/g, '').slice(0, 4));
-                setStartCodeError(null);
+              onChange={(v) => {
+                setStartCodeInput(v);
+                if (v) setStartCodeError(null);
               }}
-              aria-label="Start code"
-              placeholder="••••"
-              className="w-28 rounded-xl border border-zinc-200 bg-white py-2 text-center font-mono text-2xl font-semibold tracking-[0.4em] text-zinc-900 outline-none focus:border-azure"
+              status={startingWork ? 'checking' : startCodeError ? 'error' : 'idle'}
             />
             <button
               type="submit"

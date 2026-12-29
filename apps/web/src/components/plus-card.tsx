@@ -1,6 +1,6 @@
 'use client';
 
-import { openRazorpayCheckout } from '@applyfields/ui';
+import { openRazorpayCheckout, PayButton } from '@applyfields/ui';
 import { CheckCircle2, Crown } from 'lucide-react';
 import { useState } from 'react';
 import { apiGet, apiPost } from '@/lib/api';
@@ -137,14 +137,9 @@ export function PlusCard({
             {busy ? 'Please wait…' : 'Cancel Plus'}
           </button>
         ) : plus.active ? null : enabled ? (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void subscribe()}
-            className="rounded-xl bg-[#0e7bf4] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#0c6fdc] disabled:opacity-60"
-          >
+          <PayButton busy={busy} onClick={() => void subscribe()}>
             {busy ? 'Please wait…' : `Get Plus · ₹${price}/month`}
-          </button>
+          </PayButton>
         ) : (
           <p className="text-xs text-[#536780]">Plus opens soon: online payments are being set up.</p>
         )}

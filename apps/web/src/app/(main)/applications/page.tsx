@@ -19,7 +19,6 @@ import {
   Bookmark,
   GraduationCap,
   Star,
-  Trash2,
   Edit2,
   ChevronRight,
   Layers,
@@ -38,7 +37,7 @@ import type {
   InstitutionEnquiry,
   InstitutionEnquiryListResponse,
 } from '@applyfields/types';
-import { Badge, BoyArt, Card, buttonClass } from '@applyfields/ui';
+import { Badge, BoyArt, buttonClass, Card, DeleteButton } from '@applyfields/ui';
 import { formatDate } from '@/lib/format';
 import { useLanguage } from '@/lib/i18n/language-context';
 import { CAREER_PORTAL_URL } from '@/lib/urls';
@@ -559,14 +558,11 @@ export default function ApplicationsPage() {
                           {t('apps_btn_edit', 'Edit Details')}
                         </button>
 
-                        <button
-                          type="button"
+                        <DeleteButton
+                          label={t('apps_btn_delete', 'Delete')}
+                          aria-label={`${t('apps_btn_delete', 'Delete')}: ${app.title}`}
                           onClick={() => handleDeleteApplication(app.id, app.title)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-white px-3 py-1.5 text-xs font-bold text-rose-600 shadow-xs hover:bg-rose-50"
-                        >
-                          <Trash2 className="size-3.5" />
-                          {t('apps_btn_delete', 'Delete')}
-                        </button>
+                        />
                       </div>
                     </div>
                   </Card>

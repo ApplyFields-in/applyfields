@@ -28,11 +28,10 @@ import {
   Navigation,
   Users,
   UserPlus,
-  Trash2,
   Shield,
   X,
 } from 'lucide-react';
-import { SuccessCheck } from '@applyfields/ui';
+import { DeleteButton, SuccessCheck } from '@applyfields/ui';
 
 interface SubOperatorItem {
   id: string;
@@ -568,14 +567,7 @@ export default function PartnerSettingsPage() {
 
                 <div className="flex items-center gap-3">
                   <span className="text-[11px] text-zinc-400 font-mono">Added: {staff.addedOn}</span>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveStaff(staff.id)}
-                    className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 transition"
-                    title="Remove Operator"
-                  >
-                    <Trash2 className="size-4" />
-                  </button>
+                  <DeleteButton label="Remove" aria-label={`Remove operator ${staff.phone}`} onClick={() => handleRemoveStaff(staff.id)} />
                 </div>
               </div>
             ))}

@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import {
   Layers,
   Plus,
-  Trash2,
   Edit2,
   Power,
   Clock,
@@ -28,7 +27,7 @@ import {
   updatePartnerService,
   deletePartnerService,
 } from '@/lib/api';
-import { ServiceIcon, SuccessCheck } from '@applyfields/ui';
+import { DeleteButton, ServiceIcon, SuccessCheck } from '@applyfields/ui';
 import { serviceKind, type ServiceKind } from '@applyfields/types/src/service-kind';
 
 export interface ServiceItem {
@@ -702,14 +701,7 @@ export default function ServicesPage() {
                       </span>
                     )}
 
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveService(service.id)}
-                      className="text-zinc-400 hover:text-rose-600 transition p-1"
-                      title="Remove from rate card"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    <DeleteButton label="Remove" aria-label={`Remove ${service.title} from your rate card`} onClick={() => handleRemoveService(service.id)} />
                   </div>
                 </div>
               </div>

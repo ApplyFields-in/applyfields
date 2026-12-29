@@ -37,7 +37,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 sm:px-8 md:grid-cols-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <Image src="/logo-mark.png" alt="" width={24} height={24} className="size-6 object-contain" />
+            <Image src="/services-mark.png" alt="" width={24} height={24} className="size-6 object-contain" />
             <span className="font-semibold tracking-tight text-zinc-900">ApplyFields Services</span>
           </div>
           <p className="mt-3 max-w-[16rem] leading-relaxed text-zinc-600">

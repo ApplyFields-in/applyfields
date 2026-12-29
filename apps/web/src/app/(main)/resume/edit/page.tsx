@@ -8,7 +8,6 @@ import {
   ArrowLeft,
   BookmarkCheck,
   Check,
-  Download,
   Eye,
   FilePenLine,
   Lock,
@@ -16,7 +15,7 @@ import {
   Save,
   X,
 } from 'lucide-react';
-import { Spinner } from '@applyfields/ui';
+import { DownloadIcon, Spinner } from '@applyfields/ui';
 import type {
   MeResponse,
   ResumeApiResponse,
@@ -63,6 +62,7 @@ function EditorInner() {
   const [existingResume, setExistingResume] = useState<UserResumeDocument | null>(null);
   const [checkedUserId, setCheckedUserId] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<'download' | 'save' | null>(null);
+  const [downloadFailed, setDownloadFailed] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState<'save' | 'download' | null>(null);
   const [showReplaceModal, setShowReplaceModal] = useState(false);
   const [savedTime, setSavedTime] = useState<string>('');
@@ -137,12 +137,14 @@ function EditorInner() {
 
   const performDownload = useCallback(async (draft: ResumeBuilderData) => {
     setBusyAction('download');
+    setDownloadFailed(false);
     try {
       const { generateResumePdfBlob, triggerPdfDownload } = await import('@/lib/resume-pdf');
       const blob = await generateResumePdfBlob(draft);
       triggerPdfDownload(blob, getPdfFileName(draft));
       flashAppToast(`Downloaded ${getPdfFileName(draft)}`);
     } catch (err) {
+      setDownloadFailed(true);
       flashAppToast(err instanceof Error ? err.message : 'Could not generate PDF.');
     } finally {
       setBusyAction(null);
@@ -273,7 +275,7 @@ function EditorInner() {
               disabled={busyAction !== null}
               className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#082046] bg-white px-3.5 text-xs font-bold text-[#082046] hover:bg-[#f0f4f8] disabled:opacity-50 transition"
             >
-              {busyAction === 'download' ? <Spinner size={14} /> : <Download className="size-3.5" />}
+              <DownloadIcon busy={busyAction === 'download'} failed={downloadFailed} />
               <span>Download PDF</span>
             </button>
 

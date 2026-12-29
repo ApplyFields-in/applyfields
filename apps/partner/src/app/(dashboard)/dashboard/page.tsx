@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CalendarDays, UserPlus } from 'lucide-react';
-import { ServiceIcon } from '@applyfields/ui';
+import { BoyArt, ServiceIcon } from '@applyfields/ui';
 import { serviceKind } from '@applyfields/types/src/service-kind';
 import { usePartnerAuth } from '@/lib/auth-context';
 import { listPartnerBookings } from '@/lib/api';
@@ -167,7 +167,8 @@ export default function PartnerDashboardPage() {
           {bookings === null ? (
             <p className="mt-4 text-sm text-zinc-500">Loading bookings…</p>
           ) : todays.length === 0 ? (
-            <div className="mt-4 rounded-xl border border-dashed border-zinc-300 px-6 py-10">
+            <div className="mt-4 flex flex-col items-center gap-2 rounded-xl border border-dashed border-zinc-300 px-6 py-8 text-center">
+              <BoyArt pose="no-bookings" className="max-w-56" />
               <p className="font-medium text-zinc-900">No bookings for today.</p>
               <p className="mt-1 max-w-sm text-sm leading-6 text-zinc-500">
                 Citizens book from the hours you set. Keep your schedule and rate card current so your centre shows

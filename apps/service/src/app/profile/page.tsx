@@ -19,12 +19,11 @@ import {
   Phone,
   Plus,
   ShieldCheck,
-  Trash2,
   User,
   X,
 } from 'lucide-react';
 import type { MeResponse, SavedAddress, SaveAddressInput, UserProfile } from '@applyfields/types';
-import { BoyArt, Spinner, flashToast } from '@applyfields/ui';
+import { BoyArt, DeleteButton, flashToast, Spinner } from '@applyfields/ui';
 import { useAuth } from '@/lib/auth-context';
 import { addressLabel, useLanguage } from '@/lib/i18n';
 import {
@@ -553,14 +552,11 @@ export default function ServiceProfilePage() {
                     ) : null}
                   </p>
                 </div>
-                <button
-                  type="button"
+                <DeleteButton
+                  label={tr('Delete', 'తీసివేయండి')}
+                  aria-label={tr('Delete address', 'చిరునామా తీసివేయండి')}
                   onClick={() => void handleDeleteAddress(addr.id)}
-                  title={tr('Delete address', 'చిరునామా తీసివేయండి')}
-                  className="rounded-lg p-1.5 text-zinc-400 hover:bg-rose-50 hover:text-rose-600 transition shrink-0"
-                >
-                  <Trash2 className="size-4" />
-                </button>
+                />
               </div>
             ))}
           </div>

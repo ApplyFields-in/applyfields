@@ -14,7 +14,6 @@ import {
   MessageSquare,
   Mail,
   Printer,
-  Download,
   Share2,
   AlertCircle,
   FileText,
@@ -31,7 +30,7 @@ import {
   markBookingMessagesRead,
   sendBookingMessage,
 } from '@/lib/api';
-import { BoyArt, SuccessCheck } from '@applyfields/ui';
+import { BoyArt, DownloadIcon, SuccessCheck } from '@applyfields/ui';
 import { counterFeePaise } from '@applyfields/types/src/fees';
 import { useLanguage } from '@/lib/i18n';
 
@@ -425,7 +424,7 @@ export default function BookingDetailsPage() {
               }}
               className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-crimson px-4 py-2 text-xs font-bold text-white hover:bg-burgundy disabled:opacity-60"
             >
-              <Download className="h-3.5 w-3.5" /> {pdfBusy ? tr('Preparing…', 'సిద్ధమవుతోంది…') : tr('Download PDF', 'PDF డౌన్‌లోడ్')}
+              <DownloadIcon busy={pdfBusy} failed={pdfError !== null} /> {pdfBusy ? tr('Preparing…', 'సిద్ధమవుతోంది…') : tr('Download PDF', 'PDF డౌన్‌లోడ్')}
             </button>
           </div>
         </div>

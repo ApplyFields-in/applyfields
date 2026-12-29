@@ -30,7 +30,7 @@ import {
   UploadCloud,
   User,
 } from 'lucide-react';
-import { flashToast } from '@applyfields/ui';
+import { flashToast, StepsButton } from '@applyfields/ui';
 
 const CATEGORIES: {
   id: PartnerType;
@@ -112,7 +112,7 @@ export default function OnboardWizardPage() {
   const { user, partner, status, refreshSession } = usePartnerAuth();
 
   const [step, setStep] = useState<number>(1);
-  const [loading, setLoading] = useState(false);
+  const [submitStep, setSubmitStep] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // If user already has a partner, redirect appropriately
@@ -306,13 +306,17 @@ export default function OnboardWizardPage() {
   }
 
   // Final Submission
+  // The submit button shows these as they really happen; the documents step only exists when files were picked.
+  const hasFiles = Boolean(certFile || storefrontFile || ownerIdFile);
+  const submitSteps = ['Saving your centre', ...(hasFiles ? ['Sending your documents'] : []), 'Opening your desk'];
+
   async function handleSubmit() {
     if (!agreeTerms) {
       setError('Please agree to the ApplyFields Partner Terms before submitting.');
       return;
     }
 
-    setLoading(true);
+    setSubmitStep(0);
     setError(null);
 
     try {
@@ -347,11 +351,12 @@ export default function OnboardWizardPage() {
 
       if (res.error || !res.data) {
         setError(res.error || 'Failed to submit partner application. Please try again.');
-        setLoading(false);
+        setSubmitStep(null);
         return;
       }
 
       // 3. Upload the KYC files (staff can't approve without them). A failed one can be re-uploaded on the next page.
+      if (hasFiles) setSubmitStep(1);
       const uploads = await Promise.all([
         certFile ? uploadPartnerFile('trade_license', certFile) : null,
         storefrontFile ? uploadPartnerFile('kiosk_photo', storefrontFile) : null,
@@ -362,8 +367,10 @@ export default function OnboardWizardPage() {
       }
 
       // 4. Refresh session. All KYC in → dashboard (under review); skipped → under-review to finish it.
+      setSubmitStep(submitSteps.length - 1);
       await refreshSession();
       const me = await getMyPartner();
+      setSubmitStep(submitSteps.length);
       flashToast(
         me.data && canUseDashboard(me.data)
           ? 'Application submitted. Set up your centre while we review it.'
@@ -372,7 +379,7 @@ export default function OnboardWizardPage() {
       router.push(me.data ? partnerHome(me.data) : '/under-review');
     } catch (err: any) {
       setError(err?.message || 'An unexpected error occurred during submission.');
-      setLoading(false);
+      setSubmitStep(null);
     }
   }
 
@@ -1045,7 +1052,7 @@ export default function OnboardWizardPage() {
               <button
                 type="button"
                 onClick={prevStep}
-                disabled={loading}
+                disabled={submitStep !== null}
                 className="inline-flex items-center gap-2 rounded-xl border border-[#d4d4d8] bg-[#f4f4f5] px-5 py-2.5 text-xs font-semibold text-[#3f3f46] hover:bg-[#e4e4e7] hover:text-[#18181b] transition"
               >
                 <ArrowLeft className="h-4 w-4" /> Previous
@@ -1079,15 +1086,16 @@ export default function OnboardWizardPage() {
                 </button>
               </div>
             ) : (
-              <button
-                type="button"
+              <StepsButton
                 onClick={handleSubmit}
-                disabled={loading}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#18181b] px-8 py-3 text-sm font-bold text-white hover:bg-[#3f3f46] transition shadow-lg shadow-[#18181b]/20 disabled:opacity-50"
+                steps={submitSteps}
+                step={submitStep}
+                doneLabel="Submitted"
+                className="rounded-xl bg-[#18181b] px-8 py-3 text-sm font-bold text-white shadow-lg shadow-[#18181b]/20 transition hover:bg-[#3f3f46]"
               >
-                {loading ? 'Submitting Application...' : 'Submit Center Application'}
+                Submit Center Application
                 <Check className="h-4 w-4" />
-              </button>
+              </StepsButton>
             )}
           </div>
         </div>
