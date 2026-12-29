@@ -40,6 +40,7 @@ export class HttpCacheInterceptor implements NestInterceptor {
           path.includes('/auth') ||
           path.includes('/bookings') ||
           path.includes('/messages') ||
+          /\/opportunities\/[^/?]+\/prepare/.test(path) || // Plus members get more than everyone else
           Boolean(req.headers.authorization) ||
           Boolean(req.headers.cookie?.includes('token'));
 

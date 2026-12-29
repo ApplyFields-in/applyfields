@@ -30,6 +30,12 @@ describe('HttpCacheInterceptor', () => {
     expect(setHeader).toHaveBeenCalledWith('Cache-Control', 'private, no-cache, no-store, must-revalidate');
   });
 
+  it('never publicly caches /prepare, even with no auth header', async () => {
+    const { done, setHeader } = run({ method: 'GET', originalUrl: '/api/v1/opportunities/ssc-cgl-2026/prepare' }, false);
+    await done;
+    expect(setHeader).toHaveBeenCalledExactlyOnceWith('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+  });
+
   it('still caches public listings', async () => {
     const { done, setHeader } = run({ method: 'GET', originalUrl: '/api/v1/opportunities' }, false);
     await done;

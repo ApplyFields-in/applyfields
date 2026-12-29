@@ -27,6 +27,7 @@ import { jwtAccessSecret } from '../../common/jwt-secret.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { EligibilityService } from '../eligibility/eligibility.service.js';
 import { addDays, todayIst } from '../opportunities/opportunities.service.js';
+import { prepGuideFor } from '../opportunities/prep-guides.js';
 import { renderEmail, sendWithResend, senderFor, SENDERS } from './email.js';
 import { EXPO_BATCH, isExpoPushToken, sendExpoPushBatch } from './expo-push.js';
 import { getVapidKeys, sendWebPush, type PushResult } from './web-push.js';
@@ -99,8 +100,17 @@ const NEW_NOUN: Record<OpportunityType, string> = {
   admission: 'admission',
 };
 
+type OrgName = { name: string; short_name: string | null };
+const ORG_NAME = { select: { name: true, short_name: true } } as const;
+
+/** Do we have a "How to prepare" list for it? Then the alert says so. */
+const hasPrepGuide = (o: { type: string; title: string; organizations: OrgName }) =>
+  prepGuideFor({ type: o.type, title: o.title, organization: `${o.organizations.name} ${o.organizations.short_name ?? ''}` }) !== null;
+
 /** "2 new jobs you qualify for". One listing opens itself; more open the page that lists everything the person qualifies for. */
-function matchMessage(fits: { id: string; title: string; slug: string; type: OpportunityType }[]): NewNotification {
+export function matchMessage(
+  fits: { id: string; title: string; slug: string; type: OpportunityType; organizations: OrgName }[],
+): NewNotification {
   const [first] = fits;
   const one = fits.length === 1;
   const noun = fits.every((o) => o.type === first.type) ? NEW_NOUN[first.type] : 'listing';
@@ -109,7 +119,10 @@ function matchMessage(fits: { id: string; title: string; slug: string; type: Opp
     type: 'profile_match',
     mute_key: 'daily_morning',
     title: `${fits.length} new ${noun}${one ? '' : 's'} you qualify for`,
-    body: fits.slice(0, 3).map((o) => o.title).join(', ') + (more > 0 ? ` and ${more} more` : ''),
+    body:
+      one && hasPrepGuide(first)
+        ? `${first.title}. Tap to check eligibility and how to prepare.`
+        : fits.slice(0, 3).map((o) => o.title).join(', ') + (more > 0 ? ` and ${more} more` : ''),
     link: one ? opportunityPath(first.type, first.slug) : '/eligibility',
     item_type: one ? 'opportunity' : null,
     item_id: one ? first.id : null,
@@ -404,7 +417,7 @@ export class NotificationsService implements OnModuleDestroy {
   async notifySubscribersNewOpportunity(opportunityId: string): Promise<number> {
     const opp = await this.prisma.opportunities.findUnique({
       where: { id: opportunityId },
-      select: { id: true, title: true, type: true, slug: true, status: true },
+      select: { id: true, title: true, type: true, slug: true, status: true, organizations: ORG_NAME },
     });
     if (!opp || opp.status !== 'published') return 0;
 
@@ -431,7 +444,9 @@ export class NotificationsService implements OnModuleDestroy {
       {
         type: notifType,
         title: `⚡ Instant Alert: ${opp.title}`,
-        body: `New ${opp.type.replace('_', ' ')} published. Tap to check requirements and eligibility.`,
+        body: `New ${opp.type.replace('_', ' ')} published. ${
+          hasPrepGuide(opp) ? 'Tap to check eligibility and how to prepare.' : 'Tap to check requirements and eligibility.'
+        }`,
         link: opportunityPath(opp.type, opp.slug),
         item_type: 'opportunity',
         item_id: opp.id,
@@ -1018,7 +1033,7 @@ export class NotificationsService implements OnModuleDestroy {
               OR: [{ application_end: null }, { application_end: { gte: today } }],
             },
             orderBy: { published_at: 'desc' },
-            select: { id: true, title: true, slug: true, type: true },
+            select: { id: true, title: true, slug: true, type: true, organizations: ORG_NAME },
           })
         : [];
     const matches = fresh.length

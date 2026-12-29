@@ -19,10 +19,13 @@ import type {
   OpportunityList,
   OpportunitySlug,
   OpportunityType,
+  PrepareResponse,
   UpdateList,
 } from '@applyfields/types';
 
 import { OpportunitiesService } from './opportunities.service.js';
+import { prepGuideFor, toPrepareGuide } from './prep-guides.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { EligibilityService } from '../eligibility/eligibility.service.js';
 import { OptionalAuthGuard, type MaybeUserRequest } from '../auth/auth.guard.js';
 import { CacheService } from '../../common/cache.service.js';
@@ -45,6 +48,7 @@ export class OpportunitiesController {
     private readonly eligibility: EligibilityService,
     private readonly cache: CacheService,
     private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /**
@@ -144,6 +148,22 @@ export class OpportunitiesController {
       throw new NotFoundException(`Opportunity with slug "${slug}" not found`);
     }
     return item;
+  }
+
+  /** GET /api/v1/opportunities/:slug/prepare — books, channels and a plan. Locked items are sent to Plus members only. */
+  @Get('opportunities/:slug/prepare')
+  @UseGuards(OptionalAuthGuard)
+  async prepare(
+    @Req() req: MaybeUserRequest,
+    @Param('slug') slug: string,
+  ): Promise<PrepareResponse> {
+    // Matched on the English title, whatever language the page is in.
+    const item = await this.detail(slug, 'en');
+    const { name, short_name } = item.organization;
+    const guide = prepGuideFor({ type: item.type, title: item.title, organization: `${name} ${short_name ?? ''}` });
+    if (!guide) return { guide: null };
+    const plus = req.user ? await this.notifications.isUserSubscribed(req.user.userId) : false;
+    return { guide: toPrepareGuide(guide, plus) };
   }
 
   /** GET /api/v1/opportunities/:slug/eligibility — "Am I eligible?" with a reason per rule */
