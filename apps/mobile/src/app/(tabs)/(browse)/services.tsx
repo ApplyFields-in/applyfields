@@ -61,8 +61,8 @@ export default function Services() {
             >
               <Ionicons name="map" size={20} color={C.white} />
               <View style={{ flex: 1 }}>
-                <Text style={s.nearTitle}>MeeSeva & CSC centres near you</Text>
-                <Text style={s.nearBody}>On a map, with walking and driving directions.</Text>
+                <Text style={s.nearTitle}>Centres near you</Text>
+                <Text style={s.nearBody}>Pick a service, like PAN or xerox, and see who does it.</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={C.ice} />
             </Pressable>

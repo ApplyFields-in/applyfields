@@ -1,4 +1,5 @@
 import type { BookingDetail } from '@applyfields/types';
+import { serviceKind } from '@applyfields/types/src/service-kind';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -25,9 +26,12 @@ export function BookingCard({ booking, citizen }: { booking: BookingDetail; citi
           {bookingToken(booking.id)} · {ago(booking.created_at)}
         </Muted>
       </View>
-      <Text style={s.title} numberOfLines={2}>
-        {booking.service_name ?? 'Assistance request'}
-      </Text>
+      <View style={s.service}>
+        <Ionicons name={serviceKind(booking.service_name)?.ion ?? 'document-text-outline'} size={24} color={C.navy} />
+        <Text style={[s.title, { flex: 1 }]} numberOfLines={2}>
+          {booking.service_name ?? 'Assistance request'}
+        </Text>
+      </View>
       {citizen?.name ? (
         <View style={s.meta}>
           <Ionicons name="person-outline" size={14} color={C.muted} />
@@ -56,6 +60,7 @@ export function BookingCard({ booking, citizen }: { booking: BookingDetail; citi
 const s = StyleSheet.create({
   card: { padding: S.lg, gap: S.sm },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: S.sm },
+  service: { flexDirection: 'row', alignItems: 'center', gap: S.md },
   title: { color: C.navy, fontSize: 15, fontWeight: '800' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   amount: { color: C.navy, fontSize: 14, fontWeight: '800' },

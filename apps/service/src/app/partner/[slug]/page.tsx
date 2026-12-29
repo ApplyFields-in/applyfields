@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { BoyArt } from '@applyfields/ui';
+import { BoyArt, ServiceIcon } from '@applyfields/ui';
+import { SERVICE_KINDS, serviceKind } from '@applyfields/types/src/service-kind';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { getPartnerBySlug } from '@/lib/api';
@@ -65,6 +66,17 @@ function calculateHaversineDistance(lat1: number, lon1: number, lat2: number, lo
   return Number((R * c).toFixed(1));
 }
 
+/** "9:00 am – 6:00 pm" for today in the centre's time (IST); empty when closed today or never set. */
+function todayHours(hours: Record<string, string[]> | null | undefined): string {
+  const day = new Date().toLocaleDateString('en-US', { weekday: 'long', timeZone: 'Asia/Kolkata' }).toLowerCase();
+  const [open, close] = hours?.[day] ?? [];
+  const label = (t: string) => {
+    const [h, m] = t.split(':').map(Number);
+    return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
+  };
+  return open && close ? `${label(open)} – ${label(close)}` : '';
+}
+
 export default function PartnerStorefrontPage() {
   const params = useParams();
   const rawSlug = (params?.slug as string) || '';
@@ -125,8 +137,8 @@ export default function PartnerStorefrontPage() {
           sample.rateCard.map((s, i) => ({
             id: `${sample.id}-${i}`,
             title: s.title,
-            category: 'meeseva',
-            categoryLabel: sample.typeLabel,
+            category: serviceKind(s.title)?.id ?? 'other',
+            categoryLabel: serviceKind(s.title)?.label ?? sample.typeLabel,
             description: '',
             price: s.price,
             turnaround: s.turnaround,
@@ -153,7 +165,7 @@ export default function PartnerStorefrontPage() {
             lng: p.longitude ?? 0,
             rating: p.rating_avg ?? 0,
             reviewCount: p.rating_count ?? 0,
-            openHours: '',
+            openHours: todayHours(p.working_hours),
             landmark: '',
             metroStation: '',
             pincode: p.pincode ?? '',
@@ -167,8 +179,8 @@ export default function PartnerStorefrontPage() {
               .map((s) => ({
                 id: s.id,
                 title: s.name,
-                category: 'meeseva',
-                categoryLabel: 'MeeSeva / Revenue',
+                category: serviceKind(s.name)?.id ?? 'other',
+                categoryLabel: serviceKind(s.name)?.label ?? 'Other service',
                 description: s.description ?? '',
                 price: (s.charge_paise as number) / 100,
                 turnaround: s.estimated_time_text ?? '',
@@ -496,11 +508,9 @@ export default function PartnerStorefrontPage() {
           <div className="flex flex-wrap gap-1.5 text-xs">
             {[
               { id: 'all', label: 'All Services' },
-              { id: 'xerox', label: 'Xerox & Print' },
-              { id: 'aadhaar', label: 'Aadhaar' },
-              { id: 'pan', label: 'PAN Card' },
-              { id: 'meeseva', label: 'MeeSeva' },
-              { id: 'exams', label: 'Exam Filing' },
+              // Only the kinds this centre does, so no tab comes up empty.
+              ...SERVICE_KINDS.filter((k) => partnerServices.some((s) => s.category === k.id)),
+              ...(partnerServices.some((s) => s.category === 'other') ? [{ id: 'other', label: 'Other' }] : []),
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -538,7 +548,15 @@ export default function PartnerStorefrontPage() {
                     </span>
                   </div>
 
-                  <h3 className="text-sm font-semibold text-zinc-900 leading-snug">{service.title}</h3>
+                  <h3 className="flex items-center gap-3 text-sm font-semibold text-zinc-900 leading-snug">
+                    <ServiceIcon kind={service.category} className="size-7 shrink-0 stroke-[1.5]" />
+                    <span>
+                      {service.title}
+                      <span lang="te" className="mt-0.5 block font-normal text-zinc-600">
+                        {serviceKind(service.title)?.te}
+                      </span>
+                    </span>
+                  </h3>
                   <p className="text-xs text-zinc-600 leading-relaxed">{service.description}</p>
 
                   <div className="flex items-center gap-1.5 text-[11px] text-zinc-600 font-semibold">

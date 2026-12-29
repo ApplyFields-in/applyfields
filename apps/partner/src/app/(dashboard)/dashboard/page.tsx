@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { CalendarDays, UserPlus } from 'lucide-react';
+import { ServiceIcon } from '@applyfields/ui';
+import { serviceKind } from '@applyfields/types/src/service-kind';
 import { usePartnerAuth } from '@/lib/auth-context';
 import { listPartnerBookings } from '@/lib/api';
 import type { BookingDetail } from '@applyfields/types';
@@ -101,11 +104,16 @@ export default function PartnerDashboardPage() {
         <div className="flex gap-2">
           <Link
             href="/counter"
-            className="rounded-lg border border-zinc-300 px-3.5 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 px-3.5 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-50"
           >
+            <UserPlus className="size-4" aria-hidden="true" />
             Add a walk-in
           </Link>
-          <Link href="/bookings" className="rounded-lg bg-zinc-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-zinc-700">
+          <Link
+            href="/bookings"
+            className="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-zinc-700"
+          >
+            <CalendarDays className="size-4" aria-hidden="true" />
             All bookings
           </Link>
         </div>
@@ -174,11 +182,15 @@ export default function PartnerDashboardPage() {
                   <li key={b.id}>
                     <Link
                       href={bookingHref(b)}
-                      className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-4 px-3 py-3.5 hover:bg-zinc-50"
+                      className="grid grid-cols-[4.5rem_auto_1fr_auto] items-center gap-3 sm:gap-4 px-3 py-3.5 hover:bg-zinc-50"
                     >
                       <span className="text-sm tabular-nums text-zinc-500">{timeLabel(b)}</span>
+                      <ServiceIcon
+                        kind={serviceKind(b.service_name)?.id}
+                        className={`size-6 stroke-[1.5] ${done ? 'text-zinc-400' : 'text-zinc-900'}`}
+                      />
                       <span className="min-w-0">
-                        <span className={`block truncate text-sm font-medium ${done ? 'text-zinc-400 line-through' : 'text-zinc-900'}`}>
+                        <span className={`line-clamp-2 text-sm font-medium ${done ? 'text-zinc-400 line-through' : 'text-zinc-900'}`}>
                           {b.service_name || 'Service request'}
                         </span>
                         <span className="block truncate text-sm text-zinc-500">

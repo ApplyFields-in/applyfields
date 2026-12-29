@@ -165,6 +165,8 @@ describe('Nearest centres', () => {
     expect(res.total).toBe(3);
     expect(res.items.map((i) => i.slug)).toEqual(['near', 'mid']);
     expect(res.items[0].distance_km).toBeLessThan(1);
+    // The apps find centres by service from this list: a short cut-off hides a centre's 7th service.
+    expect(findMany.mock.calls[1][0].include.partner_services.take).toBeGreaterThanOrEqual(100);
     expect(findMany.mock.calls[0][0].where).toMatchObject({
       type: { in: ['meeseva', 'csc'] },
       latitude: { not: null },

@@ -1,5 +1,7 @@
 /** Services & rate card — GET /partners/me/services; the switch is a quick PATCH { is_active }. */
 import type { PartnerServiceDetail } from '@applyfields/types';
+import { serviceKind } from '@applyfields/types/src/service-kind';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pressable, RefreshControl, StyleSheet, Switch, Text, View } from 'react-native';
 
@@ -55,8 +57,14 @@ export default function Services() {
               onPress={() => router.push({ pathname: '/service-form', params: { id: item.id } })}
               style={({ pressed }) => [card, st.row, pressed && { opacity: 0.85 }]}
             >
+              <Ionicons
+                name={serviceKind(item.name)?.ion ?? 'document-text-outline'}
+                size={26}
+                color={item.is_active ? C.navy : C.muted}
+              />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={[st.name, !item.is_active && { color: C.muted }]}>{item.name}</Text>
+                {serviceKind(item.name) ? <Muted>{serviceKind(item.name)?.te}</Muted> : null}
                 <Muted style={{ fontSize: 12 }}>
                   {[item.charge_paise != null ? rupees(item.charge_paise) : item.charge_text, item.estimated_time_text]
                     .filter(Boolean)

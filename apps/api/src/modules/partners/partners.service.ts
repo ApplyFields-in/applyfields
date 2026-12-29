@@ -55,6 +55,9 @@ import type {
 import type { partner_schedules } from '../../generated/prisma/client.js';
 const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
 
+/** Services sent with each centre in the directory. The apps filter centres by service from these, so a short cut-off hides centres. */
+const DIRECTORY_SERVICES = 100;
+
 export const partnerDirectoryQuerySchema = z.object({
   q: z.string().trim().optional(),
   type: z.string().trim().optional(),
@@ -630,7 +633,7 @@ export class PartnersService {
         include: {
           partner_services: {
             where: { is_active: true },
-            take: 6,
+            take: DIRECTORY_SERVICES,
           },
         },
       }),
@@ -664,7 +667,7 @@ export class PartnersService {
 
     const rows = await this.prisma.partners.findMany({
       where: { id: { in: page.map((p) => p.id) } },
-      include: { partner_services: { where: { is_active: true }, take: 6 } },
+      include: { partner_services: { where: { is_active: true }, take: DIRECTORY_SERVICES } },
     });
     const byId = new Map(rows.map((r) => [r.id, r]));
     const items = page.flatMap((p) => {

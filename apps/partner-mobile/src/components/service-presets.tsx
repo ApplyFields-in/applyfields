@@ -1,5 +1,6 @@
 /** "Quick add" starter services, one tap each — POST /partners/me/services. */
 import type { PartnerServiceDetail } from '@applyfields/types';
+import { serviceKind } from '@applyfields/types/src/service-kind';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -52,6 +53,7 @@ export function ServicePresets({
         const added = have.has(p.name.toLowerCase());
         return (
           <View key={p.name} style={st.row}>
+            <Ionicons name={serviceKind(p.name)?.ion ?? 'document-text-outline'} size={24} color={added ? C.muted : C.navy} />
             <View style={{ flex: 1 }}>
               <Text style={[st.name, added && { color: C.muted }]}>{p.name}</Text>
               <Muted style={{ fontSize: 12 }}>

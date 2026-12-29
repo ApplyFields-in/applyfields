@@ -12,7 +12,7 @@ export interface LocaleOption {
 
 export const SUPPORTED_LOCALES: LocaleOption[] = [
   { code: 'en', label: 'English', nativeLabel: 'English' },
-  { code: 'te', label: 'Telugu', nativeLabel: 'Telugu' },
+  { code: 'te', label: 'Telugu', nativeLabel: 'తెలుగు' },
   { code: 'hi', label: 'Hindi', nativeLabel: 'Hindi' },
   { code: 'kn', label: 'Kannada', nativeLabel: 'Kannada' },
   { code: 'mr', label: 'Marathi', nativeLabel: 'Marathi' },
@@ -37,9 +37,14 @@ export interface TranslationDictionary {
   reschedule: string;
   uploadCorrection: string;
   languageSelect: string;
+  allServices: string;
+  call: string;
+  seeSlots: string;
+  viewOnMap: string;
 }
 
-const TRANSLATIONS: Record<SupportedLocale, TranslationDictionary> = {
+// Words missing from a language fall back to English.
+const TRANSLATIONS: { en: TranslationDictionary } & Record<SupportedLocale, Partial<TranslationDictionary>> = {
   en: {
     myBookings: 'My Bookings',
     findCenters: 'Find Centers',
@@ -59,26 +64,34 @@ const TRANSLATIONS: Record<SupportedLocale, TranslationDictionary> = {
     reschedule: 'Reschedule',
     uploadCorrection: 'Upload Replacement Document',
     languageSelect: 'Select Language',
+    allServices: 'All services',
+    call: 'Call',
+    seeSlots: 'See slots',
+    viewOnMap: 'View on map',
   },
   te: {
-    myBookings: 'Naa Bookinglu',
-    findCenters: 'Kendralanu Kanugonandi',
-    cart: 'Cart',
-    signIn: 'Sign In Avvandi',
-    signOut: 'Sign Out',
-    partnerDesk: 'Become a partner',
-    activeTokens: 'Prastuta Bookinglu',
-    allBookings: 'Anni Bookinglu',
-    readyCompleted: 'Poorti Ayinavi',
-    needsCorrection: 'Savarana Avasaram',
-    counterPin: 'Counter Presence PIN',
-    queueStatus: 'Varasa Kramam',
-    estimatedWait: 'Aagavalasina Samayam',
-    downloadSlip: 'Slip Download Cheyandi',
-    shareWhatsApp: 'WhatsApp lo Share Cheyandi',
-    reschedule: 'Samayam Marchandi',
-    uploadCorrection: 'Sari Chesina Patram Upload Cheyandi',
-    languageSelect: 'Bhasha Enchukondi',
+    myBookings: 'నా బుకింగ్‌లు',
+    findCenters: 'కేంద్రాలను కనుగొనండి',
+    cart: 'కార్ట్',
+    signIn: 'సైన్ ఇన్ చేయండి',
+    signOut: 'సైన్ అవుట్',
+    partnerDesk: 'భాగస్వామి అవ్వండి',
+    activeTokens: 'ప్రస్తుత బుకింగ్‌లు',
+    allBookings: 'అన్ని బుకింగ్‌లు',
+    readyCompleted: 'పూర్తయినవి',
+    needsCorrection: 'సవరణ అవసరం',
+    counterPin: 'కౌంటర్ పిన్',
+    queueStatus: 'క్యూ స్థితి',
+    estimatedWait: 'వేచి ఉండాల్సిన సమయం',
+    downloadSlip: 'స్లిప్ డౌన్‌లోడ్ చేయండి',
+    shareWhatsApp: 'వాట్సాప్‌లో పంపండి',
+    reschedule: 'సమయం మార్చండి',
+    uploadCorrection: 'సరిచేసిన పత్రం అప్‌లోడ్ చేయండి',
+    languageSelect: 'భాష ఎంచుకోండి',
+    allServices: 'అన్ని సేవలు',
+    call: 'కాల్',
+    seeSlots: 'సమయాలు',
+    viewOnMap: 'మ్యాప్‌లో చూడండి',
   },
   hi: {
     myBookings: 'Meri Bookings',
@@ -177,8 +190,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   };
 
   const t = (key: keyof TranslationDictionary, fallback?: string): string => {
-    const dict = TRANSLATIONS[locale] || TRANSLATIONS.en;
-    return dict[key] || fallback || key;
+    return TRANSLATIONS[locale]?.[key] || fallback || TRANSLATIONS.en[key];
   };
 
   return (

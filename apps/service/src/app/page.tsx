@@ -1,13 +1,15 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { BoyArt, Lottie } from '@applyfields/ui';
+import { BoyArt, Lottie, ServiceIcon } from '@applyfields/ui';
+import { SERVICE_KINDS, serviceKind, type ServiceKind } from '@applyfields/types/src/service-kind';
 import Link from 'next/link';
 import { listDirectoryPartners, listMyAddresses, MAIN_WEB_URL, PARTNER_PORTAL_URL } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { useLanguage } from '@/lib/i18n';
 import type { SavedAddress } from '@applyfields/types';
 import { LocationPicker, readPicked } from '@/components/location-picker';
-import { MapPin, Star, Phone, Clock, ArrowRight, Search, LocateFixed, Plus } from 'lucide-react';
+import { MapPin, Star, Phone, Clock, ArrowRight, Search, LocateFixed, Plus, X } from 'lucide-react';
 import { useCart, CartPartner } from '@/lib/cart-context';
 import { NextVisit } from '@/components/next-visit';
 import { OpenStreetMap, MapCenterPin } from '@/components/open-street-map';
@@ -38,6 +40,8 @@ export interface VerifiedCenter {
   /** Demo listing (lib/sample-centres.ts): labelled, not bookable. */
   sample?: boolean;
   rateCard: {
+    /** partner_services id; missing on samples, which can't be booked. */
+    id?: string;
     title: string;
     price: number;
     turnaround: string;
@@ -60,14 +64,6 @@ const POPULAR_GUIDES: [string, string][] = [
 /* Monochrome, in the partner portal's style. */
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900';
 const textLink = `inline-flex items-center gap-1.5 rounded text-zinc-900 underline-offset-4 hover:underline ${focusRing}`;
-
-const CATEGORIES = [
-  { id: 'all', label: 'All' },
-  { id: 'meeseva', label: 'MeeSeva & CSC' },
-  { id: 'xerox', label: 'Xerox & printing' },
-  { id: 'pan_aadhaar', label: 'PAN & Aadhaar' },
-  { id: 'exams', label: 'Exam forms' },
-];
 
 const VISIT_STEPS = [
   { title: 'Compare prices', body: "See each centre's charges and turnaround before you go." },
@@ -111,7 +107,7 @@ function slotLabel(iso: string): string {
 
 export default function ServicesHomePage() {
   const [centers, setCenters] = useState<VerifiedCenter[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [need, setNeed] = useState<ServiceKind | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
 
@@ -126,6 +122,7 @@ export default function ServicesHomePage() {
 
   const { isLoggedIn, loading: authLoading } = useAuth();
   const { addItem } = useCart();
+  const { t } = useLanguage();
 
   useEffect(() => {
     if (!isLoggedIn) {
@@ -188,7 +185,7 @@ export default function ServicesHomePage() {
     let mounted = true;
     async function loadDirectory() {
       try {
-        const res = await listDirectoryPartners();
+        const res = await listDirectoryPartners({ limit: '100' });
         if (mounted && res.data?.items) {
           const liveCenters: VerifiedCenter[] = res.data.items.map((p) => {
             const typeMapping: Record<string, VerifiedCenter['type']> = {
@@ -229,6 +226,7 @@ export default function ServicesHomePage() {
               rateCard: (p.services ?? [])
                 .filter((s) => s.charge_paise != null)
                 .map((s) => ({
+                  id: s.id,
                   title: s.name,
                   price: (s.charge_paise as number) / 100,
                   turnaround: s.estimated_time_text ?? '',
@@ -290,14 +288,7 @@ export default function ServicesHomePage() {
 
   const q = searchQuery.toLowerCase().trim();
   const matchesFilters = (c: VerifiedCenter) => {
-    const matchesCategory =
-      selectedCategory === 'all' ||
-      (selectedCategory === 'meeseva' && (c.type === 'meeseva' || c.type === 'csc')) ||
-      (selectedCategory === 'xerox' && c.type === 'xerox_printing') ||
-      (selectedCategory === 'pan_aadhaar' &&
-        c.rateCard.some((s) => s.title.toLowerCase().includes('pan') || s.title.toLowerCase().includes('aadhaar'))) ||
-      (selectedCategory === 'exams' &&
-        c.rateCard.some((s) => s.title.toLowerCase().includes('ssc') || s.title.toLowerCase().includes('upsc')));
+    const matchesNeed = !need || c.rateCard.some((s) => serviceKind(s.title)?.id === need);
     const matchesSearch =
       !q ||
       c.name.toLowerCase().includes(q) ||
@@ -305,7 +296,7 @@ export default function ServicesHomePage() {
       c.address.toLowerCase().includes(q) ||
       c.pincode.includes(q) ||
       c.rateCard.some((s) => s.title.toLowerCase().includes(q));
-    return matchesCategory && matchesSearch;
+    return matchesNeed && matchesSearch;
   };
 
   const nearbyCenters = sortedCenters.filter(isNearby);
@@ -349,12 +340,13 @@ export default function ServicesHomePage() {
     setActiveLocation('All Centers');
     setShowAllAnyway(true);
     setSearchQuery('');
-    setSelectedCategory('all');
+    setNeed(null);
     localStorage.setItem('applyfields_service_location', 'All Centers');
     window.dispatchEvent(new CustomEvent('applyfields:location-change', { detail: { location: 'All Centers' } }));
   }
 
   const count = filteredCenters.length;
+  const needed = SERVICE_KINDS.find((k) => k.id === need);
   const DirectoryTitle = isLoggedIn ? 'h1' : 'h2';
 
   const searchForm = (
@@ -387,6 +379,42 @@ export default function ServicesHomePage() {
     </form>
   );
 
+  // Find by service: a picture with English and Telugu, for people who don't read much.
+  const needTiles = (
+    <div role="group" aria-labelledby="need-heading">
+      <h2 id="need-heading" className="text-lg font-semibold">
+        What do you need?{' '}
+        <span lang="te" className="font-normal text-zinc-600">
+          మీకు ఏం కావాలి?
+        </span>
+      </h2>
+      <div className="mt-3 grid grid-cols-3 gap-2.5 sm:gap-3 lg:grid-cols-6">
+        {SERVICE_KINDS.map((k) => (
+          <button
+            key={k.id}
+            type="button"
+            aria-pressed={need === k.id}
+            onClick={() => {
+              setNeed(need === k.id ? null : k.id);
+              if (need !== k.id) document.getElementById('centres')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className={`flex flex-col items-center gap-2 rounded-xl border px-1.5 py-4 text-center ${focusRing} ${
+              need === k.id ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-300 bg-white hover:border-zinc-900'
+            }`}
+          >
+            <ServiceIcon kind={k.id} className="size-8 stroke-[1.5]" />
+            <span className="text-sm font-medium leading-tight">
+              {k.label}
+              <span lang="te" className={`mt-1 block font-normal ${need === k.id ? 'text-zinc-300' : 'text-zinc-600'}`}>
+                {k.te}
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
     <div className="text-zinc-900">
       {/* Signed out only. Hero: the promise and the search on the left, how a visit works on the right.
@@ -402,7 +430,9 @@ export default function ServicesHomePage() {
             details once, and skip the queue at the counter.
           </p>
 
-          <div className="mt-8 max-w-xl">{searchForm}</div>
+          <div className="mt-8">{needTiles}</div>
+
+          <div className="mt-6 max-w-xl">{searchForm}</div>
 
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
             <button type="button" onClick={() => setPickerMode('locate')} className={textLink}>
@@ -428,18 +458,36 @@ export default function ServicesHomePage() {
       </section>
       )}
 
+      {isLoggedIn && (
+        <section className="mx-auto max-w-6xl px-5 pt-8 sm:px-8 lg:pt-10">
+          <NextVisit />
+          {needTiles}
+        </section>
+      )}
+
       {/* The directory: what people came for */}
       <section id="centres" className={`scroll-mt-16 ${isLoggedIn ? '' : 'border-t border-zinc-200'}`} aria-labelledby="centres-heading">
         <div className={`mx-auto max-w-6xl px-5 sm:px-8 ${isLoggedIn ? 'pb-14 pt-8 lg:pb-16 lg:pt-10' : 'py-14 lg:py-16'}`}>
-          {isLoggedIn && <NextVisit />}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <DirectoryTitle id="centres-heading" className="text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">
-                {isLoggedIn && placeName && count > 0 ? `Verified centres near ${placeName}` : 'Verified centres'}
+                {needed ? `Centres for ${needed.label}` : 'Verified centres'}
+                {isLoggedIn && placeName && count > 0 && ` near ${placeName}`}
+                {needed && (
+                  <span lang="te" className="mt-1 block text-lg font-normal tracking-normal text-zinc-600">
+                    {needed.te}
+                  </span>
+                )}
               </DirectoryTitle>
               <p className="mt-1.5 text-[15px] text-zinc-600">
                 {count} {count === 1 ? 'centre' : 'centres'}
                 {userLocation && count > 0 ? ', nearest first' : ''}
+                {needed && (
+                  <button type="button" onClick={() => setNeed(null)} className={`${textLink} ml-3`}>
+                    <X className="size-4" aria-hidden="true" />
+                    {t('allServices')}
+                  </button>
+                )}
                 {isLoggedIn && (
                   <button type="button" onClick={() => setPickerMode('pick')} className={`${textLink} ml-3`}>
                     <MapPin className="size-4" aria-hidden="true" />
@@ -502,24 +550,6 @@ export default function ServicesHomePage() {
             </div>
           )}
 
-          <div className="mt-6 flex gap-1 overflow-x-auto border-b border-zinc-200 text-sm" role="group" aria-label="Filter by kind">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                aria-pressed={selectedCategory === cat.id}
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2.5 ${focusRing} ${
-                  selectedCategory === cat.id
-                    ? 'border-zinc-900 font-medium text-zinc-900'
-                    : 'border-transparent text-zinc-500 hover:text-zinc-900'
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
-          </div>
-
           <div className="mt-8">
             {!loaded ? (
               <p className="rounded-xl border border-zinc-200 px-6 py-14 text-center text-[15px] text-zinc-500">
@@ -530,14 +560,16 @@ export default function ServicesHomePage() {
                 <BoyArt pose="no-results" />
                 <h3 className="mt-4 text-lg font-semibold">No centres match</h3>
                 <p className="mx-auto mt-2 max-w-md text-[15px] leading-[1.7] text-zinc-600">
-                  {q ? `Nothing near you matches “${searchQuery.trim()}”.` : 'No centre near you offers this yet.'} Try
+                  {q
+                    ? `Nothing near you matches “${searchQuery.trim()}”.`
+                    : `No centre near you offers ${needed ? needed.label : 'this'} yet.`} Try
                   another search, or show every kind of centre.
                 </p>
                 <button
                   type="button"
                   onClick={() => {
                     setSearchQuery('');
-                    setSelectedCategory('all');
+                    setNeed(null);
                   }}
                   className={`mt-6 rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
                 >
@@ -563,7 +595,7 @@ export default function ServicesHomePage() {
                 />
               </div>
             ) : (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {filteredCenters.map((center) => {
                   const partnerInfo: CartPartner = {
                     id: center.id,
@@ -614,11 +646,18 @@ export default function ServicesHomePage() {
                       <p className="mt-1 text-sm leading-relaxed text-zinc-600">
                         {[center.address, center.city].filter(Boolean).join(', ') || 'Address on the centre page'}
                       </p>
-                      {center.phone && (
-                        <p className="mt-1 inline-flex items-center gap-1.5 text-sm tabular-nums text-zinc-600">
-                          <Phone className="size-3.5" aria-hidden="true" />
-                          {center.phone}
-                        </p>
+                      {center.lat != null && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFocusedCenter(center);
+                            setViewMode('map');
+                          }}
+                          className={`${textLink} mt-1.5 self-start text-sm`}
+                        >
+                          <MapPin className="size-4" aria-hidden="true" />
+                          {t('viewOnMap')}
+                        </button>
                       )}
 
                       {(center.sample || center.nextSlotAt !== undefined) && (
@@ -640,11 +679,11 @@ export default function ServicesHomePage() {
                         <div className="mt-4 border-t border-zinc-100 pt-3">
                           <p className="text-xs text-zinc-500">{center.sample ? 'Example prices' : 'Add a service to your visit'}</p>
                           <ul className="mt-1 divide-y divide-zinc-100">
-                            {center.rateCard.slice(0, 4).map((svc, idx) => (
-                              <li key={idx}>
+                            {shownServices(center, need).map((svc) => (
+                              <li key={svc.id ?? svc.title}>
                                 {center.sample ? (
                                   <span className="flex items-center justify-between gap-3 py-2 text-sm">
-                                    <span className="truncate">{svc.title}</span>
+                                    <ServiceName title={svc.title} />
                                     <span className="shrink-0 font-medium tabular-nums">₹{svc.price}</span>
                                   </span>
                                 ) : (
@@ -654,9 +693,9 @@ export default function ServicesHomePage() {
                                   onClick={() =>
                                     addItem(
                                       {
-                                        id: `${center.id}-s-${idx}`,
+                                        id: svc.id ?? svc.title,
                                         title: svc.title,
-                                        category: center.typeLabel,
+                                        category: serviceKind(svc.title)?.label ?? center.typeLabel,
                                         price: svc.price,
                                         turnaround: svc.turnaround,
                                       },
@@ -665,7 +704,7 @@ export default function ServicesHomePage() {
                                   }
                                   className={`group flex w-full items-center justify-between gap-3 rounded py-2 text-left text-sm ${focusRing}`}
                                 >
-                                  <span className="truncate">{svc.title}</span>
+                                  <ServiceName title={svc.title} />
                                   <span className="flex shrink-0 items-center gap-2">
                                     <span className="font-medium tabular-nums">₹{svc.price}</span>
                                     <Plus className="size-4 text-zinc-400 group-hover:text-zinc-900" aria-hidden="true" />
@@ -678,26 +717,21 @@ export default function ServicesHomePage() {
                         </div>
                       )}
 
-                      <div className="mt-auto flex items-center justify-between gap-3 pt-5">
-                        {center.lat != null ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setFocusedCenter(center);
-                              setViewMode('map');
-                            }}
-                            className={`rounded text-sm text-zinc-600 underline-offset-4 hover:text-zinc-900 hover:underline ${focusRing}`}
+                      <div className="mt-auto flex gap-2 pt-5">
+                        {center.phone && (
+                          <a
+                            href={`tel:${center.phone}`}
+                            aria-label={`${t('call')}: ${center.name}`}
+                            className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-zinc-300 px-3 text-sm font-medium hover:bg-zinc-50 ${focusRing}`}
                           >
-                            View on map
-                          </button>
-                        ) : (
-                          <span />
+                            <Phone className="size-4" aria-hidden="true" /> {t('call')}
+                          </a>
                         )}
                         <Link
                           href={`/partner/${center.slug}`}
-                          className={`inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
+                          className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-zinc-900 px-3 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
                         >
-                          {center.sample ? 'View centre' : 'See slots'} <ArrowRight className="size-4" aria-hidden="true" />
+                          {center.sample ? 'View centre' : t('seeSlots')} <ArrowRight className="size-4" aria-hidden="true" />
                         </Link>
                       </div>
                     </article>
@@ -747,6 +781,21 @@ export default function ServicesHomePage() {
         />
       )}
     </div>
+  );
+}
+
+/** Four services on a card, the ones being looked for first. */
+function shownServices(c: VerifiedCenter, need: ServiceKind | null) {
+  const wanted = need ? c.rateCard.filter((s) => serviceKind(s.title)?.id === need) : [];
+  return (wanted.length > 0 ? wanted : c.rateCard).slice(0, 4);
+}
+
+function ServiceName({ title }: { title: string }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2.5">
+      <ServiceIcon kind={serviceKind(title)?.id} className="size-5 shrink-0 stroke-[1.5] text-zinc-700" />
+      <span className="truncate">{title}</span>
+    </span>
   );
 }
 

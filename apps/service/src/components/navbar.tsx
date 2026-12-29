@@ -108,7 +108,7 @@ export function Navbar() {
                       }}
                       className={`${menuItem} justify-between ${locale === loc.code ? 'bg-zinc-900 text-white hover:bg-zinc-900 hover:text-white' : ''}`}
                     >
-                      <span>{loc.label}</span>
+                      <span lang={loc.code}>{loc.nativeLabel}</span>
                       <span className="text-xs uppercase opacity-60">{loc.code}</span>
                     </button>
                   ))}
