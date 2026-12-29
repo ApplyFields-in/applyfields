@@ -95,7 +95,7 @@ export function PayOnline({ bookingId }: { bookingId: string }) {
         type="button"
         disabled={busy}
         onClick={() => void pay()}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-zinc-700 disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-crimson px-4 py-2.5 text-xs font-bold text-white hover:bg-burgundy disabled:opacity-60"
       >
         <CreditCard className="h-4 w-4" /> {busy ? tr('Please wait…', 'ఆగండి…') : tr(`Pay ${rs(info.total_paise)} online`, `${rs(info.total_paise)} ఆన్‌లైన్‌లో చెల్లించండి`)}
       </button>

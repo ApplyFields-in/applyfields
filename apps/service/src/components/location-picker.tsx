@@ -202,7 +202,7 @@ export function LocationPicker({
             type="button"
             onClick={onClose}
             aria-label={tr('Close', 'మూసివేయండి')}
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-zinc-100 text-zinc-600 hover:text-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-900"
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-zinc-100 text-zinc-600 hover:text-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-azure"
           >
             <X className="size-4" />
           </button>
@@ -218,7 +218,7 @@ export function LocationPicker({
               onChange={(e) => onType(e.target.value)}
               placeholder={tr('Area, town or PIN code', 'ప్రాంతం, ఊరు లేదా పిన్ కోడ్')}
               autoComplete="off"
-              className="h-12 w-full rounded-xl border border-zinc-200 bg-white pl-10 pr-9 text-sm text-zinc-900 outline-none placeholder:text-zinc-500 focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/20"
+              className="h-12 w-full rounded-xl border border-zinc-200 bg-white pl-10 pr-9 text-sm text-zinc-900 outline-none placeholder:text-zinc-500 focus:border-azure focus:ring-2 focus:ring-azure/20"
             />
             {searching && <Loader2 className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-zinc-500" aria-hidden />}
           </label>
@@ -226,7 +226,7 @@ export function LocationPicker({
             type="button"
             onClick={locateMe}
             disabled={locating}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 text-sm font-bold text-white transition-colors hover:bg-zinc-700 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-crimson px-5 text-sm font-bold text-white transition-colors hover:bg-burgundy disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azure"
           >
             {locating ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <LocateFixed className="size-4" aria-hidden />}
             {locating ? tr('Finding you…', 'వెతుకుతున్నాం…') : tr('Use my location', 'నా లొకేషన్ వాడండి')}
@@ -252,7 +252,7 @@ export function LocationPicker({
             <button
               type="button"
               onClick={() => choose(guess.place)}
-              className="mt-3 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+              className="mt-3 rounded-lg bg-crimson px-4 py-2 text-sm font-medium text-white hover:bg-burgundy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azure"
             >
               {tr(`Use ${guess.place.area}`, `${guess.place.area} వాడండి`)}
             </button>
@@ -271,7 +271,7 @@ export function LocationPicker({
                     onClick={() => choose(fromPlace(p))}
                     className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-zinc-100 focus-visible:bg-zinc-100 focus-visible:outline-none"
                   >
-                    <MapPin className="mt-0.5 size-4 shrink-0 text-zinc-900" aria-hidden />
+                    <MapPin className="mt-0.5 size-4 shrink-0 text-crimson" aria-hidden />
                     <span>
                       <span className="block text-sm font-semibold text-zinc-900">{p.place}</span>
                       <span className="block text-xs text-zinc-600">{placeLine(p)}</span>
@@ -305,9 +305,9 @@ export function LocationPicker({
                       <button
                         type="button"
                         onClick={() => choose({ area: a.area, pincode: a.pincode, district: a.district, state: a.state, lat: a.lat, lng: a.lng })}
-                        className="flex flex-1 items-start gap-3 rounded-xl border border-zinc-200 px-4 py-3 text-left hover:border-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-900"
+                        className="flex flex-1 items-start gap-3 rounded-xl border border-zinc-200 px-4 py-3 text-left hover:border-crimson focus-visible:outline focus-visible:outline-2 focus-visible:outline-azure"
                       >
-                        <MapPin className="mt-0.5 size-4 shrink-0 text-[#00a884]" aria-hidden />
+                        <MapPin className="mt-0.5 size-4 shrink-0 text-crimson" aria-hidden />
                         <span>
                           <span className="block text-sm font-semibold text-zinc-900">{addressLabel(a.label, locale)}</span>
                           <span className="block text-xs text-zinc-600">{[a.area, placeLine(a)].filter(Boolean).join(', ')}</span>
@@ -317,7 +317,7 @@ export function LocationPicker({
                         type="button"
                         onClick={() => void remove(a.id)}
                         aria-label={tr(`Remove ${a.label}`, `${addressLabel(a.label, locale)} తీసివేయండి`)}
-                        className="grid size-10 place-items-center rounded-xl text-zinc-500 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-900"
+                        className="grid size-10 place-items-center rounded-xl text-zinc-500 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-azure"
                       >
                         <Trash2 className="size-4" />
                       </button>
@@ -340,7 +340,7 @@ export function LocationPicker({
                       type="button"
                       disabled={saving}
                       onClick={() => void saveCurrent(label)}
-                      className="rounded-full border border-zinc-200 px-3 py-1 text-xs font-bold text-zinc-900 hover:border-zinc-900 hover:text-zinc-900 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-900"
+                      className="rounded-full border border-zinc-200 px-3 py-1 text-xs font-bold text-zinc-900 hover:border-crimson hover:text-zinc-900 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-azure"
                     >
                       {tr(label, te)}
                     </button>

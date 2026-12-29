@@ -520,7 +520,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                 onClick={() => setCurrentStep(step.num)}
                 className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition shrink-0 ${
                   isCurrent
-                    ? 'bg-zinc-900 text-white shadow-sm'
+                    ? 'bg-crimson text-white shadow-sm'
                     : isCompleted
                     ? 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
                     : 'bg-zinc-50 text-zinc-600 hover:bg-zinc-100'
@@ -547,7 +547,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
       {request.needsStartCode && (
         <form
           onSubmit={startWork}
-          className="flex flex-col gap-3 rounded-2xl border-2 border-dashed border-zinc-900/40 bg-zinc-50 p-4 sm:flex-row sm:items-center"
+          className="flex flex-col gap-3 rounded-2xl border-2 border-dashed border-crimson/40 bg-zinc-50 p-4 sm:flex-row sm:items-center"
         >
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-zinc-900">Enter the citizen’s start code</p>
@@ -573,12 +573,12 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
               }}
               aria-label="Start code"
               placeholder="••••"
-              className="w-28 rounded-xl border border-zinc-200 bg-white py-2 text-center font-mono text-2xl font-semibold tracking-[0.4em] text-zinc-900 outline-none focus:border-zinc-900"
+              className="w-28 rounded-xl border border-zinc-200 bg-white py-2 text-center font-mono text-2xl font-semibold tracking-[0.4em] text-zinc-900 outline-none focus:border-azure"
             />
             <button
               type="submit"
               disabled={startingWork}
-              className="rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-zinc-700 disabled:opacity-60"
+              className="rounded-xl bg-crimson px-4 py-2.5 text-xs font-bold text-white hover:bg-burgundy disabled:opacity-60"
             >
               {startingWork ? 'Checking…' : 'Start work'}
             </button>
@@ -591,7 +591,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
         <div className="rounded-2xl border border-zinc-300 bg-zinc-50 p-4 shadow-sm">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-zinc-600 text-white font-mono font-bold animate-pulse">
+              <div className="flex size-10 items-center justify-center rounded-xl bg-crimson text-white font-mono font-bold animate-pulse">
                 {otpSecondsLeft}s
               </div>
               <div>
@@ -632,7 +632,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                 <button
                   type="button"
                   onClick={() => setIsOtpActive(false)}
-                  className="rounded-xl bg-zinc-600 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-700 transition shadow-sm"
+                  className="rounded-xl bg-crimson px-4 py-2 text-xs font-bold text-white hover:bg-burgundy transition shadow-sm"
                 >
                   Done
                 </button>
@@ -647,13 +647,13 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                 placeholder="6-digit OTP"
                 aria-label="OTP from citizen"
                 inputMode="numeric"
-                className="w-36 rounded-xl border border-zinc-300 bg-white px-3 py-2 text-center font-mono text-sm font-bold tracking-widest text-zinc-900 focus:border-zinc-600 focus:outline-none"
+                className="w-36 rounded-xl border border-zinc-300 bg-white px-3 py-2 text-center font-mono text-sm font-bold tracking-widest text-zinc-900 focus:border-azure focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleVerifyOtp}
                 disabled={enteredOtp.length !== 6}
-                className="rounded-xl bg-zinc-600 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-700 disabled:opacity-50 transition shadow-sm"
+                className="rounded-xl bg-crimson px-4 py-2 text-xs font-bold text-white hover:bg-burgundy disabled:opacity-50 transition shadow-sm"
               >
                 Confirm OTP
               </button>
@@ -680,7 +680,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
           <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div className="flex items-center gap-2">
-                <User className="size-4 text-zinc-900" />
+                <User className="size-4 text-crimson" />
                 <h2 className="text-sm font-bold text-zinc-900">
                   Citizen details
                 </h2>
@@ -917,7 +917,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
               {request.documents.map((doc) => (
                 <div
                   key={doc.id}
-                  className="flex flex-col justify-between rounded-xl border border-zinc-200 bg-zinc-50/60 p-3 hover:border-zinc-900 transition"
+                  className="flex flex-col justify-between rounded-xl border border-zinc-200 bg-zinc-50/60 p-3 hover:border-crimson transition"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
@@ -980,7 +980,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                 href={request.targetPortalUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 rounded-xl bg-zinc-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-zinc-800 transition shadow-xs"
+                className="inline-flex items-center gap-1 rounded-xl bg-crimson px-3 py-1.5 text-xs font-bold text-white hover:bg-burgundy transition shadow-xs"
               >
                 <span>Open portal</span>
                 <ExternalLink className="size-3.5" />
@@ -990,7 +990,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
             {/* Portal Filing Instructions */}
             <div className="space-y-2 text-xs text-zinc-700">
               <div className="flex items-start gap-2">
-                <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[10px] font-bold text-white mt-0.5">
+                <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-crimson text-[10px] font-bold text-white mt-0.5">
                   1
                 </span>
                 <span>
@@ -998,7 +998,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                 </span>
               </div>
               <div className="flex items-start gap-2">
-                <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[10px] font-bold text-white mt-0.5">
+                <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-crimson text-[10px] font-bold text-white mt-0.5">
                   2
                 </span>
                 <span>
@@ -1006,7 +1006,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                 </span>
               </div>
               <div className="flex items-start gap-2">
-                <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[10px] font-bold text-white mt-0.5">
+                <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-crimson text-[10px] font-bold text-white mt-0.5">
                   3
                 </span>
                 <span>
@@ -1014,7 +1014,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                 </span>
               </div>
               <div className="flex items-start gap-2">
-                <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[10px] font-bold text-white mt-0.5">
+                <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-crimson text-[10px] font-bold text-white mt-0.5">
                   4
                 </span>
                 <span>
@@ -1037,7 +1037,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                 <span>Operator: {request.partner.operatorName}</span>
                 <a
                   href={`tel:${request.partner.phone}`}
-                  className="font-mono text-zinc-900 hover:underline"
+                  className="font-mono text-azure-dark hover:underline"
                 >
                   {request.partner.phone}
                 </a>
@@ -1232,7 +1232,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                   onChange={(e) => setPortalRegNumber(e.target.value)}
                   placeholder="e.g. MVA-2026-98741"
                   maxLength={60}
-                  className="w-full rounded-xl border border-zinc-200 p-2.5 font-mono text-xs font-bold text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:outline-none"
+                  className="w-full rounded-xl border border-zinc-200 p-2.5 font-mono text-xs font-bold text-zinc-900 placeholder-zinc-400 focus:border-azure focus:outline-none"
                 />
               </div>
 
@@ -1242,7 +1242,7 @@ export function WorkstationClient({ initialRequest }: WorkstationClientProps) {
                 </label>
                 <label
                   htmlFor="ack-slip"
-                  className="block cursor-pointer rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-4 text-center hover:border-zinc-900"
+                  className="block cursor-pointer rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-4 text-center hover:border-crimson"
                 >
                   <Upload className="mx-auto size-6 text-zinc-400" />
                   <p className="mt-1 text-xs font-bold text-zinc-700 break-all">

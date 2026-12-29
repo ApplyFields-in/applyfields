@@ -15,12 +15,12 @@ export default function NotFound() {
         {tr('This link is broken or the page has moved. You can still book a service or check your bookings.', 'ఈ లింక్ పనిచేయడం లేదు లేదా పేజీ మారింది. మీరు సేవ బుక్ చేయవచ్చు లేదా మీ బుకింగ్‌లు చూడవచ్చు.')}
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <Link href="/" className="rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-zinc-700">
+        <Link href="/" className="rounded-full bg-crimson px-5 py-2.5 text-sm font-bold text-white hover:bg-burgundy">
           {tr('Book a service', 'సేవ బుక్ చేయండి')}
         </Link>
         <Link
           href="/my-bookings"
-          className="rounded-full border border-zinc-200 bg-white px-5 py-2.5 text-sm font-bold text-zinc-900 hover:border-zinc-900"
+          className="rounded-full border border-zinc-200 bg-white px-5 py-2.5 text-sm font-bold text-zinc-900 hover:border-crimson"
         >
           {tr('My bookings', 'నా బుకింగ్‌లు')}
         </Link>

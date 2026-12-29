@@ -99,7 +99,7 @@ export function PanCardIntakeForm({
           className={`cut-corner-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
             vaultAutofilled
               ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
-              : 'bg-zinc-900 text-white hover:bg-zinc-700'
+              : 'bg-crimson text-white hover:bg-burgundy'
           }`}
         >
           {vaultAutofilled ? (
@@ -139,8 +139,8 @@ export function PanCardIntakeForm({
               key={item.id}
               className={`flex items-start gap-2.5 p-3 rounded-2xl border cursor-pointer transition-colors ${
                 formData.applicationType === item.id
-                  ? 'border-zinc-900 bg-zinc-100 text-zinc-900 shadow-sm font-bold'
-                  : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-900'
+                  ? 'border-crimson bg-zinc-100 text-crimson shadow-sm font-bold'
+                  : 'border-zinc-200 bg-white text-zinc-600 hover:border-crimson'
               }`}
             >
               <input
@@ -149,7 +149,7 @@ export function PanCardIntakeForm({
                 value={item.id}
                 checked={formData.applicationType === item.id}
                 onChange={() => updateField('applicationType', item.id as PanIntakeData['applicationType'])}
-                className="mt-0.5 accent-zinc-900"
+                className="mt-0.5 accent-crimson"
               />
               <div>
                 <div className="font-bold text-zinc-900">{item.label}</div>
@@ -174,7 +174,7 @@ export function PanCardIntakeForm({
               placeholder={tr('e.g. Arvind V. Kumar', 'ఉదా: Arvind V. Kumar')}
               value={formData.fullName}
               onChange={(e) => updateField('fullName', e.target.value)}
-              className="w-full rounded-xl bg-zinc-100 border border-zinc-200 pl-9 pr-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-zinc-900 outline-none font-semibold"
+              className="w-full rounded-xl bg-white border border-zinc-200 pl-9 pr-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-azure outline-none font-semibold"
             />
           </div>
         </div>
@@ -189,7 +189,7 @@ export function PanCardIntakeForm({
             placeholder={tr("Father's full name for PAN print", 'పాన్ కార్డ్‌పై ఉండాల్సిన తండ్రి పేరు')}
             value={formData.fatherName}
             onChange={(e) => updateField('fatherName', e.target.value)}
-            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-zinc-900 outline-none font-semibold"
+            className="w-full rounded-xl bg-white border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-azure outline-none font-semibold"
           />
         </div>
       </div>
@@ -205,7 +205,7 @@ export function PanCardIntakeForm({
             required
             value={formData.dateOfBirth}
             onChange={(e) => updateField('dateOfBirth', e.target.value)}
-            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3 py-2 text-xs text-zinc-900 focus:border-zinc-900 outline-none font-semibold"
+            className="w-full rounded-xl bg-white border border-zinc-200 px-3 py-2 text-xs text-zinc-900 focus:border-azure outline-none font-semibold"
           />
         </div>
 
@@ -216,7 +216,7 @@ export function PanCardIntakeForm({
           <select
             value={formData.gender}
             onChange={(e) => updateField('gender', e.target.value as PanIntakeData['gender'])}
-            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3 py-2 text-xs text-zinc-900 focus:border-zinc-900 outline-none font-semibold"
+            className="w-full rounded-xl bg-white border border-zinc-200 px-3 py-2 text-xs text-zinc-900 focus:border-azure outline-none font-semibold"
           >
             <option value="male">{tr('Male', 'పురుషుడు')}</option>
             <option value="female">{tr('Female', 'స్త్రీ')}</option>
@@ -234,7 +234,7 @@ export function PanCardIntakeForm({
             placeholder={tr('e.g. 9876543210', 'ఉదా: 9876543210')}
             value={formData.mobileNumber}
             onChange={(e) => updateField('mobileNumber', e.target.value)}
-            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-zinc-900 outline-none font-mono font-bold"
+            className="w-full rounded-xl bg-white border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-azure outline-none font-mono font-bold"
           />
         </div>
       </div>
@@ -248,7 +248,7 @@ export function PanCardIntakeForm({
           <select
             value={formData.identityProofType}
             onChange={(e) => updateField('identityProofType', e.target.value)}
-            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3 py-2 text-xs text-zinc-900 focus:border-zinc-900 outline-none font-medium"
+            className="w-full rounded-xl bg-white border border-zinc-200 px-3 py-2 text-xs text-zinc-900 focus:border-azure outline-none font-medium"
           >
             <option value="Aadhaar Card">{tr('Aadhaar Card (Recommended)', 'ఆధార్ కార్డ్ (మంచిది)')}</option>
             <option value="Voter ID">{tr('Voter Identity Card', 'ఓటరు కార్డ్')}</option>
@@ -264,7 +264,7 @@ export function PanCardIntakeForm({
           <select
             value={formData.addressProofType}
             onChange={(e) => updateField('addressProofType', e.target.value)}
-            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3 py-2 text-xs text-zinc-900 focus:border-zinc-900 outline-none font-medium"
+            className="w-full rounded-xl bg-white border border-zinc-200 px-3 py-2 text-xs text-zinc-900 focus:border-azure outline-none font-medium"
           >
             <option value="Aadhaar Card">{tr('Aadhaar Card (Recommended)', 'ఆధార్ కార్డ్ (మంచిది)')}</option>
             <option value="Electricity Bill">{tr('Electricity Bill (Past 3 months)', 'కరెంటు బిల్లు (గత 3 నెలలు)')}</option>

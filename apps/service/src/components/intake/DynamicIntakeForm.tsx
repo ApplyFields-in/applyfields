@@ -119,7 +119,7 @@ export function DynamicIntakeForm({
             setGeneralNotes(e.target.value);
             updatePayload({ generalNotes: e.target.value });
           }}
-          className="w-full rounded-xl bg-zinc-100 border border-zinc-200 p-3 text-xs text-zinc-900 placeholder-zinc-500 focus:border-zinc-900 focus:outline-none font-medium"
+          className="w-full rounded-xl bg-white border border-zinc-200 p-3 text-xs text-zinc-900 placeholder-zinc-500 focus:border-azure focus:outline-none font-medium"
         />
         <p className="text-[11px] text-zinc-600">
           {tr('This note is securely transmitted to the partner desk alongside your slot reservation.', 'మీరు రాసినది బుకింగ్‌తో పాటు కేంద్రానికి వెళ్తుంది.')}

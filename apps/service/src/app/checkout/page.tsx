@@ -81,7 +81,7 @@ export default function CheckoutPage() {
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-clay-card text-zinc-500">
-          <ShoppingBag className="h-8 w-8 text-zinc-900" />
+          <ShoppingBag className="h-8 w-8 text-crimson" />
         </div>
         <h2 className="text-xl font-semibold text-zinc-900">{tr('Your visit cart is empty', 'మీ కార్ట్ ఖాళీగా ఉంది')}</h2>
         <p className="text-xs text-zinc-600 font-medium">
@@ -90,7 +90,7 @@ export default function CheckoutPage() {
         <div className="pt-2">
           <Link
             href="/"
-            className="cut-corner-btn inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-zinc-700"
+            className="cut-corner-btn inline-flex items-center gap-2 rounded-xl bg-crimson px-5 py-2.5 text-xs font-bold text-white hover:bg-burgundy"
           >
             {tr('← Explore Centers & Services', '← కేంద్రాలు, సేవలు చూడండి')}
           </Link>
@@ -236,7 +236,7 @@ export default function CheckoutPage() {
           {/* Step 1: Candidate Contact Info */}
           <div className="cut-corner-card rounded-2xl border border-white bg-white p-6 space-y-4 shadow-clay-card">
             <h2 className="text-sm font-semibold text-zinc-900 flex items-center gap-2">
-              <User className="h-4 w-4 text-zinc-900" />
+              <User className="h-4 w-4 text-crimson" />
               {tr('1. Candidate & Contact Details', '1. మీ పేరు, ఫోన్ నంబర్')}
             </h2>
 
@@ -247,7 +247,7 @@ export default function CheckoutPage() {
                   type="text"
                   value={candidateName}
                   onChange={(e) => setCandidateName(e.target.value)}
-                  className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3.5 py-2.5 text-zinc-900 outline-none focus:border-zinc-900 font-semibold"
+                  className="w-full rounded-xl bg-white border border-zinc-200 px-3.5 py-2.5 text-zinc-900 outline-none focus:border-azure font-semibold"
                 />
               </div>
 
@@ -257,7 +257,7 @@ export default function CheckoutPage() {
                   type="text"
                   value={candidatePhone}
                   onChange={(e) => setCandidatePhone(e.target.value)}
-                  className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3.5 py-2.5 text-zinc-900 outline-none focus:border-zinc-900 font-mono font-bold"
+                  className="w-full rounded-xl bg-white border border-zinc-200 px-3.5 py-2.5 text-zinc-900 outline-none focus:border-azure font-mono font-bold"
                 />
               </div>
             </div>
@@ -266,7 +266,7 @@ export default function CheckoutPage() {
               <div className="pt-2 border-t border-zinc-200 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-zinc-600 flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-zinc-900" />
+                    <MapPin className="h-3.5 w-3.5 text-crimson" />
                     {tr('Saved Address (optional reference for desk)', 'సేవ్ చేసిన చిరునామా (అవసరమైతే)')}
                   </span>
                   <Link href="/profile" className="text-[11px] font-bold text-zinc-900 hover:underline">
@@ -284,8 +284,8 @@ export default function CheckoutPage() {
                           onClick={() => setSelectedAddressId(active ? '' : addr.id)}
                           className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-left transition ${
                             active
-                              ? 'border-zinc-900 bg-zinc-100 text-zinc-900'
-                              : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-zinc-900 hover:text-zinc-900'
+                              ? 'border-crimson bg-zinc-100 text-crimson'
+                              : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-crimson hover:text-zinc-900'
                           }`}
                         >
                           <span className="font-bold">{addressLabel(addr.label, locale)}</span>
@@ -309,7 +309,7 @@ export default function CheckoutPage() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-zinc-900 flex items-center gap-2">
-                <FileCheck2 className="h-4 w-4 text-zinc-900" />
+                <FileCheck2 className="h-4 w-4 text-crimson" />
                 {tr('2. Dynamic Service Requirements Intake', '2. మీ సేవ వివరాలు')}
               </h2>
               <span className="cut-corner-badge rounded-md bg-zinc-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-zinc-900 border border-zinc-400/30 flex items-center gap-1">
@@ -327,7 +327,7 @@ export default function CheckoutPage() {
           {/* Step 3: Slot Reservation Engine */}
           <div className="space-y-3">
             <h2 className="text-sm font-semibold text-zinc-900 flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-zinc-900" />
+              <Calendar className="h-4 w-4 text-crimson" />
               {tr('3. Partner Reserved Time Slot', '3. తేదీ, సమయం')}
             </h2>
 
@@ -349,7 +349,7 @@ export default function CheckoutPage() {
         <div className="space-y-6">
           <div className="cut-corner-card rounded-2xl border border-white bg-white p-6 space-y-5 sticky top-24 shadow-clay-card">
             <h2 className="text-sm font-semibold text-zinc-900 flex items-center gap-2 border-b border-zinc-200 pb-3">
-              <ShoppingBag className="h-4 w-4 text-zinc-900" />
+              <ShoppingBag className="h-4 w-4 text-crimson" />
               {tr('Order & Slot Summary', 'మీ బుకింగ్ వివరాలు')}
             </h2>
 
@@ -361,7 +361,7 @@ export default function CheckoutPage() {
                 </span>
                 <div className="text-xs font-semibold text-zinc-900">{partner.name}</div>
                 <div className="flex items-start gap-1.5 text-[11px] text-zinc-600 pt-0.5 font-medium">
-                  <MapPin className="h-3.5 w-3.5 text-zinc-900 shrink-0 mt-0.5" />
+                  <MapPin className="h-3.5 w-3.5 text-crimson shrink-0 mt-0.5" />
                   <span>{partner.address}, {partner.city}</span>
                 </div>
               </div>
@@ -373,7 +373,7 @@ export default function CheckoutPage() {
                 {tr('Reserved Appointment Window', 'మీ సమయం')}
               </span>
               <div className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
-                <Calendar className="h-3.5 w-3.5 text-zinc-900" /> {selectedDate}
+                <Calendar className="h-3.5 w-3.5 text-crimson" /> {selectedDate}
               </div>
               <div className="text-xs font-mono font-semibold text-emerald-700 flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 text-emerald-600" /> {selectedSlot?.time}
@@ -423,8 +423,8 @@ export default function CheckoutPage() {
                   onClick={() => setPaymentMode('counter')}
                   className={`p-2.5 rounded-xl border text-center transition font-bold ${
                     paymentMode === 'counter'
-                      ? 'border-zinc-900 bg-zinc-100 text-zinc-900 shadow-sm'
-                      : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-900'
+                      ? 'border-crimson bg-zinc-100 text-crimson shadow-sm'
+                      : 'border-zinc-200 bg-white text-zinc-600 hover:border-crimson'
                   }`}
                 >
                   {tr('Pay at Counter', 'కౌంటర్ వద్ద చెల్లిస్తాను')}
@@ -434,8 +434,8 @@ export default function CheckoutPage() {
                   onClick={() => setPaymentMode('online')}
                   className={`p-2.5 rounded-xl border text-center transition font-bold ${
                     paymentMode === 'online'
-                      ? 'border-zinc-900 bg-zinc-100 text-zinc-900 shadow-sm'
-                      : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-900'
+                      ? 'border-crimson bg-zinc-100 text-crimson shadow-sm'
+                      : 'border-zinc-200 bg-white text-zinc-600 hover:border-crimson'
                   }`}
                 >
                   {tr('Pay Online (UPI)', 'ఆన్‌లైన్ (UPI)')}
@@ -454,7 +454,7 @@ export default function CheckoutPage() {
               type="button"
               disabled={isSubmitting}
               onClick={handleConfirmBooking}
-              className="cut-corner-btn w-full rounded-2xl bg-zinc-900 py-3.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-zinc-700 active:scale-[0.99] transition disabled:opacity-50 flex items-center justify-center gap-2"
+              className="cut-corner-btn w-full rounded-2xl bg-crimson py-3.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-burgundy active:scale-[0.99] transition disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {isSubmitting ? (
                 tr('Reserving Slot...', 'బుక్ అవుతోంది...')

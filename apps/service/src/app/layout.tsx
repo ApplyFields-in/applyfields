@@ -43,7 +43,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-screen bg-white font-sans text-zinc-900 antialiased">
+      <body className="min-h-screen bg-page font-sans text-zinc-900 antialiased">
         <LanguageProvider>
           <AuthProvider>
             <CartProvider>
@@ -54,7 +54,7 @@ export default function RootLayout({
                 <Footer />
               </div>
               <CartDrawer />
-              <ScrollToTop />
+              <ScrollToTop className="bg-burgundy/95! hover:bg-crimson! hover:shadow-none! focus:ring-azure! [&_circle:last-child]:stroke-blush" />
         <FlashToast />
         <OfflineScreen />
             </CartProvider>

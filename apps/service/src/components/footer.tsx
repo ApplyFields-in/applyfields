@@ -5,7 +5,7 @@ import { CAREER_PORTAL_URL, MAIN_WEB_URL, PARTNER_PORTAL_URL as PARTNER_URL } fr
 import { useLanguage } from '@/lib/i18n';
 
 /* Quiet footer in the partner portal's style. Only links and facts that are true today. */
-const link = 'rounded text-zinc-600 hover:text-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900';
+const link = 'rounded text-zinc-600 hover:text-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azure';
 
 export function Footer() {
   const { tr } = useLanguage();

@@ -272,7 +272,7 @@ export default function PartnerStorefrontPage() {
           <>
             <BoyArt pose="not-found" />
             <p className="text-base font-bold text-zinc-900">{tr("We couldn't find this centre", 'ఈ కేంద్రం దొరకలేదు')}</p>
-            <Link href="/" className="inline-block rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white">
+            <Link href="/" className="inline-block rounded-xl bg-crimson px-4 py-2 text-xs font-bold text-white">
               {tr('See all centres', 'అన్ని కేంద్రాలు చూడండి')}
             </Link>
           </>
@@ -332,7 +332,7 @@ export default function PartnerStorefrontPage() {
             </h1>
 
             <p className="text-xs sm:text-sm text-zinc-600 flex items-center gap-1.5 leading-relaxed max-w-2xl font-medium">
-              <MapPin className="h-4 w-4 text-zinc-900 shrink-0" />
+              <MapPin className="h-4 w-4 text-crimson shrink-0" />
               <span>
                 {[partner.address, partner.city, partner.district].filter(Boolean).join(', ')}
                 {partner.pincode && ` - ${partner.pincode}`}
@@ -365,9 +365,9 @@ export default function PartnerStorefrontPage() {
             <>
             <a
               href={`tel:${partner.phone}`}
-              className="cut-corner-btn inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-5 py-2.5 text-xs font-bold text-zinc-900 shadow-sm hover:border-zinc-900 hover:text-zinc-900 transition"
+              className="cut-corner-btn inline-flex items-center justify-center gap-2 rounded-xl bg-azure px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-azure-dark transition"
             >
-              <Phone className="h-4 w-4 text-zinc-900" /> {tr('Call Operator Desk', 'కేంద్రానికి కాల్ చేయండి')}
+              <Phone className="h-4 w-4" /> {tr('Call Operator Desk', 'కేంద్రానికి కాల్ చేయండి')}
             </a>
             <a
               href={`https://wa.me/${partner.phone.replace(/[^0-9]/g, '')}`}
@@ -389,9 +389,9 @@ export default function PartnerStorefrontPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-200 pb-5">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="flex h-2.5 w-2.5 rounded-full bg-zinc-900 animate-ping" />
+              <span className="flex h-2.5 w-2.5 rounded-full bg-crimson animate-ping" />
               <h2 className="text-lg sm:text-xl font-semibold text-zinc-900 flex items-center gap-2">
-                <Compass className="h-5 w-5 text-zinc-900" />
+                <Compass className="h-5 w-5 text-crimson" />
                 {tr('OpenStreetMap Storefront Location & Directions', 'కేంద్రం ఎక్కడ ఉంది')}
               </h2>
             </div>
@@ -408,7 +408,7 @@ export default function PartnerStorefrontPage() {
               type="button"
               onClick={handleEnableLocation}
               disabled={isLocating}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-900/40 bg-zinc-100 px-4 py-2 text-xs font-bold text-zinc-900 hover:bg-zinc-200 transition shadow-sm active:scale-95"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-crimson/40 bg-zinc-100 px-4 py-2 text-xs font-bold text-crimson hover:bg-zinc-200 transition shadow-sm active:scale-95"
             >
               <LocateFixed className={`h-4 w-4 ${isLocating ? 'animate-spin' : ''}`} />
               <span>{isLocating ? tr('Locating...', 'వెతుకుతున్నాం…') : tr('Enable My Location', 'నా లొకేషన్ ఆన్ చేయండి')}</span>
@@ -418,7 +418,7 @@ export default function PartnerStorefrontPage() {
               href={osmDirectionsUrl}
               target="_blank"
               rel="noreferrer"
-              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-700 transition active:scale-95"
+              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-azure px-4 py-2 text-xs font-bold text-white hover:bg-azure-dark transition active:scale-95"
             >
               <Navigation className="h-4 w-4" />
               <span>{tr('Get OpenStreetMap Route', 'దారి చూపండి')}</span>
@@ -429,7 +429,7 @@ export default function PartnerStorefrontPage() {
 
         {geoNotice && (
           <div className="flex items-center gap-2 rounded-2xl border border-zinc-400/40 bg-zinc-100 p-3 text-xs font-bold text-zinc-900">
-            <Navigation className="h-4 w-4 text-zinc-900 shrink-0" />
+            <Navigation className="h-4 w-4 text-crimson shrink-0" />
             <span>{geoNotice}</span>
           </div>
         )}
@@ -503,7 +503,7 @@ export default function PartnerStorefrontPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200 pb-4">
           <div>
             <h2 className="text-xl sm:text-2xl font-semibold text-zinc-900 flex items-center gap-2">
-              <Building2 className="h-5 w-5 text-zinc-900" />
+              <Building2 className="h-5 w-5 text-crimson" />
               {tr('Available Services & Official Rate Card', 'సేవలు, ధరలు')}
             </h2>
             <p className="text-xs text-zinc-600 mt-0.5">
@@ -528,8 +528,8 @@ export default function PartnerStorefrontPage() {
                 onClick={() => setSelectedCategory(tab.id)}
                 className={`cut-corner-tab rounded-xl px-3.5 py-1.5 font-bold transition ${
                   selectedCategory === tab.id
-                    ? 'bg-zinc-900 text-white'
-                    : 'bg-white text-zinc-900 border border-zinc-200 shadow-sm hover:border-zinc-900'
+                    ? 'bg-crimson text-white'
+                    : 'bg-white text-zinc-900 border border-zinc-200 shadow-sm hover:border-crimson'
                 }`}
               >
                 {kindLabel(tab, locale)}
@@ -559,13 +559,13 @@ export default function PartnerStorefrontPage() {
                   </div>
 
                   <h3 className="flex items-center gap-3 text-sm font-semibold text-zinc-900 leading-snug">
-                    <ServiceIcon kind={service.category} className="size-7 shrink-0 stroke-[1.5]" />
+                    <ServiceIcon kind={service.category} className="size-7 shrink-0 stroke-[1.5] text-crimson" />
                     {service.title}
                   </h3>
                   <p className="text-xs text-zinc-600 leading-relaxed">{service.description}</p>
 
                   <div className="flex items-center gap-1.5 text-[11px] text-zinc-600 font-semibold">
-                    <Clock className="h-3 w-3 text-zinc-900" />
+                    <Clock className="h-3 w-3 text-crimson" />
                     <span>
                       {tr('Turnaround', 'పట్టే సమయం')}: <strong className="text-zinc-900">{service.turnaround}</strong>
                     </span>
@@ -618,7 +618,7 @@ export default function PartnerStorefrontPage() {
                           partner,
                         )
                       }
-                      className="cut-corner-btn inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-zinc-900 py-2 text-xs font-bold text-white hover:bg-zinc-700 transition active:scale-95"
+                      className="cut-corner-btn inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-crimson py-2 text-xs font-bold text-white hover:bg-burgundy transition active:scale-95"
                     >
                       <Plus className="h-4 w-4" /> {tr('Add to Visit Cart', 'ఎంచుకోండి')}
                     </button>
@@ -635,7 +635,7 @@ export default function PartnerStorefrontPage() {
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-full max-w-lg px-4">
           <div className="flex items-center justify-between rounded-2xl border border-white bg-white/95 p-3.5 shadow-2xl backdrop-blur-md">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-900 text-white font-bold shadow-sm">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-crimson text-white font-bold shadow-sm">
                 <ShoppingBag className="h-5 w-5" />
               </div>
               <div>
@@ -651,7 +651,7 @@ export default function PartnerStorefrontPage() {
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-700 transition active:scale-95"
+              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-crimson px-4 py-2 text-xs font-bold text-white hover:bg-burgundy transition active:scale-95"
             >
               <span>{tr('View Cart & Book Slot', 'కార్ట్ చూసి బుక్ చేయండి')}</span>
               <ArrowRight className="h-4 w-4" />

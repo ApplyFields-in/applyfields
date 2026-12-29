@@ -72,9 +72,9 @@ export function ShareLockerDocuments({
                     disabled={!hasFile}
                     checked={hasFile && selected.includes(d.id)}
                     onChange={() => hasFile && toggle(d.id)}
-                    className="accent-zinc-900"
+                    className="accent-crimson"
                   />
-                  <FileText className="h-4 w-4 shrink-0 text-zinc-900" />
+                  <FileText className="h-4 w-4 shrink-0 text-crimson" />
                   <span className="truncate font-semibold">
                     {d.title || d.document_type_name || d.file_name || d.document_type_code}
                   </span>

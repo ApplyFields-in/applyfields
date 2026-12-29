@@ -62,8 +62,8 @@ const POPULAR_GUIDES: [slug: string, en: string, te: string][] = [
 ];
 
 /* Monochrome, in the partner portal's style. */
-const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900';
-const textLink = `inline-flex items-center gap-1.5 rounded text-zinc-900 underline-offset-4 hover:underline ${focusRing}`;
+const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azure';
+const textLink = `inline-flex items-center gap-1.5 rounded text-zinc-900 underline-offset-4 hover:underline [&_svg]:text-crimson ${focusRing}`;
 
 const VISIT_STEPS: Record<'title' | 'body', [en: string, te: string]>[] = [
   {
@@ -375,7 +375,7 @@ export default function ServicesHomePage() {
         e.preventDefault();
         document.getElementById('centres')?.scrollIntoView({ behavior: 'smooth' });
       }}
-      className="flex items-center gap-2 rounded-lg border border-zinc-300 bg-white p-1.5 focus-within:border-zinc-900"
+      className="flex items-center gap-2 rounded-lg border border-zinc-300 bg-white p-1.5 focus-within:border-azure"
     >
       <Search className="ml-2 size-4 shrink-0 text-zinc-500" aria-hidden="true" />
       <label htmlFor="centre-search" className="sr-only">
@@ -391,7 +391,7 @@ export default function ServicesHomePage() {
       />
       <button
         type="submit"
-        className={`shrink-0 rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
+        className={`shrink-0 rounded-md bg-crimson px-4 py-2 text-sm font-medium text-white hover:bg-burgundy ${focusRing}`}
       >
         {tr('Search', 'వెతకండి')}
       </button>
@@ -415,10 +415,10 @@ export default function ServicesHomePage() {
               if (need !== k.id) document.getElementById('centres')?.scrollIntoView({ behavior: 'smooth' });
             }}
             className={`flex flex-col items-center gap-2 rounded-xl border px-1.5 py-4 text-center ${focusRing} ${
-              need === k.id ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-300 bg-white hover:border-zinc-900'
+              need === k.id ? 'border-crimson bg-crimson text-white' : 'border-zinc-300 bg-white hover:border-crimson'
             }`}
           >
-            <ServiceIcon kind={k.id} className="size-8 stroke-[1.5]" />
+            <ServiceIcon kind={k.id} className={`size-8 stroke-[1.5] ${need === k.id ? '' : 'text-crimson'}`} />
             <span className="text-sm font-medium leading-tight">{kindLabel(k, locale)}</span>
           </button>
         ))}
@@ -439,7 +439,11 @@ export default function ServicesHomePage() {
               locale === 'te' ? 'max-w-[18ch] text-[2rem] leading-[1.35] sm:text-[2.75rem]' : 'max-w-[15ch] text-[2.5rem] leading-[1.05] tracking-[-0.035em] sm:text-[3.5rem]'
             }`}
           >
-            {tr('Book a time at a centre near you.', 'దగ్గరలోని కేంద్రంలో సమయం బుక్ చేసుకోండి.')}
+            {locale === 'te' ? (
+              <><span className="text-crimson">దగ్గరలోని కేంద్రంలో</span> సమయం బుక్ చేసుకోండి.</>
+            ) : (
+              <>Book a time at a centre <span className="text-crimson">near you.</span></>
+            )}
           </h1>
           <p className="mt-6 max-w-[34rem] text-[17px] leading-[1.7] text-zinc-600">
             {tr(
@@ -469,7 +473,7 @@ export default function ServicesHomePage() {
         <ol className="space-y-6 border-t border-zinc-200 pt-8 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
           {VISIT_STEPS.map((s, i) => (
             <li key={s.title[0]}>
-              <span className="text-sm tabular-nums text-zinc-500">{tr(`Step ${i + 1}`, `దశ ${i + 1}`)}</span>
+              <span className="text-sm font-medium tabular-nums text-crimson">{tr(`Step ${i + 1}`, `దశ ${i + 1}`)}</span>
               <h2 className="mt-1 font-semibold">{tr(...s.title)}</h2>
               <p className="mt-1 text-[15px] leading-[1.6] text-zinc-600">{tr(...s.body)}</p>
             </li>
@@ -521,7 +525,7 @@ export default function ServicesHomePage() {
                 </p>
               )}
             </div>
-            <div role="group" aria-label={tr('Show centres as', 'కేంద్రాలను ఇలా చూపండి')} className="inline-flex self-start rounded-lg border border-zinc-300 p-0.5 text-sm sm:self-auto">
+            <div role="group" aria-label={tr('Show centres as', 'కేంద్రాలను ఇలా చూపండి')} className="inline-flex self-start rounded-lg border border-zinc-300 bg-white p-0.5 text-sm sm:self-auto">
               {(['grid', 'map'] as const).map((m) => (
                 <button
                   key={m}
@@ -529,7 +533,7 @@ export default function ServicesHomePage() {
                   aria-pressed={viewMode === m}
                   onClick={() => setViewMode(m)}
                   className={`rounded-md px-3.5 py-1.5 ${focusRing} ${
-                    viewMode === m ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'
+                    viewMode === m ? 'bg-crimson text-white' : 'text-zinc-600 hover:text-crimson'
                   }`}
                 >
                   {m === 'grid' ? tr('List', 'జాబితా') : tr('Map', 'మ్యాప్')}
@@ -553,12 +557,12 @@ export default function ServicesHomePage() {
                         onClick={() => setSavedAddress(addr)}
                         className={`inline-flex max-w-[16rem] items-center gap-1.5 rounded-full border px-3 py-1 ${focusRing} ${
                           isSelected
-                            ? 'border-zinc-900 bg-zinc-900 text-white'
-                            : 'border-zinc-300 text-zinc-700 hover:border-zinc-900'
+                            ? 'border-crimson bg-crimson text-white'
+                            : 'border-zinc-300 bg-white text-zinc-700 hover:border-crimson'
                         }`}
                       >
                         <span className="font-medium">{addr.label}</span>
-                        <span className={`truncate ${isSelected ? 'text-zinc-300' : 'text-zinc-500'}`}>{addr.area}</span>
+                        <span className={`truncate ${isSelected ? 'text-white/80' : 'text-zinc-500'}`}>{addr.area}</span>
                       </button>
                     );
                   })}
@@ -572,11 +576,11 @@ export default function ServicesHomePage() {
 
           <div className="mt-8">
             {!loaded ? (
-              <p className="rounded-xl border border-zinc-200 px-6 py-14 text-center text-[15px] text-zinc-500">
+              <p className="rounded-xl border border-zinc-200 bg-white px-6 py-14 text-center text-[15px] text-zinc-500">
                 {tr('Loading centres…', 'కేంద్రాలు వస్తున్నాయి…')}
               </p>
             ) : count === 0 && nearbyCenters.length > 0 ? (
-              <div className="rounded-xl border border-zinc-200 px-6 py-14 text-center">
+              <div className="rounded-xl border border-zinc-200 bg-white px-6 py-14 text-center">
                 <BoyArt pose="no-results" />
                 <h3 className="mt-4 text-lg font-semibold">{tr('No centres match', 'కేంద్రాలు దొరకలేదు')}</h3>
                 <p className="mx-auto mt-2 max-w-md text-[15px] leading-[1.7] text-zinc-600">
@@ -594,7 +598,7 @@ export default function ServicesHomePage() {
                     setSearchQuery('');
                     setNeed(null);
                   }}
-                  className={`mt-6 rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
+                  className={`mt-6 rounded-lg bg-crimson px-5 py-2.5 text-sm font-medium text-white hover:bg-burgundy ${focusRing}`}
                 >
                   {tr('Clear filters', 'అన్ని కేంద్రాలు చూపండి')}
                 </button>
@@ -633,19 +637,19 @@ export default function ServicesHomePage() {
                   return (
                     <article
                       key={center.id}
-                      className="flex flex-col rounded-xl border border-zinc-200 bg-white p-5 transition-colors hover:border-zinc-400"
+                      className="flex flex-col rounded-xl border border-zinc-200 bg-white p-5 transition-colors hover:border-blush"
                     >
                       <div className="flex items-start justify-between gap-3 text-xs">
                         <span className="text-zinc-500">
                           {center.sample && (
-                            <span className="mr-1.5 rounded border border-zinc-300 px-1.5 py-0.5 font-medium text-zinc-700">{tr('Sample', 'నమూనా')}</span>
+                            <span className="mr-1.5 rounded border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 font-medium text-crimson">{tr('Sample', 'నమూనా')}</span>
                           )}
                           {tr(center.typeLabel, TYPE_TE[center.type])}
                         </span>
                         <span className="flex shrink-0 items-center gap-2.5 text-zinc-700">
                           {center.rating > 0 && (
                             <span className="inline-flex items-center gap-1">
-                              <Star className="size-3 fill-zinc-900 text-zinc-900" aria-hidden="true" />
+                              <Star className="size-3 fill-crimson text-crimson" aria-hidden="true" />
                               {center.rating.toFixed(1)}
                             </span>
                           )}
@@ -731,7 +735,7 @@ export default function ServicesHomePage() {
                                   <ServiceName title={svc.title} />
                                   <span className="flex shrink-0 items-center gap-2">
                                     <span className="font-medium tabular-nums">₹{svc.price}</span>
-                                    <Plus className="size-4 text-zinc-400 group-hover:text-zinc-900" aria-hidden="true" />
+                                    <Plus className="size-4 text-crimson group-hover:text-burgundy" aria-hidden="true" />
                                   </span>
                                 </button>
                                 )}
@@ -746,14 +750,14 @@ export default function ServicesHomePage() {
                           <a
                             href={`tel:${center.phone}`}
                             aria-label={`${t('call')}: ${center.name}`}
-                            className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-zinc-300 px-3 text-sm font-medium hover:bg-zinc-50 ${focusRing}`}
+                            className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-azure px-3 text-sm font-medium text-white hover:bg-azure-dark ${focusRing}`}
                           >
                             <Phone className="size-4" aria-hidden="true" /> {t('call')}
                           </a>
                         )}
                         <Link
                           href={`/partner/${center.slug}`}
-                          className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-zinc-900 px-3 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
+                          className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-crimson px-3 text-sm font-medium text-white hover:bg-burgundy ${focusRing}`}
                         >
                           {center.sample ? tr('View centre', 'కేంద్రం చూడండి') : t('seeSlots')} <ArrowRight className="size-4" aria-hidden="true" />
                         </Link>
@@ -786,10 +790,10 @@ export default function ServicesHomePage() {
               <li key={slug} className="border-t border-zinc-300">
                 <a
                   href={`${MAIN_WEB_URL}/services/${slug}`}
-                  className={`group flex items-center justify-between py-3 text-[15px] hover:text-zinc-600 ${focusRing}`}
+                  className={`group flex items-center justify-between py-3 text-[15px] hover:text-crimson ${focusRing}`}
                 >
                   {tr(en, te)}
-                  <ArrowRight className="size-4 text-zinc-400 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  <ArrowRight className="size-4 text-crimson transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </a>
               </li>
             ))}
@@ -817,7 +821,7 @@ function shownServices(c: VerifiedCenter, need: ServiceKind | null) {
 function ServiceName({ title }: { title: string }) {
   return (
     <span className="flex min-w-0 items-center gap-2.5">
-      <ServiceIcon kind={serviceKind(title)?.id} className="size-5 shrink-0 stroke-[1.5] text-zinc-700" />
+      <ServiceIcon kind={serviceKind(title)?.id} className="size-5 shrink-0 stroke-[1.5] text-crimson" />
       <span className="truncate">{title}</span>
     </span>
   );
@@ -839,7 +843,7 @@ function NoCentresHere({
 }) {
   const { tr } = useLanguage();
   return (
-    <div className="rounded-xl border border-zinc-200 px-6 py-12 sm:px-10">
+    <div className="rounded-xl border border-zinc-200 bg-white px-6 py-12 sm:px-10">
       {/* Frames have a white background (whitened from beige, see assets/animations/whiten.py). */}
       <Lottie src="/lottie/no-services-found.json" stillFrame={120} className="mx-auto aspect-video w-full max-w-md" />
       <h3 className="mx-auto mt-8 max-w-[24ch] text-center text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-3xl">
@@ -891,7 +895,7 @@ function NoCentresHere({
           <button
             type="button"
             onClick={onShowAll}
-            className={`rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
+            className={`rounded-lg bg-crimson px-4 py-2 text-sm font-medium text-white hover:bg-burgundy ${focusRing}`}
           >
             {tr('Show centres elsewhere', 'వేరే ప్రాంతాల కేంద్రాలు చూపండి')}
           </button>
@@ -899,7 +903,7 @@ function NoCentresHere({
         <button
           type="button"
           onClick={onChangePlace}
-          className={`rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-50 ${focusRing}`}
+          className={`rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium hover:border-crimson ${focusRing}`}
         >
           {tr('Change location', 'ప్రాంతం మార్చండి')}
         </button>
