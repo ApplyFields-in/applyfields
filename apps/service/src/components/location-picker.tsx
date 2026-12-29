@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { LocateFixed, Loader2, MapPin, Search, Trash2, X } from 'lucide-react';
 import type { LocationPlace, SavedAddress } from '@applyfields/types';
 import { useAuth } from '@/lib/auth-context';
+import { addressLabel, useLanguage } from '@/lib/i18n';
 import { deleteMyAddress, listMyAddresses, nearestPlace, saveMyAddress, searchPlaces } from '@/lib/api';
 
 /** What the portal remembers about "where you are" (same keys the home page already reads). */
@@ -59,6 +60,7 @@ export function LocationPicker({
   /** Start finding the user's location as soon as it opens (the home page's "Use my location"). */
   autoLocate?: boolean;
 }) {
+  const { locale, tr, trError } = useLanguage();
   const { isLoggedIn } = useAuth();
   const titleId = useId();
   const [query, setQuery] = useState('');
@@ -111,7 +113,7 @@ export function LocationPicker({
       const r = await searchPlaces(q);
       if (latestQuery.current !== q) return; // they kept typing; a newer search will answer
       setSearching(false);
-      if (r.error) setError('Area search is not available right now. Use your current location instead.');
+      if (r.error) setError(tr('Area search is not available right now. Use your current location instead.', 'ప్రాంతం వెతకడం ఇప్పుడు పనిచేయడం లేదు. మీ ప్రస్తుత లొకేషన్ వాడండి.'));
       else {
         setError('');
         setResults(r.data ?? []);
@@ -129,7 +131,7 @@ export function LocationPicker({
     setError('');
     setGuess(null);
     if (!('geolocation' in navigator)) {
-      setError('This browser cannot share your location. Search for your area or PIN code instead.');
+      setError(tr('This browser cannot share your location. Search for your area or PIN code instead.', 'ఈ బ్రౌజర్ మీ లొకేషన్ ఇవ్వలేదు. మీ ప్రాంతం లేదా పిన్ కోడ్ వెతకండి.'));
       return;
     }
     setLocating(true);
@@ -148,7 +150,7 @@ export function LocationPicker({
       },
       () => {
         setLocating(false);
-        setError('Location access is blocked. Allow it in your browser, or search for your area or PIN code.');
+        setError(tr('Location access is blocked. Allow it in your browser, or search for your area or PIN code.', 'లొకేషన్ అనుమతి లేదు. బ్రౌజర్‌లో అనుమతించండి, లేదా మీ ప్రాంతం లేదా పిన్ కోడ్ వెతకండి.'));
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
     );
@@ -163,7 +165,7 @@ export function LocationPicker({
       setAddresses(r.data);
       window.dispatchEvent(new CustomEvent('applyfields:addresses-change', { detail: r.data }));
     }
-    else setError(r.error || 'Could not save this address.');
+    else setError(trError(r.error, 'Could not save this address.', 'ఈ చిరునామా సేవ్ కాలేదు.'));
   }
 
   async function remove(id: string) {
@@ -192,14 +194,14 @@ export function LocationPicker({
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id={titleId} className="text-2xl font-semibold leading-tight tracking-tight text-zinc-900 sm:text-[28px]">
-              Where should we look for centres?
+              {tr('Where should we look for centres?', 'ఏ ప్రాంతంలో కేంద్రాలు కావాలి?')}
             </h2>
-            <p className="mt-1.5 text-sm text-zinc-600">We&apos;ll show the nearest MeeSeva, CSC and xerox centres first.</p>
+            <p className="mt-1.5 text-sm text-zinc-600">{tr("We'll show the nearest MeeSeva, CSC and xerox centres first.", 'దగ్గరలోని మీసేవ, CSC, జిరాక్స్ కేంద్రాలను ముందు చూపిస్తాం.')}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={tr('Close', 'మూసివేయండి')}
             className="grid size-9 shrink-0 place-items-center rounded-full bg-zinc-100 text-zinc-600 hover:text-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-900"
           >
             <X className="size-4" />
@@ -208,13 +210,13 @@ export function LocationPicker({
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <label className="relative flex-1">
-            <span className="sr-only">Search for your area or PIN code</span>
+            <span className="sr-only">{tr('Search for your area or PIN code', 'మీ ప్రాంతం లేదా పిన్ కోడ్ వెతకండి')}</span>
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-500" aria-hidden />
             <input
               autoFocus
               value={query}
               onChange={(e) => onType(e.target.value)}
-              placeholder="Area, town or PIN code"
+              placeholder={tr('Area, town or PIN code', 'ప్రాంతం, ఊరు లేదా పిన్ కోడ్')}
               autoComplete="off"
               className="h-12 w-full rounded-xl border border-zinc-200 bg-white pl-10 pr-9 text-sm text-zinc-900 outline-none placeholder:text-zinc-500 focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/20"
             />
@@ -227,7 +229,7 @@ export function LocationPicker({
             className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 text-sm font-bold text-white transition-colors hover:bg-zinc-700 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
           >
             {locating ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <LocateFixed className="size-4" aria-hidden />}
-            {locating ? 'Finding you…' : 'Use my location'}
+            {locating ? tr('Finding you…', 'వెతుకుతున్నాం…') : tr('Use my location', 'నా లొకేషన్ వాడండి')}
           </button>
         </div>
 
@@ -240,27 +242,27 @@ export function LocationPicker({
         {guess && (
           <div role="status" className="mt-3 rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-sm">
             <p className="text-zinc-900">
-              Your browser places you near{' '}
+              {tr('Your browser places you near', 'మీరు ఇక్కడ ఉన్నట్టు కనిపిస్తోంది:')}{' '}
               <strong className="font-semibold">
                 {[guess.place.area, guess.place.district].filter(Boolean).join(', ')}
               </strong>
-              , but only to within about {guess.km} km.
+              {tr(`, but only to within about ${guess.km} km.`, ` (సుమారు ${guess.km} కి.మీ. తేడా ఉండవచ్చు).`)}
             </p>
-            <p className="mt-1 text-zinc-600">Not where you are? Search for your area or PIN code above.</p>
+            <p className="mt-1 text-zinc-600">{tr('Not where you are? Search for your area or PIN code above.', 'ఇది మీ ప్రాంతం కాదా? పైన మీ ప్రాంతం లేదా పిన్ కోడ్ వెతకండి.')}</p>
             <button
               type="button"
               onClick={() => choose(guess.place)}
               className="mt-3 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
             >
-              Use {guess.place.area}
+              {tr(`Use ${guess.place.area}`, `${guess.place.area} వాడండి`)}
             </button>
           </div>
         )}
 
         {results && (
-          <ul className="mt-3 divide-y divide-zinc-100 overflow-hidden rounded-xl border border-zinc-200" aria-label="Matching areas">
+          <ul className="mt-3 divide-y divide-zinc-100 overflow-hidden rounded-xl border border-zinc-200" aria-label={tr('Matching areas', 'సరిపోయే ప్రాంతాలు')}>
             {results.length === 0 ? (
-              <li className="px-4 py-3 text-sm text-zinc-600">No area or PIN code matches “{query.trim()}”. Check the spelling or try the PIN code.</li>
+              <li className="px-4 py-3 text-sm text-zinc-600">{tr(`No area or PIN code matches “${query.trim()}”. Check the spelling or try the PIN code.`, `“${query.trim()}” దొరకలేదు. స్పెల్లింగ్ చూడండి లేదా పిన్ కోడ్ ప్రయత్నించండి.`)}</li>
             ) : (
               results.map((p) => (
                 <li key={`${p.pincode}-${p.place}`}>
@@ -285,17 +287,17 @@ export function LocationPicker({
           {isLoggedIn ? (
             <>
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-zinc-900">Your saved addresses</h3>
+                <h3 className="text-sm font-bold text-zinc-900">{tr('Your saved addresses', 'మీరు సేవ్ చేసిన చిరునామాలు')}</h3>
                 <Link
                   href="/profile"
                   onClick={onClose}
                   className="text-xs font-bold text-zinc-900 hover:underline"
                 >
-                  Manage in Profile →
+                  {tr('Manage in Profile', 'ప్రొఫైల్‌లో మార్చండి')} →
                 </Link>
               </div>
               {addresses.length === 0 ? (
-                <p className="mt-1 text-sm text-zinc-600">None yet. Pick a place, then save it here for next time.</p>
+                <p className="mt-1 text-sm text-zinc-600">{tr('None yet. Pick a place, then save it here for next time.', 'ఇంకా ఏమీ లేవు. ఒక ప్రాంతం ఎంచుకుని, తర్వాతి కోసం ఇక్కడ సేవ్ చేయండి.')}</p>
               ) : (
                 <ul className="mt-2 space-y-2">
                   {addresses.map((a) => (
@@ -307,14 +309,14 @@ export function LocationPicker({
                       >
                         <MapPin className="mt-0.5 size-4 shrink-0 text-[#00a884]" aria-hidden />
                         <span>
-                          <span className="block text-sm font-semibold text-zinc-900">{a.label}</span>
+                          <span className="block text-sm font-semibold text-zinc-900">{addressLabel(a.label, locale)}</span>
                           <span className="block text-xs text-zinc-600">{[a.area, placeLine(a)].filter(Boolean).join(', ')}</span>
                         </span>
                       </button>
                       <button
                         type="button"
                         onClick={() => void remove(a.id)}
-                        aria-label={`Remove ${a.label}`}
+                        aria-label={tr(`Remove ${a.label}`, `${addressLabel(a.label, locale)} తీసివేయండి`)}
                         className="grid size-10 place-items-center rounded-xl text-zinc-500 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-900"
                       >
                         <Trash2 className="size-4" />
@@ -326,9 +328,13 @@ export function LocationPicker({
               {current && !alreadySaved && (
                 <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-zinc-600">
                   <span>
-                    Save <strong className="text-zinc-900">{current.area}</strong> as
+                    {tr('Save', 'సేవ్ చేయండి:')} <strong className="text-zinc-900">{current.area}</strong> {tr('as', '')}
                   </span>
-                  {['Home', 'Work', 'Other'].map((label) => (
+                  {[
+                    ['Home', 'ఇల్లు'],
+                    ['Work', 'ఆఫీసు'],
+                    ['Other', 'ఇతర'],
+                  ].map(([label, te]) => (
                     <button
                       key={label}
                       type="button"
@@ -336,7 +342,7 @@ export function LocationPicker({
                       onClick={() => void saveCurrent(label)}
                       className="rounded-full border border-zinc-200 px-3 py-1 text-xs font-bold text-zinc-900 hover:border-zinc-900 hover:text-zinc-900 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-900"
                     >
-                      {label}
+                      {tr(label, te)}
                     </button>
                   ))}
                 </div>
@@ -345,9 +351,9 @@ export function LocationPicker({
           ) : (
             <p className="text-center text-sm text-zinc-600">
               <Link href="/login" className="font-bold text-zinc-900 underline underline-offset-4">
-                Sign in
+                {tr('Sign in', 'సైన్ ఇన్ చేయండి')}
               </Link>{' '}
-              to see your saved addresses
+              {tr('to see your saved addresses', '(సేవ్ చేసిన చిరునామాల కోసం)')}
             </p>
           )}
         </div>

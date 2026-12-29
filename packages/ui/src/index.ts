@@ -18,6 +18,7 @@ export { GLIDE_PILL_CLASS, HoldToConfirmButton, LiquidIcon, ProgressButton, useG
 export { FieldyMascot, prefetchFieldy } from './components/fieldy-mascot';
 export type { FieldyMood } from './components/fieldy-mascot';
 export { afterPageLoad } from './after-page-load';
+export { ServiceIcon } from './components/service-icon';
 export { OfflineScreen } from './components/offline-screen';
 export { BoyArt, Lottie } from './components/lottie';
 export type { BoyPose } from './components/lottie';

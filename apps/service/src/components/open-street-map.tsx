@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Star,
 } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n';
 
 export interface MapCenterPin {
   id: string;
@@ -55,6 +56,7 @@ export function OpenStreetMap({
   height = '420px',
   showDirections = true,
 }: OpenStreetMapProps) {
+  const { tr } = useLanguage();
   const [currentZoom, setCurrentZoom] = useState(zoom);
   const [activePin, setActivePin] = useState<MapCenterPin | null>(
     pins.find((p) => p.id === selectedPinId) || pins[0] || null,
@@ -86,7 +88,7 @@ export function OpenStreetMap({
         <div className="pointer-events-auto flex items-center gap-2 rounded-2xl border border-white bg-white/95 px-3 py-1.5 shadow-md backdrop-blur-md">
           <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
           <span className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
-            <Compass className="h-3.5 w-3.5 text-zinc-900" /> OpenStreetMap (OSM) Live
+            <Compass className="h-3.5 w-3.5 text-zinc-900" /> {tr('OpenStreetMap (OSM) Live', 'మ్యాప్')}
           </span>
           <span className="text-[10px] text-zinc-600 font-mono">
             {activeLat.toFixed(4)}, {activeLng.toFixed(4)}
@@ -99,7 +101,7 @@ export function OpenStreetMap({
             type="button"
             onClick={() => setCurrentZoom((z) => Math.min(18, z + 1))}
             className="p-1.5 text-zinc-900 hover:bg-zinc-100 rounded-xl transition"
-            title="Zoom In"
+            title={tr('Zoom In', 'పెద్దదిగా చూడండి')}
           >
             <ZoomIn className="h-4 w-4" />
           </button>
@@ -107,7 +109,7 @@ export function OpenStreetMap({
             type="button"
             onClick={() => setCurrentZoom((z) => Math.max(12, z - 1))}
             className="p-1.5 text-zinc-900 hover:bg-zinc-100 rounded-xl transition"
-            title="Zoom Out"
+            title={tr('Zoom Out', 'చిన్నదిగా చూడండి')}
           >
             <ZoomOut className="h-4 w-4" />
           </button>
@@ -160,7 +162,7 @@ export function OpenStreetMap({
                         isSelected ? 'bg-white/20 text-white' : 'bg-zinc-100 text-zinc-900'
                       }`}
                     >
-                      {pin.distanceKm} km
+                      {pin.distanceKm} {tr('km', 'కి.మీ.')}
                     </span>
                   )}
                 </button>
@@ -177,11 +179,11 @@ export function OpenStreetMap({
             <div className="flex items-center gap-2">
               <span className="font-semibold text-zinc-900 text-sm">{activePin.name}</span>
               <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200">
-                Verified Center
+                {tr('Verified Center', 'ధృవీకరించిన కేంద్రం')}
               </span>
               {activePin.distanceKm !== undefined && (
                 <span className="font-mono text-zinc-900 text-xs font-bold">
-                  {activePin.distanceKm} km away
+                  {tr(`${activePin.distanceKm} km away`, `${activePin.distanceKm} కి.మీ. దూరం`)}
                 </span>
               )}
             </div>
@@ -197,7 +199,7 @@ export function OpenStreetMap({
                 href={`tel:${activePin.phone}`}
                 className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-zinc-900 hover:border-zinc-900 hover:text-zinc-900 transition shadow-sm"
               >
-                <Phone className="h-3 w-3 text-emerald-600" /> Call
+                <Phone className="h-3 w-3 text-emerald-600" /> {tr('Call', 'కాల్')}
               </a>
             )}
             <a
@@ -206,7 +208,7 @@ export function OpenStreetMap({
               rel="noreferrer"
               className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-1.5 text-xs font-bold text-white hover:bg-zinc-700 transition active:scale-95"
             >
-              <Navigation className="h-3 w-3" /> Get Directions (OSM)
+              <Navigation className="h-3 w-3" /> {tr('Get Directions (OSM)', 'దారి చూపండి')}
             </a>
           </div>
         </div>

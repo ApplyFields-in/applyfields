@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { useLanguage } from './i18n';
 
 export interface CartItem {
   id: string; // unique item id in cart
@@ -54,6 +55,7 @@ const CartContext = createContext<CartContextType>({
 });
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const { tr } = useLanguage();
   const [items, setItems] = useState<CartItem[]>([]);
   const [partner, setPartner] = useState<CartPartner | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -113,7 +115,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     // If cart already has items from a DIFFERENT center, prompt or reset
     if (partner && partner.id !== partnerInfo.id && items.length > 0) {
       const confirmSwitch = window.confirm(
-        `Your cart currently contains services from "${partner.name}". Would you like to clear your cart and start a new booking with "${partnerInfo.name}"?`,
+        tr(
+          `Your cart currently contains services from "${partner.name}". Would you like to clear your cart and start a new booking with "${partnerInfo.name}"?`,
+          `మీ కార్ట్‌లో "${partner.name}" సేవలు ఉన్నాయి. వాటిని తీసివేసి "${partnerInfo.name}" లో కొత్త బుకింగ్ మొదలుపెట్టాలా?`,
+        ),
       );
       if (!confirmSwitch) return false;
       // Clear and proceed with new partner

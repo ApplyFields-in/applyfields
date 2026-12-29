@@ -15,7 +15,9 @@ import {
   Plus,
   Minus,
 } from 'lucide-react';
+import { kindLabel, SERVICE_KINDS } from '@applyfields/types/src/service-kind';
 import { useCart } from '@/lib/cart-context';
+import { useLanguage } from '@/lib/i18n';
 
 export function CartDrawer() {
   const {
@@ -31,6 +33,7 @@ export function CartDrawer() {
   } = useCart();
 
   const router = useRouter();
+  const { locale, tr } = useLanguage();
 
   if (!isCartOpen) return null;
 
@@ -52,9 +55,9 @@ export function CartDrawer() {
                   <ShoppingBag className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-semibold text-zinc-900">Your Service Cart</h2>
+                  <h2 className="text-base font-semibold text-zinc-900">{tr('Your Service Cart', 'మీ కార్ట్')}</h2>
                   <p className="text-[11px] text-zinc-600 font-semibold">
-                    {totalQuantity} {totalQuantity === 1 ? 'service item' : 'service items'} selected
+                    {tr(`${totalQuantity} ${totalQuantity === 1 ? 'service item' : 'service items'} selected`, `${totalQuantity} సేవలు ఎంచుకున్నారు`)}
                   </p>
                 </div>
               </div>
@@ -72,9 +75,9 @@ export function CartDrawer() {
             {partner && (
               <div className="mt-4 rounded-2xl border border-white bg-white p-3.5 space-y-1 shadow-sm">
                 <div className="flex items-center justify-between text-zinc-600 font-bold text-[10px] uppercase tracking-wider">
-                  <span>Selected Center</span>
+                  <span>{tr('Selected Center', 'ఎంచుకున్న కేంద్రం')}</span>
                   <span className="text-emerald-700 flex items-center gap-1 font-bold">
-                    <ShieldCheck className="h-3 w-3 text-emerald-600" /> Verified Partner
+                    <ShieldCheck className="h-3 w-3 text-emerald-600" /> {tr('Verified Partner', 'ధృవీకరించిన కేంద్రం')}
                   </span>
                 </div>
                 <p className="font-semibold text-zinc-900 text-sm truncate">{partner.name}</p>
@@ -93,9 +96,9 @@ export function CartDrawer() {
                 <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-sm text-zinc-500">
                   <ShoppingBag className="h-8 w-8" />
                 </div>
-                <h3 className="text-sm font-semibold text-zinc-900">Your cart is empty</h3>
+                <h3 className="text-sm font-semibold text-zinc-900">{tr('Your cart is empty', 'మీ కార్ట్ ఖాళీగా ఉంది')}</h3>
                 <p className="text-xs text-zinc-600 max-w-xs leading-relaxed font-medium">
-                  Browse nearby MeeSeva, CSC, and Xerox centers to add certificate filing, PVC prints, or application assistance into your visit.
+                  {tr('Browse nearby MeeSeva, CSC, and Xerox centers to add certificate filing, PVC prints, or application assistance into your visit.', 'దగ్గరలోని మీసేవ, CSC, జిరాక్స్ కేంద్రాలను చూసి మీకు కావాల్సిన సేవలను ఇక్కడ చేర్చండి.')}
                 </p>
               </div>
             ) : (
@@ -107,7 +110,7 @@ export function CartDrawer() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <span className="cut-corner-badge rounded-md bg-zinc-100 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-zinc-900">
-                        {item.category}
+                        {kindLabel(SERVICE_KINDS.find((k) => k.label === item.category) ?? { label: item.category, te: 'ఇతర సేవ' }, locale)}
                       </span>
                       <h4 className="font-semibold text-zinc-900 text-xs mt-1.5">{item.title}</h4>
                       <p className="text-[10px] text-zinc-600 flex items-center gap-1 mt-0.5 font-semibold">
@@ -119,7 +122,7 @@ export function CartDrawer() {
                       type="button"
                       onClick={() => removeItem(item.id)}
                       className="text-zinc-400 hover:text-rose-600 transition p-1"
-                      title="Remove item"
+                      title={tr('Remove item', 'తీసివేయండి')}
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -159,15 +162,15 @@ export function CartDrawer() {
             <div className="border-t border-zinc-200 p-5 space-y-4 bg-white">
               <div className="space-y-1.5 text-xs">
                 <div className="flex justify-between text-zinc-600 font-medium">
-                  <span>Subtotal ({totalQuantity} items):</span>
+                  <span>{tr(`Subtotal (${totalQuantity} items):`, `సేవల ధర (${totalQuantity}):`)}</span>
                   <span className="font-mono font-semibold text-zinc-900">₹{subtotal}</span>
                 </div>
                 <div className="flex justify-between text-zinc-600 font-medium">
-                  <span>Center Booking Convenience:</span>
-                  <span className="font-mono font-bold text-emerald-700">FREE</span>
+                  <span>{tr('Center Booking Convenience:', 'బుకింగ్ రుసుము:')}</span>
+                  <span className="font-mono font-bold text-emerald-700">{tr('FREE', 'ఉచితం')}</span>
                 </div>
                 <div className="flex justify-between pt-2 border-t border-zinc-200 text-sm font-semibold text-zinc-900">
-                  <span>Total Payable:</span>
+                  <span>{tr('Total Payable:', 'మొత్తం:')}</span>
                   <span className="font-mono text-zinc-900 text-base">₹{subtotal}</span>
                 </div>
               </div>
@@ -177,7 +180,7 @@ export function CartDrawer() {
                   type="button"
                   onClick={clearCart}
                   className="rounded-xl border border-zinc-200 bg-white px-3.5 py-3 text-xs font-semibold text-zinc-600 hover:text-rose-600 hover:bg-rose-50 transition shadow-sm"
-                  title="Clear all items"
+                  title={tr('Clear all items', 'అన్నీ తీసివేయండి')}
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -190,7 +193,7 @@ export function CartDrawer() {
                   }}
                   className="cut-corner-btn flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 text-xs font-bold text-white hover:bg-zinc-700 transition active:scale-95"
                 >
-                  <span>Proceed to Slot Booking</span>
+                  <span>{tr('Proceed to Slot Booking', 'సమయం ఎంచుకోండి')}</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>

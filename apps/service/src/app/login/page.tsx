@@ -22,6 +22,7 @@ import { apiPost, MAIN_WEB_URL } from '@/lib/api';
 import { useAuth, type CitizenUser } from '@/lib/auth-context';
 import { flashToast } from '@applyfields/ui';
 import { SuccessCheck } from '@applyfields/ui';
+import { useLanguage } from '@/lib/i18n';
 
 export function validatePassword(password: string) {
   const hasLength = (password || '').length >= 8;
@@ -46,6 +47,7 @@ function ServiceLoginForm() {
   const redirectTarget = rawRedirect && rawRedirect !== '/login' ? rawRedirect : '/';
 
   const { login } = useAuth();
+  const { locale, tr, trError } = useLanguage();
 
   // Sign in = Google or mobile/email + password. Codes only for sign-up and forgot password.
   const [credType, setCredType] = useState<'phone' | 'email'>('phone');
@@ -73,12 +75,12 @@ function ServiceLoginForm() {
 
     const identifier = credType === 'phone' ? phone.trim() : email.trim();
     if (!identifier || (credType === 'phone' && identifier.length < 5)) {
-      setError(credType === 'phone' ? 'Please enter your mobile number.' : 'Please enter your email address.');
+      setError(credType === 'phone' ? tr('Please enter your mobile number.', 'దయచేసి మీ మొబైల్ నంబర్ రాయండి.') : tr('Please enter your email address.', 'దయచేసి మీ ఈమెయిల్ రాయండి.'));
       return;
     }
 
     if (!password) {
-      setError('Please enter your password.');
+      setError(tr('Please enter your password.', 'దయచేసి మీ పాస్‌వర్డ్ రాయండి.'));
       return;
     }
 
@@ -95,19 +97,24 @@ function ServiceLoginForm() {
     setLoading(false);
 
     if (res.error || !res.data) {
-      setError(res.error || (codeTo ? 'That code did not work. Check it or send a new one.' : 'Invalid phone/email or password. Please try again.'));
+      setError(codeTo ? trError(res.error, 'That code did not work. Check it or send a new one.', 'సైన్ ఇన్ కాలేదు. కోడ్ సరిచూడండి లేదా కొత్త కోడ్ పంపండి.') : trError(res.error, 'Invalid phone/email or password. Please try again.', 'సైన్ ఇన్ కాలేదు. మళ్ళీ ప్రయత్నించండి.'));
       return;
     }
     if ('verificationRequired' in res.data) {
       setCodeTo(res.data.sentTo);
       setCode('');
-      setSuccess(`First sign-in: confirm it's you with the 6-digit code sent to ${res.data.sentTo}. You won't be asked again.`);
+      setSuccess(
+        tr(
+          `First sign-in: confirm it's you with the 6-digit code sent to ${res.data.sentTo}. You won't be asked again.`,
+          `మొదటి సైన్ ఇన్: ${res.data.sentTo} కు పంపిన 6 అంకెల కోడ్ రాయండి. మళ్ళీ అడగము.`,
+        ),
+      );
       return;
     }
 
     login(res.data.user, res.data.accessToken);
-    setSuccess('Signed in successfully! Redirecting...');
-    flashToast('Logged in successfully. Welcome back!');
+    setSuccess(tr('Signed in successfully! Redirecting...', 'సైన్ ఇన్ అయ్యారు! తీసుకెళ్తున్నాం...'));
+    flashToast(tr('Logged in successfully. Welcome back!', 'సైన్ ఇన్ అయ్యారు. మళ్ళీ స్వాగతం!'));
     setTimeout(() => {
       router.push(redirectTarget);
     }, 600);
@@ -123,12 +130,12 @@ function ServiceLoginForm() {
     });
     setLoading(false);
     if (res.error || !res.data) {
-      setError(res.error || 'Google sign-in failed. Please try again.');
+      setError(trError(res.error, 'Google sign-in failed. Please try again.', 'గూగుల్ సైన్ ఇన్ కాలేదు. మళ్ళీ ప్రయత్నించండి.'));
       return;
     }
     login(res.data.user, res.data.accessToken);
-    setSuccess('Signed in with Google! Redirecting...');
-    flashToast('Logged in successfully with Google.');
+    setSuccess(tr('Signed in with Google! Redirecting...', 'గూగుల్‌తో సైన్ ఇన్ అయ్యారు! తీసుకెళ్తున్నాం...'));
+    flashToast(tr('Logged in successfully with Google.', 'గూగుల్‌తో సైన్ ఇన్ అయ్యారు.'));
     setTimeout(() => router.push(redirectTarget), 600);
   }
 
@@ -139,7 +146,7 @@ function ServiceLoginForm() {
           href="/"
           className="inline-flex items-center gap-2 text-xs font-bold text-zinc-500 hover:text-zinc-900 mb-6 transition"
         >
-          <ArrowLeft className="h-4 w-4" /> Back to Services Hub
+          <ArrowLeft className="h-4 w-4" /> {tr('Back to Services Hub', 'సేవలకు తిరిగి వెళ్ళండి')}
         </Link>
 
         {/* Brand Header */}
@@ -149,10 +156,10 @@ function ServiceLoginForm() {
           </div>
           <div className="min-w-0">
             <h1 className="text-2xl font-semibold leading-tight tracking-tight text-zinc-900">
-              Citizen Services Sign In
+              {tr('Citizen Services Sign In', 'పౌర సేవల సైన్ ఇన్')}
             </h1>
             <p className="mt-0.5 text-xs text-zinc-500 font-medium">
-              Access MeeSeva, CSC, PAN, Aadhaar bookings &amp; documents
+              {tr('Access MeeSeva, CSC, PAN, Aadhaar bookings & documents', 'మీసేవ, CSC, పాన్, ఆధార్ బుకింగ్‌లు, పత్రాలు')}
             </p>
           </div>
         </div>
@@ -161,13 +168,17 @@ function ServiceLoginForm() {
         <div className="mt-4 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3.5 text-xs text-zinc-900 flex items-start gap-2.5 shadow-sm">
           <ShieldCheck className="h-4 w-4 text-zinc-900 shrink-0 mt-0.5" />
           <div>
-            <p className="font-bold text-zinc-900">Unified ApplyFields Account</p>
+            <p className="font-bold text-zinc-900">{tr('Unified ApplyFields Account', 'అన్నింటికీ ఒకే ApplyFields ఖాతా')}</p>
             <p className="text-zinc-600 mt-0.5 leading-relaxed">
-              Use the <strong>exact same account</strong> (e.g. your registered phone or email) across both{' '}
+              {tr('Use the ', 'మీ ')}
+              <strong>{tr('exact same account', 'ఒకే ఖాతా')}</strong>
+              {tr(' (e.g. your registered phone or email) across both ', 'తో (మీ నమోదైన ఫోన్ లేదా ఈమెయిల్) ')}
               <a href={MAIN_WEB_URL} target="_blank" rel="noreferrer" className="text-zinc-900 font-semibold underline inline-flex items-center gap-0.5">
-                Citizen Opportunities <ExternalLink className="h-3 w-3 inline" />
-              </a>{' '}
-              and <strong>Citizen Services</strong>.
+                {tr('Citizen Opportunities', 'ఉద్యోగ అవకాశాలు')} <ExternalLink className="h-3 w-3 inline" />
+              </a>
+              {tr(' and ', ', ')}
+              <strong>{tr('Citizen Services', 'పౌర సేవలు')}</strong>
+              {tr('.', ' రెండూ వాడవచ్చు.')}
             </p>
           </div>
         </div>
@@ -195,7 +206,7 @@ function ServiceLoginForm() {
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
                   <label className="text-xs font-bold text-zinc-900">
-                    {credType === 'phone' ? 'Mobile Number' : 'Email Address'}
+                    {credType === 'phone' ? tr('Mobile Number', 'మొబైల్ నంబర్') : tr('Email Address', 'ఈమెయిల్')}
                   </label>
                   <button
                     type="button"
@@ -205,7 +216,7 @@ function ServiceLoginForm() {
                     }}
                     className="text-xs font-bold text-zinc-900 hover:underline"
                   >
-                    {credType === 'phone' ? 'Use email instead' : 'Use mobile number instead'}
+                    {credType === 'phone' ? tr('Use email instead', 'ఈమెయిల్ వాడండి') : tr('Use mobile number instead', 'మొబైల్ నంబర్ వాడండి')}
                   </button>
                 </div>
                 <div className="relative">
@@ -236,7 +247,7 @@ function ServiceLoginForm() {
 
               {/* Password Input with Show Password Option */}
               <div>
-                <label className="mb-1.5 block text-xs font-bold text-zinc-900">Password</label>
+                <label className="mb-1.5 block text-xs font-bold text-zinc-900">{tr('Password', 'పాస్‌వర్డ్')}</label>
                 <div className="relative">
                   <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-zinc-400">
                     <Lock className="h-4 w-4" />
@@ -245,15 +256,15 @@ function ServiceLoginForm() {
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
+                    placeholder={tr('Enter your password', 'మీ పాస్‌వర్డ్ రాయండి')}
                     className="h-11 w-full rounded-2xl border border-zinc-200 bg-zinc-50 pl-10 pr-11 text-xs font-semibold text-zinc-900 placeholder-zinc-400 transition focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-4 focus:ring-zinc-900/10"
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    title={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showPassword ? tr('Hide password', 'పాస్‌వర్డ్ దాచండి') : tr('Show password', 'పాస్‌వర్డ్ చూపించండి')}
+                    title={showPassword ? tr('Hide password', 'పాస్‌వర్డ్ దాచండి') : tr('Show password', 'పాస్‌వర్డ్ చూపించండి')}
                     className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-zinc-400 hover:text-zinc-900 transition"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -263,11 +274,11 @@ function ServiceLoginForm() {
                 {/* Password requirements: a strength bar + checklist, shown once typing starts */}
                 {password && (() => {
                   const rules = [
-                    { label: '8+ characters', met: passwordVal.hasLength },
-                    { label: 'Uppercase (A-Z)', met: passwordVal.hasUpper },
-                    { label: 'Lowercase (a-z)', met: passwordVal.hasLower },
-                    { label: 'Number (0-9)', met: passwordVal.hasDigit },
-                    { label: 'Symbol (!@#…)', met: passwordVal.hasSymbol },
+                    { label: tr('8+ characters', '8+ అక్షరాలు'), met: passwordVal.hasLength },
+                    { label: tr('Uppercase (A-Z)', 'పెద్ద అక్షరం (A-Z)'), met: passwordVal.hasUpper },
+                    { label: tr('Lowercase (a-z)', 'చిన్న అక్షరం (a-z)'), met: passwordVal.hasLower },
+                    { label: tr('Number (0-9)', 'అంకె (0-9)'), met: passwordVal.hasDigit },
+                    { label: tr('Symbol (!@#…)', 'గుర్తు (!@#…)'), met: passwordVal.hasSymbol },
                   ];
                   const metCount = rules.filter((r) => r.met).length;
                   return (
@@ -305,7 +316,7 @@ function ServiceLoginForm() {
               {codeTo && (
                 <div>
                   <label htmlFor="login-code" className="block text-xs font-bold text-zinc-700">
-                    6-digit code sent to {codeTo}
+                    {tr(`6-digit code sent to ${codeTo}`, `${codeTo} కు పంపిన 6 అంకెల కోడ్`)}
                   </label>
                   <input
                     id="login-code"
@@ -327,7 +338,7 @@ function ServiceLoginForm() {
                       }}
                       className="text-zinc-500 hover:text-zinc-900"
                     >
-                      Change details
+                      {tr('Change details', 'వివరాలు మార్చండి')}
                     </button>
                     <button
                       type="button"
@@ -335,7 +346,7 @@ function ServiceLoginForm() {
                       onClick={() => void handlePasswordLogin(undefined, true)}
                       className="text-zinc-900 hover:underline disabled:opacity-50"
                     >
-                      Send a new code
+                      {tr('Send a new code', 'కొత్త కోడ్ పంపండి')}
                     </button>
                   </div>
                 </div>
@@ -344,33 +355,33 @@ function ServiceLoginForm() {
               {/* Submit button */}
               <label className="flex items-center gap-2 text-xs font-semibold text-zinc-600">
                 <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="size-4 accent-current" />
-                Keep me signed in on this device
+                {tr('Keep me signed in on this device', 'ఈ ఫోన్‌లో సైన్ ఇన్ అయి ఉండనివ్వండి')}
               </label>
               <button
                 type="submit"
                 disabled={loading || (codeTo !== null && code.length !== 6)}
                 className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-zinc-900 text-xs font-bold text-white shadow-md shadow-zinc-900/20 transition hover:bg-zinc-800 disabled:opacity-60"
               >
-                {loading ? 'Signing in...' : codeTo ? 'Verify and sign in' : 'Sign In to Services'}
+                {loading ? tr('Signing in...', 'సైన్ ఇన్ అవుతోంది...') : codeTo ? tr('Verify and sign in', 'సరిచూసి సైన్ ఇన్ చేయండి') : tr('Sign In to Services', 'సైన్ ఇన్ చేయండి')}
                 {!loading && <ArrowRight className="h-4 w-4" />}
               </button>
             </form>
 
           {process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && (
             <div className="mt-6 space-y-3 border-t border-zinc-100 pt-5">
-              <p className="text-center text-[11px] font-semibold uppercase tracking-wider text-zinc-400">or</p>
-              <GoogleButton clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID} onCredential={(c) => void handleGoogle(c)} />
+              <p className="text-center text-[11px] font-semibold uppercase tracking-wider text-zinc-400">{tr('or', 'లేదా')}</p>
+              <GoogleButton locale={locale === 'te' ? 'te' : undefined} clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID} onCredential={(c) => void handleGoogle(c)} />
             </div>
           )}
 
           {/* Register Link */}
           <div className="mt-5 text-center text-xs text-zinc-500 font-medium">
-            Don&apos;t have an ApplyFields account yet?{' '}
+            {tr("Don't have an ApplyFields account yet?", 'ఇంకా ApplyFields ఖాతా లేదా?')}{' '}
             <a
               href={`${MAIN_WEB_URL}/register`}
               className="font-bold text-zinc-900 hover:underline"
             >
-              Create Account
+              {tr('Create Account', 'ఖాతా తెరవండి')}
             </a>
           </div>
         </div>
@@ -380,8 +391,9 @@ function ServiceLoginForm() {
 }
 
 export default function ServiceLoginPage() {
+  const { tr } = useLanguage();
   return (
-    <Suspense fallback={<div className="p-12 text-center text-sm font-semibold text-zinc-500">Loading sign in...</div>}>
+    <Suspense fallback={<div className="p-12 text-center text-sm font-semibold text-zinc-500">{tr('Loading sign in...', 'సైన్ ఇన్ పేజీ తెరుచుకుంటోంది...')}</div>}>
       <ServiceLoginForm />
     </Suspense>
   );

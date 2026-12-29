@@ -28,7 +28,8 @@ import {
   updatePartnerService,
   deletePartnerService,
 } from '@/lib/api';
-import { SuccessCheck } from '@applyfields/ui';
+import { ServiceIcon, SuccessCheck } from '@applyfields/ui';
+import { serviceKind, type ServiceKind } from '@applyfields/types/src/service-kind';
 
 export interface ServiceItem {
   id: string;
@@ -42,6 +43,20 @@ export interface ServiceItem {
   isActive: boolean;
   isCustom?: boolean;
 }
+
+const CATEGORY_OF: Record<ServiceKind, ServiceItem['category']> = {
+  pan: 'pan',
+  aadhaar: 'aadhaar',
+  certificate: 'meeseva',
+  print: 'xerox',
+  exam: 'exams',
+  photo: 'custom',
+};
+
+const categoryOf = (name: string): ServiceItem['category'] => {
+  const kind = serviceKind(name);
+  return kind ? CATEGORY_OF[kind.id] : 'custom';
+};
 
 const PRECONFIGURED_PRESETS: ServiceItem[] = [
   // Xerox Desk
@@ -268,18 +283,8 @@ export default function ServicesPage() {
           const mapped: ServiceItem[] = res.data.map((s) => ({
             id: s.id,
             title: s.name,
-            category: (s.name.toLowerCase().includes('xerox') || s.name.toLowerCase().includes('print')
-              ? 'xerox'
-              : s.name.toLowerCase().includes('aadhaar')
-                ? 'aadhaar'
-                : s.name.toLowerCase().includes('pan')
-                  ? 'pan'
-                  : s.name.toLowerCase().includes('certificate') || s.name.toLowerCase().includes('caste') || s.name.toLowerCase().includes('income')
-                    ? 'meeseva'
-                    : s.name.toLowerCase().includes('exam') || s.name.toLowerCase().includes('ssc') || s.name.toLowerCase().includes('upsc')
-                      ? 'exams'
-                      : 'custom') as ServiceItem['category'],
-            categoryLabel: s.name,
+            category: categoryOf(s.name),
+            categoryLabel: serviceKind(s.name)?.label ?? 'Custom service',
             description: s.description || '',
             price: s.charge_paise == null ? null : s.charge_paise / 100,
             turnaround: s.estimated_time_text || '',
@@ -517,7 +522,10 @@ export default function ServicesPage() {
                     </span>
                     <span className="font-mono text-sm font-black text-zinc-900">₹{preset.price}</span>
                   </div>
-                  <h3 className="text-xs font-bold text-zinc-900 leading-snug">{preset.title}</h3>
+                  <h3 className="flex items-center gap-2.5 text-xs font-bold text-zinc-900 leading-snug">
+                    <ServiceIcon kind={serviceKind(preset.title)?.id} className="size-6 shrink-0 stroke-[1.5]" />
+                    {preset.title}
+                  </h3>
                   <p className="text-[11px] text-zinc-500 mt-1 line-clamp-2 leading-relaxed">
                     {preset.description}
                   </p>
@@ -649,7 +657,10 @@ export default function ServicesPage() {
                   </div>
 
                   {/* Title & Description */}
-                  <h3 className="mt-2.5 text-sm font-bold text-zinc-900">{service.title}</h3>
+                  <h3 className="mt-2.5 flex items-center gap-3 text-sm font-bold text-zinc-900">
+                    <ServiceIcon kind={serviceKind(service.title)?.id} className="size-7 shrink-0 stroke-[1.5]" />
+                    {service.title}
+                  </h3>
                   <p className="mt-1 text-xs text-zinc-500 leading-relaxed">{service.description}</p>
 
                   {/* Required Documents Tags */}

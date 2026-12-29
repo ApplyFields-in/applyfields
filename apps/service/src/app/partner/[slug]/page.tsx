@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { BoyArt } from '@applyfields/ui';
+import { BoyArt, ServiceIcon } from '@applyfields/ui';
+import { kindLabel, SERVICE_KINDS, serviceKind } from '@applyfields/types/src/service-kind';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { getPartnerBySlug } from '@/lib/api';
@@ -26,6 +27,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { useCart, CartPartner } from '@/lib/cart-context';
+import { useLanguage } from '@/lib/i18n';
 import { VIZAG_SAMPLE_CENTRES } from '@/lib/sample-centres';
 import { OpenStreetMap, MapCenterPin } from '@/components/open-street-map';
 
@@ -65,6 +67,17 @@ function calculateHaversineDistance(lat1: number, lon1: number, lat2: number, lo
   return Number((R * c).toFixed(1));
 }
 
+/** "9:00 am – 6:00 pm" for today in the centre's time (IST); empty when closed today or never set. */
+function todayHours(hours: Record<string, string[]> | null | undefined): string {
+  const day = new Date().toLocaleDateString('en-US', { weekday: 'long', timeZone: 'Asia/Kolkata' }).toLowerCase();
+  const [open, close] = hours?.[day] ?? [];
+  const label = (t: string) => {
+    const [h, m] = t.split(':').map(Number);
+    return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
+  };
+  return open && close ? `${label(open)} – ${label(close)}` : '';
+}
+
 export default function PartnerStorefrontPage() {
   const params = useParams();
   const rawSlug = (params?.slug as string) || '';
@@ -72,6 +85,7 @@ export default function PartnerStorefrontPage() {
   const sample = VIZAG_SAMPLE_CENTRES.find((c) => c.slug === rawSlug);
 
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const { locale, tr } = useLanguage();
   const { addItem, items, setIsCartOpen, totalQuantity, subtotal } = useCart();
 
   // Location detection states
@@ -125,8 +139,8 @@ export default function PartnerStorefrontPage() {
           sample.rateCard.map((s, i) => ({
             id: `${sample.id}-${i}`,
             title: s.title,
-            category: 'meeseva',
-            categoryLabel: sample.typeLabel,
+            category: serviceKind(s.title)?.id ?? 'other',
+            categoryLabel: serviceKind(s.title)?.label ?? sample.typeLabel,
             description: '',
             price: s.price,
             turnaround: s.turnaround,
@@ -153,7 +167,7 @@ export default function PartnerStorefrontPage() {
             lng: p.longitude ?? 0,
             rating: p.rating_avg ?? 0,
             reviewCount: p.rating_count ?? 0,
-            openHours: '',
+            openHours: todayHours(p.working_hours),
             landmark: '',
             metroStation: '',
             pincode: p.pincode ?? '',
@@ -167,8 +181,8 @@ export default function PartnerStorefrontPage() {
               .map((s) => ({
                 id: s.id,
                 title: s.name,
-                category: 'meeseva',
-                categoryLabel: 'MeeSeva / Revenue',
+                category: serviceKind(s.name)?.id ?? 'other',
+                categoryLabel: serviceKind(s.name)?.label ?? 'Other service',
                 description: s.description ?? '',
                 price: (s.charge_paise as number) / 100,
                 turnaround: s.estimated_time_text ?? '',
@@ -202,7 +216,7 @@ export default function PartnerStorefrontPage() {
 
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       setIsLocating(false);
-      setGeoNotice('Location is not available in this browser.');
+      setGeoNotice(tr('Location is not available in this browser.', 'ఈ బ్రౌజర్‌లో లొకేషన్ అందుబాటులో లేదు.'));
       return;
     }
 
@@ -214,11 +228,11 @@ export default function PartnerStorefrontPage() {
         const dist = calculateHaversineDistance(uLat, uLng, partner.lat, partner.lng);
         setDistanceKm(dist);
         setIsLocating(false);
-        setGeoNotice(`Location detected! You are approx ${dist} km away from this MeeSeva center.`);
+        setGeoNotice(tr(`You are about ${dist} km from this centre.`, `ఈ కేంద్రం మీకు సుమారు ${dist} కి.మీ. దూరంలో ఉంది.`));
       },
       () => {
         setIsLocating(false);
-        setGeoNotice('Location permission denied.');
+        setGeoNotice(tr('Location permission denied.', 'లొకేషన్ అనుమతి ఇవ్వలేదు.'));
       },
       { timeout: 8000, enableHighAccuracy: true },
     );
@@ -253,13 +267,13 @@ export default function PartnerStorefrontPage() {
     return (
       <div className="max-w-xl mx-auto px-4 py-24 text-center text-zinc-600 space-y-3">
         {loadState === 'loading' ? (
-          <p className="text-sm">Loading centre…</p>
+          <p className="text-sm">{tr('Loading centre…', 'కేంద్రం వివరాలు వస్తున్నాయి…')}</p>
         ) : (
           <>
             <BoyArt pose="not-found" />
-            <p className="text-base font-bold text-zinc-900">We couldn&apos;t find this centre</p>
+            <p className="text-base font-bold text-zinc-900">{tr("We couldn't find this centre", 'ఈ కేంద్రం దొరకలేదు')}</p>
             <Link href="/" className="inline-block rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white">
-              See all centres
+              {tr('See all centres', 'అన్ని కేంద్రాలు చూడండి')}
             </Link>
           </>
         )}
@@ -275,12 +289,12 @@ export default function PartnerStorefrontPage() {
           href="/"
           className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-600 hover:text-zinc-900 transition"
         >
-          ← Back to All Centers
+          ← {tr('Back to All Centers', 'అన్ని కేంద్రాలు')}
         </Link>
         {!sample && (
           <span className="text-[11px] text-zinc-900 font-mono font-bold flex items-center gap-1">
             <Compass className="h-3.5 w-3.5" />
-            <span>OpenStreetMap Verified GPS Pin</span>
+            <span>{tr('OpenStreetMap Verified GPS Pin', 'మ్యాప్‌లో లొకేషన్ ఉంది')}</span>
           </span>
         )}
       </div>
@@ -291,20 +305,20 @@ export default function PartnerStorefrontPage() {
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="cut-corner-badge rounded-md bg-zinc-100 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-zinc-900 border border-zinc-400/30">
-                MeeSeva &amp; CSC Digital Hub
+                {tr('MeeSeva & CSC Digital Hub', 'సేవా కేంద్రం')}
               </span>
               {sample ? (
                 <span className="rounded-full border border-zinc-300 px-3 py-1 text-xs font-bold text-zinc-700">
-                  Sample centre · not bookable yet
+                  {tr('Sample centre · not bookable yet', 'నమూనా కేంద్రం · ఇంకా బుక్ చేయలేరు')}
                 </span>
               ) : (
                 <span className="flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
-                  <ShieldCheck className="h-4 w-4 text-emerald-600" /> ApplyFields Verified Center
+                  <ShieldCheck className="h-4 w-4 text-emerald-600" /> {tr('ApplyFields Verified Center', 'ApplyFields ధృవీకరించిన కేంద్రం')}
                 </span>
               )}
               {distanceKm !== null ? (
                 <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-mono font-bold text-zinc-900">
-                  {distanceKm} km from you
+                  {tr(`${distanceKm} km from you`, `మీ నుంచి ${distanceKm} కి.మీ.`)}
                 </span>
               ) : (
                 <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-mono font-bold text-zinc-600">
@@ -331,7 +345,7 @@ export default function PartnerStorefrontPage() {
                 <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
                 {partner.rating}{' '}
                 <span className="text-zinc-600 font-normal">
-                  ({partner.reviewCount} verified citizen reviews)
+                  {tr(`(${partner.reviewCount} verified citizen reviews)`, `(${partner.reviewCount} మంది రేటింగ్ ఇచ్చారు)`)}
                 </span>
               </span>
               )}
@@ -339,7 +353,7 @@ export default function PartnerStorefrontPage() {
               {partner.openHours && (
                 <span className="flex items-center gap-1.5 text-emerald-700 font-bold border-l border-zinc-200 pl-4">
                   <Clock className="h-3.5 w-3.5" />
-                  Open Today: {partner.openHours}
+                  {tr('Open Today', 'ఈరోజు సమయం')}: {partner.openHours}
                 </span>
               )}
             </div>
@@ -353,7 +367,7 @@ export default function PartnerStorefrontPage() {
               href={`tel:${partner.phone}`}
               className="cut-corner-btn inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-5 py-2.5 text-xs font-bold text-zinc-900 shadow-sm hover:border-zinc-900 hover:text-zinc-900 transition"
             >
-              <Phone className="h-4 w-4 text-zinc-900" /> Call Operator Desk
+              <Phone className="h-4 w-4 text-zinc-900" /> {tr('Call Operator Desk', 'కేంద్రానికి కాల్ చేయండి')}
             </a>
             <a
               href={`https://wa.me/${partner.phone.replace(/[^0-9]/g, '')}`}
@@ -361,7 +375,7 @@ export default function PartnerStorefrontPage() {
               rel="noreferrer"
               className="cut-corner-btn inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-500 transition"
             >
-              <MessageSquare className="h-4 w-4" /> WhatsApp Operator
+              <MessageSquare className="h-4 w-4" /> {tr('WhatsApp Operator', 'వాట్సాప్ చేయండి')}
             </a>
             </>
             )}
@@ -378,11 +392,14 @@ export default function PartnerStorefrontPage() {
               <span className="flex h-2.5 w-2.5 rounded-full bg-zinc-900 animate-ping" />
               <h2 className="text-lg sm:text-xl font-semibold text-zinc-900 flex items-center gap-2">
                 <Compass className="h-5 w-5 text-zinc-900" />
-                OpenStreetMap Storefront Location &amp; Directions
+                {tr('OpenStreetMap Storefront Location & Directions', 'కేంద్రం ఎక్కడ ఉంది')}
               </h2>
             </div>
             <p className="text-xs text-zinc-600">
-              Interactive OpenStreetMap pinpoint for this service center person. Enable your GPS location to view walking / driving distance.
+              {tr(
+                'See this centre on the map. Turn on your location to see how far it is.',
+                'కేంద్రాన్ని మ్యాప్‌లో చూడండి. ఎంత దూరమో తెలుసుకోవడానికి మీ లొకేషన్ ఆన్ చేయండి.',
+              )}
             </p>
           </div>
 
@@ -394,7 +411,7 @@ export default function PartnerStorefrontPage() {
               className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-900/40 bg-zinc-100 px-4 py-2 text-xs font-bold text-zinc-900 hover:bg-zinc-200 transition shadow-sm active:scale-95"
             >
               <LocateFixed className={`h-4 w-4 ${isLocating ? 'animate-spin' : ''}`} />
-              <span>{isLocating ? 'Locating...' : 'Enable My Location'}</span>
+              <span>{isLocating ? tr('Locating...', 'వెతుకుతున్నాం…') : tr('Enable My Location', 'నా లొకేషన్ ఆన్ చేయండి')}</span>
             </button>
 
             <a
@@ -404,7 +421,7 @@ export default function PartnerStorefrontPage() {
               className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-700 transition active:scale-95"
             >
               <Navigation className="h-4 w-4" />
-              <span>Get OpenStreetMap Route</span>
+              <span>{tr('Get OpenStreetMap Route', 'దారి చూపండి')}</span>
               <ExternalLink className="h-3 w-3" />
             </a>
           </div>
@@ -436,7 +453,7 @@ export default function PartnerStorefrontPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             <div className="rounded-2xl bg-zinc-100 p-3.5 space-y-1">
               <span className="text-[10px] font-bold text-zinc-600 uppercase tracking-wider">
-                GPS Coordinates
+                {tr('GPS Coordinates', 'మ్యాప్ పాయింట్')}
               </span>
               <p className="text-xs font-mono font-semibold text-zinc-900">
                 {partner.lat.toFixed(6)}° N, {partner.lng.toFixed(6)}° E
@@ -446,7 +463,7 @@ export default function PartnerStorefrontPage() {
             {partner.metroStation && (
             <div className="rounded-2xl bg-zinc-100 p-3.5 space-y-1">
               <span className="text-[10px] font-bold text-zinc-600 uppercase tracking-wider">
-                Nearest Metro / Transit
+                {tr('Nearest Metro / Transit', 'దగ్గరలోని మెట్రో / బస్సు')}
               </span>
               <p className="text-xs font-bold text-zinc-900 flex items-center gap-1">
                 <Train className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
@@ -458,7 +475,7 @@ export default function PartnerStorefrontPage() {
             {partner.landmark && (
             <div className="rounded-2xl bg-zinc-100 p-3.5 space-y-1">
               <span className="text-[10px] font-bold text-zinc-600 uppercase tracking-wider">
-                Prominent Landmark
+                {tr('Prominent Landmark', 'గుర్తు')}
               </span>
               <p className="text-xs font-bold text-zinc-900 truncate">
                 {partner.landmark}
@@ -468,10 +485,12 @@ export default function PartnerStorefrontPage() {
 
             <div className="rounded-2xl bg-zinc-100 p-3.5 space-y-1">
               <span className="text-[10px] font-bold text-zinc-600 uppercase tracking-wider">
-                Your Distance
+                {tr('Your Distance', 'మీకు ఎంత దూరం')}
               </span>
               <p className="text-xs font-mono font-semibold text-emerald-700">
-                {distanceKm !== null ? `~${distanceKm} km away` : 'Click "Enable Location"'}
+                {distanceKm !== null
+                  ? tr(`~${distanceKm} km away`, `~${distanceKm} కి.మీ.`)
+                  : tr('Click "Enable Location"', 'మీ లొకేషన్ ఆన్ చేయండి')}
               </p>
             </div>
           </div>
@@ -485,22 +504,23 @@ export default function PartnerStorefrontPage() {
           <div>
             <h2 className="text-xl sm:text-2xl font-semibold text-zinc-900 flex items-center gap-2">
               <Building2 className="h-5 w-5 text-zinc-900" />
-              Available Services &amp; Official Rate Card
+              {tr('Available Services & Official Rate Card', 'సేవలు, ధరలు')}
             </h2>
             <p className="text-xs text-zinc-600 mt-0.5">
-              Add services to your visit cart. Arrive at your reserved slot with documents ready.
+              {tr(
+                'Add services to your visit cart. Arrive at your reserved slot with documents ready.',
+                'కావలసిన సేవలు ఎంచుకోండి. బుక్ చేసిన సమయానికి మీ పత్రాలతో రండి.',
+              )}
             </p>
           </div>
 
           {/* Category Filter */}
           <div className="flex flex-wrap gap-1.5 text-xs">
             {[
-              { id: 'all', label: 'All Services' },
-              { id: 'xerox', label: 'Xerox & Print' },
-              { id: 'aadhaar', label: 'Aadhaar' },
-              { id: 'pan', label: 'PAN Card' },
-              { id: 'meeseva', label: 'MeeSeva' },
-              { id: 'exams', label: 'Exam Filing' },
+              { id: 'all', label: 'All Services', te: 'అన్ని సేవలు' },
+              // Only the kinds this centre does, so no tab comes up empty.
+              ...SERVICE_KINDS.filter((k) => partnerServices.some((s) => s.category === k.id)),
+              ...(partnerServices.some((s) => s.category === 'other') ? [{ id: 'other', label: 'Other', te: 'ఇతర' }] : []),
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -512,7 +532,7 @@ export default function PartnerStorefrontPage() {
                     : 'bg-white text-zinc-900 border border-zinc-200 shadow-sm hover:border-zinc-900'
                 }`}
               >
-                {tab.label}
+                {kindLabel(tab, locale)}
               </button>
             ))}
           </div>
@@ -531,27 +551,30 @@ export default function PartnerStorefrontPage() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="cut-corner-badge rounded-md bg-zinc-100 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-zinc-900 border border-zinc-400/30">
-                      {service.categoryLabel}
+                      {kindLabel(SERVICE_KINDS.find((k) => k.id === service.category) ?? { label: service.categoryLabel, te: 'ఇతర సేవ' }, locale)}
                     </span>
                     <span className="font-mono text-base font-semibold text-zinc-900">
                       ₹{service.price}
                     </span>
                   </div>
 
-                  <h3 className="text-sm font-semibold text-zinc-900 leading-snug">{service.title}</h3>
+                  <h3 className="flex items-center gap-3 text-sm font-semibold text-zinc-900 leading-snug">
+                    <ServiceIcon kind={service.category} className="size-7 shrink-0 stroke-[1.5]" />
+                    {service.title}
+                  </h3>
                   <p className="text-xs text-zinc-600 leading-relaxed">{service.description}</p>
 
                   <div className="flex items-center gap-1.5 text-[11px] text-zinc-600 font-semibold">
                     <Clock className="h-3 w-3 text-zinc-900" />
                     <span>
-                      Turnaround: <strong className="text-zinc-900">{service.turnaround}</strong>
+                      {tr('Turnaround', 'పట్టే సమయం')}: <strong className="text-zinc-900">{service.turnaround}</strong>
                     </span>
                   </div>
 
                   {service.requiredDocs.length > 0 && (
                     <div className="space-y-1 pt-1">
                       <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">
-                        Documents Needed:
+                        {tr('Documents Needed', 'కావలసిన పత్రాలు')}:
                       </p>
                       <div className="flex flex-wrap gap-1">
                         {service.requiredDocs.map((doc, idx) => (
@@ -570,7 +593,7 @@ export default function PartnerStorefrontPage() {
                 <div className="mt-5 pt-3 border-t border-zinc-200">
                   {sample ? (
                     <p className="py-2 text-center text-xs font-semibold text-zinc-500">
-                      Example price · booking opens when a real centre joins
+                      {tr('Example price · booking opens when a real centre joins', 'ఉదాహరణ ధర · నిజమైన కేంద్రం చేరాక బుకింగ్ మొదలవుతుంది')}
                     </p>
                   ) : inCart ? (
                     <button
@@ -578,7 +601,7 @@ export default function PartnerStorefrontPage() {
                       onClick={() => setIsCartOpen(true)}
                       className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-300 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition"
                     >
-                      <Check className="h-4 w-4" /> Added (Open Cart)
+                      <Check className="h-4 w-4" /> {tr('Added (Open Cart)', 'చేర్చాం (కార్ట్ చూడండి)')}
                     </button>
                   ) : (
                     <button
@@ -597,7 +620,7 @@ export default function PartnerStorefrontPage() {
                       }
                       className="cut-corner-btn inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-zinc-900 py-2 text-xs font-bold text-white hover:bg-zinc-700 transition active:scale-95"
                     >
-                      <Plus className="h-4 w-4" /> Add to Visit Cart
+                      <Plus className="h-4 w-4" /> {tr('Add to Visit Cart', 'ఎంచుకోండి')}
                     </button>
                   )}
                 </div>
@@ -617,10 +640,10 @@ export default function PartnerStorefrontPage() {
               </div>
               <div>
                 <p className="text-xs font-bold text-zinc-900">
-                  {totalQuantity} {totalQuantity === 1 ? 'service' : 'services'} added
+                  {tr(`${totalQuantity} ${totalQuantity === 1 ? 'service' : 'services'} added`, `${totalQuantity} సేవలు ఎంచుకున్నారు`)}
                 </p>
                 <p className="text-[11px] text-zinc-900 font-mono font-semibold">
-                  Total: ₹{subtotal}
+                  {tr('Total', 'మొత్తం')}: ₹{subtotal}
                 </p>
               </div>
             </div>
@@ -630,7 +653,7 @@ export default function PartnerStorefrontPage() {
               onClick={() => setIsCartOpen(true)}
               className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-700 transition active:scale-95"
             >
-              <span>View Cart &amp; Book Slot</span>
+              <span>{tr('View Cart & Book Slot', 'కార్ట్ చూసి బుక్ చేయండి')}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>

@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { getMyBookings } from '@/lib/api';
+import { useLanguage } from '@/lib/i18n';
 
 /** Bookings still going on: one the centre sent back first, then the soonest. Slots from past days that never started are left out. */
 export function activeBookings(items: BookingDetail[], now = new Date()): BookingDetail[] {
@@ -23,14 +24,15 @@ export function activeBookings(items: BookingDetail[], now = new Date()): Bookin
     );
 }
 
-const HEADING: Partial<Record<BookingDetail['status'], string>> = {
-  needs_fix: 'The centre needs something from you',
-  in_progress: 'Being worked on now',
-  new: 'Your next visit, waiting for the centre to confirm',
+const HEADING: Partial<Record<BookingDetail['status'], [en: string, te: string]>> = {
+  needs_fix: ['The centre needs something from you', 'కేంద్రానికి మీ నుంచి ఒకటి కావాలి'],
+  in_progress: ['Being worked on now', 'ఇప్పుడు పని జరుగుతోంది'],
+  new: ['Your next visit, waiting for the centre to confirm', 'మీ తదుపరి సందర్శన, కేంద్రం నిర్ధారణ కోసం వేచి ఉంది'],
 };
 
 /** Signed-in home: the booking that matters next. Shows nothing when there is none. */
 export function NextVisit() {
+  const { locale, tr } = useLanguage();
   const [bookings, setBookings] = useState<BookingDetail[]>([]);
 
   useEffect(() => {
@@ -47,14 +49,14 @@ export function NextVisit() {
   if (!next) return null;
 
   const when = next.appointment_at
-    ? new Date(next.appointment_at).toLocaleString('en-IN', {
+    ? new Date(next.appointment_at).toLocaleString(locale === 'te' ? 'te-IN' : 'en-IN', {
         weekday: 'short',
         day: 'numeric',
         month: 'short',
         hour: 'numeric',
         minute: '2-digit',
       })
-    : 'No time set';
+    : tr('No time set', 'సమయం నిర్ణయించలేదు');
 
   return (
     <section
@@ -63,9 +65,9 @@ export function NextVisit() {
     >
       <div className="min-w-0">
         <h2 id="next-visit-heading" className="text-sm text-zinc-600">
-          {HEADING[next.status] ?? 'Your next visit'}
+          {tr(...(HEADING[next.status] ?? ['Your next visit', 'మీ తదుపరి సందర్శన']))}
         </h2>
-        <p className="mt-1 text-lg font-semibold tracking-[-0.01em]">{next.service_name ?? 'Service request'}</p>
+        <p className="mt-1 text-lg font-semibold tracking-[-0.01em]">{next.service_name ?? tr('Service request', 'సేవా అభ్యర్థన')}</p>
         <p className="mt-0.5 text-sm text-zinc-600">
           {when}, {next.partner_business_name}
         </p>
@@ -73,18 +75,18 @@ export function NextVisit() {
       <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-3">
         {next.start_code && (
           <p className="text-sm text-zinc-600">
-            Start code <span className="ml-1 text-lg font-semibold tabular-nums tracking-widest text-zinc-900">{next.start_code}</span>
+            {tr('Start code', 'ప్రారంభ కోడ్')} <span className="ml-1 text-lg font-semibold tabular-nums tracking-widest text-zinc-900">{next.start_code}</span>
           </p>
         )}
         <Link
           href={`/bookings/${next.id}`}
           className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
         >
-          View booking <ArrowRight className="size-4" aria-hidden="true" />
+          {tr('View booking', 'బుకింగ్ చూడండి')} <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
         {bookings.length > 1 && (
           <Link href="/my-bookings" className="text-sm text-zinc-900 underline-offset-4 hover:underline">
-            {bookings.length - 1} more
+            {tr(`${bookings.length - 1} more`, `మరో ${bookings.length - 1}`)}
           </Link>
         )}
       </div>

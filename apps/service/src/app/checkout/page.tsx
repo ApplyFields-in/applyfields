@@ -27,12 +27,15 @@ import type { SavedAddress } from '@applyfields/types';
 import { counterFeePaise } from '@applyfields/types/src/fees';
 import { ShareLockerDocuments } from '@/components/share-locker-documents';
 import { trackServiceEvent } from '@/lib/analytics/tracker';
+import { addressLabel, useLanguage } from '@/lib/i18n';
 
 export default function CheckoutPage() {
   const { items, partner, subtotal, totalQuantity, clearCart } = useCart();
   const counterFee = counterFeePaise(Math.round(subtotal * 100)) / 100;
   const orderTotal = subtotal + counterFee;
   const { user } = useAuth();
+  // Page text only: what we send to the centre (user_note) stays in English for its desk
+  const { locale, tr, trError } = useLanguage();
   const router = useRouter();
 
   // Selected date & slot
@@ -80,16 +83,16 @@ export default function CheckoutPage() {
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-clay-card text-zinc-500">
           <ShoppingBag className="h-8 w-8 text-zinc-900" />
         </div>
-        <h2 className="text-xl font-semibold text-zinc-900">Your visit cart is empty</h2>
+        <h2 className="text-xl font-semibold text-zinc-900">{tr('Your visit cart is empty', 'మీ కార్ట్ ఖాళీగా ఉంది')}</h2>
         <p className="text-xs text-zinc-600 font-medium">
-          Please select services from a verified partner center before booking a slot.
+          {tr('Please select services from a verified partner center before booking a slot.', 'ముందు ఒక కేంద్రంలో మీకు కావాల్సిన సేవలను ఎంచుకోండి.')}
         </p>
         <div className="pt-2">
           <Link
             href="/"
             className="cut-corner-btn inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-zinc-700"
           >
-            ← Explore Centers &amp; Services
+            {tr('← Explore Centers & Services', '← కేంద్రాలు, సేవలు చూడండి')}
           </Link>
         </div>
       </div>
@@ -99,18 +102,18 @@ export default function CheckoutPage() {
   async function handleConfirmBooking() {
     setSubmitError(null);
     if (!candidateName.trim() || !candidatePhone.trim()) {
-      setSubmitError('Please enter your name and mobile number.');
+      setSubmitError(tr('Please enter your name and mobile number.', 'దయచేసి మీ పేరు, మొబైల్ నంబర్ రాయండి.'));
       return;
     }
     if (!selectedSlot) {
-      setSubmitError('Please pick a time slot.');
+      setSubmitError(tr('Please pick a time slot.', 'దయచేసి ఒక సమయం ఎంచుకోండి.'));
       return;
     }
 
     // Check if partner has a valid database UUID
     const isUuid = !!partner?.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(partner.id);
     if (!isUuid || !partner) {
-      setSubmitError('Please choose a centre from the list before booking.');
+      setSubmitError(tr('Please choose a centre from the list before booking.', 'బుక్ చేసే ముందు జాబితా నుండి ఒక కేంద్రం ఎంచుకోండి.'));
       return;
     }
 
@@ -152,10 +155,10 @@ export default function CheckoutPage() {
           bookingRecordId = bookingRes.data.id;
           token = `AF-${bookingRes.data.id.slice(0, 8).toUpperCase()}`;
         } else {
-          setSubmitError(bookingRes.error || 'The centre could not take this booking. Please try another time.');
+          setSubmitError(trError(bookingRes.error, 'The centre could not take this booking. Please try another time.', 'కేంద్రం ఈ బుకింగ్ తీసుకోలేకపోయింది. వేరే సమయం ప్రయత్నించండి.'));
         }
       } catch {
-        setSubmitError('We could not reach the server. Please check your internet and try again.');
+        setSubmitError(tr('We could not reach the server. Please check your internet and try again.', 'సర్వర్‌కు చేరలేకపోయాం. మీ ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి.'));
       }
     }
 
@@ -215,13 +218,15 @@ export default function CheckoutPage() {
           href="/"
           className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-600 hover:text-zinc-900 transition"
         >
-          ← Return to Services
+          {tr('← Return to Services', '← సేవలకు తిరిగి వెళ్ళండి')}
         </Link>
         <h1 className="text-2xl sm:text-3xl font-semibold text-zinc-900 tracking-tight mt-2">
-          Reserve Appointment Window
+          {tr('Reserve Appointment Window', 'మీ సమయం బుక్ చేయండి')}
         </h1>
         <p className="text-xs text-zinc-600 mt-1 font-medium">
-          Lock in your reserved time slot at <strong className="text-zinc-900">{partner?.name}</strong>.
+          {tr('Lock in your reserved time slot at ', '')}
+          <strong className="text-zinc-900">{partner?.name}</strong>
+          {tr('.', ' లో మీ సమయాన్ని ఖరారు చేసుకోండి.')}
         </p>
       </div>
 
@@ -232,12 +237,12 @@ export default function CheckoutPage() {
           <div className="cut-corner-card rounded-2xl border border-white bg-white p-6 space-y-4 shadow-clay-card">
             <h2 className="text-sm font-semibold text-zinc-900 flex items-center gap-2">
               <User className="h-4 w-4 text-zinc-900" />
-              1. Candidate &amp; Contact Details
+              {tr('1. Candidate & Contact Details', '1. మీ పేరు, ఫోన్ నంబర్')}
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="block text-zinc-600 font-bold mb-1">Full Name *</label>
+                <label className="block text-zinc-600 font-bold mb-1">{tr('Full Name *', 'పూర్తి పేరు *')}</label>
                 <input
                   type="text"
                   value={candidateName}
@@ -247,7 +252,7 @@ export default function CheckoutPage() {
               </div>
 
               <div>
-                <label className="block text-zinc-600 font-bold mb-1">Mobile Number (+91) *</label>
+                <label className="block text-zinc-600 font-bold mb-1">{tr('Mobile Number (+91) *', 'మొబైల్ నంబర్ (+91) *')}</label>
                 <input
                   type="text"
                   value={candidatePhone}
@@ -262,10 +267,10 @@ export default function CheckoutPage() {
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-zinc-600 flex items-center gap-1.5">
                     <MapPin className="h-3.5 w-3.5 text-zinc-900" />
-                    Saved Address (optional reference for desk)
+                    {tr('Saved Address (optional reference for desk)', 'సేవ్ చేసిన చిరునామా (అవసరమైతే)')}
                   </span>
                   <Link href="/profile" className="text-[11px] font-bold text-zinc-900 hover:underline">
-                    Manage Addresses →
+                    {tr('Manage Addresses →', 'చిరునామాలు మార్చండి →')}
                   </Link>
                 </div>
                 {savedAddresses.length > 0 ? (
@@ -283,7 +288,7 @@ export default function CheckoutPage() {
                               : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-zinc-900 hover:text-zinc-900'
                           }`}
                         >
-                          <span className="font-bold">{addr.label}</span>
+                          <span className="font-bold">{addressLabel(addr.label, locale)}</span>
                           <span className="truncate max-w-[180px]">
                             · {[addr.area, addr.pincode].filter(Boolean).join(', ')}
                           </span>
@@ -293,7 +298,7 @@ export default function CheckoutPage() {
                   </div>
                 ) : (
                   <p className="text-[11px] text-zinc-600">
-                    No saved addresses yet. Add one in your Profile to attach it in one click.
+                    {tr('No saved addresses yet. Add one in your Profile to attach it in one click.', 'ఇంకా చిరునామా సేవ్ చేయలేదు. మీ ప్రొఫైల్‌లో ఒకటి చేర్చండి.')}
                   </p>
                 )}
               </div>
@@ -305,10 +310,10 @@ export default function CheckoutPage() {
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-zinc-900 flex items-center gap-2">
                 <FileCheck2 className="h-4 w-4 text-zinc-900" />
-                2. Dynamic Service Requirements Intake
+                {tr('2. Dynamic Service Requirements Intake', '2. మీ సేవ వివరాలు')}
               </h2>
               <span className="cut-corner-badge rounded-md bg-zinc-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-zinc-900 border border-zinc-400/30 flex items-center gap-1">
-                <CheckCircle2 className="h-3 w-3" /> Auto-Configured for Cart
+                <CheckCircle2 className="h-3 w-3" /> {tr('Auto-Configured for Cart', 'మీ సేవలకు తగినవి')}
               </span>
             </div>
 
@@ -323,7 +328,7 @@ export default function CheckoutPage() {
           <div className="space-y-3">
             <h2 className="text-sm font-semibold text-zinc-900 flex items-center gap-2">
               <Calendar className="h-4 w-4 text-zinc-900" />
-              3. Partner Reserved Time Slot
+              {tr('3. Partner Reserved Time Slot', '3. తేదీ, సమయం')}
             </h2>
 
             <SlotPicker
@@ -345,14 +350,14 @@ export default function CheckoutPage() {
           <div className="cut-corner-card rounded-2xl border border-white bg-white p-6 space-y-5 sticky top-24 shadow-clay-card">
             <h2 className="text-sm font-semibold text-zinc-900 flex items-center gap-2 border-b border-zinc-200 pb-3">
               <ShoppingBag className="h-4 w-4 text-zinc-900" />
-              Order &amp; Slot Summary
+              {tr('Order & Slot Summary', 'మీ బుకింగ్ వివరాలు')}
             </h2>
 
             {/* Partner Details */}
             {partner && (
               <div className="rounded-2xl bg-zinc-100 p-3.5 space-y-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-600">
-                  Selected Center
+                  {tr('Selected Center', 'ఎంచుకున్న కేంద్రం')}
                 </span>
                 <div className="text-xs font-semibold text-zinc-900">{partner.name}</div>
                 <div className="flex items-start gap-1.5 text-[11px] text-zinc-600 pt-0.5 font-medium">
@@ -365,7 +370,7 @@ export default function CheckoutPage() {
             {/* Reserved Slot Pill */}
             <div className="rounded-2xl border border-zinc-400/40 bg-zinc-100 p-3.5 space-y-1">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-900">
-                Reserved Appointment Window
+                {tr('Reserved Appointment Window', 'మీ సమయం')}
               </span>
               <div className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5 text-zinc-900" /> {selectedDate}
@@ -378,7 +383,7 @@ export default function CheckoutPage() {
             {/* Services List */}
             <div className="space-y-2 border-t border-zinc-200 pt-3">
               <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-600">
-                Selected Services ({totalQuantity})
+                {tr('Selected Services', 'ఎంచుకున్న సేవలు')} ({totalQuantity})
               </span>
               <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                 {items.map((it) => (
@@ -393,16 +398,16 @@ export default function CheckoutPage() {
             {/* Pricing Breakdown */}
             <div className="space-y-2 border-t border-zinc-200 pt-3 text-xs">
               <div className="flex justify-between text-zinc-600 font-medium">
-                <span>Services Subtotal:</span>
+                <span>{tr('Services Subtotal:', 'సేవల ధర:')}</span>
                 <span className="font-mono font-semibold text-zinc-900">₹{subtotal}</span>
               </div>
               <div className="flex justify-between text-zinc-600 font-medium">
-                <span>Counter Fee:</span>
+                <span>{tr('Counter Fee:', 'కౌంటర్ రుసుము:')}</span>
                 <span className="font-mono font-semibold text-zinc-900">₹{counterFee}</span>
               </div>
-              <p className="-mt-1 text-[10px] text-zinc-500">₹5 for services under ₹50, ₹10 from ₹50 up.</p>
+              <p className="-mt-1 text-[10px] text-zinc-500">{tr('₹5 for services under ₹50, ₹10 from ₹50 up.', '₹50 లోపు సేవలకు ₹5, ₹50 నుండి ₹10.')}</p>
               <div className="flex justify-between border-t border-zinc-200 pt-2 text-sm font-semibold text-zinc-900">
-                <span>Estimated Total:</span>
+                <span>{tr('Estimated Total:', 'మొత్తం (అంచనా):')}</span>
                 <span className="font-mono text-zinc-900 text-base">₹{orderTotal}</span>
               </div>
             </div>
@@ -410,7 +415,7 @@ export default function CheckoutPage() {
             {/* Payment Choice */}
             <div className="space-y-2 border-t border-zinc-200 pt-3">
               <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-600">
-                Payment Option
+                {tr('Payment Option', 'ఎలా చెల్లిస్తారు?')}
               </span>
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <button
@@ -422,7 +427,7 @@ export default function CheckoutPage() {
                       : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-900'
                   }`}
                 >
-                  Pay at Counter
+                  {tr('Pay at Counter', 'కౌంటర్ వద్ద చెల్లిస్తాను')}
                 </button>
                 <button
                   type="button"
@@ -433,7 +438,7 @@ export default function CheckoutPage() {
                       : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-900'
                   }`}
                 >
-                  Pay Online (UPI)
+                  {tr('Pay Online (UPI)', 'ఆన్‌లైన్ (UPI)')}
                 </button>
               </div>
             </div>
@@ -452,17 +457,17 @@ export default function CheckoutPage() {
               className="cut-corner-btn w-full rounded-2xl bg-zinc-900 py-3.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-zinc-700 active:scale-[0.99] transition disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {isSubmitting ? (
-                'Reserving Slot...'
+                tr('Reserving Slot...', 'బుక్ అవుతోంది...')
               ) : (
                 <>
-                  Confirm &amp; Lock Slot <ArrowRight className="h-4 w-4" />
+                  {tr('Confirm & Lock Slot', 'బుకింగ్ ఖరారు చేయండి')} <ArrowRight className="h-4 w-4" />
                 </>
               )}
             </button>
 
             <div className="flex items-center gap-2 text-[10px] text-zinc-600 justify-center font-medium">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-              <span>Prices are set by the centre · Pay at the counter</span>
+              <span>{tr('Prices are set by the centre · Pay at the counter', 'ధరలు కేంద్రం నిర్ణయిస్తుంది · కౌంటర్ వద్ద చెల్లించండి')}</span>
 
             </div>
           </div>

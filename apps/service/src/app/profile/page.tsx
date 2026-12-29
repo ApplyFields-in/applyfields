@@ -26,6 +26,7 @@ import {
 import type { MeResponse, SavedAddress, SaveAddressInput, UserProfile } from '@applyfields/types';
 import { BoyArt, Spinner, flashToast } from '@applyfields/ui';
 import { useAuth } from '@/lib/auth-context';
+import { addressLabel, useLanguage } from '@/lib/i18n';
 import {
   apiGet,
   apiPut,
@@ -37,46 +38,47 @@ import {
 } from '@/lib/api';
 
 const INDIAN_STATES = [
-  { code: 'AP', name: 'Andhra Pradesh' },
-  { code: 'AR', name: 'Arunachal Pradesh' },
-  { code: 'AS', name: 'Assam' },
-  { code: 'BR', name: 'Bihar' },
-  { code: 'CG', name: 'Chhattisgarh' },
-  { code: 'GA', name: 'Goa' },
-  { code: 'GJ', name: 'Gujarat' },
-  { code: 'HR', name: 'Haryana' },
-  { code: 'HP', name: 'Himachal Pradesh' },
-  { code: 'JH', name: 'Jharkhand' },
-  { code: 'KA', name: 'Karnataka' },
-  { code: 'KL', name: 'Kerala' },
-  { code: 'MP', name: 'Madhya Pradesh' },
-  { code: 'MH', name: 'Maharashtra' },
-  { code: 'MN', name: 'Manipur' },
-  { code: 'ML', name: 'Meghalaya' },
-  { code: 'MZ', name: 'Mizoram' },
-  { code: 'NL', name: 'Nagaland' },
-  { code: 'OD', name: 'Odisha' },
-  { code: 'PB', name: 'Punjab' },
-  { code: 'RJ', name: 'Rajasthan' },
-  { code: 'SK', name: 'Sikkim' },
-  { code: 'TN', name: 'Tamil Nadu' },
-  { code: 'TS', name: 'Telangana' },
-  { code: 'TR', name: 'Tripura' },
-  { code: 'UP', name: 'Uttar Pradesh' },
-  { code: 'UK', name: 'Uttarakhand' },
-  { code: 'WB', name: 'West Bengal' },
-  { code: 'AN', name: 'Andaman & Nicobar' },
-  { code: 'CH', name: 'Chandigarh' },
-  { code: 'DH', name: 'Dadra & Nagar Haveli and Daman & Diu' },
-  { code: 'DL', name: 'Delhi' },
-  { code: 'JK', name: 'Jammu & Kashmir' },
-  { code: 'LA', name: 'Ladakh' },
-  { code: 'LD', name: 'Lakshadweep' },
-  { code: 'PY', name: 'Puducherry' },
+  { code: 'AP', name: 'Andhra Pradesh', te: 'ఆంధ్రప్రదేశ్' },
+  { code: 'AR', name: 'Arunachal Pradesh', te: 'అరుణాచల్ ప్రదేశ్' },
+  { code: 'AS', name: 'Assam', te: 'అస్సాం' },
+  { code: 'BR', name: 'Bihar', te: 'బీహార్' },
+  { code: 'CG', name: 'Chhattisgarh', te: 'ఛత్తీస్‌గఢ్' },
+  { code: 'GA', name: 'Goa', te: 'గోవా' },
+  { code: 'GJ', name: 'Gujarat', te: 'గుజరాత్' },
+  { code: 'HR', name: 'Haryana', te: 'హర్యానా' },
+  { code: 'HP', name: 'Himachal Pradesh', te: 'హిమాచల్ ప్రదేశ్' },
+  { code: 'JH', name: 'Jharkhand', te: 'జార్ఖండ్' },
+  { code: 'KA', name: 'Karnataka', te: 'కర్ణాటక' },
+  { code: 'KL', name: 'Kerala', te: 'కేరళ' },
+  { code: 'MP', name: 'Madhya Pradesh', te: 'మధ్యప్రదేశ్' },
+  { code: 'MH', name: 'Maharashtra', te: 'మహారాష్ట్ర' },
+  { code: 'MN', name: 'Manipur', te: 'మణిపూర్' },
+  { code: 'ML', name: 'Meghalaya', te: 'మేఘాలయ' },
+  { code: 'MZ', name: 'Mizoram', te: 'మిజోరం' },
+  { code: 'NL', name: 'Nagaland', te: 'నాగాలాండ్' },
+  { code: 'OD', name: 'Odisha', te: 'ఒడిశా' },
+  { code: 'PB', name: 'Punjab', te: 'పంజాబ్' },
+  { code: 'RJ', name: 'Rajasthan', te: 'రాజస్థాన్' },
+  { code: 'SK', name: 'Sikkim', te: 'సిక్కిం' },
+  { code: 'TN', name: 'Tamil Nadu', te: 'తమిళనాడు' },
+  { code: 'TS', name: 'Telangana', te: 'తెలంగాణ' },
+  { code: 'TR', name: 'Tripura', te: 'త్రిపుర' },
+  { code: 'UP', name: 'Uttar Pradesh', te: 'ఉత్తరప్రదేశ్' },
+  { code: 'UK', name: 'Uttarakhand', te: 'ఉత్తరాఖండ్' },
+  { code: 'WB', name: 'West Bengal', te: 'పశ్చిమ బెంగాల్' },
+  { code: 'AN', name: 'Andaman & Nicobar', te: 'అండమాన్ నికోబార్' },
+  { code: 'CH', name: 'Chandigarh', te: 'చండీగఢ్' },
+  { code: 'DH', name: 'Dadra & Nagar Haveli and Daman & Diu', te: 'దాద్రా నగర్ హవేలీ, డామన్ డయ్యూ' },
+  { code: 'DL', name: 'Delhi', te: 'ఢిల్లీ' },
+  { code: 'JK', name: 'Jammu & Kashmir', te: 'జమ్మూ కాశ్మీర్' },
+  { code: 'LA', name: 'Ladakh', te: 'లడఖ్' },
+  { code: 'LD', name: 'Lakshadweep', te: 'లక్షద్వీప్' },
+  { code: 'PY', name: 'Puducherry', te: 'పుదుచ్చేరి' },
 ];
 
 export default function ServiceProfilePage() {
   const { user, isLoggedIn, loading: authLoading } = useAuth();
+  const { locale, tr, trError } = useLanguage();
   const [me, setMe] = useState<MeResponse | null>(null);
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
   const [loadingData, setLoadingData] = useState(true);
@@ -128,7 +130,7 @@ export default function ServiceProfilePage() {
   async function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault();
     if (fullName.trim().length < 2) {
-      flashToast('Please enter your full name.');
+      flashToast(tr('Please enter your full name.', 'దయచేసి మీ పూర్తి పేరు రాయండి.'));
       return;
     }
     setSavingProfile(true);
@@ -139,7 +141,7 @@ export default function ServiceProfilePage() {
     });
     setSavingProfile(false);
     if (res.error || !res.data) {
-      flashToast(res.error || 'Could not update profile.');
+      flashToast(trError(res.error, 'Could not update profile.', 'ప్రొఫైల్ మారలేదు.'), 'error');
       return;
     }
     setMe((prev) => (prev ? { ...prev, profile: res.data! } : prev));
@@ -154,13 +156,13 @@ export default function ServiceProfilePage() {
         } catch {}
       }
     }
-    flashToast('Profile updated successfully!');
+    flashToast(tr('Profile updated successfully!', 'ప్రొఫైల్ మారింది!'));
   }
 
   async function handleAddAddress(e: React.FormEvent) {
     e.preventDefault();
     if (!addrLine.trim() || !addrCity.trim() || !/^\d{6}$/.test(addrPincode.trim())) {
-      flashToast('Enter address line, city, and a 6-digit PIN code.');
+      flashToast(tr('Enter address line, city, and a 6-digit PIN code.', 'చిరునామా, ఊరు, 6 అంకెల పిన్ కోడ్ రాయండి.'));
       return;
     }
     setSavingAddr(true);
@@ -198,7 +200,7 @@ export default function ServiceProfilePage() {
     const res = await saveMyAddress(payload);
     setSavingAddr(false);
     if (res.error || !res.data) {
-      flashToast(res.error || 'Could not save address.');
+      flashToast(trError(res.error, 'Could not save address.', 'చిరునామా సేవ్ కాలేదు.'), 'error');
       return;
     }
     setAddresses(res.data);
@@ -206,14 +208,14 @@ export default function ServiceProfilePage() {
     setAddrLine('');
     setAddrCity('');
     setAddrPincode('');
-    flashToast('Saved address added.');
+    flashToast(tr('Saved address added.', 'చిరునామా సేవ్ అయింది.'));
   }
 
   async function handleDeleteAddress(id: string) {
     const res = await deleteMyAddress(id);
     if (res.data) {
       setAddresses(res.data);
-      flashToast('Address removed.');
+      flashToast(tr('Address removed.', 'చిరునామా తీసివేశాం.'));
     }
   }
 
@@ -221,7 +223,7 @@ export default function ServiceProfilePage() {
     return (
       <div className="mx-auto max-w-4xl px-4 py-20 flex flex-col items-center justify-center gap-3">
         <Spinner size={32} className="text-zinc-900" />
-        <p className="text-xs font-semibold text-zinc-600">Loading your Services Hub profile…</p>
+        <p className="text-xs font-semibold text-zinc-600">{tr('Loading your Services Hub profile…', 'మీ ప్రొఫైల్ వస్తోంది…')}</p>
       </div>
     );
   }
@@ -231,9 +233,9 @@ export default function ServiceProfilePage() {
       <div className="mx-auto max-w-md px-4 py-20 text-center space-y-5">
         <BoyArt pose="sign-in" className="max-w-xs" />
         <div className="space-y-2">
-          <h1 className="text-2xl font-semibold text-zinc-900">Sign in to view your profile</h1>
+          <h1 className="text-2xl font-semibold text-zinc-900">{tr('Sign in to view your profile', 'మీ ప్రొఫైల్ చూడటానికి సైన్ ఇన్ చేయండి')}</h1>
           <p className="text-xs text-zinc-600 leading-relaxed">
-            Access your saved addresses, pre-filled booking identity, and slot history across verified MeeSeva &amp; CSC centers.
+            {tr('Access your saved addresses, pre-filled booking identity, and slot history across verified MeeSeva & CSC centers.', 'మీ చిరునామాలు, వివరాలు, బుకింగ్‌లు అన్నీ ఇక్కడ ఉంటాయి.')}
           </p>
         </div>
         <Link
@@ -241,7 +243,7 @@ export default function ServiceProfilePage() {
           className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-zinc-900 py-3 text-xs font-bold text-white hover:bg-zinc-700 transition"
         >
           <LogIn className="size-4" />
-          Sign In to Services Hub
+          {tr('Sign In to Services Hub', 'సైన్ ఇన్ చేయండి')}
         </Link>
       </div>
     );
@@ -249,14 +251,15 @@ export default function ServiceProfilePage() {
 
   const profile = me?.profile;
   const apiUser = me?.user;
-  const displayName = profile?.full_name?.trim() || user?.full_name?.trim() || apiUser?.email?.split('@')[0] || 'Citizen';
+  const displayName = profile?.full_name?.trim() || user?.full_name?.trim() || apiUser?.email?.split('@')[0] || tr('Citizen', 'పౌరుడు');
   const initials = displayName
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((p) => p[0]?.toUpperCase() || '')
     .join('') || 'AF';
-  const stateName = INDIAN_STATES.find((s) => s.code === profile?.state_code)?.name;
+  const state = INDIAN_STATES.find((s) => s.code === profile?.state_code);
+  const stateName = state && tr(state.name, state.te);
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8 pb-20 space-y-6">
@@ -267,7 +270,7 @@ export default function ServiceProfilePage() {
           className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-600 hover:text-zinc-900 transition"
         >
           <ArrowLeft className="size-3.5" />
-          Back to Services Hub
+          {tr('Back to Services Hub', 'సేవలకు తిరిగి వెళ్ళండి')}
         </Link>
         <a
           href={`${MAIN_WEB_URL}/profile`}
@@ -275,7 +278,7 @@ export default function ServiceProfilePage() {
           rel="noreferrer"
           className="inline-flex items-center gap-1 text-xs font-bold text-zinc-900 hover:underline"
         >
-          Full Candidate Profile <ExternalLink className="size-3" />
+          {tr('Full Candidate Profile', 'పూర్తి ప్రొఫైల్')} <ExternalLink className="size-3" />
         </a>
       </div>
 
@@ -293,7 +296,7 @@ export default function ServiceProfilePage() {
                 </h1>
                 {(apiUser?.email_verified || apiUser?.phone_verified) && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-                    <BadgeCheck className="size-3.5" /> Verified Citizen
+                    <BadgeCheck className="size-3.5" /> {tr('Verified Citizen', 'ధృవీకరించినది')}
                   </span>
                 )}
               </div>
@@ -326,14 +329,14 @@ export default function ServiceProfilePage() {
             className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs font-bold text-zinc-900 hover:border-zinc-900 hover:text-zinc-900 transition shrink-0"
           >
             {editingProfile ? <X className="size-3.5" /> : <Pencil className="size-3.5 text-zinc-900" />}
-            <span>{editingProfile ? 'Cancel' : 'Edit Profile'}</span>
+            <span>{editingProfile ? tr('Cancel', 'వద్దు') : tr('Edit Profile', 'ప్రొఫైల్ మార్చండి')}</span>
           </button>
         </div>
 
         {editingProfile && (
           <form onSubmit={handleSaveProfile} className="mt-6 pt-5 border-t border-zinc-100 grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-bold text-zinc-900 mb-1">Full Name *</label>
+              <label className="block text-xs font-bold text-zinc-900 mb-1">{tr('Full Name *', 'పూర్తి పేరు *')}</label>
               <input
                 type="text"
                 value={fullName}
@@ -343,27 +346,27 @@ export default function ServiceProfilePage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-zinc-900 mb-1">State</label>
+              <label className="block text-xs font-bold text-zinc-900 mb-1">{tr('State', 'రాష్ట్రం')}</label>
               <select
                 value={stateCode}
                 onChange={(e) => setStateCode(e.target.value)}
                 className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs font-semibold text-zinc-900 focus:border-zinc-900 focus:bg-white focus:outline-none"
               >
-                <option value="">Select state</option>
+                <option value="">{tr('Select state', 'రాష్ట్రం ఎంచుకోండి')}</option>
                 {INDIAN_STATES.map((s) => (
                   <option key={s.code} value={s.code}>
-                    {s.name}
+                    {tr(s.name, s.te)}
                   </option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-zinc-900 mb-1">District / City</label>
+              <label className="block text-xs font-bold text-zinc-900 mb-1">{tr('District / City', 'జిల్లా / ఊరు')}</label>
               <input
                 type="text"
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                placeholder="e.g. Hyderabad"
+                placeholder={tr('e.g. Hyderabad', 'ఉదా: హైదరాబాద్')}
                 className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs font-semibold text-zinc-900 focus:border-zinc-900 focus:bg-white focus:outline-none"
               />
             </div>
@@ -374,7 +377,7 @@ export default function ServiceProfilePage() {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-zinc-700 disabled:opacity-50"
               >
                 {savingProfile ? <Spinner size={14} className="text-white" /> : <Check className="size-3.5" />}
-                <span>Save Changes</span>
+                <span>{tr('Save Changes', 'సేవ్ చేయండి')}</span>
               </button>
             </div>
           </form>
@@ -392,9 +395,9 @@ export default function ServiceProfilePage() {
           </span>
           <div>
             <h2 className="text-sm font-semibold text-zinc-900 group-hover:text-zinc-900 transition">
-              My Bookings &amp; Slips
+              {tr('My Bookings & Slips', 'నా బుకింగ్‌లు, స్లిప్‌లు')}
             </h2>
-            <p className="text-xs text-zinc-600 mt-0.5">Track active slots, start codes &amp; receipts.</p>
+            <p className="text-xs text-zinc-600 mt-0.5">{tr('Track active slots, start codes & receipts.', 'బుకింగ్‌లు, ప్రారంభ కోడ్‌లు, రసీదులు చూడండి.')}</p>
           </div>
         </Link>
 
@@ -409,9 +412,9 @@ export default function ServiceProfilePage() {
           </span>
           <div>
             <h2 className="text-sm font-semibold text-zinc-900 group-hover:text-zinc-900 transition flex items-center gap-1">
-              Document Locker <ArrowUpRight className="size-3.5" />
+              {tr('Document Locker', 'పత్రాల లాకర్')} <ArrowUpRight className="size-3.5" />
             </h2>
-            <p className="text-xs text-zinc-600 mt-0.5">Share verified IDs &amp; certificates with desks.</p>
+            <p className="text-xs text-zinc-600 mt-0.5">{tr('Share verified IDs & certificates with desks.', 'మీ పత్రాలు కేంద్రాలకు చూపించండి.')}</p>
           </div>
         </a>
 
@@ -426,9 +429,9 @@ export default function ServiceProfilePage() {
           </span>
           <div>
             <h2 className="text-sm font-semibold text-zinc-900 group-hover:text-zinc-900 transition flex items-center gap-1">
-              Education &amp; Eligibility <ArrowUpRight className="size-3.5" />
+              {tr('Education & Eligibility', 'చదువు, అర్హత')} <ArrowUpRight className="size-3.5" />
             </h2>
-            <p className="text-xs text-zinc-600 mt-0.5">Update marksheets, category &amp; domicile.</p>
+            <p className="text-xs text-zinc-600 mt-0.5">{tr('Update marksheets, category & domicile.', 'మార్కుల మెమోలు, కేటగిరీ, నివాసం మార్చండి.')}</p>
           </div>
         </a>
       </section>
@@ -439,10 +442,10 @@ export default function ServiceProfilePage() {
           <div>
             <h2 className="text-lg font-semibold text-zinc-900 flex items-center gap-2">
               <Home className="size-5 text-zinc-900" />
-              Saved Service Addresses
+              {tr('Saved Service Addresses', 'సేవ్ చేసిన చిరునామాలు')}
             </h2>
             <p className="text-xs text-zinc-600 mt-0.5">
-              Used to find nearby MeeSeva/CSC centers and auto-fill intake forms.
+              {tr('Used to find nearby MeeSeva/CSC centers and auto-fill intake forms.', 'దగ్గరలోని కేంద్రాలు చూపించడానికి, ఫారాలు నింపడానికి వాడతాం.')}
             </p>
           </div>
           <button
@@ -451,24 +454,24 @@ export default function ServiceProfilePage() {
             className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-zinc-700 transition self-start sm:self-auto"
           >
             {addingAddress ? <X className="size-3.5" /> : <Plus className="size-3.5" />}
-            <span>{addingAddress ? 'Cancel' : 'Add Address'}</span>
+            <span>{addingAddress ? tr('Cancel', 'వద్దు') : tr('Add Address', 'చిరునామా చేర్చండి')}</span>
           </button>
         </div>
 
         {addingAddress && (
           <form onSubmit={handleAddAddress} className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-bold text-zinc-900 mb-1">Label</label>
+              <label className="block text-[11px] font-bold text-zinc-900 mb-1">{tr('Label', 'పేరు (ఇల్లు, ఆఫీసు...)')}</label>
               <input
                 type="text"
                 value={addrLabel}
                 onChange={(e) => setAddrLabel(e.target.value)}
-                placeholder="Home / Hostel / Office"
+                placeholder={tr('Home / Hostel / Office', 'ఇల్లు / హాస్టల్ / ఆఫీసు')}
                 className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-900"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-zinc-900 mb-1">6-Digit PIN Code *</label>
+              <label className="block text-[11px] font-bold text-zinc-900 mb-1">{tr('6-Digit PIN Code *', '6 అంకెల పిన్ కోడ్ *')}</label>
               <input
                 type="text"
                 maxLength={6}
@@ -480,29 +483,29 @@ export default function ServiceProfilePage() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-[11px] font-bold text-zinc-900 mb-1">Street / Area / Landmark *</label>
+              <label className="block text-[11px] font-bold text-zinc-900 mb-1">{tr('Street / Area / Landmark *', 'వీధి / ప్రాంతం / గుర్తు *')}</label>
               <input
                 type="text"
                 value={addrLine}
                 onChange={(e) => setAddrLine(e.target.value)}
-                placeholder="H.No. 4-2-11, Ameerpet Main Road"
+                placeholder={tr('H.No. 4-2-11, Ameerpet Main Road', 'ఇంటి నం. 4-2-11, అమీర్‌పేట మెయిన్ రోడ్')}
                 required
                 className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-900"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-zinc-900 mb-1">City *</label>
+              <label className="block text-[11px] font-bold text-zinc-900 mb-1">{tr('City *', 'ఊరు *')}</label>
               <input
                 type="text"
                 value={addrCity}
                 onChange={(e) => setAddrCity(e.target.value)}
-                placeholder="Hyderabad"
+                placeholder={tr('Hyderabad', 'హైదరాబాద్')}
                 required
                 className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-900"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-zinc-900 mb-1">State *</label>
+              <label className="block text-[11px] font-bold text-zinc-900 mb-1">{tr('State *', 'రాష్ట్రం *')}</label>
               <input
                 type="text"
                 value={addrState}
@@ -518,7 +521,7 @@ export default function ServiceProfilePage() {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-900 disabled:opacity-50"
               >
                 {savingAddr ? <Spinner size={14} className="text-white" /> : <Check className="size-3.5" />}
-                <span>Save Address</span>
+                <span>{tr('Save Address', 'చిరునామా సేవ్ చేయండి')}</span>
               </button>
             </div>
           </form>
@@ -526,7 +529,7 @@ export default function ServiceProfilePage() {
 
         {addresses.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-zinc-200 bg-zinc-50 p-6 text-center text-xs text-zinc-600">
-            No saved addresses yet. Add your home or campus address for faster center discovery.
+            {tr('No saved addresses yet. Add your home or campus address for faster center discovery.', 'ఇంకా చిరునామా సేవ్ చేయలేదు. మీ ఇంటి చిరునామా చేర్చండి.')}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -537,7 +540,7 @@ export default function ServiceProfilePage() {
               >
                 <div className="space-y-1 min-w-0">
                   <span className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-zinc-900">
-                    {addr.label}
+                    {addressLabel(addr.label, locale)}
                   </span>
                   <p className="text-xs font-bold text-zinc-900 leading-snug">{addr.area}</p>
                   <p className="text-[11px] text-zinc-600">
@@ -553,7 +556,7 @@ export default function ServiceProfilePage() {
                 <button
                   type="button"
                   onClick={() => void handleDeleteAddress(addr.id)}
-                  title="Delete address"
+                  title={tr('Delete address', 'చిరునామా తీసివేయండి')}
                   className="rounded-lg p-1.5 text-zinc-400 hover:bg-rose-50 hover:text-rose-600 transition shrink-0"
                 >
                   <Trash2 className="size-4" />
@@ -568,7 +571,7 @@ export default function ServiceProfilePage() {
       <div className="flex items-center gap-2.5 rounded-2xl border border-zinc-200 bg-white/80 px-4 py-3 text-xs text-zinc-600">
         <ShieldCheck className="size-4 text-zinc-900 shrink-0" />
         <span>
-          Your Services Hub profile syncs automatically with your main ApplyFields citizen account.
+          {tr('Your Services Hub profile syncs automatically with your main ApplyFields citizen account.', 'ఇక్కడ చేసిన మార్పులు మీ ApplyFields ఖాతా అంతటా కనిపిస్తాయి.')}
         </span>
       </div>
     </div>

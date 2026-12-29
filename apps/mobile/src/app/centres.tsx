@@ -1,25 +1,33 @@
 /**
- * MeeSeva and CSC centres near you, on a map and nearest first.
+ * MeeSeva and CSC centres near you, on a map and nearest first. Picking a service (PAN card,
+ * Xerox…) shows every kind of centre that does it, with prices.
  * GET /partners/directory?type=meeseva,csc&lat&lng. Location is asked only on
  * this screen; without it the list falls back to the profile's state, unsorted.
  * Walk / Drive hand the route to the phone's maps app, which knows the roads.
  */
 import type { PartnerDirectoryResponse, PartnerSummary } from '@applyfields/types';
+import { kindLabel, SERVICE_KINDS, serviceKind, type ServiceKind } from '@applyfields/types/src/service-kind';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Badge, Button, Empty, Loading, Muted } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { useLocale } from '@/lib/locale';
 import { useApi } from '@/lib/use-api';
 import { C, R, S, TAP, card, column } from '@/theme';
 
 type Point = { lat: number; lng: number };
 
-const TYPE_LABEL: Record<string, string> = { meeseva: 'MeeSeva', csc: 'CSC' };
+const TYPE_LABEL: Record<string, string> = {
+  meeseva: 'MeeSeva',
+  csc: 'CSC',
+  xerox_printing: 'Xerox & print',
+  browsing_centre: 'Internet centre',
+};
 
 /** Google's universal directions link: opens the Maps app if installed, else the browser. */
 function directions(p: PartnerSummary, mode: 'walking' | 'driving') {
@@ -34,12 +42,14 @@ function directions(p: PartnerSummary, mode: 'walking' | 'driving') {
 
 export default function Centres() {
   const { me } = useAuth();
+  const { locale } = useLocale();
   const insets = useSafeAreaInsets();
   const mapRef = useRef<MapView | null>(null);
   const [here, setHere] = useState<Point | null>(null);
   const [locating, setLocating] = useState(true);
   const [denied, setDenied] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+  const [need, setNeed] = useState<ServiceKind | null>(null);
 
   useEffect(() => {
     void (async () => {
@@ -63,13 +73,17 @@ export default function Centres() {
 
   // ~110 m precision is plenty for "nearest" and keeps the exact fix off the server.
   const state = me?.profile?.state_code;
+  // A service can be done by any centre, so the type filter goes and the names decide.
+  // ponytail: filters the nearest 100 on the phone; filter in the API once a city has more centres than that.
+  const which = need ? 'limit=100' : 'type=meeseva,csc&limit=30';
   const path = locating
     ? null
     : here
-      ? `/partners/directory?type=meeseva,csc&lat=${here.lat.toFixed(3)}&lng=${here.lng.toFixed(3)}&limit=30`
-      : `/partners/directory?type=meeseva,csc&limit=30${state ? `&state=${state}` : ''}`;
+      ? `/partners/directory?${which}&lat=${here.lat.toFixed(3)}&lng=${here.lng.toFixed(3)}`
+      : `/partners/directory?${which}${state ? `&state=${state}` : ''}`;
   const { data, loading, error } = useApi<PartnerDirectoryResponse>(path);
-  const items = data?.items ?? [];
+  const doing = (p: PartnerSummary) => (p.services ?? []).filter((v) => serviceKind(v.name)?.id === need);
+  const items = (data?.items ?? []).filter((p) => !need || doing(p).length > 0);
   const pinned = items.filter((p) => p.latitude !== null && p.longitude !== null);
 
   const centre = here ?? (pinned[0] ? { lat: pinned[0].latitude!, lng: pinned[0].longitude! } : null);
@@ -120,14 +134,33 @@ export default function Centres() {
         keyExtractor={(p) => p.id}
         contentContainerStyle={[column, s.list, { paddingBottom: S.xl + insets.bottom }]}
         ListHeaderComponent={
-          here ? (
-            <Muted>Nearest first · straight-line distance. Walk or Drive for the real route.</Muted>
-          ) : (
-            <Muted>
-              {denied ? 'Allow location to sort by distance.' : 'Could not get your location right now.'}
-              {state ? ` Showing centres in ${state}.` : ''}
-            </Muted>
-          )
+          <View style={{ gap: S.md }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: S.sm }}>
+              {SERVICE_KINDS.map((k) => {
+                const on = need === k.id;
+                return (
+                  <Pressable
+                    key={k.id}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: on }}
+                    onPress={() => setNeed(on ? null : k.id)}
+                    style={[s.need, on && { backgroundColor: C.navy, borderColor: C.navy }]}
+                  >
+                    <Ionicons name={k.ion} size={26} color={on ? C.white : C.navy} />
+                    <Text style={[s.needText, on && { color: C.white }]}>{kindLabel(k, locale)}</Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+            {here ? (
+              <Muted>Nearest first · straight-line distance. Walk or Drive for the real route.</Muted>
+            ) : (
+              <Muted>
+                {denied ? 'Allow location to sort by distance.' : 'Could not get your location right now.'}
+                {state ? ` Showing centres in ${state}.` : ''}
+              </Muted>
+            )}
+          </View>
         }
         renderItem={({ item }) => (
           <Pressable
@@ -147,6 +180,18 @@ export default function Centres() {
                 {[item.address, item.city, item.pincode].filter(Boolean).join(', ')}
               </Muted>
             ) : null}
+            {need
+              ? doing(item)
+                  .slice(0, 3)
+                  .map((v) => (
+                    <View key={v.id} style={s.top}>
+                      <Text style={s.service} numberOfLines={1}>
+                        {v.name}
+                      </Text>
+                      <Text style={s.km}>{v.charge_paise != null ? `₹${v.charge_paise / 100}` : v.charge_text}</Text>
+                    </View>
+                  ))
+              : null}
             <View style={s.actions}>
               <Button
                 label="Walk"
@@ -181,7 +226,7 @@ export default function Centres() {
           ) : (
             <Empty
               pose="no-results"
-              title="No verified centres listed here yet"
+              title={need ? 'No centre here does this yet' : 'No verified centres listed here yet'}
               body="Centres join ApplyFields every week. Check back soon."
             />
           )
@@ -195,6 +240,19 @@ const s = StyleSheet.create({
   map: { height: '40%', width: '100%' },
   list: { padding: S.lg, gap: S.md, flexGrow: 1 },
   card: { padding: S.lg, gap: 6 },
+  need: {
+    width: 104,
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: S.md,
+    paddingHorizontal: 6,
+    borderRadius: R.md,
+    borderWidth: 1,
+    borderColor: C.line,
+    backgroundColor: C.white,
+  },
+  needText: { color: C.navy, fontSize: 13, fontWeight: '700', textAlign: 'center' },
+  service: { flex: 1, color: C.navy, fontSize: 14 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: S.sm },
   km: { color: C.navy, fontSize: 13, fontWeight: '800' },
   name: { color: C.navy, fontSize: 16, fontWeight: '700' },

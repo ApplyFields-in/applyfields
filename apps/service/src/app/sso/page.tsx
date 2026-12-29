@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { apiPost } from '@/lib/api';
 import { useAuth, type CitizenUser } from '@/lib/auth-context';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Landing page for "Services" links on applyfields.com: trades the one-time code in the URL
@@ -13,6 +14,7 @@ import { useAuth, type CitizenUser } from '@/lib/auth-context';
 export default function SsoPage() {
   const router = useRouter();
   const { login } = useAuth();
+  const { tr } = useLanguage();
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -31,14 +33,14 @@ export default function SsoPage() {
     <main className="flex min-h-[60vh] items-center justify-center px-4 text-center text-sm text-zinc-700">
       {failed ? (
         <p>
-          That sign-in link expired.{' '}
+          {tr('That sign-in link expired.', 'ఆ లింక్ గడువు ముగిసింది. అదే ApplyFields ఖాతాతో')}{' '}
           <Link href="/login" className="font-bold text-zinc-900 underline">
-            Sign in
+            {tr('Sign in', 'సైన్ ఇన్ చేయండి')}
           </Link>{' '}
-          with the same ApplyFields account.
+          {tr('with the same ApplyFields account.', '')}
         </p>
       ) : (
-        <p>Signing you in with your ApplyFields account…</p>
+        <p>{tr('Signing you in with your ApplyFields account…', 'మీ ApplyFields ఖాతాతో సైన్ ఇన్ అవుతోంది…')}</p>
       )}
     </main>
   );

@@ -19,6 +19,8 @@ import {
   Calendar,
 } from 'lucide-react';
 import type { PartnerDirectoryResponse, PartnerSummary } from '@applyfields/types';
+import { kindLabel, SERVICE_KINDS, serviceKind, type ServiceKind } from '@applyfields/types/src/service-kind';
+import { ServiceIcon } from '@applyfields/ui';
 import { apiGet } from '@/lib/api';
 import { useLanguage } from '@/lib/i18n/language-context';
 
@@ -31,9 +33,10 @@ const SERVICE_FILTERS = [
 ];
 
 export default function AssistancePage() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const [activeFilter, setActiveFilter] = useState('all');
   const [searchLocation, setSearchLocation] = useState('');
+  const [need, setNeed] = useState<ServiceKind | null>(null);
   const [loading, setLoading] = useState(true);
   const [centers, setCenters] = useState<PartnerSummary[]>([]);
   const [selectedCenter, setSelectedCenter] = useState<PartnerSummary | null>(null);
@@ -49,7 +52,7 @@ export default function AssistancePage() {
     let isCancelled = false;
     const fetchPartners = async () => {
       setLoading(true);
-      const params = new URLSearchParams();
+      const params = new URLSearchParams({ limit: '100' });
 
       const currentFilter = SERVICE_FILTERS.find((f) => f.id === activeFilter);
       if (currentFilter?.type) {
@@ -59,8 +62,7 @@ export default function AssistancePage() {
         params.append('q', searchLocation.trim());
       }
 
-      const queryStr = params.toString() ? `?${params.toString()}` : '';
-      const response = await apiGet<PartnerDirectoryResponse>(`/partners/directory${queryStr}`);
+      const response = await apiGet<PartnerDirectoryResponse>(`/partners/directory?${params}`);
 
       if (!isCancelled) {
         if (response?.items && response.items.length > 0) {
@@ -80,9 +82,12 @@ export default function AssistancePage() {
     };
   }, [activeFilter, searchLocation]);
 
+  const doing = (c: PartnerSummary) => (c.services ?? []).filter((s) => !need || serviceKind(s.name)?.id === need);
+  const shown = need ? centers.filter((c) => doing(c).length > 0) : centers;
+
   const handleBookCenter = (center: PartnerSummary) => {
     setSelectedCenter(center);
-    setSelectedServiceId(center.services?.[0]?.id ?? '');
+    setSelectedServiceId(doing(center)[0]?.id ?? '');
     setBookingError(null);
   };
 
@@ -138,6 +143,26 @@ export default function AssistancePage() {
             )}
           </p>
         </div>
+      </div>
+
+      {/* Find by service: a picture and a word */}
+      <div role="group" aria-label="What do you need?" className="grid grid-cols-3 gap-2.5 sm:gap-3 lg:grid-cols-6">
+        {SERVICE_KINDS.map((k) => (
+          <button
+            key={k.id}
+            type="button"
+            aria-pressed={need === k.id}
+            onClick={() => setNeed(need === k.id ? null : k.id)}
+            className={`flex flex-col items-center gap-2 rounded-2xl border px-1.5 py-4 text-center text-sm font-semibold leading-tight transition ${
+              need === k.id
+                ? 'border-[#082046] bg-[#082046] text-white'
+                : 'border-[#c4d2e3] bg-white text-[#082046] hover:border-[#0e7bf4]'
+            }`}
+          >
+            <ServiceIcon kind={k.id} className="size-8 stroke-[1.5]" />
+            <span>{kindLabel(k, locale)}</span>
+          </button>
+        ))}
       </div>
 
       {/* Search & Location Bar */}
@@ -218,7 +243,7 @@ export default function AssistancePage() {
               </div>
             ))}
           </div>
-        ) : centers.length === 0 ? (
+        ) : shown.length === 0 ? (
           /* Real Zero-State: No Dummy Data */
           <div className="rounded-3xl border border-dashed border-[#c4d2e3] bg-white p-12 text-center space-y-4">
             <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-[#F0F4F8] text-[#0e7bf4]">
@@ -248,7 +273,7 @@ export default function AssistancePage() {
           </div>
         ) : (
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {centers.map((center) => (
+            {shown.map((center) => (
               <div
                 key={center.id}
                 className="rounded-2xl border border-[#c4d2e3] bg-white p-5 shadow-sm transition hover:border-[#91a8c7] flex flex-col justify-between space-y-4"
@@ -285,9 +310,9 @@ export default function AssistancePage() {
                     </p>
                   )}
 
-                  {center.services && center.services.length > 0 && (
+                  {doing(center).length > 0 && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
-                      {center.services.map((s) => (
+                      {doing(center).slice(0, 6).map((s) => (
                         <span
                           key={s.id}
                           className="rounded-lg bg-[#F0F4F8] px-2 py-0.5 text-[10px] font-semibold text-[#243b5b]"

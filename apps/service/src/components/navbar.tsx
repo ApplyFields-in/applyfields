@@ -19,9 +19,9 @@ const menuItem = 'flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-sm 
 export function Navbar() {
   const { user, isLoggedIn, logout } = useAuth();
   const { totalQuantity, setIsCartOpen } = useCart();
-  const { locale, setLocale, t } = useLanguage();
+  const { locale, setLocale, t, tr } = useLanguage();
 
-  const [locationName, setLocationName] = useState('Set location');
+  const [locationName, setLocationName] = useState('');
   const [showLocationModal, setShowLocationModal] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showLangMenu, setShowLangMenu] = useState(false);
@@ -69,15 +69,15 @@ export function Navbar() {
             </Link>
             <div className="hidden items-center gap-1 text-sm lg:flex">
               <a href={`${MAIN_WEB_URL}/apply`} className={`rounded px-2 py-1.5 text-zinc-600 hover:text-zinc-900 ${focusRing}`}>
-                Apply
+                {tr('Apply', 'దరఖాస్తు')}
               </a>
             </div>
           </div>
 
           <div className="flex items-center gap-1">
-            <button type="button" onClick={() => setShowLocationModal(true)} className={`${ghost} hidden sm:inline-flex`} title={locationName}>
+            <button type="button" onClick={() => setShowLocationModal(true)} className={`${ghost} hidden sm:inline-flex`} title={locationName || tr('Set location', 'మీ ప్రాంతం ఎంచుకోండి')}>
               <MapPin className="size-4 shrink-0" />
-              <span className="hidden max-w-[140px] truncate md:inline">{locationName}</span>
+              <span className="hidden max-w-[140px] truncate md:inline">{locationName || tr('Set location', 'మీ ప్రాంతం ఎంచుకోండి')}</span>
             </button>
 
             <Link href="/my-bookings" className={`${ghost} hidden sm:inline-flex`} title={t('myBookings')}>
@@ -108,7 +108,7 @@ export function Navbar() {
                       }}
                       className={`${menuItem} justify-between ${locale === loc.code ? 'bg-zinc-900 text-white hover:bg-zinc-900 hover:text-white' : ''}`}
                     >
-                      <span>{loc.label}</span>
+                      <span lang={loc.code}>{loc.nativeLabel}</span>
                       <span className="text-xs uppercase opacity-60">{loc.code}</span>
                     </button>
                   ))}
@@ -152,13 +152,13 @@ export function Navbar() {
                         )}
                       </div>
                       <Link href="/profile" onClick={() => setShowUserMenu(false)} className={`${menuItem} mt-1`}>
-                        <User className="size-4" /> My profile
+                        <User className="size-4" /> {tr('My profile', 'నా ప్రొఫైల్')}
                       </Link>
                       <Link href="/my-bookings" onClick={() => setShowUserMenu(false)} className={menuItem}>
-                        <FileCheck2 className="size-4" /> {t('myBookings')} &amp; slips
+                        <FileCheck2 className="size-4" /> {tr('My Bookings & slips', 'నా బుకింగ్‌లు, స్లిప్‌లు')}
                       </Link>
                       <a href={`${MAIN_WEB_URL}/profile`} target="_blank" rel="noreferrer" className={menuItem}>
-                        <ArrowUpRight className="size-4" /> Full portal profile
+                        <ArrowUpRight className="size-4" /> {tr('Full portal profile', 'పూర్తి ప్రొఫైల్')}
                       </a>
                       <button type="button" onClick={logout} className={`${menuItem} text-rose-600 hover:bg-rose-50 hover:text-rose-700`}>
                         <LogOut className="size-4" /> {t('signOut')}
