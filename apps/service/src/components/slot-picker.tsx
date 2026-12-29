@@ -92,7 +92,7 @@ export function SlotPicker({
       <div>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-zinc-900" />
+            <Calendar className="h-4 w-4 text-crimson" />
             <h3 className="text-sm font-semibold text-zinc-900">{tr('Select Appointment Date', 'తేదీ ఎంచుకోండి')}</h3>
           </div>
           <span className="text-[11px] text-zinc-600 font-semibold">{tr('Operating: Mon – Sat (09:00 – 19:30)', 'పని వేళలు: సోమ – శని (09:00 – 19:30)')}</span>
@@ -109,7 +109,7 @@ export function SlotPicker({
                 onClick={() => onSelectDate(day.dateStr)}
                 className={`cut-corner-tab flex flex-col items-center justify-center p-2.5 rounded-xl transition-all ${
                   isSelected
-                    ? 'bg-zinc-900 text-white font-bold'
+                    ? 'bg-crimson text-white font-bold'
                     : 'bg-zinc-100 text-zinc-600 hover:text-zinc-900'
                 }`}
               >
@@ -132,7 +132,7 @@ export function SlotPicker({
       <div className="space-y-5 border-t border-zinc-200 pt-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Clock className="h-4 w-4 text-zinc-900" />
+            <Clock className="h-4 w-4 text-crimson" />
             <h3 className="text-sm font-semibold text-zinc-900">{tr('Open time slots', 'ఖాళీ సమయాలు')}</h3>
           </div>
 
@@ -165,7 +165,7 @@ export function SlotPicker({
             <Link
               href="/"
               onClick={clearCart}
-              className="shrink-0 rounded-lg bg-zinc-900 px-3 py-2 text-center text-xs font-bold text-white hover:bg-zinc-900"
+              className="shrink-0 rounded-lg bg-crimson px-3 py-2 text-center text-xs font-bold text-white hover:bg-burgundy"
             >
               {tr('Empty cart & choose a centre', 'కార్ట్ ఖాళీ చేసి కేంద్రం ఎంచుకోండి')}
             </Link>
@@ -231,12 +231,12 @@ function SlotCard({
       onClick={onSelect}
       className={`cut-corner-btn flex items-center justify-between p-2.5 rounded-xl border text-xs transition-all active:scale-95 ${
         isSelected
-          ? 'border-zinc-900 bg-zinc-100 text-zinc-900 shadow-sm font-semibold ring-2 ring-zinc-900/20'
-          : 'border-zinc-200 bg-white text-zinc-900 hover:border-zinc-900 shadow-sm font-semibold'
+          ? 'border-crimson bg-zinc-100 text-crimson shadow-sm font-semibold ring-2 ring-crimson/20'
+          : 'border-zinc-200 bg-white text-zinc-900 hover:border-crimson shadow-sm font-semibold'
       }`}
     >
       <div className="flex items-center gap-1.5 font-mono">
-        <Clock className="h-3 w-3 text-zinc-900" />
+        <Clock className="h-3 w-3 text-crimson" />
         <span>{slot.time.split('–')[0].trim()}</span>
       </div>
 
@@ -250,7 +250,7 @@ function SlotCard({
             {slot.remainingCapacity} {tr('slots', 'ఖాళీ')}
           </span>
         )}
-        {isSelected && <Check className="h-3.5 w-3.5 text-zinc-900" />}
+        {isSelected && <Check className="h-3.5 w-3.5 text-crimson" />}
       </div>
     </button>
   );

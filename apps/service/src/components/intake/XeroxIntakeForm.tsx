@@ -135,7 +135,7 @@ export function XeroxIntakeForm({
           <h3 className="text-base font-semibold text-zinc-900 mt-1.5 tracking-tight">{tr('Printing & Finishing Specifications', 'ప్రింట్ ఎలా కావాలి?')}</h3>
         </div>
 
-        <div className="inline-flex items-center gap-1.5 cut-corner-badge bg-zinc-900 text-zinc-400 px-3.5 py-1.5 text-xs font-bold shadow-sm">
+        <div className="inline-flex items-center gap-1.5 cut-corner-badge bg-crimson text-white px-3.5 py-1.5 text-xs font-bold shadow-sm">
           <Calculator className="h-3.5 w-3.5 text-zinc-400" />
           <span>{tr('Estimated:', 'అంచనా ధర:')} ₹{estimatedCost} ({totalOriginalPages * copies} {tr('pages', 'పేజీలు')})</span>
         </div>
@@ -146,7 +146,7 @@ export function XeroxIntakeForm({
         <label className="block text-xs font-bold text-zinc-900 mb-1.5">
           {tr('Upload PDF / Document Files for Printing', 'ప్రింట్ చేయాల్సిన ఫైళ్ళు')} <span className="text-rose-500">*</span>
         </label>
-        <div className="relative border-2 border-dashed border-zinc-900/30 hover:border-zinc-900 transition-all rounded-2xl p-6 text-center bg-zinc-100 shadow-clay-inset group">
+        <div className="relative border-2 border-dashed border-crimson/30 hover:border-crimson transition-all rounded-2xl p-6 text-center bg-zinc-100 shadow-clay-inset group">
           <input
             type="file"
             multiple
@@ -178,7 +178,7 @@ export function XeroxIntakeForm({
                 className="flex items-center justify-between rounded-xl border border-zinc-200 bg-zinc-100 px-3.5 py-2 text-xs shadow-sm"
               >
                 <div className="flex items-center gap-2.5 overflow-hidden">
-                  <FileText className="h-4 w-4 text-zinc-900 shrink-0" />
+                  <FileText className="h-4 w-4 text-crimson shrink-0" />
                   <span className="font-semibold text-zinc-900 truncate max-w-xs">{file.name}</span>
                   <label className="flex items-center gap-1 text-[10px] text-zinc-600 font-medium">
                     <input
@@ -226,8 +226,8 @@ export function XeroxIntakeForm({
                 }}
                 className={`flex flex-col text-left p-3 rounded-xl cut-corner-btn text-xs transition-all ${
                   printMode === mode.id
-                    ? 'bg-zinc-900 text-white'
-                    : 'bg-zinc-100 text-zinc-900 border border-zinc-200 hover:border-zinc-900/40'
+                    ? 'bg-crimson text-white'
+                    : 'bg-zinc-100 text-zinc-900 border border-zinc-200 hover:border-crimson/40'
                 }`}
               >
                 <span className="font-bold">{mode.label}</span>
@@ -258,8 +258,8 @@ export function XeroxIntakeForm({
                 }}
                 className={`flex flex-col text-left p-2.5 rounded-xl cut-corner-btn text-xs transition-all ${
                   paperSize === size.id
-                    ? 'bg-zinc-900 text-white'
-                    : 'bg-zinc-100 text-zinc-900 border border-zinc-200 hover:border-zinc-900/40'
+                    ? 'bg-crimson text-white'
+                    : 'bg-zinc-100 text-zinc-900 border border-zinc-200 hover:border-crimson/40'
                 }`}
               >
                 <span className="font-bold">{size.label}</span>
@@ -285,7 +285,7 @@ export function XeroxIntakeForm({
               setSides(val);
               broadcast({ sides: val });
             }}
-            className="w-full rounded-xl border border-zinc-200 bg-zinc-100 px-3 py-2 text-xs text-zinc-900 font-medium shadow-clay-inset focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/20"
+            className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 font-medium shadow-clay-inset focus:border-azure focus:outline-none focus:ring-2 focus:ring-azure/20"
           >
             <option value="single_sided">{tr('Single-Sided (One page per sheet)', 'ఒక వైపు')}</option>
             <option value="double_sided">{tr('Double-Sided / Duplex (Paper saver)', 'రెండు వైపులా (కాగితం ఆదా)')}</option>
@@ -306,7 +306,7 @@ export function XeroxIntakeForm({
               setCopies(val);
               broadcast({ copies: val });
             }}
-            className="w-full rounded-xl border border-zinc-200 bg-zinc-100 px-3.5 py-2 text-xs text-zinc-900 font-medium shadow-clay-inset focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/20"
+            className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-900 font-medium shadow-clay-inset focus:border-azure focus:outline-none focus:ring-2 focus:ring-azure/20"
           />
         </div>
 
@@ -321,7 +321,7 @@ export function XeroxIntakeForm({
               setFinishing(val);
               broadcast({ finishing: val });
             }}
-            className="w-full rounded-xl border border-zinc-200 bg-zinc-100 px-3 py-2 text-xs text-zinc-900 font-medium shadow-clay-inset focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/20"
+            className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 font-medium shadow-clay-inset focus:border-azure focus:outline-none focus:ring-2 focus:ring-azure/20"
           >
             <option value="none">{tr('No Binding (Loose sheets)', 'బైండింగ్ వద్దు (విడి కాగితాలు)')}</option>
             <option value="corner_staple">{tr('Corner Staple (Free)', 'మూలలో పిన్ (ఉచితం)')}</option>

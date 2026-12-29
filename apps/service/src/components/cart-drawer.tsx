@@ -51,7 +51,7 @@ export function CartDrawer() {
           <div className="border-b border-zinc-200 p-5 bg-zinc-50">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-900 text-white shadow-sm">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-crimson text-white shadow-sm">
                   <ShoppingBag className="h-5 w-5" />
                 </div>
                 <div>
@@ -82,7 +82,7 @@ export function CartDrawer() {
                 </div>
                 <p className="font-semibold text-zinc-900 text-sm truncate">{partner.name}</p>
                 <p className="text-zinc-600 text-[11px] flex items-center gap-1 truncate font-medium">
-                  <MapPin className="h-3 w-3 text-zinc-900 shrink-0" />
+                  <MapPin className="h-3 w-3 text-crimson shrink-0" />
                   {partner.address}, {partner.city}
                 </p>
               </div>
@@ -90,7 +90,7 @@ export function CartDrawer() {
           </div>
 
           {/* Items List */}
-          <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-zinc-100">
+          <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-page">
             {items.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-3">
                 <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-sm text-zinc-500">
@@ -114,7 +114,7 @@ export function CartDrawer() {
                       </span>
                       <h4 className="font-semibold text-zinc-900 text-xs mt-1.5">{item.title}</h4>
                       <p className="text-[10px] text-zinc-600 flex items-center gap-1 mt-0.5 font-semibold">
-                        <Clock className="h-2.5 w-2.5 text-zinc-900" /> {item.turnaround}
+                        <Clock className="h-2.5 w-2.5 text-crimson" /> {item.turnaround}
                       </p>
                     </div>
 
@@ -191,7 +191,7 @@ export function CartDrawer() {
                     setIsCartOpen(false);
                     router.push('/checkout');
                   }}
-                  className="cut-corner-btn flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 text-xs font-bold text-white hover:bg-zinc-700 transition active:scale-95"
+                  className="cut-corner-btn flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-crimson px-5 py-3 text-xs font-bold text-white hover:bg-burgundy transition active:scale-95"
                 >
                   <span>{tr('Proceed to Slot Booking', 'సమయం ఎంచుకోండి')}</span>
                   <ArrowRight className="h-4 w-4" />

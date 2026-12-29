@@ -11,10 +11,10 @@ import { useCart } from '@/lib/cart-context';
 import { useLanguage, SUPPORTED_LOCALES } from '@/lib/i18n';
 import { LocationPicker, LOCATION_DISMISSED_KEY } from './location-picker';
 
-/* Plain sticky bar in the partner portal's monochrome style: brand left, everything you act on right. */
-const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900';
-const ghost = `h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 ${focusRing}`;
-const menuItem = 'flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-sm text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900';
+/* Plain sticky bar in the crimson palette: brand left, everything you act on right. */
+const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azure';
+const ghost = `h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm text-zinc-600 hover:bg-zinc-100 hover:text-crimson ${focusRing}`;
+const menuItem = 'flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-sm text-zinc-700 hover:bg-zinc-100 hover:text-crimson';
 
 export function Navbar() {
   const { user, isLoggedIn, logout } = useAuth();
@@ -58,7 +58,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-zinc-200 bg-page/95 backdrop-blur">
         <nav className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-8" aria-label="Main">
           <div className="flex items-center gap-6">
             <Link href="/" className={`flex shrink-0 items-center gap-2.5 rounded ${focusRing}`}>
@@ -106,7 +106,7 @@ export function Navbar() {
                         setLocale(loc.code);
                         setShowLangMenu(false);
                       }}
-                      className={`${menuItem} justify-between ${locale === loc.code ? 'bg-zinc-900 text-white hover:bg-zinc-900 hover:text-white' : ''}`}
+                      className={`${menuItem} justify-between ${locale === loc.code ? 'bg-crimson text-white hover:bg-burgundy hover:text-white' : ''}`}
                     >
                       <span lang={loc.code}>{loc.nativeLabel}</span>
                       <span className="text-xs uppercase opacity-60">{loc.code}</span>
@@ -119,12 +119,12 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className={`ml-1 inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg bg-zinc-900 px-3.5 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
+              className={`ml-1 inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg bg-crimson px-3.5 text-sm font-medium text-white hover:bg-burgundy ${focusRing}`}
             >
               <ShoppingBag className="size-4" />
               <span className="hidden sm:inline">{t('cart')}</span>
               {totalQuantity > 0 && (
-                <span className="rounded-full bg-white px-1.5 text-[11px] font-semibold tabular-nums text-zinc-900">
+                <span className="rounded-full bg-white px-1.5 text-[11px] font-semibold tabular-nums text-crimson">
                   {totalQuantity}
                 </span>
               )}

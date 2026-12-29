@@ -339,7 +339,7 @@ export default function MyBookingsPage() {
         <div className="flex items-center gap-2">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-2xl border border-zinc-200 bg-white px-4 py-2 text-xs font-bold text-zinc-900 shadow-sm hover:border-zinc-900 hover:text-zinc-900 transition"
+            className="inline-flex items-center gap-1.5 rounded-2xl border border-zinc-200 bg-white px-4 py-2 text-xs font-bold text-zinc-900 shadow-sm hover:border-crimson hover:text-zinc-900 transition"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>{tr('Book New Service', 'కొత్త సేవ బుక్ చేయండి')}</span>
@@ -390,7 +390,7 @@ export default function MyBookingsPage() {
             type="button"
             onClick={() => setActiveTab('all')}
             className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
-              activeTab === 'all' ? 'bg-zinc-900 text-white shadow-sm' : 'text-zinc-600 hover:text-zinc-900'
+              activeTab === 'all' ? 'bg-crimson text-white shadow-sm' : 'text-zinc-600 hover:text-zinc-900'
             }`}
           >
             {tr('All Bookings', 'అన్నీ')} ({bookings.length})
@@ -399,7 +399,7 @@ export default function MyBookingsPage() {
             type="button"
             onClick={() => setActiveTab('active')}
             className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
-              activeTab === 'active' ? 'bg-zinc-900 text-white shadow-sm' : 'text-zinc-600 hover:text-zinc-900'
+              activeTab === 'active' ? 'bg-crimson text-white shadow-sm' : 'text-zinc-600 hover:text-zinc-900'
             }`}
           >
             {tr('Active Appointments', 'ప్రస్తుతం ఉన్నవి')} ({activeCount})
@@ -408,7 +408,7 @@ export default function MyBookingsPage() {
             type="button"
             onClick={() => setActiveTab('completed')}
             className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
-              activeTab === 'completed' ? 'bg-zinc-900 text-white shadow-sm' : 'text-zinc-600 hover:text-zinc-900'
+              activeTab === 'completed' ? 'bg-crimson text-white shadow-sm' : 'text-zinc-600 hover:text-zinc-900'
             }`}
           >
             {tr('Completed', 'పూర్తయినవి')} ({completedCount})
@@ -434,7 +434,7 @@ export default function MyBookingsPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={tr('Search token, center, service...', 'టోకెన్, కేంద్రం, సేవ వెతకండి...')}
-            className="h-10 w-full rounded-2xl border border-zinc-200 bg-white pl-9 pr-3 text-xs font-semibold text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:outline-none"
+            className="h-10 w-full rounded-2xl border border-zinc-200 bg-white pl-9 pr-3 text-xs font-semibold text-zinc-900 placeholder-zinc-400 focus:border-azure focus:outline-none"
           />
         </div>
       </div>
@@ -450,7 +450,7 @@ export default function MyBookingsPage() {
           <div className="pt-2">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-700 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-crimson px-4 py-2 text-xs font-bold text-white hover:bg-burgundy transition"
             >
               <span>{tr('Explore Centers', 'కేంద్రాలు చూడండి')}</span>
               <ArrowRight className="h-4 w-4" />
@@ -542,7 +542,7 @@ export default function MyBookingsPage() {
                 {!isCompleted && b.queuePosition >= 0 && (
                   <div className="my-4 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-zinc-900 text-white font-mono font-bold text-xs">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-crimson text-white font-mono font-bold text-xs">
                         {b.queuePosition}
                       </div>
                       <div>
@@ -556,7 +556,7 @@ export default function MyBookingsPage() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-zinc-900" />
+                      <Clock className="h-4 w-4 text-crimson" />
                       <span className="text-xs font-bold text-zinc-900">
                         {tr('Estimated Wait:', 'వేచి ఉండాల్సింది:')} {b.estimatedWaitMinutes > 0 ? tr(`~${b.estimatedWaitMinutes} minutes`, `~${b.estimatedWaitMinutes} నిమిషాలు`) : tr('Immediate', 'వెంటనే')}
                       </span>
@@ -666,7 +666,7 @@ export default function MyBookingsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-zinc-600 mt-3 pt-3 border-t border-zinc-100">
                   <div className="space-y-1">
                     <div className="flex items-center gap-1.5 font-bold text-zinc-900">
-                      <MapPin className="h-3.5 w-3.5 text-zinc-900" />
+                      <MapPin className="h-3.5 w-3.5 text-crimson" />
                       <span>{b.partner.name}</span>
                     </div>
                     <p className="text-[11px] text-zinc-500 pl-5">
@@ -677,7 +677,7 @@ export default function MyBookingsPage() {
                         href={b.partner.googleMapsUrl || `https://maps.google.com/?q=${encodeURIComponent(b.partner.name)}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-zinc-900 hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-azure-dark hover:underline"
                       >
                         <Navigation className="h-3 w-3" />
                         <span>{tr('Open Directions in Maps', 'మ్యాప్‌లో దారి చూడండి')}</span>
@@ -685,7 +685,7 @@ export default function MyBookingsPage() {
                       <span className="text-zinc-300">-</span>
                       <a
                         href={`tel:${b.partner.phone}`}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-zinc-600 hover:text-zinc-900"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-azure-dark hover:underline"
                       >
                         <Phone className="h-3 w-3" />
                         <span>{b.partner.phone}</span>
@@ -722,7 +722,7 @@ export default function MyBookingsPage() {
                       className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 hover:border-zinc-300 transition"
                       title={tr('Email these booking details', 'బుకింగ్ వివరాలు ఈమెయిల్ చేయండి')}
                     >
-                      <Share2 className="h-3.5 w-3.5 text-zinc-900" />
+                      <Share2 className="h-3.5 w-3.5 text-crimson" />
                       <span>{tr('Email details', 'వివరాలు ఈమెయిల్')}</span>
                     </button>
 
@@ -731,7 +731,7 @@ export default function MyBookingsPage() {
                         href={`mailto:${b.partnerEmail}?subject=${encodeURIComponent(`Appointment ${b.token}`)}`}
                         className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 hover:border-zinc-300 transition"
                       >
-                        <MessageSquare className="h-3.5 w-3.5 text-zinc-900" />
+                        <MessageSquare className="h-3.5 w-3.5 text-crimson" />
                         <span>{tr('Email centre', 'కేంద్రానికి ఈమెయిల్')}</span>
                       </a>
                     )}
@@ -746,7 +746,7 @@ export default function MyBookingsPage() {
                         }}
                         className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 hover:border-zinc-300 transition"
                       >
-                        <Upload className="h-3.5 w-3.5 text-zinc-900" />
+                        <Upload className="h-3.5 w-3.5 text-crimson" />
                         <span>{tr('Send a correction', 'సవరణ పంపండి')}</span>
                       </button>
                     )}
@@ -769,7 +769,7 @@ export default function MyBookingsPage() {
                       href={`/bookings/${b.id}`}
                       className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 hover:border-zinc-300 transition"
                     >
-                      <MessageSquare className="h-3.5 w-3.5 text-zinc-900" />
+                      <MessageSquare className="h-3.5 w-3.5 text-crimson" />
                       <span>{tr('Chat with Desk', 'కేంద్రంతో చాట్')}</span>
                     </Link>
 
@@ -797,7 +797,7 @@ export default function MyBookingsPage() {
                         setSelectedSlipBooking(b);
                         setSlipPrintFormat('a4');
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-zinc-800 transition shadow-sm"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-crimson px-3.5 py-1.5 text-xs font-bold text-white hover:bg-burgundy transition shadow-sm"
                     >
                       <Printer className="h-3.5 w-3.5" />
                       <span>{t('downloadSlip')}</span>
@@ -816,7 +816,7 @@ export default function MyBookingsPage() {
           <div className="w-full max-w-2xl rounded-2xl border border-white bg-white p-6 sm:p-8 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="h-5 w-5 text-zinc-900" />
+                <ShieldCheck className="h-5 w-5 text-crimson" />
                 <h3 className="text-base font-bold text-zinc-900">{tr('Official Appointment & Token Slip', 'మీ బుకింగ్ స్లిప్')}</h3>
               </div>
               <div className="flex items-center gap-2">
@@ -966,7 +966,7 @@ export default function MyBookingsPage() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-800 transition shadow-sm"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-crimson px-4 py-2 text-xs font-bold text-white hover:bg-burgundy transition shadow-sm"
               >
                 <Printer className="h-4 w-4" />
                 <span>{slipPrintFormat === 'a4' ? tr('Print A4 Slip', 'A4 స్లిప్ ప్రింట్') : tr('Print 80mm Thermal Slip', 'చిన్న స్లిప్ ప్రింట్')}</span>
@@ -1021,7 +1021,7 @@ export default function MyBookingsPage() {
                     value={correctionText}
                     onChange={(e) => setCorrectionText(e.target.value)}
                     placeholder={tr("e.g. My father's name is spelled wrong: it should be 'Venkata Rao', not 'Venkat Rao'.", "ఉదా: మా నాన్న పేరు తప్పుగా ఉంది. 'Venkat Rao' కాదు, 'Venkata Rao'.")}
-                    className="w-full rounded-xl border border-zinc-200 bg-white p-3 text-xs text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
+                    className="w-full rounded-xl border border-zinc-200 bg-white p-3 text-xs text-zinc-800 placeholder:text-zinc-400 focus:border-azure focus:outline-none"
                   />
                   {actionError && (
                     <p role="alert" className="mt-1 text-[11px] font-semibold text-red-700">
@@ -1041,7 +1041,7 @@ export default function MyBookingsPage() {
                   <button
                     type="submit"
                     disabled={correctionText.trim().length < 3}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-800 disabled:opacity-50 transition"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-crimson px-4 py-2 text-xs font-bold text-white hover:bg-burgundy disabled:opacity-50 transition"
                   >
                     <Upload className="h-4 w-4" />
                     <span>{tr('Send to centre', 'కేంద్రానికి పంపండి')}</span>
@@ -1086,7 +1086,7 @@ export default function MyBookingsPage() {
                 <select
                   value={disputeReason}
                   onChange={(e) => setDisputeReason(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs font-medium text-zinc-800 focus:border-zinc-900 focus:outline-none"
+                  className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs font-medium text-zinc-800 focus:border-azure focus:outline-none"
                 >
                   {DISPUTE_REASONS.map(([en, telugu]) => (
                     <option key={en} value={en}>
@@ -1106,7 +1106,7 @@ export default function MyBookingsPage() {
                   onChange={(e) => setDisputeDetails(e.target.value)}
                   placeholder={tr('Describe exactly what happened at the counter, unauthorized extra charges, or filing errors...', 'కౌంటర్ వద్ద ఏం జరిగిందో, ఎంత ఎక్కువ తీసుకున్నారో రాయండి...')}
                   required
-                  className="w-full rounded-xl border border-zinc-200 bg-white p-3 text-xs text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
+                  className="w-full rounded-xl border border-zinc-200 bg-white p-3 text-xs text-zinc-800 placeholder:text-zinc-400 focus:border-azure focus:outline-none"
                 />
               </div>
 
@@ -1120,7 +1120,7 @@ export default function MyBookingsPage() {
                   max={disputingBooking.total || undefined}
                   value={disputeClaimAmount || disputingBooking.total}
                   onChange={(e) => setDisputeClaimAmount(Number(e.target.value))}
-                  className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-mono font-bold text-zinc-900 focus:border-zinc-900 focus:outline-none"
+                  className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-mono font-bold text-zinc-900 focus:border-azure focus:outline-none"
                 />
                 <span className="text-[11px] text-zinc-400 mt-0.5 block">
                   {tr("Leave 0 if you aren't asking for money back.", 'డబ్బు తిరిగి వద్దంటే 0 రాయండి.')}

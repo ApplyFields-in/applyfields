@@ -106,7 +106,7 @@ export function AadhaarIntakeForm({
           className={`cut-corner-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
             vaultAutofilled
               ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
-              : 'bg-zinc-900 text-white hover:bg-zinc-700'
+              : 'bg-crimson text-white hover:bg-burgundy'
           }`}
         >
           {vaultAutofilled ? (
@@ -147,8 +147,8 @@ export function AadhaarIntakeForm({
               key={item.id}
               className={`flex items-start gap-2.5 p-3 rounded-2xl border cursor-pointer transition-colors ${
                 formData.serviceSubtype === item.id
-                  ? 'border-zinc-900 bg-zinc-100 text-zinc-900 shadow-sm font-bold'
-                  : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-900'
+                  ? 'border-crimson bg-zinc-100 text-crimson shadow-sm font-bold'
+                  : 'border-zinc-200 bg-white text-zinc-600 hover:border-crimson'
               }`}
             >
               <input
@@ -157,7 +157,7 @@ export function AadhaarIntakeForm({
                 value={item.id}
                 checked={formData.serviceSubtype === item.id}
                 onChange={() => updateField('serviceSubtype', item.id as AadhaarIntakeData['serviceSubtype'])}
-                className="mt-0.5 accent-zinc-900"
+                className="mt-0.5 accent-crimson"
               />
               <div>
                 <div className="font-bold text-zinc-900">{item.label}</div>
@@ -182,7 +182,7 @@ export function AadhaarIntakeForm({
               placeholder={tr('Full name as printed on card', 'కార్డ్‌పై ఉన్న పూర్తి పేరు')}
               value={formData.applicantName}
               onChange={(e) => updateField('applicantName', e.target.value)}
-              className="w-full rounded-xl bg-zinc-100 border border-zinc-200 pl-9 pr-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-zinc-900 outline-none font-semibold"
+              className="w-full rounded-xl bg-white border border-zinc-200 pl-9 pr-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-azure outline-none font-semibold"
             />
           </div>
         </div>
@@ -197,7 +197,7 @@ export function AadhaarIntakeForm({
             placeholder="XXXX-XXXX-1234"
             value={formData.maskedUid}
             onChange={(e) => updateField('maskedUid', formatMaskedUid(e.target.value))}
-            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 font-mono font-bold placeholder-zinc-500 focus:border-zinc-900 outline-none"
+            className="w-full rounded-xl bg-white border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 font-mono font-bold placeholder-zinc-500 focus:border-azure outline-none"
           />
           <p className="mt-1 text-[10px] text-zinc-600">
             {tr('For privacy, only enter masked format or last 4 digits (e.g. XXXX-XXXX-4567).', 'మీ భద్రత కోసం చివరి 4 అంకెలు మాత్రమే రాయండి (ఉదా: XXXX-XXXX-4567).')}
@@ -216,7 +216,7 @@ export function AadhaarIntakeForm({
             placeholder="+91 98765 43210"
             value={formData.mobileLinked}
             onChange={(e) => updateField('mobileLinked', e.target.value)}
-            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 font-mono font-bold placeholder-zinc-500 focus:border-zinc-900 outline-none"
+            className="w-full rounded-xl bg-white border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 font-mono font-bold placeholder-zinc-500 focus:border-azure outline-none"
           />
         </div>
 
@@ -227,7 +227,7 @@ export function AadhaarIntakeForm({
           <select
             value={formData.supportingDocType}
             onChange={(e) => updateField('supportingDocType', e.target.value)}
-            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3 py-2 text-xs text-zinc-900 focus:border-zinc-900 outline-none font-medium"
+            className="w-full rounded-xl bg-white border border-zinc-200 px-3 py-2 text-xs text-zinc-900 focus:border-azure outline-none font-medium"
           >
             <option value="Electricity Bill (Latest)">{tr('Electricity / Utility Bill (Past 3 Months)', 'కరెంటు బిల్లు (గత 3 నెలలు)')}</option>
             <option value="Bank Passbook / Statement">{tr('Bank Passbook with Stamped Photo', 'ఫోటో, ముద్ర ఉన్న బ్యాంకు పాస్‌బుక్')}</option>

@@ -240,7 +240,7 @@ export default function ServiceProfilePage() {
         </div>
         <Link
           href="/login?next=/profile"
-          className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-zinc-900 py-3 text-xs font-bold text-white hover:bg-zinc-700 transition"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-crimson py-3 text-xs font-bold text-white hover:bg-burgundy transition"
         >
           <LogIn className="size-4" />
           {tr('Sign In to Services Hub', 'సైన్ ఇన్ చేయండి')}
@@ -286,7 +286,7 @@ export default function ServiceProfilePage() {
       <section className="rounded-2xl border border-white bg-white p-6 sm:p-8 shadow-clay-card">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div className="flex items-center gap-4">
-            <div className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-zinc-900 text-2xl font-bold text-white">
+            <div className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-crimson text-2xl font-bold text-white">
               {initials}
             </div>
             <div className="min-w-0 space-y-1">
@@ -303,19 +303,19 @@ export default function ServiceProfilePage() {
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-600">
                 {(apiUser?.email || user?.email) && (
                   <span className="inline-flex items-center gap-1.5">
-                    <Mail className="size-3.5 text-zinc-900" />
+                    <Mail className="size-3.5 text-crimson" />
                     {apiUser?.email || user?.email}
                   </span>
                 )}
                 {(apiUser?.phone || user?.phone) && (
                   <span className="inline-flex items-center gap-1.5 font-mono">
-                    <Phone className="size-3.5 text-zinc-900" />
+                    <Phone className="size-3.5 text-crimson" />
                     {apiUser?.phone || user?.phone}
                   </span>
                 )}
                 {(profile?.district || stateName) && (
                   <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="size-3.5 text-zinc-900" />
+                    <MapPin className="size-3.5 text-crimson" />
                     {[profile?.district, stateName].filter(Boolean).join(', ')}
                   </span>
                 )}
@@ -326,9 +326,9 @@ export default function ServiceProfilePage() {
           <button
             type="button"
             onClick={() => setEditingProfile(!editingProfile)}
-            className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs font-bold text-zinc-900 hover:border-zinc-900 hover:text-zinc-900 transition shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs font-bold text-zinc-900 hover:border-crimson hover:text-zinc-900 transition shrink-0"
           >
-            {editingProfile ? <X className="size-3.5" /> : <Pencil className="size-3.5 text-zinc-900" />}
+            {editingProfile ? <X className="size-3.5" /> : <Pencil className="size-3.5 text-crimson" />}
             <span>{editingProfile ? tr('Cancel', 'వద్దు') : tr('Edit Profile', 'ప్రొఫైల్ మార్చండి')}</span>
           </button>
         </div>
@@ -342,7 +342,7 @@ export default function ServiceProfilePage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 required
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs font-semibold text-zinc-900 focus:border-zinc-900 focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-zinc-900 focus:border-azure focus:bg-white focus:outline-none"
               />
             </div>
             <div>
@@ -350,7 +350,7 @@ export default function ServiceProfilePage() {
               <select
                 value={stateCode}
                 onChange={(e) => setStateCode(e.target.value)}
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs font-semibold text-zinc-900 focus:border-zinc-900 focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-zinc-900 focus:border-azure focus:bg-white focus:outline-none"
               >
                 <option value="">{tr('Select state', 'రాష్ట్రం ఎంచుకోండి')}</option>
                 {INDIAN_STATES.map((s) => (
@@ -367,14 +367,14 @@ export default function ServiceProfilePage() {
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
                 placeholder={tr('e.g. Hyderabad', 'ఉదా: హైదరాబాద్')}
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs font-semibold text-zinc-900 focus:border-zinc-900 focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-zinc-900 focus:border-azure focus:bg-white focus:outline-none"
               />
             </div>
             <div className="sm:col-span-3 flex justify-end gap-2">
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-zinc-700 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-crimson px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-burgundy disabled:opacity-50"
               >
                 {savingProfile ? <Spinner size={14} className="text-white" /> : <Check className="size-3.5" />}
                 <span>{tr('Save Changes', 'సేవ్ చేయండి')}</span>
@@ -441,7 +441,7 @@ export default function ServiceProfilePage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 pb-4">
           <div>
             <h2 className="text-lg font-semibold text-zinc-900 flex items-center gap-2">
-              <Home className="size-5 text-zinc-900" />
+              <Home className="size-5 text-crimson" />
               {tr('Saved Service Addresses', 'సేవ్ చేసిన చిరునామాలు')}
             </h2>
             <p className="text-xs text-zinc-600 mt-0.5">
@@ -451,7 +451,7 @@ export default function ServiceProfilePage() {
           <button
             type="button"
             onClick={() => setAddingAddress(!addingAddress)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-zinc-700 transition self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-crimson px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-burgundy transition self-start sm:self-auto"
           >
             {addingAddress ? <X className="size-3.5" /> : <Plus className="size-3.5" />}
             <span>{addingAddress ? tr('Cancel', 'వద్దు') : tr('Add Address', 'చిరునామా చేర్చండి')}</span>
@@ -467,7 +467,7 @@ export default function ServiceProfilePage() {
                 value={addrLabel}
                 onChange={(e) => setAddrLabel(e.target.value)}
                 placeholder={tr('Home / Hostel / Office', 'ఇల్లు / హాస్టల్ / ఆఫీసు')}
-                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-900"
+                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-azure"
               />
             </div>
             <div>
@@ -479,7 +479,7 @@ export default function ServiceProfilePage() {
                 onChange={(e) => setAddrPincode(e.target.value.replace(/\D/g, ''))}
                 placeholder="500016"
                 required
-                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-mono text-zinc-900 outline-none focus:border-zinc-900"
+                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-mono text-zinc-900 outline-none focus:border-azure"
               />
             </div>
             <div className="sm:col-span-2">
@@ -490,7 +490,7 @@ export default function ServiceProfilePage() {
                 onChange={(e) => setAddrLine(e.target.value)}
                 placeholder={tr('H.No. 4-2-11, Ameerpet Main Road', 'ఇంటి నం. 4-2-11, అమీర్‌పేట మెయిన్ రోడ్')}
                 required
-                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-900"
+                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-azure"
               />
             </div>
             <div>
@@ -501,7 +501,7 @@ export default function ServiceProfilePage() {
                 onChange={(e) => setAddrCity(e.target.value)}
                 placeholder={tr('Hyderabad', 'హైదరాబాద్')}
                 required
-                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-900"
+                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-azure"
               />
             </div>
             <div>
@@ -511,14 +511,14 @@ export default function ServiceProfilePage() {
                 value={addrState}
                 onChange={(e) => setAddrState(e.target.value)}
                 required
-                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-900"
+                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-azure"
               />
             </div>
             <div className="sm:col-span-2 flex justify-end">
               <button
                 type="submit"
                 disabled={savingAddr}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-900 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-crimson px-4 py-2 text-xs font-bold text-white hover:bg-burgundy disabled:opacity-50"
               >
                 {savingAddr ? <Spinner size={14} className="text-white" /> : <Check className="size-3.5" />}
                 <span>{tr('Save Address', 'చిరునామా సేవ్ చేయండి')}</span>
@@ -569,7 +569,7 @@ export default function ServiceProfilePage() {
 
       {/* Trust Notice */}
       <div className="flex items-center gap-2.5 rounded-2xl border border-zinc-200 bg-white/80 px-4 py-3 text-xs text-zinc-600">
-        <ShieldCheck className="size-4 text-zinc-900 shrink-0" />
+        <ShieldCheck className="size-4 text-crimson shrink-0" />
         <span>
           {tr('Your Services Hub profile syncs automatically with your main ApplyFields citizen account.', 'ఇక్కడ చేసిన మార్పులు మీ ApplyFields ఖాతా అంతటా కనిపిస్తాయి.')}
         </span>

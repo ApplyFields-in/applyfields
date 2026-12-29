@@ -151,7 +151,7 @@ function ServiceLoginForm() {
 
         {/* Brand Header */}
         <div className="flex items-center gap-3">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-zinc-900 text-white font-semibold shadow-lg shadow-zinc-900/20 text-xl">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-crimson text-white font-semibold shadow-lg shadow-crimson/20 text-xl">
             AF
           </div>
           <div className="min-w-0">
@@ -166,7 +166,7 @@ function ServiceLoginForm() {
 
         {/* Single Sign-On Info Banner */}
         <div className="mt-4 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3.5 text-xs text-zinc-900 flex items-start gap-2.5 shadow-sm">
-          <ShieldCheck className="h-4 w-4 text-zinc-900 shrink-0 mt-0.5" />
+          <ShieldCheck className="h-4 w-4 text-crimson shrink-0 mt-0.5" />
           <div>
             <p className="font-bold text-zinc-900">{tr('Unified ApplyFields Account', 'అన్నింటికీ ఒకే ApplyFields ఖాతా')}</p>
             <p className="text-zinc-600 mt-0.5 leading-relaxed">
@@ -229,7 +229,7 @@ function ServiceLoginForm() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 98765 43210"
-                      className="h-11 w-full rounded-2xl border border-zinc-200 bg-zinc-50 pl-10 pr-4 text-xs font-semibold text-zinc-900 placeholder-zinc-400 transition focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-4 focus:ring-zinc-900/10"
+                      className="h-11 w-full rounded-2xl border border-zinc-200 bg-white pl-10 pr-4 text-xs font-semibold text-zinc-900 placeholder-zinc-400 transition focus:border-azure focus:bg-white focus:outline-none focus:ring-4 focus:ring-azure/10"
                       required
                     />
                   ) : (
@@ -238,7 +238,7 @@ function ServiceLoginForm() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="yourname@example.com"
-                      className="h-11 w-full rounded-2xl border border-zinc-200 bg-zinc-50 pl-10 pr-4 text-xs font-semibold text-zinc-900 placeholder-zinc-400 transition focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-4 focus:ring-zinc-900/10"
+                      className="h-11 w-full rounded-2xl border border-zinc-200 bg-white pl-10 pr-4 text-xs font-semibold text-zinc-900 placeholder-zinc-400 transition focus:border-azure focus:bg-white focus:outline-none focus:ring-4 focus:ring-azure/10"
                       required
                     />
                   )}
@@ -257,7 +257,7 @@ function ServiceLoginForm() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={tr('Enter your password', 'మీ పాస్‌వర్డ్ రాయండి')}
-                    className="h-11 w-full rounded-2xl border border-zinc-200 bg-zinc-50 pl-10 pr-11 text-xs font-semibold text-zinc-900 placeholder-zinc-400 transition focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-4 focus:ring-zinc-900/10"
+                    className="h-11 w-full rounded-2xl border border-zinc-200 bg-white pl-10 pr-11 text-xs font-semibold text-zinc-900 placeholder-zinc-400 transition focus:border-azure focus:bg-white focus:outline-none focus:ring-4 focus:ring-azure/10"
                     required
                   />
                   <button
@@ -288,7 +288,7 @@ function ServiceLoginForm() {
                           <span
                             key={r.label}
                             className={`h-1 flex-1 rounded-full transition-colors ${
-                              i < metCount ? (metCount === 5 ? 'bg-emerald-500' : 'bg-zinc-900') : 'bg-zinc-200'
+                              i < metCount ? (metCount === 5 ? 'bg-emerald-500' : 'bg-crimson') : 'bg-zinc-200'
                             }`}
                           />
                         ))}
@@ -326,7 +326,7 @@ function ServiceLoginForm() {
                     autoFocus
                     value={code}
                     onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                    className="mt-1.5 block h-12 w-full rounded-2xl border border-zinc-200 bg-white text-center font-mono text-lg font-bold tracking-[0.4em] text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
+                    className="mt-1.5 block h-12 w-full rounded-2xl border border-zinc-200 bg-white text-center font-mono text-lg font-bold tracking-[0.4em] text-zinc-900 focus:border-azure focus:outline-none focus:ring-2 focus:ring-azure/15"
                   />
                   <div className="mt-2 flex justify-between text-xs font-semibold">
                     <button
@@ -360,7 +360,7 @@ function ServiceLoginForm() {
               <button
                 type="submit"
                 disabled={loading || (codeTo !== null && code.length !== 6)}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-zinc-900 text-xs font-bold text-white shadow-md shadow-zinc-900/20 transition hover:bg-zinc-800 disabled:opacity-60"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-crimson text-xs font-bold text-white shadow-md shadow-crimson/20 transition hover:bg-burgundy disabled:opacity-60"
               >
                 {loading ? tr('Signing in...', 'సైన్ ఇన్ అవుతోంది...') : codeTo ? tr('Verify and sign in', 'సరిచూసి సైన్ ఇన్ చేయండి') : tr('Sign In to Services', 'సైన్ ఇన్ చేయండి')}
                 {!loading && <ArrowRight className="h-4 w-4" />}

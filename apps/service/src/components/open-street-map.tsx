@@ -88,7 +88,7 @@ export function OpenStreetMap({
         <div className="pointer-events-auto flex items-center gap-2 rounded-2xl border border-white bg-white/95 px-3 py-1.5 shadow-md backdrop-blur-md">
           <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
           <span className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
-            <Compass className="h-3.5 w-3.5 text-zinc-900" /> {tr('OpenStreetMap (OSM) Live', 'మ్యాప్')}
+            <Compass className="h-3.5 w-3.5 text-crimson" /> {tr('OpenStreetMap (OSM) Live', 'మ్యాప్')}
           </span>
           <span className="text-[10px] text-zinc-600 font-mono">
             {activeLat.toFixed(4)}, {activeLng.toFixed(4)}
@@ -150,8 +150,8 @@ export function OpenStreetMap({
                   }}
                   className={`flex items-center gap-2 rounded-2xl border px-3 py-2 text-xs font-bold whitespace-nowrap shadow-md backdrop-blur-md transition-all ${
                     isSelected
-                      ? 'border-zinc-900 bg-zinc-900 text-white ring-2 ring-zinc-900/30'
-                      : 'border-white bg-white/95 text-zinc-900 hover:border-zinc-900'
+                      ? 'border-crimson bg-crimson text-white ring-2 ring-crimson/30'
+                      : 'border-white bg-white/95 text-zinc-900 hover:border-crimson'
                   }`}
                 >
                   <MapPin className={`h-3.5 w-3.5 ${isSelected ? 'text-white' : 'text-zinc-900'}`} />
@@ -188,7 +188,7 @@ export function OpenStreetMap({
               )}
             </div>
             <p className="text-[11px] text-zinc-600 flex items-center gap-1 truncate max-w-md font-medium">
-              <MapPin className="h-3 w-3 text-zinc-900 shrink-0" />
+              <MapPin className="h-3 w-3 text-crimson shrink-0" />
               <span>{activePin.address}, {activePin.city}</span>
             </p>
           </div>
@@ -197,16 +197,16 @@ export function OpenStreetMap({
             {activePin.phone && (
               <a
                 href={`tel:${activePin.phone}`}
-                className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-zinc-900 hover:border-zinc-900 hover:text-zinc-900 transition shadow-sm"
+                className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-azure-dark hover:border-azure transition shadow-sm"
               >
-                <Phone className="h-3 w-3 text-emerald-600" /> {tr('Call', 'కాల్')}
+                <Phone className="h-3 w-3" /> {tr('Call', 'కాల్')}
               </a>
             )}
             <a
               href={directionsUrl}
               target="_blank"
               rel="noreferrer"
-              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-1.5 text-xs font-bold text-white hover:bg-zinc-700 transition active:scale-95"
+              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-azure px-4 py-1.5 text-xs font-bold text-white hover:bg-azure-dark transition active:scale-95"
             >
               <Navigation className="h-3 w-3" /> {tr('Get Directions (OSM)', 'దారి చూపండి')}
             </a>

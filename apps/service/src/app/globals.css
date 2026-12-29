@@ -6,8 +6,34 @@
 /* Let Tailwind see class names inside shared components */
 @source "../../../../packages/ui/src";
 
+/* Crimson system. One job per colour:
+   crimson = main buttons, selected things, icons (burgundy on hover) · azure = contact / map buttons and focus ·
+   blush = tags and step numbers · rose = errors · emerald = open / done. */
+@theme {
+  --color-crimson: #a01321;
+  --color-burgundy: #4c0910;
+  --color-blush: #cf989e;
+  --color-azure: #1d70f2;
+  --color-azure-dark: #1558c4;
+  --color-page: #fff8f4;
+
+  /* The light greys carry a little of the blush, so panels, lines and fields sit in the same family. */
+  --color-zinc-50: #fdf5f2;
+  --color-zinc-100: #fbeae7;
+  --color-zinc-200: #f0dcd9;
+  --color-zinc-300: #dfc3c1;
+  --color-zinc-500: #6b6266;
+
+  /* Shared components (offline screen, toasts) read these names. */
+  --color-teal: #4c0910;
+  --color-sea: #a01321;
+  --color-line: #f0dcd9;
+  --color-paper: #fdf5f2;
+  --color-canvas: #fff8f4;
+}
+
 @layer utilities {
-  /* Monochrome, like the partner portal. The old clay / cut-corner class names stay so pages need no edits:
+  /* The old clay / cut-corner class names stay so pages need no edits:
      cut corners become plain rounded corners, clay shadows become one hairline shadow. */
   .cut-corner-card { border-radius: 1rem; }
   .cut-corner-btn { border-radius: 0.5rem; }
@@ -24,16 +50,17 @@
 @layer base {
   html {
     color-scheme: light;
+    accent-color: var(--color-crimson); /* checkboxes and radios */
   }
 
   body {
-    background-color: #ffffff;
+    background-color: var(--color-page);
     color: #18181b;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   ::selection {
-    background-color: #18181b;
+    background-color: var(--color-crimson);
     color: #ffffff;
   }
 }

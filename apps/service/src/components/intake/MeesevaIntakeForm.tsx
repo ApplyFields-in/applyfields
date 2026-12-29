@@ -97,7 +97,7 @@ export function MeesevaIntakeForm({
           className={`cut-corner-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
             vaultAutofilled
               ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
-              : 'bg-zinc-900 text-white hover:bg-zinc-700'
+              : 'bg-crimson text-white hover:bg-burgundy'
           }`}
         >
           {vaultAutofilled ? (
@@ -138,8 +138,8 @@ export function MeesevaIntakeForm({
               key={item.id}
               className={`flex items-start gap-2.5 p-3 rounded-2xl border cursor-pointer transition-colors ${
                 formData.certificateType === item.id
-                  ? 'border-zinc-900 bg-zinc-100 text-zinc-900 shadow-sm font-bold'
-                  : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-900'
+                  ? 'border-crimson bg-zinc-100 text-crimson shadow-sm font-bold'
+                  : 'border-zinc-200 bg-white text-zinc-600 hover:border-crimson'
               }`}
             >
               <input
@@ -148,7 +148,7 @@ export function MeesevaIntakeForm({
                 value={item.id}
                 checked={formData.certificateType === item.id}
                 onChange={() => updateField('certificateType', item.id as MeesevaIntakeData['certificateType'])}
-                className="mt-0.5 accent-zinc-900"
+                className="mt-0.5 accent-crimson"
               />
               <div>
                 <div className="font-bold text-zinc-900">{item.label}</div>
@@ -173,7 +173,7 @@ export function MeesevaIntakeForm({
               placeholder={tr('Candidate / Citizen full name', 'పూర్తి పేరు')}
               value={formData.beneficiaryName}
               onChange={(e) => updateField('beneficiaryName', e.target.value)}
-              className="w-full rounded-xl bg-zinc-100 border border-zinc-200 pl-9 pr-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-zinc-900 outline-none font-semibold"
+              className="w-full rounded-xl bg-white border border-zinc-200 pl-9 pr-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-azure outline-none font-semibold"
             />
           </div>
         </div>
@@ -187,7 +187,7 @@ export function MeesevaIntakeForm({
             placeholder={tr('e.g. WAP084920491024 (Optional)', 'ఉదా: WAP084920491024 (మీ ఇష్టం)')}
             value={formData.rationCardNumber}
             onChange={(e) => updateField('rationCardNumber', e.target.value)}
-            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 font-mono font-bold placeholder-zinc-500 focus:border-zinc-900 outline-none"
+            className="w-full rounded-xl bg-white border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 font-mono font-bold placeholder-zinc-500 focus:border-azure outline-none"
           />
         </div>
       </div>
@@ -204,7 +204,7 @@ export function MeesevaIntakeForm({
             placeholder={tr('e.g. Serilingampally', 'ఉదా: శేరిలింగంపల్లి')}
             value={formData.mandal}
             onChange={(e) => updateField('mandal', e.target.value)}
-            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-zinc-900 outline-none font-semibold"
+            className="w-full rounded-xl bg-white border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-azure outline-none font-semibold"
           />
         </div>
 
@@ -218,7 +218,7 @@ export function MeesevaIntakeForm({
             placeholder={tr('e.g. Gachibowli Ward 104', 'ఉదా: గచ్చిబౌలి వార్డు 104')}
             value={formData.villageWard}
             onChange={(e) => updateField('villageWard', e.target.value)}
-            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-zinc-900 outline-none font-semibold"
+            className="w-full rounded-xl bg-white border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-azure outline-none font-semibold"
           />
         </div>
 
@@ -231,7 +231,7 @@ export function MeesevaIntakeForm({
             placeholder={tr('e.g. 95,000', 'ఉదా: 95,000')}
             value={formData.annualIncome}
             onChange={(e) => updateField('annualIncome', e.target.value)}
-            className="w-full rounded-xl bg-zinc-100 border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-zinc-900 outline-none font-mono font-bold"
+            className="w-full rounded-xl bg-white border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-azure outline-none font-mono font-bold"
           />
         </div>
       </div>
@@ -239,7 +239,7 @@ export function MeesevaIntakeForm({
       {/* Physical docs notice */}
       <div className="rounded-2xl border border-zinc-200 bg-zinc-100 p-4 text-[11px] text-zinc-600 space-y-1">
         <div className="font-bold text-zinc-900 flex items-center gap-1.5">
-          <FileText className="h-3.5 w-3.5 text-zinc-900" /> {tr('Documents required for MeeSeva application:', 'తీసుకురావాల్సిన పత్రాలు:')}
+          <FileText className="h-3.5 w-3.5 text-crimson" /> {tr('Documents required for MeeSeva application:', 'తీసుకురావాల్సిన పత్రాలు:')}
         </div>
         <ul className="list-disc pl-5 space-y-0.5 text-zinc-600 font-medium">
           <li>{tr('Aadhaar cards of applicant and parent/guardian', 'మీ ఆధార్, తల్లి/తండ్రి ఆధార్ కార్డ్‌లు')}</li>

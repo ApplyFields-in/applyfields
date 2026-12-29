@@ -279,7 +279,7 @@ export default function BookingDetailsPage() {
         <BoyArt pose="not-found" />
         <p className="text-base font-bold text-zinc-900">{tr("We couldn't find this booking", 'ఈ బుకింగ్ దొరకలేదు')}</p>
         <p className="text-sm">{tr('Check the link, or sign in to see your bookings.', 'లింక్ సరిచూడండి, లేదా మీ బుకింగ్‌ల కోసం సైన్ ఇన్ చేయండి.')}</p>
-        <a href="/my-bookings" className="inline-block rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white">
+        <a href="/my-bookings" className="inline-block rounded-xl bg-crimson px-4 py-2 text-xs font-bold text-white">
           {tr('My bookings', 'నా బుకింగ్‌లు')}
         </a>
       </div>
@@ -347,7 +347,7 @@ export default function BookingDetailsPage() {
       {/* Main Digital Appointment Token Slip */}
       <div className="cut-corner-card rounded-2xl border border-white bg-white p-6 sm:p-8 space-y-6 shadow-clay-card">
         {booking.start_code && (
-          <div className="rounded-2xl border-2 border-dashed border-zinc-900/40 bg-zinc-50 p-4 text-center">
+          <div className="rounded-2xl border-2 border-dashed border-crimson/40 bg-zinc-50 p-4 text-center">
             <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-600">{tr('Your start code', 'మీ ప్రారంభ కోడ్')}</p>
             <p
               className="mt-1 font-mono text-4xl font-semibold tracking-[0.4em] text-zinc-900"
@@ -403,14 +403,14 @@ export default function BookingDetailsPage() {
             <button
               type="button"
               onClick={handleShare}
-              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-bold text-zinc-900 hover:border-zinc-900 shadow-sm"
+              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-bold text-zinc-900 hover:border-crimson shadow-sm"
             >
               <Share2 className="h-3.5 w-3.5" /> {copied ? tr('Link Copied!', 'లింక్ కాపీ అయింది!') : tr('Share', 'పంపండి')}
             </button>
             <button
               type="button"
               onClick={() => window.print()}
-              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-bold text-zinc-900 hover:border-zinc-900 shadow-sm"
+              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-bold text-zinc-900 hover:border-crimson shadow-sm"
             >
               <Printer className="h-3.5 w-3.5" /> {tr('Print', 'ప్రింట్')}
             </button>
@@ -423,7 +423,7 @@ export default function BookingDetailsPage() {
                 setPdfError(failed && trError(failed, failed, 'PDF ఇప్పుడు తయారు కాలేదు. మళ్ళీ ప్రయత్నించండి.'));
                 setPdfBusy(false);
               }}
-              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-700 disabled:opacity-60"
+              className="cut-corner-btn inline-flex items-center gap-1.5 rounded-xl bg-crimson px-4 py-2 text-xs font-bold text-white hover:bg-burgundy disabled:opacity-60"
             >
               <Download className="h-3.5 w-3.5" /> {pdfBusy ? tr('Preparing…', 'సిద్ధమవుతోంది…') : tr('Download PDF', 'PDF డౌన్‌లోడ్')}
             </button>
@@ -447,7 +447,7 @@ export default function BookingDetailsPage() {
                   <li key={`${e.status}-${e.at}`} className="flex gap-3">
                     <span
                       className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${
-                        bad ? 'bg-rose-500' : latest ? 'bg-zinc-900 ring-4 ring-zinc-900/20' : 'bg-emerald-500'
+                        bad ? 'bg-rose-500' : latest ? 'bg-crimson ring-4 ring-crimson/20' : 'bg-emerald-500'
                       }`}
                     />
                     <div className="min-w-0">
@@ -523,7 +523,7 @@ export default function BookingDetailsPage() {
             </span>
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-zinc-900" />
+                <Calendar className="h-4 w-4 text-crimson" />
                 <span className="font-semibold text-zinc-900 text-sm">{slot.date || tr('Time not set yet', 'సమయం ఇంకా లేదు')}</span>
               </div>
               <div className="flex items-center gap-2">
@@ -550,7 +550,7 @@ export default function BookingDetailsPage() {
             <div className="space-y-1">
               <div className="font-semibold text-zinc-900 text-sm">{booking.partner.name}</div>
               <div className="flex items-start gap-1.5 text-zinc-600 font-medium">
-                <MapPin className="h-4 w-4 text-zinc-900 shrink-0 mt-0.5" />
+                <MapPin className="h-4 w-4 text-crimson shrink-0 mt-0.5" />
                 <span>{[booking.partner.address, booking.partner.city].filter(Boolean).join(', ')}</span>
               </div>
             </div>
@@ -558,9 +558,9 @@ export default function BookingDetailsPage() {
               {booking.partner.phone && (
                 <a
                   href={`tel:${booking.partner.phone}`}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-zinc-900 hover:text-zinc-900"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-azure-dark hover:underline"
                 >
-                  <Phone className="h-3 w-3 text-emerald-600" /> {tr('Call Center', 'కేంద్రానికి కాల్')}
+                  <Phone className="h-3 w-3" /> {tr('Call Center', 'కేంద్రానికి కాల్')}
                 </a>
               )}
               {booking.partner.email && (
@@ -568,7 +568,7 @@ export default function BookingDetailsPage() {
                   href={`mailto:${booking.partner.email}?subject=${encodeURIComponent(`Appointment ${booking.token}`)}&body=${encodeURIComponent(`Hello, I have an appointment (token ${booking.token}) at your centre.`)}`}
                   className="inline-flex items-center gap-1 text-[11px] font-bold text-zinc-900 hover:text-zinc-900"
                 >
-                  <Mail className="h-3 w-3 text-zinc-900" /> {tr('Email centre', 'కేంద్రానికి ఈమెయిల్')}
+                  <Mail className="h-3 w-3 text-crimson" /> {tr('Email centre', 'కేంద్రానికి ఈమెయిల్')}
                 </a>
               )}
             </div>
@@ -625,7 +625,7 @@ export default function BookingDetailsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-zinc-400/40 bg-zinc-100 p-4">
           <div className="space-y-0.5">
             <span className="text-xs font-semibold text-zinc-900 flex items-center gap-1.5">
-              <MessageSquare className="h-3.5 w-3.5 text-zinc-900" /> {tr('Direct Communication Desk', 'కేంద్రంతో మాట్లాడండి')}
+              <MessageSquare className="h-3.5 w-3.5 text-crimson" /> {tr('Direct Communication Desk', 'కేంద్రంతో మాట్లాడండి')}
             </span>
             <p className="text-[11px] text-zinc-600 font-medium">
               {tr('Need to ask about parking, exact shop landmarks, custom paper, or update your arrival time?', 'దారి, పత్రాలు, మీరు వచ్చే సమయం గురించి అడగాలా?')}
@@ -636,7 +636,7 @@ export default function BookingDetailsPage() {
             <button
               type="button"
               onClick={() => setIsChatOpen(true)}
-              className="cut-corner-btn inline-flex items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-700 transition shrink-0"
+              className="cut-corner-btn inline-flex items-center justify-center gap-1.5 rounded-xl bg-azure px-4 py-2 text-xs font-bold text-white hover:bg-azure-dark transition shrink-0"
             >
               <MessageSquare className="h-4 w-4" /> {tr('Open Live Chat Desk', 'చాట్ తెరవండి')}
             </button>
@@ -701,7 +701,7 @@ export default function BookingDetailsPage() {
                     setCodeSent(true);
                     void handleSendCitizenMsg(`My start code is ${booking.start_code}`);
                   }}
-                  className="shrink-0 rounded-xl bg-zinc-900 px-3 py-2 text-xs font-bold text-white hover:bg-zinc-700 disabled:bg-emerald-600"
+                  className="shrink-0 rounded-xl bg-crimson px-3 py-2 text-xs font-bold text-white hover:bg-burgundy disabled:bg-emerald-600"
                 >
                   {codeSent ? tr('Sent ✓', 'పంపారు ✓') : tr('Send in chat', 'చాట్‌లో పంపండి')}
                 </button>
@@ -709,7 +709,7 @@ export default function BookingDetailsPage() {
             )}
 
             {/* Chat Messages Stream */}
-            <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-zinc-100">
+            <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-page">
               {messages.map((msg) => {
                 const isCitizen = msg.sender === 'citizen';
                 return (
@@ -723,7 +723,7 @@ export default function BookingDetailsPage() {
                     <div
                       className={`rounded-2xl px-4 py-2.5 text-xs max-w-xs leading-relaxed shadow-sm ${
                         isCitizen
-                          ? 'bg-zinc-900 text-white font-medium rounded-tr-sm'
+                          ? 'bg-crimson text-white font-medium rounded-tr-sm'
                           : 'bg-white text-zinc-900 border border-zinc-200 rounded-tl-sm'
                       }`}
                     >
@@ -749,12 +749,12 @@ export default function BookingDetailsPage() {
                     handleSendCitizenMsg();
                   }
                 }}
-                className="flex-1 rounded-xl bg-zinc-100 border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-zinc-900 outline-none font-medium"
+                className="flex-1 rounded-xl bg-white border border-zinc-200 px-3.5 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:border-azure outline-none font-medium"
               />
               <button
                 type="button"
                 onClick={() => void handleSendCitizenMsg()}
-                className="cut-corner-btn rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-700 transition"
+                className="cut-corner-btn rounded-xl bg-crimson px-4 py-2 text-xs font-bold text-white hover:bg-burgundy transition"
               >
                 {tr('Send', 'పంపండి')}
               </button>

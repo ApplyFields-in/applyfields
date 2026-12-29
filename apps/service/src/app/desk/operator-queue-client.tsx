@@ -147,7 +147,7 @@ export function OperatorQueueClient() {
   if (!isLoggedIn || notPartner) {
     return (
       <div className="mx-auto max-w-md px-4 py-20 text-center space-y-3">
-        <ShieldCheck className="mx-auto size-10 text-zinc-900" />
+        <ShieldCheck className="mx-auto size-10 text-crimson" />
         <h1 className="text-xl font-semibold text-zinc-900">Filing Desk is for partner centres</h1>
         <p className="text-sm text-zinc-600">
           {isLoggedIn
@@ -156,7 +156,7 @@ export function OperatorQueueClient() {
         </p>
         <div className="flex justify-center gap-2 pt-2">
           {!isLoggedIn && (
-            <Link href="/login?next=/desk" className="rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white">
+            <Link href="/login?next=/desk" className="rounded-xl bg-crimson px-4 py-2 text-xs font-bold text-white">
               Sign in
             </Link>
           )}
@@ -201,7 +201,7 @@ export function OperatorQueueClient() {
             type="button"
             onClick={handleClaimNext}
             disabled={requests.length === 0}
-            className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-zinc-800 active:scale-95 transition disabled:opacity-40 disabled:pointer-events-none"
+            className="inline-flex items-center gap-2 rounded-xl bg-crimson px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-burgundy active:scale-95 transition disabled:opacity-40 disabled:pointer-events-none"
           >
             <UserCheck className="size-4 text-zinc-400" />
             <span>Open next job</span>
@@ -264,7 +264,7 @@ export function OperatorQueueClient() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search name, token, mobile or service"
-              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-10 pr-3 py-2 text-xs font-medium text-zinc-800 placeholder-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-zinc-200 bg-white pl-10 pr-3 py-2 text-xs font-medium text-zinc-800 placeholder-zinc-400 focus:border-azure focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -273,7 +273,7 @@ export function OperatorQueueClient() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-800 focus:border-zinc-900 focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-800 focus:border-azure focus:bg-white focus:outline-none"
             >
               <option value="all">All ({requests.length})</option>
               <option value="ready_for_filing">Ready to apply</option>
@@ -290,7 +290,7 @@ export function OperatorQueueClient() {
             <select
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
-              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-800 focus:border-zinc-900 focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-800 focus:border-azure focus:bg-white focus:outline-none"
             >
               <option value="all">All</option>
               <option value="critical">Urgent only</option>
@@ -304,7 +304,7 @@ export function OperatorQueueClient() {
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-800 focus:border-zinc-900 focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-800 focus:border-azure focus:bg-white focus:outline-none"
             >
               <option value="all">All</option>
               <option value="Exam Application">Exam Application</option>
@@ -340,7 +340,7 @@ export function OperatorQueueClient() {
                 }}
                 className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
                   isActive
-                    ? 'bg-zinc-900 text-white shadow-sm'
+                    ? 'bg-crimson text-white shadow-sm'
                     : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
                 }`}
               >
@@ -516,7 +516,7 @@ export function OperatorQueueClient() {
                         <Link
                           href={`/desk/${req.id}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 rounded-xl bg-zinc-100 px-3 py-1.5 text-xs font-bold text-zinc-900 hover:bg-zinc-900 hover:text-white transition shadow-sm"
+                          className="inline-flex items-center gap-1 rounded-xl bg-zinc-100 px-3 py-1.5 text-xs font-bold text-crimson hover:bg-crimson hover:text-white transition shadow-sm"
                         >
                           <span>Open File</span>
                           <ArrowRight className="size-3.5" />
