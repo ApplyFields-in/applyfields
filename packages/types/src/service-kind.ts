@@ -35,6 +35,9 @@ const RULES: [ServiceKind, RegExp][] = [
   ],
 ];
 
+/** The kind's name in the reader's language: Telugu when they chose it, otherwise English. */
+export const kindLabel = (kind: { label: string; te: string }, locale: string) => (locale === 'te' ? kind.te : kind.label);
+
 export function serviceKind(name: string | null | undefined) {
   const id = name ? RULES.find(([, re]) => re.test(name))?.[0] : undefined;
   return SERVICE_KINDS.find((k) => k.id === id) ?? null;

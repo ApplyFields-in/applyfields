@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { BoyArt, Lottie, ServiceIcon } from '@applyfields/ui';
-import { SERVICE_KINDS, serviceKind, type ServiceKind } from '@applyfields/types/src/service-kind';
+import { kindLabel, SERVICE_KINDS, serviceKind, type ServiceKind } from '@applyfields/types/src/service-kind';
 import Link from 'next/link';
 import { listDirectoryPartners, listMyAddresses, MAIN_WEB_URL, PARTNER_PORTAL_URL } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
@@ -48,28 +48,47 @@ export interface VerifiedCenter {
   }[];
 }
 
-const POPULAR_GUIDES: [string, string][] = [
-  ['pan-card', 'PAN Card'],
-  ['passport', 'Passport'],
-  ['integrated-certificate', 'Integrated (Caste) Certificate'],
-  ['income-certificate', 'Income Certificate'],
-  ['residence-certificate', 'Residence Certificate'],
-  ['obc-ncl-certificate', 'OBC NCL Certificate'],
-  ['ews-certificate', 'EWS Certificate'],
-  ['driving-licence', 'Driving Licence / LL'],
-  ['voter-id', 'Voter ID'],
-  ['aadhaar-address-update', 'Aadhaar Address Update'],
+const POPULAR_GUIDES: [slug: string, en: string, te: string][] = [
+  ['pan-card', 'PAN Card', 'పాన్ కార్డ్'],
+  ['passport', 'Passport', 'పాస్‌పోర్ట్'],
+  ['integrated-certificate', 'Integrated (Caste) Certificate', 'కుల ధృవీకరణ పత్రం'],
+  ['income-certificate', 'Income Certificate', 'ఆదాయ ధృవీకరణ పత్రం'],
+  ['residence-certificate', 'Residence Certificate', 'నివాస ధృవీకరణ పత్రం'],
+  ['obc-ncl-certificate', 'OBC NCL Certificate', 'OBC NCL సర్టిఫికెట్'],
+  ['ews-certificate', 'EWS Certificate', 'EWS సర్టిఫికెట్'],
+  ['driving-licence', 'Driving Licence / LL', 'డ్రైవింగ్ లైసెన్స్ / LL'],
+  ['voter-id', 'Voter ID', 'ఓటరు కార్డు'],
+  ['aadhaar-address-update', 'Aadhaar Address Update', 'ఆధార్ చిరునామా మార్పు'],
 ];
 
 /* Monochrome, in the partner portal's style. */
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900';
 const textLink = `inline-flex items-center gap-1.5 rounded text-zinc-900 underline-offset-4 hover:underline ${focusRing}`;
 
-const VISIT_STEPS = [
-  { title: 'Compare prices', body: "See each centre's charges and turnaround before you go." },
-  { title: 'Book a slot', body: 'Choose a free time and send your details ahead.' },
-  { title: 'Give your start code', body: 'The centre starts your job only with the 4-digit code in your booking.' },
+const VISIT_STEPS: Record<'title' | 'body', [en: string, te: string]>[] = [
+  {
+    title: ['Compare prices', 'ధరలు పోల్చండి'],
+    body: ["See each centre's charges and turnaround before you go.", 'వెళ్ళే ముందే ప్రతి కేంద్రం ధర, పట్టే సమయం చూడండి.'],
+  },
+  {
+    title: ['Book a slot', 'సమయం బుక్ చేయండి'],
+    body: ['Choose a free time and send your details ahead.', 'ఖాళీ సమయం ఎంచుకుని, మీ వివరాలు ముందే పంపండి.'],
+  },
+  {
+    title: ['Give your start code', 'ప్రారంభ కోడ్ చెప్పండి'],
+    body: [
+      'The centre starts your job only with the 4-digit code in your booking.',
+      'మీ బుకింగ్‌లోని 4 అంకెల కోడ్ చెప్పాకే కేంద్రం పని మొదలుపెడుతుంది.',
+    ],
+  },
 ];
+
+const TYPE_TE: Record<VerifiedCenter['type'], string> = {
+  meeseva: 'మీసేవ కేంద్రం',
+  csc: 'CSC కేంద్రం',
+  xerox_printing: 'జిరాక్స్, ప్రింట్ షాప్',
+  browsing_centre: 'ఇంటర్నెట్ కేంద్రం',
+};
 
 function calculateHaversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371;
@@ -95,14 +114,14 @@ function withDistance(list: VerifiedCenter[], at: { lat: number; lng: number }):
 }
 
 /** "Today, 4:30 pm", "Tomorrow, 9:00 am" or "Wed 30 Dec, 9:00 am", in the centre's time (IST). */
-function slotLabel(iso: string): string {
+function slotLabel(iso: string, te: boolean): string {
   const at = new Date(iso);
   const tz = { timeZone: 'Asia/Kolkata' } as const;
   const day = (d: Date) => d.toLocaleDateString('en-CA', tz);
   const time = at.toLocaleTimeString('en-IN', { ...tz, hour: 'numeric', minute: '2-digit' });
-  if (day(at) === day(new Date())) return `Today, ${time}`;
-  if (day(at) === day(new Date(Date.now() + 86_400_000))) return `Tomorrow, ${time}`;
-  return `${at.toLocaleDateString('en-IN', { ...tz, weekday: 'short', day: 'numeric', month: 'short' })}, ${time}`;
+  if (day(at) === day(new Date())) return `${te ? 'ఈరోజు' : 'Today'}, ${time}`;
+  if (day(at) === day(new Date(Date.now() + 86_400_000))) return `${te ? 'రేపు' : 'Tomorrow'}, ${time}`;
+  return `${at.toLocaleDateString(te ? 'te-IN' : 'en-IN', { ...tz, weekday: 'short', day: 'numeric', month: 'short' })}, ${time}`;
 }
 
 export default function ServicesHomePage() {
@@ -122,7 +141,7 @@ export default function ServicesHomePage() {
 
   const { isLoggedIn, loading: authLoading } = useAuth();
   const { addItem } = useCart();
-  const { t } = useLanguage();
+  const { locale, t, tr } = useLanguage();
 
   useEffect(() => {
     if (!isLoggedIn) {
@@ -360,12 +379,12 @@ export default function ServicesHomePage() {
     >
       <Search className="ml-2 size-4 shrink-0 text-zinc-500" aria-hidden="true" />
       <label htmlFor="centre-search" className="sr-only">
-        Search centres
+        {tr('Search centres', 'కేంద్రాలు వెతకండి')}
       </label>
       <input
         id="centre-search"
         type="search"
-        placeholder="PIN code, centre name or service, like PAN card"
+        placeholder={tr('PIN code, centre name or service, like PAN card', 'పిన్ కోడ్ లేదా కేంద్రం పేరు')}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
         className="w-full bg-transparent px-1 py-2 text-[15px] outline-none placeholder:text-zinc-400"
@@ -374,19 +393,16 @@ export default function ServicesHomePage() {
         type="submit"
         className={`shrink-0 rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
       >
-        Search
+        {tr('Search', 'వెతకండి')}
       </button>
     </form>
   );
 
-  // Find by service: a picture with English and Telugu, for people who don't read much.
+  // Find by service: a picture and a word, for people who don't read much.
   const needTiles = (
     <div role="group" aria-labelledby="need-heading">
       <h2 id="need-heading" className="text-lg font-semibold">
-        What do you need?{' '}
-        <span lang="te" className="font-normal text-zinc-600">
-          మీకు ఏం కావాలి?
-        </span>
+        {tr('What do you need?', 'మీకు ఏం కావాలి?')}
       </h2>
       <div className="mt-3 grid grid-cols-3 gap-2.5 sm:gap-3 lg:grid-cols-6">
         {SERVICE_KINDS.map((k) => (
@@ -403,12 +419,7 @@ export default function ServicesHomePage() {
             }`}
           >
             <ServiceIcon kind={k.id} className="size-8 stroke-[1.5]" />
-            <span className="text-sm font-medium leading-tight">
-              {k.label}
-              <span lang="te" className={`mt-1 block font-normal ${need === k.id ? 'text-zinc-300' : 'text-zinc-600'}`}>
-                {k.te}
-              </span>
-            </span>
+            <span className="text-sm font-medium leading-tight">{kindLabel(k, locale)}</span>
           </button>
         ))}
       </div>
@@ -422,12 +433,19 @@ export default function ServicesHomePage() {
       {!isLoggedIn && (
       <section className={`${authLoading ? '[.has-session_&]:hidden ' : ''}mx-auto grid max-w-6xl gap-12 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-[1fr_21rem] lg:items-end lg:pb-20 lg:pt-20`}>
         <div>
-          <h1 className="max-w-[15ch] text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[3.5rem]">
-            Book a time at a centre near you.
+          <h1
+            className={`font-semibold ${
+              // Telugu letters stack above and below the line: they need more height and no tightening.
+              locale === 'te' ? 'max-w-[18ch] text-[2rem] leading-[1.35] sm:text-[2.75rem]' : 'max-w-[15ch] text-[2.5rem] leading-[1.05] tracking-[-0.035em] sm:text-[3.5rem]'
+            }`}
+          >
+            {tr('Book a time at a centre near you.', 'దగ్గరలోని కేంద్రంలో సమయం బుక్ చేసుకోండి.')}
           </h1>
           <p className="mt-6 max-w-[34rem] text-[17px] leading-[1.7] text-zinc-600">
-            Pick a free slot at a verified MeeSeva, CSC or xerox centre. See the price before you go, fill in your
-            details once, and skip the queue at the counter.
+            {tr(
+              'Pick a free slot at a verified MeeSeva, CSC or xerox centre. See the price before you go, fill in your details once, and skip the queue at the counter.',
+              'ధృవీకరించిన మీసేవ, CSC లేదా జిరాక్స్ కేంద్రంలో ఖాళీ సమయం ఎంచుకోండి. వెళ్ళే ముందే ధర చూడండి, వివరాలు ఒక్కసారి నింపండి, క్యూలో నిలబడే పని లేదు.',
+            )}
           </p>
 
           <div className="mt-8">{needTiles}</div>
@@ -437,21 +455,23 @@ export default function ServicesHomePage() {
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
             <button type="button" onClick={() => setPickerMode('locate')} className={textLink}>
               <LocateFixed className="size-4" />
-              {userLocation ? 'Update my location' : 'Use my location'}
+              {userLocation ? tr('Update my location', 'నా లొకేషన్ మార్చండి') : tr('Use my location', 'నా లొకేషన్ వాడండి')}
             </button>
             <button type="button" onClick={() => setPickerMode('pick')} className={textLink}>
               <MapPin className="size-4" />
-              {savedAddresses.length > 0 ? `Saved addresses (${savedAddresses.length})` : 'Pick an area'}
+              {savedAddresses.length > 0
+                ? tr(`Saved addresses (${savedAddresses.length})`, `సేవ్ చేసిన చిరునామాలు (${savedAddresses.length})`)
+                : tr('Pick an area', 'ప్రాంతం ఎంచుకోండి')}
             </button>
           </div>
         </div>
 
         <ol className="space-y-6 border-t border-zinc-200 pt-8 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
           {VISIT_STEPS.map((s, i) => (
-            <li key={s.title}>
-              <span className="text-sm tabular-nums text-zinc-500">Step {i + 1}</span>
-              <h2 className="mt-1 font-semibold">{s.title}</h2>
-              <p className="mt-1 text-[15px] leading-[1.6] text-zinc-600">{s.body}</p>
+            <li key={s.title[0]}>
+              <span className="text-sm tabular-nums text-zinc-500">{tr(`Step ${i + 1}`, `దశ ${i + 1}`)}</span>
+              <h2 className="mt-1 font-semibold">{tr(...s.title)}</h2>
+              <p className="mt-1 text-[15px] leading-[1.6] text-zinc-600">{tr(...s.body)}</p>
             </li>
           ))}
         </ol>
@@ -471,17 +491,14 @@ export default function ServicesHomePage() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <DirectoryTitle id="centres-heading" className="text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">
-                {needed ? `Centres for ${needed.label}` : 'Verified centres'}
-                {isLoggedIn && placeName && count > 0 && ` near ${placeName}`}
-                {needed && (
-                  <span lang="te" className="mt-1 block text-lg font-normal tracking-normal text-zinc-600">
-                    {needed.te}
-                  </span>
-                )}
+                {needed
+                  ? tr(`Centres for ${needed.label}`, `${needed.te}: కేంద్రాలు`)
+                  : tr('Verified centres', 'ధృవీకరించిన కేంద్రాలు')}
+                {isLoggedIn && placeName && count > 0 && tr(` near ${placeName}`, ` (${placeName})`)}
               </DirectoryTitle>
               <p className="mt-1.5 text-[15px] text-zinc-600">
-                {count} {count === 1 ? 'centre' : 'centres'}
-                {userLocation && count > 0 ? ', nearest first' : ''}
+                {tr(`${count} ${count === 1 ? 'centre' : 'centres'}`, `${count} ${count === 1 ? 'కేంద్రం' : 'కేంద్రాలు'}`)}
+                {userLocation && count > 0 ? tr(', nearest first', ', దగ్గరివి ముందు') : ''}
                 {needed && (
                   <button type="button" onClick={() => setNeed(null)} className={`${textLink} ml-3`}>
                     <X className="size-4" aria-hidden="true" />
@@ -491,17 +508,20 @@ export default function ServicesHomePage() {
                 {isLoggedIn && (
                   <button type="button" onClick={() => setPickerMode('pick')} className={`${textLink} ml-3`}>
                     <MapPin className="size-4" aria-hidden="true" />
-                    {placeName || userLocation ? 'Change location' : 'Set location'}
+                    {placeName || userLocation ? tr('Change location', 'ప్రాంతం మార్చండి') : tr('Set location', 'ప్రాంతం ఎంచుకోండి')}
                   </button>
                 )}
               </p>
               {filteredCenters.some((c) => c.sample) && (
                 <p className="mt-1 text-sm text-zinc-500">
-                  Services haven&apos;t opened in Visakhapatnam yet. The centres marked Sample show how it will look.
+                  {tr(
+                    "Services haven't opened in Visakhapatnam yet. The centres marked Sample show how it will look.",
+                    'విశాఖపట్నంలో సేవలు ఇంకా ప్రారంభం కాలేదు. ‘నమూనా’ అని ఉన్నవి ఎలా ఉంటుందో చూపడానికి మాత్రమే.',
+                  )}
                 </p>
               )}
             </div>
-            <div role="group" aria-label="Show centres as" className="inline-flex self-start rounded-lg border border-zinc-300 p-0.5 text-sm sm:self-auto">
+            <div role="group" aria-label={tr('Show centres as', 'కేంద్రాలను ఇలా చూపండి')} className="inline-flex self-start rounded-lg border border-zinc-300 p-0.5 text-sm sm:self-auto">
               {(['grid', 'map'] as const).map((m) => (
                 <button
                   key={m}
@@ -512,7 +532,7 @@ export default function ServicesHomePage() {
                     viewMode === m ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'
                   }`}
                 >
-                  {m === 'grid' ? 'List' : 'Map'}
+                  {m === 'grid' ? tr('List', 'జాబితా') : tr('Map', 'మ్యాప్')}
                 </button>
               ))}
             </div>
@@ -543,7 +563,7 @@ export default function ServicesHomePage() {
                     );
                   })}
                   <Link href="/profile" className={`${textLink} text-zinc-600`}>
-                    Manage
+                    {tr('Manage', 'మార్చండి')}
                   </Link>
                 </div>
               )}
@@ -553,17 +573,20 @@ export default function ServicesHomePage() {
           <div className="mt-8">
             {!loaded ? (
               <p className="rounded-xl border border-zinc-200 px-6 py-14 text-center text-[15px] text-zinc-500">
-                Loading centres…
+                {tr('Loading centres…', 'కేంద్రాలు వస్తున్నాయి…')}
               </p>
             ) : count === 0 && nearbyCenters.length > 0 ? (
               <div className="rounded-xl border border-zinc-200 px-6 py-14 text-center">
                 <BoyArt pose="no-results" />
-                <h3 className="mt-4 text-lg font-semibold">No centres match</h3>
+                <h3 className="mt-4 text-lg font-semibold">{tr('No centres match', 'కేంద్రాలు దొరకలేదు')}</h3>
                 <p className="mx-auto mt-2 max-w-md text-[15px] leading-[1.7] text-zinc-600">
                   {q
-                    ? `Nothing near you matches “${searchQuery.trim()}”.`
-                    : `No centre near you offers ${needed ? needed.label : 'this'} yet.`} Try
-                  another search, or show every kind of centre.
+                    ? tr(`Nothing near you matches “${searchQuery.trim()}”.`, `“${searchQuery.trim()}” మీ దగ్గరలో దొరకలేదు.`)
+                    : tr(
+                        `No centre near you offers ${needed ? needed.label : 'this'} yet.`,
+                        `మీ దగ్గరలో ${needed ? `${needed.te} సేవ` : 'ఈ సేవ'} ఇచ్చే కేంద్రం ఇంకా లేదు.`,
+                      )}{' '}
+                  {tr('Try another search, or show every kind of centre.', 'మరోటి వెతకండి, లేదా అన్ని కేంద్రాలు చూడండి.')}
                 </p>
                 <button
                   type="button"
@@ -573,7 +596,7 @@ export default function ServicesHomePage() {
                   }}
                   className={`mt-6 rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
                 >
-                  Clear filters
+                  {tr('Clear filters', 'అన్ని కేంద్రాలు చూపండి')}
                 </button>
               </div>
             ) : count === 0 ? (
@@ -615,9 +638,9 @@ export default function ServicesHomePage() {
                       <div className="flex items-start justify-between gap-3 text-xs">
                         <span className="text-zinc-500">
                           {center.sample && (
-                            <span className="mr-1.5 rounded border border-zinc-300 px-1.5 py-0.5 font-medium text-zinc-700">Sample</span>
+                            <span className="mr-1.5 rounded border border-zinc-300 px-1.5 py-0.5 font-medium text-zinc-700">{tr('Sample', 'నమూనా')}</span>
                           )}
-                          {center.typeLabel}
+                          {tr(center.typeLabel, TYPE_TE[center.type])}
                         </span>
                         <span className="flex shrink-0 items-center gap-2.5 text-zinc-700">
                           {center.rating > 0 && (
@@ -626,10 +649,10 @@ export default function ServicesHomePage() {
                               {center.rating.toFixed(1)}
                             </span>
                           )}
-                          {center.distanceKm != null && <span className="tabular-nums">{center.distanceKm} km</span>}
+                          {center.distanceKm != null && <span className="tabular-nums">{center.distanceKm} {tr('km', 'కి.మీ.')}</span>}
                           <span className={`inline-flex items-center gap-1 ${center.isOpenToday ? 'text-emerald-700' : 'text-zinc-400'}`}>
                             <span className={`size-1.5 rounded-full ${center.isOpenToday ? 'bg-emerald-500' : 'bg-zinc-300'}`} />
-                            {center.isOpenToday ? 'Open' : 'Closed'}
+                            {center.isOpenToday ? tr('Open', 'తెరిచి ఉంది') : tr('Closed', 'మూసి ఉంది')}
                           </span>
                         </span>
                       </div>
@@ -644,7 +667,7 @@ export default function ServicesHomePage() {
                         )}
                       </h3>
                       <p className="mt-1 text-sm leading-relaxed text-zinc-600">
-                        {[center.address, center.city].filter(Boolean).join(', ') || 'Address on the centre page'}
+                        {[center.address, center.city].filter(Boolean).join(', ') || tr('Address on the centre page', 'చిరునామా కేంద్రం పేజీలో ఉంది')}
                       </p>
                       {center.lat != null && (
                         <button
@@ -664,20 +687,21 @@ export default function ServicesHomePage() {
                         <p className="mt-3 inline-flex items-center gap-1.5 text-sm text-zinc-600">
                           <Clock className="size-3.5 shrink-0" aria-hidden="true" />
                           {center.sample ? (
-                            'Example: next free tomorrow, 10:00 am'
+                            tr('Example: next free tomorrow, 10:00 am', 'ఉదాహరణ: ఖాళీ సమయం రేపు, 10:00 am')
                           ) : center.nextSlotAt ? (
                             <span>
-                              Next free <span className="font-medium text-zinc-900">{slotLabel(center.nextSlotAt)}</span>
+                              {tr('Next free', 'ఖాళీ సమయం')}{' '}
+                              <span className="font-medium text-zinc-900">{slotLabel(center.nextSlotAt, locale === 'te')}</span>
                             </span>
                           ) : (
-                            'No free times in the next 7 days'
+                            tr('No free times in the next 7 days', 'వచ్చే 7 రోజుల్లో ఖాళీ సమయం లేదు')
                           )}
                         </p>
                       )}
 
                       {center.rateCard.length > 0 && (
                         <div className="mt-4 border-t border-zinc-100 pt-3">
-                          <p className="text-xs text-zinc-500">{center.sample ? 'Example prices' : 'Add a service to your visit'}</p>
+                          <p className="text-xs text-zinc-500">{center.sample ? tr('Example prices', 'ఉదాహరణ ధరలు') : tr('Add a service to your visit', 'కావలసిన సేవను ఎంచుకోండి')}</p>
                           <ul className="mt-1 divide-y divide-zinc-100">
                             {shownServices(center, need).map((svc) => (
                               <li key={svc.id ?? svc.title}>
@@ -689,7 +713,7 @@ export default function ServicesHomePage() {
                                 ) : (
                                 <button
                                   type="button"
-                                  aria-label={`Add ${svc.title}, ₹${svc.price}, to your visit`}
+                                  aria-label={tr(`Add ${svc.title}, ₹${svc.price}, to your visit`, `${svc.title}, ₹${svc.price} చేర్చండి`)}
                                   onClick={() =>
                                     addItem(
                                       {
@@ -731,7 +755,7 @@ export default function ServicesHomePage() {
                           href={`/partner/${center.slug}`}
                           className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-zinc-900 px-3 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
                         >
-                          {center.sample ? 'View centre' : t('seeSlots')} <ArrowRight className="size-4" aria-hidden="true" />
+                          {center.sample ? tr('View centre', 'కేంద్రం చూడండి') : t('seeSlots')} <ArrowRight className="size-4" aria-hidden="true" />
                         </Link>
                       </div>
                     </article>
@@ -749,22 +773,22 @@ export default function ServicesHomePage() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 id="guides-heading" className="text-2xl font-semibold tracking-[-0.025em]">
-                Rather do it yourself?
+                {tr('Rather do it yourself?', 'మీరే చేసుకుంటారా?')}
               </h2>
-              <p className="mt-1.5 text-[15px] text-zinc-600">Step-by-step guides with the official links.</p>
+              <p className="mt-1.5 text-[15px] text-zinc-600">{tr('Step-by-step guides with the official links.', 'అధికారిక లింకులతో దశలవారీ గైడ్‌లు.')}</p>
             </div>
             <a href={`${MAIN_WEB_URL}/services`} className={`${textLink} font-medium`}>
-              All guides <ArrowRight className="size-4" aria-hidden="true" />
+              {tr('All guides', 'అన్ని గైడ్‌లు')} <ArrowRight className="size-4" aria-hidden="true" />
             </a>
           </div>
           <ul className="mt-8 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-            {POPULAR_GUIDES.map(([slug, label]) => (
+            {POPULAR_GUIDES.map(([slug, en, te]) => (
               <li key={slug} className="border-t border-zinc-300">
                 <a
                   href={`${MAIN_WEB_URL}/services/${slug}`}
                   className={`group flex items-center justify-between py-3 text-[15px] hover:text-zinc-600 ${focusRing}`}
                 >
-                  {label}
+                  {tr(en, te)}
                   <ArrowRight className="size-4 text-zinc-400 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </a>
               </li>
@@ -813,36 +837,51 @@ function NoCentresHere({
   onShowAll: () => void;
   onChangePlace: () => void;
 }) {
+  const { tr } = useLanguage();
   return (
     <div className="rounded-xl border border-zinc-200 px-6 py-12 sm:px-10">
       {/* Frames have a white background (whitened from beige, see assets/animations/whiten.py). */}
       <Lottie src="/lottie/no-services-found.json" stillFrame={120} className="mx-auto aspect-video w-full max-w-md" />
       <h3 className="mx-auto mt-8 max-w-[24ch] text-center text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-3xl">
-        {place ? `Services haven't opened in ${place} yet` : "Services haven't opened near you yet"}
+        {place
+          ? tr(`Services haven't opened in ${place} yet`, `${place}లో సేవలు ఇంకా ప్రారంభం కాలేదు`)
+          : tr("Services haven't opened near you yet", 'మీ దగ్గరలో సేవలు ఇంకా ప్రారంభం కాలేదు')}
       </h3>
       <p className="mx-auto mt-3 max-w-xl text-center text-[15px] leading-[1.7] text-zinc-600">
-        We list a centre only after our staff check its documents, and none {place ? 'here' : 'near you'} has been
-        verified yet.
-        {nearestKm != null && ` The nearest verified centre is ${Math.round(nearestKm)} km away.`}
+        {tr(
+          `We list a centre only after our staff check its documents, and none ${place ? 'here' : 'near you'} has been verified yet.`,
+          'మా సిబ్బంది పత్రాలు పరిశీలించాకే కేంద్రాన్ని చూపిస్తాం. ఇక్కడ ఇంకా ఏ కేంద్రం ధృవీకరణ పూర్తి కాలేదు.',
+        )}
+        {nearestKm != null &&
+          tr(
+            ` The nearest verified centre is ${Math.round(nearestKm)} km away.`,
+            ` దగ్గరలోని ధృవీకరించిన కేంద్రం ${Math.round(nearestKm)} కి.మీ. దూరంలో ఉంది.`,
+          )}
       </p>
 
       <div className="mt-8 grid gap-8 sm:grid-cols-2">
         <div className="border-t border-zinc-200 pt-4">
-          <h4 className="font-semibold">Do it yourself</h4>
+          <h4 className="font-semibold">{tr('Do it yourself', 'మీరే చేసుకోండి')}</h4>
           <p className="mt-1.5 text-[15px] leading-[1.6] text-zinc-600">
-            Step-by-step guides with the official links for PAN, Aadhaar, certificates and more.
+            {tr(
+              'Step-by-step guides with the official links for PAN, Aadhaar, certificates and more.',
+              'పాన్, ఆధార్, సర్టిఫికెట్లు మొదలైన వాటికి అధికారిక లింకులతో గైడ్‌లు.',
+            )}
           </p>
           <a href={`${MAIN_WEB_URL}/services`} className={`${textLink} mt-3 text-sm font-medium`}>
-            Open the guides <ArrowRight className="size-4" aria-hidden="true" />
+            {tr('Open the guides', 'గైడ్‌లు తెరవండి')} <ArrowRight className="size-4" aria-hidden="true" />
           </a>
         </div>
         <div className="border-t border-zinc-200 pt-4">
-          <h4 className="font-semibold">Run a centre {place ? `in ${place}` : 'nearby'}?</h4>
+          <h4 className="font-semibold">{tr(`Run a centre ${place ? `in ${place}` : 'nearby'}?`, 'మీకు ఇక్కడ కేంద్రం ఉందా?')}</h4>
           <p className="mt-1.5 text-[15px] leading-[1.6] text-zinc-600">
-            MeeSeva, CSC and xerox centres can register and start taking bookings once verified.
+            {tr(
+              'MeeSeva, CSC and xerox centres can register and start taking bookings once verified.',
+              'మీసేవ, CSC, జిరాక్స్ కేంద్రాలు నమోదు చేసుకుని, ధృవీకరణ తర్వాత బుకింగ్‌లు తీసుకోవచ్చు.',
+            )}
           </p>
           <a href={`${PARTNER_PORTAL_URL}/onboard`} className={`${textLink} mt-3 text-sm font-medium`}>
-            Register your centre <ArrowRight className="size-4" aria-hidden="true" />
+            {tr('Register your centre', 'మీ కేంద్రాన్ని నమోదు చేయండి')} <ArrowRight className="size-4" aria-hidden="true" />
           </a>
         </div>
       </div>
@@ -854,7 +893,7 @@ function NoCentresHere({
             onClick={onShowAll}
             className={`rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 ${focusRing}`}
           >
-            Show centres elsewhere
+            {tr('Show centres elsewhere', 'వేరే ప్రాంతాల కేంద్రాలు చూపండి')}
           </button>
         )}
         <button
@@ -862,7 +901,7 @@ function NoCentresHere({
           onClick={onChangePlace}
           className={`rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-50 ${focusRing}`}
         >
-          Change location
+          {tr('Change location', 'ప్రాంతం మార్చండి')}
         </button>
       </div>
     </div>

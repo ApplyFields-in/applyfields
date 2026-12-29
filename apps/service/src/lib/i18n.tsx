@@ -73,7 +73,7 @@ const TRANSLATIONS: { en: TranslationDictionary } & Record<SupportedLocale, Part
     myBookings: 'నా బుకింగ్‌లు',
     findCenters: 'కేంద్రాలను కనుగొనండి',
     cart: 'కార్ట్',
-    signIn: 'సైన్ ఇన్ చేయండి',
+    signIn: 'సైన్ ఇన్',
     signOut: 'సైన్ అవుట్',
     partnerDesk: 'భాగస్వామి అవ్వండి',
     activeTokens: 'ప్రస్తుత బుకింగ్‌లు',
@@ -159,12 +159,15 @@ interface LanguageContextType {
   locale: SupportedLocale;
   setLocale: (lang: SupportedLocale) => void;
   t: (key: keyof TranslationDictionary, fallback?: string) => string;
+  /** Page text: the Telugu when Telugu is chosen, otherwise the English. */
+  tr: (en: string, te: string) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType>({
   locale: 'en',
   setLocale: () => {},
   t: (key, fallback) => fallback || key,
+  tr: (en) => en,
 });
 
 const STORAGE_KEY = 'applyfields_service_locale';
@@ -193,8 +196,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     return TRANSLATIONS[locale]?.[key] || fallback || TRANSLATIONS.en[key];
   };
 
+  const tr = (en: string, te: string) => (locale === 'te' ? te : en);
+
   return (
-    <LanguageContext.Provider value={{ locale, setLocale, t }}>
+    <LanguageContext.Provider value={{ locale, setLocale, t, tr }}>
       {children}
     </LanguageContext.Provider>
   );

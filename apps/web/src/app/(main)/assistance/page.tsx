@@ -19,7 +19,7 @@ import {
   Calendar,
 } from 'lucide-react';
 import type { PartnerDirectoryResponse, PartnerSummary } from '@applyfields/types';
-import { SERVICE_KINDS, serviceKind, type ServiceKind } from '@applyfields/types/src/service-kind';
+import { kindLabel, SERVICE_KINDS, serviceKind, type ServiceKind } from '@applyfields/types/src/service-kind';
 import { ServiceIcon } from '@applyfields/ui';
 import { apiGet } from '@/lib/api';
 import { useLanguage } from '@/lib/i18n/language-context';
@@ -33,7 +33,7 @@ const SERVICE_FILTERS = [
 ];
 
 export default function AssistancePage() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const [activeFilter, setActiveFilter] = useState('all');
   const [searchLocation, setSearchLocation] = useState('');
   const [need, setNeed] = useState<ServiceKind | null>(null);
@@ -145,7 +145,7 @@ export default function AssistancePage() {
         </div>
       </div>
 
-      {/* Find by service: a picture with English and Telugu */}
+      {/* Find by service: a picture and a word */}
       <div role="group" aria-label="What do you need?" className="grid grid-cols-3 gap-2.5 sm:gap-3 lg:grid-cols-6">
         {SERVICE_KINDS.map((k) => (
           <button
@@ -160,12 +160,7 @@ export default function AssistancePage() {
             }`}
           >
             <ServiceIcon kind={k.id} className="size-8 stroke-[1.5]" />
-            <span>
-              {k.label}
-              <span lang="te" className="mt-1 block font-normal opacity-80">
-                {k.te}
-              </span>
-            </span>
+            <span>{kindLabel(k, locale)}</span>
           </button>
         ))}
       </div>

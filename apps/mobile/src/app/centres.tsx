@@ -6,7 +6,7 @@
  * Walk / Drive hand the route to the phone's maps app, which knows the roads.
  */
 import type { PartnerDirectoryResponse, PartnerSummary } from '@applyfields/types';
-import { SERVICE_KINDS, serviceKind, type ServiceKind } from '@applyfields/types/src/service-kind';
+import { kindLabel, SERVICE_KINDS, serviceKind, type ServiceKind } from '@applyfields/types/src/service-kind';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { useEffect, useRef, useState } from 'react';
@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Badge, Button, Empty, Loading, Muted } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { useLocale } from '@/lib/locale';
 import { useApi } from '@/lib/use-api';
 import { C, R, S, TAP, card, column } from '@/theme';
 
@@ -41,6 +42,7 @@ function directions(p: PartnerSummary, mode: 'walking' | 'driving') {
 
 export default function Centres() {
   const { me } = useAuth();
+  const { locale } = useLocale();
   const insets = useSafeAreaInsets();
   const mapRef = useRef<MapView | null>(null);
   const [here, setHere] = useState<Point | null>(null);
@@ -145,8 +147,7 @@ export default function Centres() {
                     style={[s.need, on && { backgroundColor: C.navy, borderColor: C.navy }]}
                   >
                     <Ionicons name={k.ion} size={26} color={on ? C.white : C.navy} />
-                    <Text style={[s.needText, on && { color: C.white }]}>{k.label}</Text>
-                    <Text style={[s.needTe, on && { color: C.white }]}>{k.te}</Text>
+                    <Text style={[s.needText, on && { color: C.white }]}>{kindLabel(k, locale)}</Text>
                   </Pressable>
                 );
               })}
@@ -251,7 +252,6 @@ const s = StyleSheet.create({
     backgroundColor: C.white,
   },
   needText: { color: C.navy, fontSize: 13, fontWeight: '700', textAlign: 'center' },
-  needTe: { color: C.muted, fontSize: 13, textAlign: 'center' },
   service: { flex: 1, color: C.navy, fontSize: 14 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: S.sm },
   km: { color: C.navy, fontSize: 13, fontWeight: '800' },

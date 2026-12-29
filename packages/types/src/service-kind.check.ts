@@ -1,6 +1,6 @@
 // Self-check: node packages/types/src/service-kind.check.ts
 import assert from 'node:assert/strict';
-import { serviceKind } from './service-kind.ts';
+import { kindLabel, serviceKind } from './service-kind.ts';
 
 const cases: Record<string, string | null> = {
   // the partner portal's starter services
@@ -39,4 +39,7 @@ const cases: Record<string, string | null> = {
 };
 for (const [name, kind] of Object.entries(cases)) assert.equal(serviceKind(name)?.id ?? null, kind, name);
 assert.equal(serviceKind(null), null);
+assert.equal(kindLabel(serviceKind('PAN card')!, 'te'), 'పాన్ కార్డ్');
+assert.equal(kindLabel(serviceKind('PAN card')!, 'en'), 'PAN card');
+assert.equal(kindLabel(serviceKind('PAN card')!, 'hi'), 'PAN card');
 console.log('service-kind: all checks passed');

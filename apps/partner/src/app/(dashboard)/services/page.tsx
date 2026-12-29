@@ -524,12 +524,7 @@ export default function ServicesPage() {
                   </div>
                   <h3 className="flex items-center gap-2.5 text-xs font-bold text-zinc-900 leading-snug">
                     <ServiceIcon kind={serviceKind(preset.title)?.id} className="size-6 shrink-0 stroke-[1.5]" />
-                    <span>
-                      {preset.title}
-                      <span lang="te" className="mt-0.5 block font-normal text-zinc-500">
-                        {serviceKind(preset.title)?.te}
-                      </span>
-                    </span>
+                    {preset.title}
                   </h3>
                   <p className="text-[11px] text-zinc-500 mt-1 line-clamp-2 leading-relaxed">
                     {preset.description}
@@ -664,12 +659,7 @@ export default function ServicesPage() {
                   {/* Title & Description */}
                   <h3 className="mt-2.5 flex items-center gap-3 text-sm font-bold text-zinc-900">
                     <ServiceIcon kind={serviceKind(service.title)?.id} className="size-7 shrink-0 stroke-[1.5]" />
-                    <span>
-                      {service.title}
-                      <span lang="te" className="mt-0.5 block font-normal text-zinc-500">
-                        {serviceKind(service.title)?.te}
-                      </span>
-                    </span>
+                    {service.title}
                   </h3>
                   <p className="mt-1 text-xs text-zinc-500 leading-relaxed">{service.description}</p>
 
