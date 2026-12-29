@@ -240,7 +240,8 @@ export default function ApplicationsPage() {
     if (!confirm(`Are you sure you want to remove "${title}" from your tracker?`)) return;
 
     try {
-      await apiDelete(`/applications/${id}`);
+      const res = await apiDelete(`/applications/${id}`);
+      if (res.error) throw new Error(res.error);
       setFeedbackMsg({ text: `Removed "${title}" from your tracker.` });
       await loadApplications();
     } catch {

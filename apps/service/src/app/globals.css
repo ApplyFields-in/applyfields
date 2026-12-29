@@ -69,3 +69,8 @@
 html[lang='te'] [class*='tracking-']:not(.font-mono) {
   letter-spacing: normal;
 }
+
+/* Telugu letters come from the device's font but the space from our narrow one, so words ran together. Form controls don't inherit it. */
+html[lang='te'] :is(body, button, input, select, textarea) {
+  word-spacing: 0.12em;
+}

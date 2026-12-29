@@ -389,7 +389,7 @@ export default function MyBookingsPage() {
           <button
             type="button"
             onClick={() => setActiveTab('all')}
-            className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
+            className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition sm:px-3.5 ${
               activeTab === 'all' ? 'bg-crimson text-white shadow-sm' : 'text-zinc-600 hover:text-zinc-900'
             }`}
           >
@@ -398,7 +398,7 @@ export default function MyBookingsPage() {
           <button
             type="button"
             onClick={() => setActiveTab('active')}
-            className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
+            className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition sm:px-3.5 ${
               activeTab === 'active' ? 'bg-crimson text-white shadow-sm' : 'text-zinc-600 hover:text-zinc-900'
             }`}
           >
@@ -407,7 +407,7 @@ export default function MyBookingsPage() {
           <button
             type="button"
             onClick={() => setActiveTab('completed')}
-            className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
+            className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition sm:px-3.5 ${
               activeTab === 'completed' ? 'bg-crimson text-white shadow-sm' : 'text-zinc-600 hover:text-zinc-900'
             }`}
           >
@@ -417,7 +417,7 @@ export default function MyBookingsPage() {
             <button
               type="button"
               onClick={() => setActiveTab('defective')}
-              className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition flex items-center gap-1.5 ${
+              className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition sm:px-3.5 flex items-center gap-1.5 ${
                 activeTab === 'defective' ? 'bg-rose-600 text-white shadow-sm' : 'text-rose-700 hover:bg-rose-50'
               }`}
             >
