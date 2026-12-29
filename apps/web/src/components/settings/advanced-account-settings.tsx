@@ -98,7 +98,8 @@ export function AdvancedAccountSettings() {
   const handleLogoutOtherSessions = async () => {
     setLoggingOutSessions(true);
     try {
-      await apiPost('/me/sessions/logout-others', {});
+      const res = await apiPost('/me/sessions/logout-others', {});
+      if (res.error) throw new Error(res.error);
       await loadSessions();
       showAppToast({
         message: 'Successfully logged out of all other terminals and public devices.',
@@ -117,7 +118,8 @@ export function AdvancedAccountSettings() {
   const handleRevokeSingleSession = async (sessionId: string) => {
     setRevokingSessionId(sessionId);
     try {
-      await apiDelete(`/me/sessions/${sessionId}`);
+      const res = await apiDelete(`/me/sessions/${sessionId}`);
+      if (res.error) throw new Error(res.error);
       setSessions((prev) => prev.filter((s) => s.id !== sessionId));
       showAppToast({
         message: 'Session revoked successfully.',
@@ -125,7 +127,7 @@ export function AdvancedAccountSettings() {
       });
     } catch {
       showAppToast({
-        message: 'Failed to revoke session.',
+        message: 'Could not log out that device. It may still be signed in. Please try again.',
         type: 'info',
       });
     } finally {
