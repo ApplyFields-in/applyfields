@@ -43,6 +43,10 @@ const GK = book('General Knowledge', 'Lucent', 'Lucent', 'Static GK and quick re
 const SCIENCE = book('General Science', 'Lucent', 'Lucent', 'School-level physics, chemistry and biology');
 const BANKING = book('Banking Awareness', 'Arihant Experts', 'Arihant', 'Banking terms, RBI and financial news');
 
+// One book per subject paper, same series (titles from the publisher's shop).
+const pwCuetPg = (subject: string, use_for: string): PrepBook =>
+  book(`CUET PG ${subject}: Concept Theory and 6 Years PYQ (2026-2021)`, 'Physics Wallah', 'Physics Wallah', use_for);
+
 // Channels used by more than one exam.
 const STUDY_IQ = channel('StudyIQ IAS', 'StudyIQEducationLtd', 'Hindi and English', 'Current affairs and general studies');
 const DRISHTI_EN = channel('Drishti IAS : English', 'DrishtiIASEnglish', 'English', 'General studies and daily news analysis');
@@ -420,9 +424,10 @@ export const PREP_GUIDES: PrepGuide[] = [
     slug: 'police-sub-inspector',
     exam: 'Police Sub-Inspector',
     // Technical and support SI posts (motor mechanic, overseer, steno...) have their own syllabus.
+    // State selection boards may not say "police"; a joint SI + Platoon Commander notice is a police one.
     matches: (o) =>
-      /\bsub[\s-]*inspectors?\b|\bsi\b/.test(o.title) &&
-      /\bpolice\b/.test(o.text) &&
+      /\bsub[\s-]*inspectors?\b|\bsis?\b/.test(o.title) &&
+      /\bpolice\b|\bplatoon commanders?\b/.test(o.text) &&
       !/assistant sub|border police|overseer|motor|mechanic|engineer|steno|nurs|pharmac|radiograph|translator|finger|technical|communication/.test(o.text),
     topics: ['Arithmetic and reasoning', 'General studies', 'English and regional language', 'Current affairs', 'Physical measurement and fitness tests'],
     books: [QUANT, REASONING, GK, POLITY, ENGLISH],
@@ -482,6 +487,46 @@ export const PREP_GUIDES: PrepGuide[] = [
       week(4, 6, 'Reasoning, data interpretation, ICT and environment'),
       week(7, 12, 'Paper 2: your subject, unit by unit'),
       week(13, 15, 'Previous papers for both papers, then revision'),
+    ],
+    checked_on: CHECKED,
+  },
+  {
+    slug: 'cuet-pg',
+    exam: 'CUET (PG)',
+    matches: (o) =>
+      /\bcuet\b|common university entrance test/.test(o.title) &&
+      /\bpg\b|post\W*graduate/.test(o.title) &&
+      !/\bug\b|under\W*graduate/.test(o.title),
+    // One paper per subject, so most books and channels here are for one subject each: `use_for` says which.
+    topics: [
+      'Your own subject: each paper has 75 questions in 90 minutes',
+      'MBA and LL.B. papers: maths, reasoning and language',
+      'LL.B. and B.Ed. papers: general knowledge',
+      'Accuracy: 4 marks for a right answer, 1 mark cut for a wrong one',
+    ],
+    books: [
+      pwCuetPg('General MBA', 'MBA paper: theory and previous papers'),
+      QUANT,
+      REASONING,
+      pwCuetPg('Commerce', 'M.Com paper: theory and previous papers'),
+      pwCuetPg('Economics', 'Economics paper: theory and previous papers'),
+      pwCuetPg('Political Science', 'Political science paper: theory and previous papers'),
+      pwCuetPg('History', 'History paper: theory and previous papers'),
+      pwCuetPg('Computer Science', 'MCA and computer science paper: theory and previous papers'),
+    ],
+    channels: [
+      channel('CUET PG Wallah', 'cuetpgwallah', 'Hindi and English', 'Economics, history, geography, English, B.Ed. and MCA'),
+      channel('CUET PG Study Capital', 'StudyCapital', 'Hindi', 'MBA, LL.B., B.Ed., MCA, psychology and M.Sc. papers'),
+      channel('PW IIT JAM & CUET PG', 'pwiit-jam', 'Hindi and English', 'Physics, chemistry, maths and biotechnology'),
+      channel('Gate Smashers', 'GateSmashers', 'Hindi and English', 'Computer science topics for MCA'),
+    ],
+    // Nine weeks: forms open in late December and the 2027 exam starts on 2 March.
+    plan: [
+      week(1, 1, 'Download the NTA syllabus for each paper you chose; solve one previous paper to find weak topics'),
+      week(2, 4, 'First half of your subject, with previous questions after every chapter'),
+      week(5, 6, 'Second half of your subject; MBA and LL.B. students practise maths and reasoning daily'),
+      week(7, 8, 'A full 90-minute paper every other day; note and redo every mistake'),
+      week(9, 9, 'Revise short notes and mistakes; practise skipping questions you are unsure of'),
     ],
     checked_on: CHECKED,
   },
