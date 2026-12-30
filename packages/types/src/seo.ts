@@ -9,6 +9,22 @@ export function fitTitle(name: string, extra: string, siteName = 'ApplyFields'):
   return `${full} · ${siteName}`.length <= TITLE_MAX ? full : name;
 }
 
+/**
+ * Does this college have details of its own? Most have only a name, an address and copied text: those
+ * pages stay on the site but out of Google. Same rule as hasOwnDetails in the API (sitemap list).
+ */
+export function hasOwnDetails(c: {
+  fees_text?: string | null;
+  placement_stats?: { avg_package?: unknown; highest_package?: unknown; details?: unknown } | null;
+  accreditation?: { admissions_details?: unknown; cutoff_details?: unknown } | null;
+}): boolean {
+  const p = c.placement_stats;
+  const a = c.accreditation;
+  return Boolean(
+    c.fees_text || p?.avg_package || p?.highest_package || p?.details || a?.admissions_details || a?.cutoff_details,
+  );
+}
+
 /** One line, cut at a word so Google doesn't cut it mid-sentence for us. */
 export function fitDescription(text: string): string {
   const line = text.replace(/\s+/g, ' ').trim();

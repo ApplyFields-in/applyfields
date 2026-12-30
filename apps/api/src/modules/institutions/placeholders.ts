@@ -50,6 +50,18 @@ export function cleanJson<T>(obj: T): T {
   return out as T;
 }
 
+/**
+ * Does this college (after withoutPlaceholders) have details of its own? The sitemap lists only these.
+ * Same rule as hasOwnDetails in packages/types/src/seo.ts, which keeps the other pages out of Google.
+ */
+export function hasOwnDetails(c: { fees_text: string | null; placement_stats: any; accreditation: any }): boolean {
+  const p = c.placement_stats;
+  const a = c.accreditation;
+  return Boolean(
+    c.fees_text || p?.avg_package || p?.highest_package || p?.details || a?.admissions_details || a?.cutoff_details,
+  );
+}
+
 /** Applies all of the above to an institution row; fields it doesn't have are left alone. */
 export function withoutPlaceholders<T extends Record<string, any>>(row: T): T {
   const r: Record<string, any> = { ...row };

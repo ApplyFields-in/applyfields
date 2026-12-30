@@ -17,7 +17,7 @@ import {
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { apiGet, apiGetWithStatus, ApiNoAnswerError } from '@/lib/api';
-import { fitDescription, fitTitle } from '@applyfields/types/src/seo';
+import { fitDescription, fitTitle, hasOwnDetails } from '@applyfields/types/src/seo';
 import { SaveButton } from '@/components/save-button';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PrintExportButton } from '@/components/print-export-button';
@@ -143,7 +143,8 @@ export async function generateMetadata({ params }: CollegeDetailPageProps) {
   const { slug } = await params;
   const res = await apiGet<InstitutionDetail>(`/career/colleges/${slug}`);
   const college = res ?? (await import('@/lib/top-50-colleges-data')).getTop50CollegeBySlug(slug);
-  if (!college) return { title: 'College Details' };
+  // API asleep or busy: this is the "Try again" screen, not a page for Google.
+  if (!college) return { title: 'College Details', robots: { index: false, follow: true } };
   const { name, city } = college;
   // Only what this page really has: most colleges have no fees or placements yet.
   const has = [
@@ -156,6 +157,7 @@ export async function generateMetadata({ params }: CollegeDetailPageProps) {
   return {
     title: has.length ? fitTitle(place, has.join(', '), 'ApplyFields Career') : place,
     alternates: { canonical: canonicalUrl(`/colleges/${slug}`) },
+    ...(hasOwnDetails(college) ? {} : { robots: { index: false, follow: true } }),
     description: fitDescription(`${place}${topics.length ? `: ${topics.join(', ')}` : ''}. Compare it with similar colleges on ApplyFields.`),
   };
 }

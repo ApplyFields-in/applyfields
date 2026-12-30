@@ -73,7 +73,7 @@ export class InstitutionsController {
     return this.institutionsService.listInstitutions(query);
   }
 
-  /** Every published college slug, for the web sitemap (one call instead of paging 100 at a time). */
+  /** College slugs for the career sitemap: published colleges that have details of their own. */
   @Get('colleges/slugs')
   async listInstitutionSlugs(): Promise<string[]> {
     return this.institutionsService.listPublishedSlugs();
