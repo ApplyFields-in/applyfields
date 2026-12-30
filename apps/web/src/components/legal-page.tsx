@@ -18,11 +18,18 @@ const DOCS = legal as Record<LegalSlug, LegalDoc>;
 /** Footer / app links to every legal page, in reading order. */
 export const LEGAL_LINKS = (Object.keys(DOCS) as LegalSlug[]).map((slug) => ({ href: `/${slug}`, title: DOCS[slug].title }));
 
+/** Pages whose first line doesn't describe the page on its own. */
+const DESCRIPTIONS: Partial<Record<LegalSlug, string>> = {
+  contact: 'Contact ApplyFields: support email and hours, and where to send privacy questions or a complaint.',
+  grievance: 'How to raise a complaint with ApplyFields, who handles it and how long a reply takes.',
+  safety: 'Stay safe from job scams: what ApplyFields never asks for, how to spot a fake offer and how to report one.',
+};
+
 export function legalMetadata(slug: LegalSlug): Metadata {
   const doc = DOCS[slug];
   return {
     title: doc.title,
-    description: doc.box?.items[0] ?? `ApplyFields ${doc.title}.`,
+    description: DESCRIPTIONS[slug] ?? doc.box?.items[0] ?? `ApplyFields ${doc.title}.`,
     alternates: { canonical: `/${slug}` },
   };
 }

@@ -4,6 +4,7 @@ import { connection } from 'next/server';
 import type { OpportunityDetail } from '@applyfields/types';
 import { OpportunityDetailView } from '@/components/opportunity-detail-view';
 import { apiGetItem } from '@/lib/api';
+import { fitDescription, fitTitle } from '@applyfields/types/src/seo';
 
 export async function generateMetadata({
   params,
@@ -20,10 +21,11 @@ export async function generateMetadata({
     };
   }
 
-  const title = `${item.title} — Admission Process, Eligibility & Dates`;
-  const description =
+  const title = fitTitle(item.title, 'Eligibility & Dates');
+  const description = fitDescription(
     item.summary ||
-    `Apply for admission at ${item.organization.name}. Review course eligibility criteria, entrance exams, fee structure, and the official application portal.`;
+      `Apply for admission at ${item.organization.name}. Review course eligibility criteria, entrance exams, fee structure, and the official application portal.`,
+  );
 
   return {
     title,

@@ -17,6 +17,7 @@ import {
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { apiGet, apiGetWithStatus, ApiNoAnswerError } from '@/lib/api';
+import { fitDescription, fitTitle } from '@applyfields/types/src/seo';
 import { SaveButton } from '@/components/save-button';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PrintExportButton } from '@/components/print-export-button';
@@ -141,17 +142,21 @@ interface CollegeDetailPageProps {
 export async function generateMetadata({ params }: CollegeDetailPageProps) {
   const { slug } = await params;
   const res = await apiGet<InstitutionDetail>(`/career/colleges/${slug}`);
-  let name = res?.name;
-  if (!name) {
-    const { getTop50CollegeBySlug } = await import('@/lib/top-50-colleges-data');
-    name = getTop50CollegeBySlug(slug)?.name;
-  }
+  const college = res ?? (await import('@/lib/top-50-colleges-data')).getTop50CollegeBySlug(slug);
+  if (!college) return { title: 'College Details' };
+  const { name, city } = college;
+  // Only what this page really has: most colleges have no fees or placements yet.
+  const has = [
+    college.courses?.length ? 'Courses' : null,
+    college.fees_text ? 'Fees' : null,
+    college.placement_stats?.avg_package || college.placement_stats?.highest_package ? 'Placements' : null,
+  ].filter((x): x is string => x !== null);
+  const place = city && !name.toLowerCase().includes(city.toLowerCase()) ? `${name}, ${city}` : name;
+  const topics = [...has.map((h) => h.toLowerCase()), college.ranking_text ? 'approvals and ranking' : null, college.address ? 'address' : null].filter(Boolean);
   return {
-    title: name ? `${name} - Admissions, Cutoffs & Fees` : 'College Details',
+    title: has.length ? fitTitle(place, has.join(', '), 'ApplyFields Career') : place,
     alternates: { canonical: canonicalUrl(`/colleges/${slug}`) },
-    description: name
-      ? `Explore admissions, JoSAA cutoffs, courses, and placements at ${name}.`
-      : 'Comprehensive college information.',
+    description: fitDescription(`${place}${topics.length ? `: ${topics.join(', ')}` : ''}. Compare it with similar colleges on ApplyFields.`),
   };
 }
 

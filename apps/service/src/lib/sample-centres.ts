@@ -1,4 +1,4 @@
-import type { VerifiedCenter } from '@/app/page';
+import type { VerifiedCenter } from '@/app/home-client';
 
 /**
  * Demo centres for Visakhapatnam, shown only when someone picks a Visakhapatnam area or 530xxx PIN

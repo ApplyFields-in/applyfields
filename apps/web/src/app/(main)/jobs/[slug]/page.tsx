@@ -4,6 +4,7 @@ import { connection } from 'next/server';
 import type { OpportunityDetail } from '@applyfields/types';
 import { OpportunityDetailView } from '@/components/opportunity-detail-view';
 import { apiGetItem } from '@/lib/api';
+import { fitDescription, fitTitle } from '@applyfields/types/src/seo';
 
 export async function generateMetadata({
   params,
@@ -20,10 +21,11 @@ export async function generateMetadata({
     };
   }
 
-  const title = `${item.title} — ${item.organization.short_name || item.organization.name} Recruitment`;
-  const description =
+  const title = fitTitle(item.title, `${item.organization.short_name || item.organization.name} Recruitment`);
+  const description = fitDescription(
     item.summary ||
-    `Apply for ${item.title} conducted by ${item.organization.name}. Check eligibility, age limits, vacancy breakdown, syllabus, and official apply link.`;
+      `Apply for ${item.title} conducted by ${item.organization.name}. Check eligibility, age limits, vacancy breakdown, syllabus, and official apply link.`,
+  );
 
   return {
     title,

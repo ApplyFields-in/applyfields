@@ -885,6 +885,23 @@ export async function OpportunityDetailView({ item }: { item: OpportunityDetail 
 
 type DateEntry = OpportunityDetail['dates'][number];
 
+const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** What Google Jobs shows as the job description: the facts on this page, as simple HTML. */
+function jobDescriptionHtml(item: OpportunityDetail): string {
+  const general = item.eligibility.find((e) => e.post_id === null) ?? item.eligibility[0];
+  const age = [general?.age_min && `from ${general.age_min}`, general?.age_max && `up to ${general.age_max}`].filter(Boolean).join(' ');
+  const facts = [
+    item.vacancies_total && `Vacancies: ${item.vacancies_total}`,
+    item.posts.length > 1 && `Posts: ${item.posts.map((p) => p.name).join(', ')}`,
+    general?.official_text && `Eligibility: ${general.official_text}`,
+    age && `Age: ${age} years`,
+    item.selection_process.length > 0 && `Selection: ${item.selection_process.join(', ')}`,
+    item.fee_text && `Application fee: ${item.fee_text}`,
+  ].filter((f): f is string => Boolean(f));
+  return `<p>${escapeHtml(item.summary || item.title)}</p>${facts.length ? `<ul>${facts.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>` : ''}`;
+}
+
 /** One schema.org type per opportunity kind, so each page is eligible for its matching Google rich result. */
 function buildOpportunityJsonLd(
   item: OpportunityDetail,
@@ -892,6 +909,7 @@ function buildOpportunityJsonLd(
   examDate: DateEntry | undefined,
 ) {
   const base = { '@context': 'https://schema.org' } as const;
+  const states = item.state_codes.filter((s) => s !== 'ALL');
   const org = { '@type': 'Organization', name: item.organization.name } as const;
   // Application deadlines are Indian times, so stamp IST (+05:30) — otherwise Google reads 23:59:59 as UTC
   // and shows the listing as closing 5.5h late.
@@ -901,8 +919,8 @@ function buildOpportunityJsonLd(
     return {
       ...base,
       '@type': 'JobPosting',
-      title: item.title,
-      description: item.summary || item.title,
+      title: item.posts.length === 1 ? item.posts[0].name : item.title,
+      description: jobDescriptionHtml(item),
       identifier: {
         '@type': 'PropertyValue',
         name: item.organization.name,
@@ -911,12 +929,13 @@ function buildOpportunityJsonLd(
       // Google Jobs rejects a listing with no datePosted; created_at always exists, so it's the safe fallback.
       datePosted: item.published_at || item.created_at,
       validThrough: expires,
-      employmentType: 'FULL_TIME',
+      directApply: false, // applications go to the official site
       hiringOrganization: { ...org, sameAs: item.links.official_website || undefined },
-      jobLocation: {
+      // One place per state; an all-India job has a country and no region ("All India" isn't one).
+      jobLocation: (states.length ? states : [undefined]).map((s) => ({
         '@type': 'Place',
-        address: { '@type': 'PostalAddress', addressCountry: 'IN', addressRegion: locationText },
-      },
+        address: { '@type': 'PostalAddress', addressCountry: 'IN', addressRegion: s && (STATE_NAMES[s] ?? s) },
+      })),
       baseSalary:
         item.posts[0]?.salary_min && item.posts[0]?.salary_max
           ? {

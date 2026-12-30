@@ -19,6 +19,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { apiGet, apiGetWithStatus, ApiNoAnswerError } from '@/lib/api';
+import { fitDescription, fitTitle } from '@applyfields/types/src/seo';
 import { TOP_50_COLLEGES } from '@/lib/top-50-colleges-data';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PrintExportButton } from '@/components/print-export-button';
@@ -177,10 +178,10 @@ export async function generateMetadata({ params }: CourseDetailPageProps) {
   const res = await apiGet<CourseDetail>(`/career/courses/${slug}`);
   const course = res || STATIC_COURSES[slug];
   return {
-    title: course ? `${course.name} - Eligibility, Skills & Colleges` : 'Course Details',
+    title: course ? fitTitle(course.name, 'Eligibility & Colleges', 'ApplyFields Career') : 'Course Details',
     alternates: { canonical: canonicalUrl(`/courses/${slug}`) },
     description: course
-      ? `Explore duration, eligibility criteria, curriculum skills, top colleges, and careers for ${course.name}.`
+      ? fitDescription(`${course.name}: duration, eligibility, skills you learn, colleges that offer it and the careers it leads to.`)
       : 'Explore comprehensive degree and course curriculum details.',
   };
 }

@@ -7,7 +7,6 @@ import { SITE_URL } from '@/lib/urls';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const page = (path: string, priority: number, changeFrequency: 'weekly' | 'monthly' = 'weekly') => ({
     url: `${SITE_URL}${path === '/' ? '' : path}`,
-    lastModified: new Date(),
     changeFrequency,
     priority,
   });

@@ -31,7 +31,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: ['/', '/jobs', '/exams', '/scholarships', '/admissions', '/services', '/help'],
-        disallow: ['/account', '/profile', '/notifications', '/saved', '/applications', '/documents'],
+        disallow: ['/account', '/profile', '/notifications', '/saved', '/applications', '/documents', '/me/', '/settings', '/sso'],
       },
       { userAgent: AI_TRAINING_BOTS, disallow: '/' },
     ],
