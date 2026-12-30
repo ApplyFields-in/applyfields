@@ -7,6 +7,7 @@ import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import { CareerTabs, type CareerTabId } from '@/components/career-tabs';
 import { apiGetItem } from '@/lib/api';
+import { fitDescription, fitTitle } from '@applyfields/types/src/seo';
 import { findSkillGuideSlug } from '@/lib/skill-guides';
 
 interface PageProps {
@@ -18,9 +19,9 @@ export async function generateMetadata({ params }: PageProps) {
   const career = await apiGetItem<CareerDetail>(`/career/${slug}`);
   if (!career) return { title: 'Career Not Found' };
   return {
-    title: `${career.title} — Career Pathway & Learning Resources`,
+    title: fitTitle(career.title, 'Career Path, Salary & Skills', 'ApplyFields Career'),
     alternates: { canonical: canonicalUrl(`/${slug}`) },
-    description: career.summary,
+    description: career.summary ? fitDescription(career.summary) : undefined,
   };
 }
 

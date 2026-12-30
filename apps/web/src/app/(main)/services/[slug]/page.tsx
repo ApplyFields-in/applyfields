@@ -26,6 +26,7 @@ import Link from 'next/link';
 import { ShareButton } from '@/components/opportunity-actions';
 import { ReportWrongInfoButton } from '@/components/report-wrong-info-modal';
 import { apiGetItem } from '@/lib/api';
+import { fitDescription, fitTitle } from '@applyfields/types/src/seo';
 import { formatDate, STATE_NAMES } from '@/lib/format';
 import { SITE_URL } from '@/lib/urls';
 
@@ -44,10 +45,11 @@ export async function generateMetadata({
     };
   }
 
-  const title = `${item.name} — Official Online Procedure, Documents & Fees`;
-  const description =
+  const title = fitTitle(item.name, 'Documents, Fees & Steps');
+  const description = fitDescription(
     item.description ||
-    `Step-by-step guide to apply for ${item.name} from ${item.authority_name || 'government authority'}. Required documents, official fees, processing time, and official portal link.`;
+      `Step-by-step guide to apply for ${item.name} from ${item.authority_name || 'government authority'}. Required documents, official fees, processing time, and official portal link.`,
+  );
 
   return {
     title,

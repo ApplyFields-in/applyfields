@@ -8,7 +8,8 @@ import { apiGet } from '@/lib/api';
 import { DeadlineDot, Highlight, RESULT_META, formatDate } from '@/lib/format';
 import { getMockSearchResults } from '@/lib/mock-data';
 
-export const metadata = { title: 'Search' };
+// Every search makes a new address: Google should follow the links, not list the result pages.
+export const metadata = { title: 'Search', robots: { index: false, follow: true } };
 
 /** FilterBar's tabs set ?category=<label>; on this page they pick the result type. */
 const TYPES: Record<string, SearchResultType> = {

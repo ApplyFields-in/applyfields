@@ -10,14 +10,18 @@ import { Footer } from '@/components/footer';
 import { FlashToast, OfflineScreen, ScrollToTop } from '@applyfields/ui';
 import { PageViewTracker } from '@/components/page-view-tracker';
 
+const SITE_URL = 'https://service.applyfields.com';
+
 export const metadata: Metadata = {
-  metadataBase: new URL('https://service.applyfields.com'),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'ApplyFields Services — Book MeeSeva, CSC, PAN, Aadhaar & Xerox Online',
     template: '%s · ApplyFields Services',
   },
   description:
     'Dedicated citizen service booking portal for Telangana, Andhra Pradesh, Karnataka and Maharashtra. Reserve time slots at local verified centers with zero waiting lines.',
+  openGraph: { siteName: 'ApplyFields Services', locale: 'en_IN', type: 'website' },
+  twitter: { card: 'summary_large_image' },
   icons: {
     icon: [
       { url: '/icon.png', sizes: '512x512', type: 'image/png' },
@@ -26,6 +30,17 @@ export const metadata: Metadata = {
     shortcut: '/favicon.ico',
     apple: '/icon.png',
   },
+};
+
+/** Same organisation as the main site, so search engines tie the two together. */
+const SITE_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${SITE_URL}/#website`,
+  name: 'ApplyFields Services',
+  url: SITE_URL,
+  inLanguage: 'en-IN',
+  publisher: { '@type': 'Organization', '@id': 'https://applyfields.com/#organization', name: 'ApplyFields', url: 'https://applyfields.com' },
 };
 
 export default function RootLayout({
@@ -44,6 +59,10 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-page font-sans text-zinc-900 antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_LD).replace(/</g, '\\u003c') }}
+        />
         <LanguageProvider>
           <AuthProvider>
             <CartProvider>

@@ -9,7 +9,12 @@ import { apiGetAsUser } from '@/lib/server-api';
 import { ClientAuthDashboardSwitch } from '@/components/dashboard/client-auth-dashboard-switch';
 import { HomeSkeleton } from './skeleton';
 
-export const metadata = { alternates: { canonical: '/' } };
+export const metadata = {
+  title: { absolute: 'ApplyFields — Government Jobs, Exams & Scholarships in India' },
+  description:
+    'Find government jobs, exams, scholarships, admissions and government services in India. Check your eligibility and get the official apply link.',
+  alternates: { canonical: '/' },
+};
 
 type Home = Promise<HomeSummary | null>;
 
