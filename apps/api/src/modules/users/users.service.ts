@@ -1,10 +1,19 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createHash } from 'node:crypto';
+import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
 import * as argon2 from 'argon2';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { UsersStore } from './users.store.js';
 import { StorageService } from '../../common/storage.service.js';
+import { sendOtpEmail } from '../notifications/email.js';
+import { sendOtpSms, smsAvailable } from '../notifications/sms.js';
 import {
   extractEducationFromResume,
   extractProfileFromResume,
@@ -509,42 +518,117 @@ export class UsersService {
   }
 
   // --- Change Email or Phone ---
-  async startChangeContact(
+  private static readonly MAX_CONTACT_OTP_ATTEMPTS = 5;
+  private static readonly NO_PHONE_CHANGE_SMS =
+    'Phone number changes are not available until SMS is set up. Please update your email address instead.';
+
+  private ensureContactChannelAvailable(type: 'email' | 'phone'): void {
+    if (type === 'phone' && !smsAvailable()) {
+      throw new ServiceUnavailableException(UsersService.NO_PHONE_CHANGE_SMS);
+    }
+  }
+
+  private normalizeAndValidateContact(type: 'email' | 'phone', rawValue: string): string {
+    const cleanVal = rawValue.trim().toLowerCase();
+    if (type === 'email') {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanVal)) {
+        throw new BadRequestException('Please enter a valid email address.');
+      }
+      return cleanVal;
+    }
+    if (cleanVal.replace(/\D/g, '').length < 10) {
+      throw new BadRequestException('Please enter a valid phone number.');
+    }
+    return cleanVal;
+  }
+
+  private async ensureContactAvailableForUser(
     userId: string,
-    dto: StartChangeContactDto,
-  ): Promise<{ success: boolean; message: string }> {
-    const cleanVal = dto.value.trim().toLowerCase();
+    type: 'email' | 'phone',
+    cleanVal: string,
+  ): Promise<void> {
     const existing =
-      dto.type === 'email'
+      type === 'email'
         ? await this.store.findUserByEmail(cleanVal)
         : await this.store.findUserByPhone(cleanVal);
 
     if (existing && existing.id !== userId) {
       throw new BadRequestException(
-        `This ${dto.type} is already registered to another account.`,
+        `This ${type} is already registered to another account.`,
+      );
+    }
+  }
+
+  private hashOtpCode(code: string): string {
+    return createHash('sha256').update(code).digest('hex');
+  }
+
+  private hashesMatch(expectedHex: string, actualHex: string): boolean {
+    if (expectedHex.length !== actualHex.length) return false;
+    return timingSafeEqual(Buffer.from(expectedHex), Buffer.from(actualHex));
+  }
+
+  async startChangeContact(
+    userId: string,
+    dto: StartChangeContactDto,
+  ): Promise<{ success: boolean; message: string }> {
+    this.ensureContactChannelAvailable(dto.type);
+    const cleanVal = this.normalizeAndValidateContact(dto.type, dto.value);
+    await this.ensureContactAvailableForUser(userId, dto.type, cleanVal);
+
+    const recentSends =
+      (await this.store.countOtpsSince?.(cleanVal, new Date(Date.now() - 15 * 60 * 1000))) ?? 0;
+    if (recentSends >= UsersService.MAX_CONTACT_OTP_ATTEMPTS) {
+      throw new HttpException(
+        'Too many codes requested. Please wait 15 minutes and try again.',
+        HttpStatus.TOO_MANY_REQUESTS,
       );
     }
 
-    // Generate random 6 digit code
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    const code_hash = createHash('sha256').update(code).digest('hex');
+    const code = randomInt(100000, 1000000).toString();
+    const code_hash = this.hashOtpCode(code);
     const expires_at = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+    const purpose = dto.type === 'email' ? 'verify_email' : 'verify_phone';
 
-    await this.store.saveOtp({
+    const savedOtp = await this.store.saveOtp({
       user_id: userId,
       target: cleanVal,
-      purpose: dto.type === 'email' ? 'verify_email' : 'verify_phone',
+      purpose,
       code_hash,
       expires_at,
     });
 
-    console.info(
-      `[Auth] Verification OTP for ${dto.type} change (${cleanVal}): ${code}`,
-    );
+    try {
+      if (dto.type === 'email') {
+        const messageId = await sendOtpEmail(cleanVal, code, 'verify_email');
+        if (process.env.NODE_ENV === 'production' && !messageId) {
+          throw new ServiceUnavailableException(
+            'Email delivery is not configured right now. Please try again later.',
+          );
+        }
+      } else {
+        const sent = await sendOtpSms(cleanVal, code);
+        if (!sent) {
+          throw new ServiceUnavailableException(UsersService.NO_PHONE_CHANGE_SMS);
+        }
+      }
+    } catch (err) {
+      if (savedOtp?.id) {
+        await this.store.markOtpUsed?.(savedOtp.id);
+      }
+      if (err instanceof ServiceUnavailableException) {
+        throw err;
+      }
+      throw new ServiceUnavailableException(
+        dto.type === 'email'
+          ? 'Could not send the verification email right now. Please try again later.'
+          : 'Could not send the verification SMS right now. Please try again later.',
+      );
+    }
 
     return {
       success: true,
-      message: `Verification code sent to ${dto.value}.`,
+      message: `Verification code sent to ${cleanVal}.`,
     };
   }
 
@@ -552,22 +636,36 @@ export class UsersService {
     userId: string,
     dto: VerifyChangeContactDto,
   ): Promise<{ success: boolean; message: string }> {
-    const cleanVal = dto.value.trim().toLowerCase();
+    this.ensureContactChannelAvailable(dto.type);
+    const cleanVal = this.normalizeAndValidateContact(dto.type, dto.value);
     const purpose = dto.type === 'email' ? 'verify_email' : 'verify_phone';
-    const otp = await this.store.findLatestValidOtp(cleanVal, purpose);
+    const otp = await this.store.findLatestValidOtp(cleanVal, purpose, userId);
 
-    if (!otp) {
+    if (!otp || otp.user_id !== userId) {
       throw new BadRequestException(
         'No pending verification code found or code has expired.',
       );
     }
 
-    const codeHash = createHash('sha256').update(dto.code.trim()).digest('hex');
-    if (otp.code_hash !== codeHash) {
+    const attempts = otp.attempts ?? 0;
+    if (attempts >= UsersService.MAX_CONTACT_OTP_ATTEMPTS) {
+      throw new BadRequestException(
+        'Too many incorrect verification attempts. Please request a new code.',
+      );
+    }
+
+    const codeHash = this.hashOtpCode(dto.code.trim());
+    if (!this.hashesMatch(codeHash, otp.code_hash)) {
       await this.store.incrementOtpAttempt(otp.id);
+      if (attempts + 1 >= UsersService.MAX_CONTACT_OTP_ATTEMPTS) {
+        throw new BadRequestException(
+          'Too many incorrect verification attempts. Please request a new code.',
+        );
+      }
       throw new BadRequestException('Invalid verification code.');
     }
 
+    await this.ensureContactAvailableForUser(userId, dto.type, cleanVal);
     await this.store.markOtpUsed(otp.id);
 
     const now = new Date().toISOString();
