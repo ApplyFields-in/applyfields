@@ -48,19 +48,16 @@ export default function PartnerDashboardLayout({
     setUpdatingAvailability(true);
     setPartnerOptimistic((prev) => (prev ? { ...prev, is_available: newState } : null));
 
-    try {
-      await updatePartner({ is_available: newState });
-      setStatusToast(
-        newState
-          ? 'Centre is online and accepting bookings.'
-          : 'Centre marked offline.',
-      );
-      setTimeout(() => setStatusToast(null), 3000);
-    } catch {
-      setStatusToast('Failed to update availability.');
-    } finally {
-      setUpdatingAvailability(false);
+    // updatePartner reports a failure in `error`; it does not throw.
+    const res = await updatePartner({ is_available: newState });
+    setUpdatingAvailability(false);
+    if (res.error) {
+      setPartnerOptimistic((prev) => (prev ? { ...prev, is_available: !newState } : null));
+      setStatusToast(`Your centre is still ${newState ? 'offline' : 'online'}. ${res.error}`);
+    } else {
+      setStatusToast(newState ? 'Centre is online and accepting bookings.' : 'Centre marked offline.');
     }
+    setTimeout(() => setStatusToast(null), res.error ? 6000 : 3000);
   }
 
   const navGroups = useMemo(

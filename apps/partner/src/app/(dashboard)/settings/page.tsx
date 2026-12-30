@@ -4,21 +4,19 @@ import { AccountSettings } from '@/components/account-settings';
 import { useEffect, useState } from 'react';
 import { INDIA_DISTRICTS, INDIAN_STATES } from '@/lib/india-districts';
 import { DistrictInput } from '@/components/district-input';
+import { KycDocuments } from '@/components/kyc-documents';
 import { usePartnerAuth } from '@/lib/auth-context';
 import { updatePartner, uploadPartnerDoc } from '@/lib/api';
-import type { PartnerUpdateInput } from '@applyfields/types';
+import type { PartnerDetail, PartnerUpdateInput } from '@applyfields/types';
 import {
   AlertCircle,
   Building2,
-  FileCheck2,
-  FileText,
   LocateFixed,
   Lock,
   Mail,
   MapPin,
   Phone,
   Save,
-  ShieldCheck,
   UploadCloud,
   User,
   Compass,
@@ -50,22 +48,25 @@ export default function PartnerSettingsPage() {
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Sync state if partner changes
+  function fillForm(p: PartnerDetail) {
+    setBusinessName(p.business_name);
+    setOwnerName(p.owner_name || '');
+    setPhone(p.phone || '');
+    setWhatsapp(p.whatsapp || '');
+    setAddress(p.address || '');
+    setCity(p.city || '');
+    setDistrict(p.district || '');
+    setStateCode(p.state_code || 'TS');
+    setPincode(p.pincode || '');
+    setLatitude(p.latitude);
+    setLongitude(p.longitude);
+  }
+
+  // Once per centre, not on every refresh: uploading a licence file must not wipe unsaved edits.
   useEffect(() => {
-    if (partner) {
-      setBusinessName(partner.business_name);
-      setOwnerName(partner.owner_name || '');
-      setPhone(partner.phone || '');
-      setWhatsapp(partner.whatsapp || '');
-      setAddress(partner.address || '');
-      setCity(partner.city || '');
-      setDistrict(partner.district || '');
-      setStateCode(partner.state_code || 'TS');
-      setPincode(partner.pincode || '');
-      setLatitude(partner.latitude);
-      setLongitude(partner.longitude);
-    }
-  }, [partner]);
+    if (partner) fillForm(partner);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [partner?.id]);
 
   function handleDetectGps() {
     if (!navigator.geolocation) {
@@ -114,6 +115,7 @@ export default function PartnerSettingsPage() {
     }
 
     setPartnerOptimistic(() => res.data);
+    fillForm(res.data);
     setSuccess('Center profile updated successfully!');
     setTimeout(() => setSuccess(null), 3000);
     await refreshSession();
@@ -424,36 +426,8 @@ export default function PartnerSettingsPage() {
           </div>
         </div>
 
-        {/* KYC Documents Section */}
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-zinc-900" />
-              Verified KYC & License Records
-            </h2>
-            <span className="rounded-full bg-[#EAEAEA] px-2.5 py-0.5 text-xs font-semibold text-zinc-900">
-              {partner?.verification_status === 'verified' ? 'Verified' : 'Under Review'}
-            </span>
-          </div>
-
-          <div className="space-y-2 text-xs">
-            <div className="flex items-center justify-between rounded-xl border border-zinc-200 bg-[#F7F7F7] p-3">
-              <div className="flex items-center gap-2.5">
-                <FileText className="h-4 w-4 text-zinc-500" />
-                <span className="text-zinc-900 font-medium">Shop & Establishment / CSC Certificate</span>
-              </div>
-              <span className="font-semibold text-zinc-900">Active</span>
-            </div>
-
-            <div className="flex items-center justify-between rounded-xl border border-zinc-200 bg-[#F7F7F7] p-3">
-              <div className="flex items-center gap-2.5">
-                <FileCheck2 className="h-4 w-4 text-zinc-500" />
-                <span className="text-zinc-900 font-medium">Storefront Exterior Name Board Photo</span>
-              </div>
-              <span className="font-semibold text-zinc-900">Inspected</span>
-            </div>
-          </div>
-        </div>
+        {/* Licence and KYC files: the real review status of each upload */}
+        {partner && <KycDocuments partner={partner} onUploaded={refreshSession} />}
 
         {/* Staff logins: nothing on the server supports them yet */}
         <div className="rounded-2xl border border-zinc-200 bg-white p-6">
