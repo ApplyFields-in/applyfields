@@ -1146,6 +1146,7 @@ export class UsersStore implements OnModuleInit {
   async findLatestValidOtp(
     target: string,
     purpose: 'verify_email' | 'verify_phone' | 'login' | 'reset_password',
+    userId?: string,
   ): Promise<OtpCodeEntity | undefined> {
     const normalized = target.trim().toLowerCase();
     const now = new Date().toISOString();
@@ -1159,6 +1160,8 @@ export class UsersStore implements OnModuleInit {
           used_at: null,
           expires_at: { gt: new Date(now) },
           attempts: { lt: 5 },
+          ...(userId ? { user_id: userId } : {}),
+          ...(isEmail ? { target: normalized } : {}),
         },
         orderBy: { created_at: 'desc' },
         take: 20,
@@ -1197,7 +1200,8 @@ export class UsersStore implements OnModuleInit {
           o.purpose !== purpose ||
           o.used_at ||
           o.expires_at <= now ||
-          o.attempts >= 5
+          o.attempts >= 5 ||
+          (userId && o.user_id !== userId)
         ) {
           return false;
         }

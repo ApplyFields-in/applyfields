@@ -1,5 +1,10 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import * as argon2 from 'argon2';
 import { createHash } from 'node:crypto';
 import * as shared from '@applyfields/types';
@@ -11,12 +16,32 @@ import {
   RESUME_TEMPLATE_IDS,
 } from './dto/resume.dto.js';
 
+const mockSendOtpEmail = vi.fn();
+const mockSendOtpSms = vi.fn();
+
+vi.mock('../notifications/email.js', () => ({
+  sendOtpEmail: (...args: any[]) => mockSendOtpEmail(...args),
+}));
+
+vi.mock('../notifications/sms.js', async () => {
+  const actual = await vi.importActual<typeof import('../notifications/sms.js')>('../notifications/sms.js');
+  return {
+    ...actual,
+    sendOtpSms: (...args: any[]) => mockSendOtpSms(...args),
+  };
+});
+
 describe('UsersService', () => {
   let service: UsersService;
   let mockStore: Record<string, ReturnType<typeof vi.fn>>;
   let mockStorageService: Record<string, any>;
 
   beforeEach(() => {
+    mockSendOtpEmail.mockReset();
+    mockSendOtpEmail.mockResolvedValue('resend-id-1');
+    mockSendOtpSms.mockReset();
+    mockSendOtpSms.mockResolvedValue(true);
+
     mockStore = {
       findUserById: vi.fn(),
       getProfile: vi.fn(),
@@ -28,6 +53,7 @@ describe('UsersService', () => {
       getApplications: vi.fn(),
       getUserDocuments: vi.fn(),
       findLatestValidOtp: vi.fn(),
+      countOtpsSince: vi.fn().mockResolvedValue(0),
       markOtpUsed: vi.fn(),
       incrementOtpAttempt: vi.fn(),
       deleteUserAccount: vi.fn(),
@@ -38,7 +64,7 @@ describe('UsersService', () => {
       deleteExamScore: vi.fn(),
       findUserByEmail: vi.fn(),
       findUserByPhone: vi.fn(),
-      saveOtp: vi.fn(),
+      saveOtp: vi.fn().mockResolvedValue({ id: 'otp-1' }),
       updateUser: vi.fn(),
       exportUserData: vi.fn(),
       saveUserResumeDocument: vi.fn(),
@@ -250,18 +276,139 @@ describe('UsersService', () => {
       ).rejects.toThrow('This email is already registered to another account.');
     });
 
-    it('generates and stores OTP for a new email', async () => {
+    it('sends 6-digit OTP by email using randomInt, stores hash tied to user, and never logs the code', async () => {
       mockStore.findUserByEmail.mockResolvedValue(null);
-      mockStore.saveOtp.mockResolvedValue(true);
+      const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
+      const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const mathRandomSpy = vi.spyOn(Math, 'random');
 
-      const res = await service.startChangeContact('u-1', { type: 'email', value: 'new@example.com' });
-      expect(res.success).toBe(true);
-      expect(mockStore.saveOtp).toHaveBeenCalled();
+      try {
+        const res = await service.startChangeContact('u-1', {
+          type: 'email',
+          value: '  New@Example.com ',
+        });
+
+        expect(res.success).toBe(true);
+        expect(mathRandomSpy).not.toHaveBeenCalled();
+        expect(mockSendOtpEmail).toHaveBeenCalledTimes(1);
+        const [sentTo, sentCode, purpose] = mockSendOtpEmail.mock.calls[0];
+        expect(sentTo).toBe('new@example.com');
+        expect(sentCode).toMatch(/^\d{6}$/);
+        expect(purpose).toBe('verify_email');
+
+        expect(mockStore.saveOtp).toHaveBeenCalledWith(
+          expect.objectContaining({
+            user_id: 'u-1',
+            target: 'new@example.com',
+            purpose: 'verify_email',
+            code_hash: createHash('sha256').update(sentCode).digest('hex'),
+          }),
+        );
+
+        const allLogs = [...infoSpy.mock.calls, ...logSpy.mock.calls, ...warnSpy.mock.calls]
+          .flat()
+          .join(' ');
+        expect(allLogs).not.toContain(sentCode);
+      } finally {
+        vi.restoreAllMocks();
+      }
     });
 
-    it('verifies OTP and updates contact', async () => {
+    it('marks saved OTP used and throws ServiceUnavailableException when email sending fails', async () => {
+      mockStore.findUserByEmail.mockResolvedValue(null);
+      mockSendOtpEmail.mockRejectedValueOnce(new Error('Resend 503'));
+
+      await expect(
+        service.startChangeContact('u-1', { type: 'email', value: 'new@example.com' }),
+      ).rejects.toThrow(ServiceUnavailableException);
+      expect(mockStore.markOtpUsed).toHaveBeenCalledWith('otp-1');
+    });
+
+    it('in production, refuses if Resend key is missing (email not delivered)', async () => {
+      const prevEnv = process.env.NODE_ENV;
+      process.env.NODE_ENV = 'production';
+      mockStore.findUserByEmail.mockResolvedValue(null);
+      mockSendOtpEmail.mockResolvedValueOnce(null);
+
+      try {
+        await expect(
+          service.startChangeContact('u-1', { type: 'email', value: 'new@example.com' }),
+        ).rejects.toThrow(ServiceUnavailableException);
+        expect(mockStore.markOtpUsed).toHaveBeenCalledWith('otp-1');
+      } finally {
+        process.env.NODE_ENV = prevEnv;
+      }
+    });
+
+    it('caps email change code requests per target (5 per 15 minutes)', async () => {
+      mockStore.findUserByEmail.mockResolvedValue(null);
+      mockStore.countOtpsSince.mockResolvedValue(5);
+
+      await expect(
+        service.startChangeContact('u-1', { type: 'email', value: 'new@example.com' }),
+      ).rejects.toThrow(HttpException);
+      expect(mockStore.saveOtp).not.toHaveBeenCalled();
+      expect(mockSendOtpEmail).not.toHaveBeenCalled();
+    });
+
+    it('refuses phone changes in both start and verify until SMS is set up', async () => {
+      const prevKey = process.env.MSG91_AUTH_KEY;
+      const prevTpl = process.env.MSG91_OTP_TEMPLATE_ID;
+      delete process.env.MSG91_AUTH_KEY;
+      delete process.env.MSG91_OTP_TEMPLATE_ID;
+
+      try {
+        await expect(
+          service.startChangeContact('u-1', { type: 'phone', value: '+919848012345' }),
+        ).rejects.toThrow(ServiceUnavailableException);
+        await expect(
+          service.verifyChangeContact('u-1', {
+            type: 'phone',
+            value: '+919848012345',
+            code: '123456',
+          }),
+        ).rejects.toThrow(ServiceUnavailableException);
+
+        expect(mockStore.saveOtp).not.toHaveBeenCalled();
+        expect(mockSendOtpSms).not.toHaveBeenCalled();
+      } finally {
+        if (prevKey !== undefined) process.env.MSG91_AUTH_KEY = prevKey;
+        if (prevTpl !== undefined) process.env.MSG91_OTP_TEMPLATE_ID = prevTpl;
+      }
+    });
+
+    it('allows phone change code delivery once MSG91 SMS is configured', async () => {
+      const prevKey = process.env.MSG91_AUTH_KEY;
+      const prevTpl = process.env.MSG91_OTP_TEMPLATE_ID;
+      process.env.MSG91_AUTH_KEY = 'msg91-key';
+      process.env.MSG91_OTP_TEMPLATE_ID = 'msg91-tpl';
+      mockStore.findUserByPhone.mockResolvedValue(null);
+
+      try {
+        const res = await service.startChangeContact('u-1', {
+          type: 'phone',
+          value: '+919848012345',
+        });
+        expect(res.success).toBe(true);
+        expect(mockSendOtpSms).toHaveBeenCalledWith('+919848012345', expect.stringMatching(/^\d{6}$/));
+      } finally {
+        if (prevKey === undefined) delete process.env.MSG91_AUTH_KEY;
+        else process.env.MSG91_AUTH_KEY = prevKey;
+        if (prevTpl === undefined) delete process.env.MSG91_OTP_TEMPLATE_ID;
+        else process.env.MSG91_OTP_TEMPLATE_ID = prevTpl;
+      }
+    });
+
+    it('verifies OTP tied to the requesting user and updates contact', async () => {
       const codeHash = createHash('sha256').update('123456').digest('hex');
-      mockStore.findLatestValidOtp.mockResolvedValue({ id: 'otp-1', code_hash: codeHash });
+      mockStore.findLatestValidOtp.mockResolvedValue({
+        id: 'otp-1',
+        user_id: 'u-1',
+        attempts: 0,
+        code_hash: codeHash,
+      });
+      mockStore.findUserByEmail.mockResolvedValue(null);
       mockStore.updateUser.mockResolvedValue({ id: 'u-1', email: 'new@example.com' });
 
       const res = await service.verifyChangeContact('u-1', {
@@ -271,10 +418,118 @@ describe('UsersService', () => {
       });
 
       expect(res.success).toBe(true);
+      expect(mockStore.findLatestValidOtp).toHaveBeenCalledWith(
+        'new@example.com',
+        'verify_email',
+        'u-1',
+      );
       expect(mockStore.markOtpUsed).toHaveBeenCalledWith('otp-1');
-      expect(mockStore.updateUser).toHaveBeenCalledWith('u-1', expect.objectContaining({
-        email: 'new@example.com',
-      }));
+      expect(mockStore.updateUser).toHaveBeenCalledWith(
+        'u-1',
+        expect.objectContaining({
+          email: 'new@example.com',
+        }),
+      );
+    });
+
+    it('rejects verifying an OTP requested by a different user or without owner', async () => {
+      const codeHash = createHash('sha256').update('123456').digest('hex');
+      mockStore.findLatestValidOtp.mockResolvedValue({
+        id: 'otp-1',
+        user_id: 'u-2',
+        attempts: 0,
+        code_hash: codeHash,
+      });
+
+      await expect(
+        service.verifyChangeContact('u-1', {
+          type: 'email',
+          value: 'new@example.com',
+          code: '123456',
+        }),
+      ).rejects.toThrow('No pending verification code found or code has expired.');
+      expect(mockStore.markOtpUsed).not.toHaveBeenCalled();
+      expect(mockStore.updateUser).not.toHaveBeenCalled();
+    });
+
+    it('limits wrong tries and blocks verification after 5 attempts', async () => {
+      const codeHash = createHash('sha256').update('123456').digest('hex');
+      mockStore.findLatestValidOtp.mockResolvedValue({
+        id: 'otp-1',
+        user_id: 'u-1',
+        attempts: 4,
+        code_hash: codeHash,
+      });
+
+      await expect(
+        service.verifyChangeContact('u-1', {
+          type: 'email',
+          value: 'new@example.com',
+          code: '000000',
+        }),
+      ).rejects.toThrow('Too many incorrect verification attempts. Please request a new code.');
+      expect(mockStore.incrementOtpAttempt).toHaveBeenCalledWith('otp-1');
+
+      mockStore.findLatestValidOtp.mockResolvedValue({
+        id: 'otp-1',
+        user_id: 'u-1',
+        attempts: 5,
+        code_hash: codeHash,
+      });
+      await expect(
+        service.verifyChangeContact('u-1', {
+          type: 'email',
+          value: 'new@example.com',
+          code: '123456',
+        }),
+      ).rejects.toThrow('Too many incorrect verification attempts. Please request a new code.');
+      expect(mockStore.updateUser).not.toHaveBeenCalled();
+    });
+
+    it('enforces user binding and 5-wrong-try lockout end-to-end with UsersStore', async () => {
+      const realStore = new UsersStore();
+      const realService = new UsersService(realStore, mockStorageService as unknown as StorageService);
+      const u1 = await realStore.createUser({ email: 'u1@example.com', password_hash: 'h1' });
+      const u2 = await realStore.createUser({ email: 'u2@example.com', password_hash: 'h2' });
+
+      await realService.startChangeContact(u1.id, { type: 'email', value: 'fresh@example.com' });
+      const sentCode = mockSendOtpEmail.mock.calls[0][1] as string;
+
+      // Another user cannot verify u1's OTP even with the real code
+      await expect(
+        realService.verifyChangeContact(u2.id, {
+          type: 'email',
+          value: 'fresh@example.com',
+          code: sentCode,
+        }),
+      ).rejects.toThrow('No pending verification code found or code has expired.');
+
+      // 4 wrong attempts fail with Invalid verification code, 5th locks the code out
+      for (let i = 0; i < 4; i++) {
+        await expect(
+          realService.verifyChangeContact(u1.id, {
+            type: 'email',
+            value: 'fresh@example.com',
+            code: '000000',
+          }),
+        ).rejects.toThrow('Invalid verification code.');
+      }
+      await expect(
+        realService.verifyChangeContact(u1.id, {
+          type: 'email',
+          value: 'fresh@example.com',
+          code: '000000',
+        }),
+      ).rejects.toThrow('Too many incorrect verification attempts. Please request a new code.');
+
+      // Even the real code cannot bypass lockout once 5 wrong tries occurred
+      await expect(
+        realService.verifyChangeContact(u1.id, {
+          type: 'email',
+          value: 'fresh@example.com',
+          code: sentCode,
+        }),
+      ).rejects.toThrow('No pending verification code found or code has expired.');
     });
   });
 
