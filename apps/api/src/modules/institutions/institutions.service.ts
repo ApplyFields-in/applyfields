@@ -26,7 +26,7 @@ import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { enquiry_status } from '../../generated/prisma/enums.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
-import { cleanText, withoutPlaceholders } from './placeholders.js';
+import { cleanText, hasOwnDetails, withoutPlaceholders } from './placeholders.js';
 
 export const courseListQuerySchema = z.object({
   q: z.string().trim().optional(),
@@ -331,14 +331,22 @@ export class InstitutionsService {
   // COLLEGES & UNIVERSITIES
   // =========================================================================
 
-  /** List colleges/universities with filters & pagination (default 20 per page) */
+  /** Slugs for the sitemap: only colleges with details of their own (the rest are noindex). */
   async listPublishedSlugs(): Promise<string[]> {
-    const rows = await this.prisma.$queryRaw<Array<{ slug: string }>>`
-      select slug from institutions where status = 'published' order by slug
+    const rows = await this.prisma.$queryRaw<
+      Array<{ slug: string; fees_text: string | null; placement_stats: any; accreditation: any }>
+    >`
+      select slug, fees_text, placement_stats,
+             jsonb_build_object(
+               'admissions_details', accreditation->'admissions_details',
+               'cutoff_details', accreditation->'cutoff_details'
+             ) as accreditation
+      from institutions where status = 'published' order by slug
     `;
-    return rows.map((r) => r.slug);
+    return rows.filter((r) => hasOwnDetails(withoutPlaceholders(r))).map((r) => r.slug);
   }
 
+  /** List colleges/universities with filters & pagination (default 20 per page) */
   async listInstitutions(query: InstitutionListQuery): Promise<InstitutionListResponse> {
     const q = query.q?.trim().toLowerCase();
     const type = query.type?.trim();

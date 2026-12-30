@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cleanDescription, cleanText, withoutPlaceholders } from './placeholders.js';
+import { cleanDescription, cleanText, hasOwnDetails, withoutPlaceholders } from './placeholders.js';
 
 describe('college placeholders', () => {
   it('drops placeholder text and keeps real parts', () => {
@@ -31,5 +31,16 @@ describe('college placeholders', () => {
       placement_stats: {},
       courses: [{ name: 'B.Tech', fees_text: null }],
     });
+  });
+
+  it('lists a college in the sitemap only when it has details of its own', () => {
+    const own = (r: { fees_text: string | null; placement_stats: any; accreditation: any }) =>
+      hasOwnDetails(withoutPlaceholders(r));
+    const empty = { fees_text: 'Data not given', placement_stats: { avg_package: '-', highest_package: '-' }, accreditation: { admissions_details: null, cutoff_details: null } };
+    expect(own(empty)).toBe(false);
+    expect(own({ ...empty, placement_stats: null })).toBe(false);
+    expect(own({ ...empty, fees_text: 'INR 8 L' })).toBe(true);
+    expect(own({ ...empty, placement_stats: { avg_package: '12 LPA' } })).toBe(true);
+    expect(own({ ...empty, accreditation: { cutoff_details: 'Round 5' } })).toBe(true);
   });
 });
