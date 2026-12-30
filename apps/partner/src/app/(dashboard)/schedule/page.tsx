@@ -19,7 +19,9 @@ import {
   ChevronRight,
   X,
 } from 'lucide-react';
-import { apiGet, apiPut, apiPost, getMyPartner, updatePartner } from '@/lib/api';
+import type { HolidayOverride, PartnerScheduleMatrix } from '@applyfields/types';
+import { apiDelete, apiGet, apiPost, apiPut } from '@/lib/api';
+import { usePartnerAuth } from '@/lib/auth-context';
 import { DeleteButton, SuccessCheck } from '@applyfields/ui';
 
 interface DaySchedule {
@@ -33,13 +35,6 @@ interface DaySchedule {
   breakEnd: string;
 }
 
-interface HolidayOverride {
-  id: string;
-  date: string;
-  reason: string;
-  isClosed: boolean;
-}
-
 const DEFAULT_SCHEDULE: DaySchedule[] = [
   { dayOfWeek: 1, dayName: 'Monday', isOpen: true, openTime: '09:00', closeTime: '20:00', hasBreak: true, breakStart: '13:00', breakEnd: '14:00' },
   { dayOfWeek: 2, dayName: 'Tuesday', isOpen: true, openTime: '09:00', closeTime: '20:00', hasBreak: true, breakStart: '13:00', breakEnd: '14:00' },
@@ -50,17 +45,23 @@ const DEFAULT_SCHEDULE: DaySchedule[] = [
   { dayOfWeek: 0, dayName: 'Sunday', isOpen: false, openTime: '10:00', closeTime: '14:00', hasBreak: false, breakStart: '12:00', breakEnd: '13:00' },
 ];
 
-const DEFAULT_OVERRIDES: HolidayOverride[] = [
-  { id: 'hol-1', date: '2026-10-24', reason: 'Diwali Festival Holiday', isClosed: true },
-  { id: 'hol-2', date: '2026-11-01', reason: 'Kannada Rajyotsava / State Holiday', isClosed: true },
-];
+/** Today in India (YYYY-MM-DD), the calendar the API books against, whatever the laptop's time zone. */
+const todayIst = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
 export default function SchedulePage() {
+  const { partner } = usePartnerAuth();
+  const isOffline = partner?.is_available === false;
   const [schedule, setSchedule] = useState<DaySchedule[]>(DEFAULT_SCHEDULE);
   const [slotDuration, setSlotDuration] = useState<number>(30); // 15, 30, 45, 60 mins
   const [maxConcurrent, setMaxConcurrent] = useState<number>(2); // 1-10
-  const [isEmergencyPaused, setIsEmergencyPaused] = useState<boolean>(false);
-  const [holidayOverrides, setHolidayOverrides] = useState<HolidayOverride[]>(DEFAULT_OVERRIDES);
+  const [holidayOverrides, setHolidayOverrides] = useState<HolidayOverride[]>([]);
+  // "Paused today" is a closure saved for today's date, so it ends by itself at midnight.
+  // The Online / Offline switch at the top is the open-ended one; this page never changes it.
+  const todayClosure = holidayOverrides.find((h) => h.isClosed && h.date === todayIst());
+  const isPausedToday = !!todayClosure;
+  const [loaded, setLoaded] = useState(false); // Save stays off until the real hours are in, so defaults can't overwrite them
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [holidayBusy, setHolidayBusy] = useState(false);
 
   // Modals & Feedback
   const [showConfirmEmergency, setShowConfirmEmergency] = useState<boolean>(false);
@@ -69,54 +70,32 @@ export default function SchedulePage() {
   const [newOverrideReason, setNewOverrideReason] = useState<string>('');
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastIsError, setToastIsError] = useState(false);
 
-  // Load from API or localStorage on mount
+  // The server is the only copy: citizens' slots and the phone app read the same one.
   useEffect(() => {
-    async function loadSchedule() {
-      try {
-        const partnerRes = await getMyPartner();
-        if (partnerRes.data?.working_hours && Object.keys(partnerRes.data.working_hours).length > 0) {
-          const wh = partnerRes.data.working_hours;
-          setSchedule((prev) =>
-            prev.map((d) => {
-              const times = wh[d.dayName.toLowerCase()];
-              if (times && times.length >= 2) {
-                return {
-                  ...d,
-                  isOpen: true,
-                  openTime: times[0] ?? d.openTime,
-                  closeTime: times[1] ?? d.closeTime,
-                };
-              } else if (times === undefined && wh.hasOwnProperty(d.dayName.toLowerCase())) {
-                return { ...d, isOpen: false };
-              }
-              return d;
-            })
-          );
-        }
-      } catch {}
-
-      if (typeof window !== 'undefined') {
-        const saved = localStorage.getItem('applyfields_partner_schedule_v1');
-        if (saved) {
-          try {
-            const parsed = JSON.parse(saved);
-            if (parsed.schedule) setSchedule(parsed.schedule);
-            if (parsed.slotDuration) setSlotDuration(parsed.slotDuration);
-            if (parsed.maxConcurrent) setMaxConcurrent(parsed.maxConcurrent);
-            if (parsed.isEmergencyPaused !== undefined) setIsEmergencyPaused(parsed.isEmergencyPaused);
-            if (parsed.holidayOverrides) setHolidayOverrides(parsed.holidayOverrides);
-          } catch {}
-        }
-      }
-    }
-
-    loadSchedule();
+    void apiGet<PartnerScheduleMatrix>('/partners/me/schedule').then((res) => {
+      if (!res.data) return setLoadError(res.error || 'Please check your connection.');
+      const d = res.data;
+      setSchedule(
+        DEFAULT_SCHEDULE.map((day) => {
+          const saved = d.schedule.find((x) => x.dayOfWeek === day.dayOfWeek);
+          return saved
+            ? { ...day, ...saved, dayName: day.dayName, breakStart: saved.breakStart ?? day.breakStart, breakEnd: saved.breakEnd ?? day.breakEnd }
+            : day;
+        }),
+      );
+      setSlotDuration(d.slotDuration);
+      setMaxConcurrent(d.maxConcurrent);
+      setHolidayOverrides(d.holidayOverrides.filter((h) => h.date >= todayIst()));
+      setLoaded(true);
+    });
   }, []);
 
-  function showToast(msg: string) {
+  function showToast(msg: string, isError = false) {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3500);
+    setToastIsError(isError);
+    setTimeout(() => setToastMessage(null), isError ? 6000 : 3500);
   }
 
   // Handle Day Toggle
@@ -156,76 +135,64 @@ export default function SchedulePage() {
     showToast('Applied Monday schedule to Tuesday – Friday!');
   }
 
-  // Add Holiday Override
-  function handleAddOverride() {
+  /** Saves a closed day at once; it doesn't wait for Save Schedule. Returns the error, or null when saved. */
+  async function saveClosure(date: string, reason: string): Promise<string | null> {
+    setHolidayBusy(true);
+    const res = await apiPost<HolidayOverride>('/partners/me/overrides', { date, reason, isClosed: true });
+    setHolidayBusy(false);
+    if (!res.data) return res.error || 'please try again.';
+    const added = res.data;
+    // One entry per date: adding the same date again updates it.
+    setHolidayOverrides((prev) => [...prev.filter((h) => h.date !== added.date), added].sort((a, b) => a.date.localeCompare(b.date)));
+    return null;
+  }
+
+  async function deleteClosure(id: string): Promise<string | null> {
+    setHolidayBusy(true);
+    const res = await apiDelete<{ success: boolean }>(`/partners/me/overrides/${id}`);
+    setHolidayBusy(false);
+    if (!res.data) return res.error || 'please try again.';
+    setHolidayOverrides((prev) => prev.filter((h) => h.id !== id));
+    return null;
+  }
+
+  async function handleAddOverride() {
     if (!newOverrideDate) {
-      showToast('Pick a date for the holiday first.');
+      showToast('Pick a date for the holiday first.', true);
       return;
     }
-    const newHol: HolidayOverride = {
-      id: `hol-${Date.now()}`,
-      date: newOverrideDate,
-      reason: newOverrideReason.trim() || 'Holiday Closure',
-      isClosed: true,
-    };
-    setHolidayOverrides((prev) => [newHol, ...prev]);
+    const error = await saveClosure(newOverrideDate, newOverrideReason.trim() || 'Holiday Closure');
+    if (error) return showToast(`Could not add the holiday: ${error}`, true);
     setNewOverrideDate('');
     setNewOverrideReason('');
     setShowAddOverrideModal(false);
-    showToast('Holiday blackout date added to calendar.');
+    showToast('Holiday added. Citizens cannot book that day.');
   }
 
-  // Remove Holiday Override
-  function handleRemoveOverride(id: string) {
-    setHolidayOverrides((prev) => prev.filter((h) => h.id !== id));
-    showToast('Holiday override removed.');
+  async function handleRemoveOverride(id: string) {
+    const error = await deleteClosure(id);
+    if (error) return showToast(`Could not remove the holiday: ${error}`, true);
+    showToast('Holiday removed.');
   }
 
-  // Toggle Emergency Pause
-  function toggleEmergencyPause() {
-    const nextState = !isEmergencyPaused;
-    setIsEmergencyPaused(nextState);
+  // Pause or resume today. The message appears only after the server has saved it.
+  async function togglePauseToday() {
+    const error = todayClosure?.id
+      ? await deleteClosure(todayClosure.id)
+      : await saveClosure(todayIst(), 'Bookings paused for today');
     setShowConfirmEmergency(false);
-    showToast(
-      nextState
-        ? 'Emergency pause active: Bookings paused for today.'
-        : 'Center is back online! Accepting appointments.'
-    );
+    if (error) return showToast(`Could not ${isPausedToday ? 'resume' : 'pause'} bookings: ${error}`, true);
+    if (!isPausedToday) return showToast('Bookings are paused for today.');
+    showToast(isOffline ? 'Pause removed, but your centre is still Offline.' : 'Bookings are open again for today.');
   }
 
-  // Save full schedule
+  // Save weekly hours, slot length and capacity
   async function handleSaveSchedule() {
     setIsSaving(true);
-    const payload = {
-      schedule,
-      slotDuration,
-      maxConcurrent,
-      isEmergencyPaused,
-      holidayOverrides,
-      updatedAt: new Date().toISOString(),
-    };
-
-    // Save to local storage for instant availability
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('applyfields_partner_schedule_v1', JSON.stringify(payload));
-    }
-
-    // Backend sync: map schedule to working_hours and update partner profile
-    try {
-      const working_hours: Record<string, string[]> = {};
-      for (const day of schedule) {
-        if (day.isOpen) {
-          working_hours[day.dayName.toLowerCase()] = [day.openTime, day.closeTime];
-        }
-      }
-      await updatePartner({ working_hours });
-      await apiPut('/partners/me/schedule', payload).catch(() => {});
-    } catch {
-      // Local persistence ensures zero data loss
-    } finally {
-      setIsSaving(false);
-      showToast('Weekly schedule & slot configuration saved successfully!');
-    }
+    const res = await apiPut<PartnerScheduleMatrix>('/partners/me/schedule', { schedule, slotDuration, maxConcurrent });
+    setIsSaving(false);
+    if (!res.data) return showToast(`Schedule not saved: ${res.error || 'please try again.'}`, true);
+    showToast('Weekly schedule & slot configuration saved successfully!');
   }
 
   // Calculate Daily Estimated Slots
@@ -239,9 +206,25 @@ export default function SchedulePage() {
     <div className="max-w-6xl mx-auto space-y-8 pb-16">
       {/* Toast Banner */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-2xl border border-zinc-300 bg-white px-5 py-3 text-sm font-semibold text-zinc-900 shadow-xs shadow-none backdrop-blur-md animate-in fade-in slide-in-from-bottom-2">
-          <SuccessCheck key={toastMessage} size={20} className="text-zinc-900 shrink-0" />
+        <div role="status" className="fixed bottom-6 right-6 z-[60] flex items-center gap-2 rounded-2xl border border-zinc-300 bg-white px-5 py-3 text-sm font-semibold text-zinc-900 shadow-xs shadow-none backdrop-blur-md animate-in fade-in slide-in-from-bottom-2">
+          {toastIsError ? (
+            <AlertTriangle className="size-5 shrink-0 text-red-600" />
+          ) : (
+            <SuccessCheck key={toastMessage} size={20} className="text-zinc-900 shrink-0" />
+          )}
           <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {loadError && (
+        <div role="alert" className="flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <AlertTriangle className="size-5 shrink-0" />
+          <p>
+            Could not load your saved hours, so the times below are not yours. {loadError}{' '}
+            <button type="button" onClick={() => window.location.reload()} className="font-bold underline">
+              Try again
+            </button>
+          </p>
         </div>
       )}
 
@@ -265,23 +248,24 @@ export default function SchedulePage() {
           <button
             type="button"
             onClick={() => setShowConfirmEmergency(true)}
-            className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold transition shadow-sm ${
-              isEmergencyPaused
+            disabled={!loaded || holidayBusy}
+            className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold transition shadow-sm disabled:opacity-50 ${
+              isPausedToday
                 ? 'border border-rose-500/40 bg-rose-100/80 text-rose-700 hover:bg-rose-500/30'
                 : 'border border-amber-500/30 bg-amber-50 text-amber-800 hover:bg-amber-100/80'
             }`}
           >
             <Power className="h-4 w-4" />
             <span>
-              {isEmergencyPaused ? 'Bookings Paused for Today' : 'Pause Bookings Today'}
+              {isPausedToday ? 'Bookings Paused for Today' : 'Pause Bookings Today'}
             </span>
           </button>
 
           <button
             type="button"
             onClick={handleSaveSchedule}
-            disabled={isSaving}
-            className="inline-flex items-center gap-2 rounded-2xl bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-zinc-800 active:scale-95 shadow-xs shadow-none"
+            disabled={isSaving || !loaded}
+            className="inline-flex items-center gap-2 rounded-2xl bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white disabled:opacity-50 transition hover:bg-zinc-800 active:scale-95 shadow-xs shadow-none"
           >
             <Save className="h-4 w-4" />
             <span>{isSaving ? 'Saving...' : 'Save Schedule'}</span>
@@ -290,21 +274,22 @@ export default function SchedulePage() {
       </div>
 
       {/* Emergency Pause Notice if Active */}
-      {isEmergencyPaused && (
+      {isPausedToday && (
         <div className="rounded-2xl border border-rose-500/40 bg-rose-50 p-4 text-xs text-rose-800 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <AlertTriangle className="h-5 w-5 text-rose-600 shrink-0" />
             <div>
               <p className="font-bold text-rose-900">Center Is Temporarily Paused For Today</p>
               <p className="text-rose-700 text-[11px] mt-0.5">
-                Citizens attempting to book appointments today on the Services portal will see a notice that bookings are paused.
+                Citizens cannot book a slot for today. Bookings open again by themselves tomorrow.
               </p>
             </div>
           </div>
           <button
             type="button"
-            onClick={() => toggleEmergencyPause()}
-            className="rounded-xl bg-rose-500 px-3.5 py-1.5 font-bold text-white hover:bg-rose-400 text-xs shrink-0"
+            onClick={() => void togglePauseToday()}
+            disabled={holidayBusy}
+            className="rounded-xl bg-rose-500 px-3.5 py-1.5 font-bold text-white hover:bg-rose-400 text-xs shrink-0 disabled:opacity-50"
           >
             Resume Today
           </button>
@@ -525,6 +510,7 @@ export default function SchedulePage() {
           <button
             type="button"
             onClick={() => setShowAddOverrideModal(true)}
+            disabled={!loaded}
             className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-white hover:bg-amber-400 transition"
           >
             <Plus className="h-4 w-4" />
@@ -534,7 +520,7 @@ export default function SchedulePage() {
 
         {holidayOverrides.length === 0 ? (
           <div className="p-8 text-center text-xs text-zinc-500 border border-dashed border-zinc-200 rounded-2xl">
-            No holiday blackout dates set. Regular weekly shifts apply every week.
+            {loaded ? 'No upcoming holidays. Regular weekly shifts apply every week.' : loadError ? 'Your holidays could not be loaded.' : 'Loading your holidays…'}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -552,7 +538,7 @@ export default function SchedulePage() {
                   </div>
                   <p className="text-xs font-medium text-zinc-900 mt-1">{hol.reason}</p>
                 </div>
-                <DeleteButton label="Remove" aria-label={`Remove holiday on ${hol.date}`} onClick={() => handleRemoveOverride(hol.id)} />
+                <DeleteButton label="Remove" aria-label={`Remove holiday on ${hol.date}`} disabled={holidayBusy} onClick={() => hol.id && void handleRemoveOverride(hol.id)} />
               </div>
             ))}
           </div>
@@ -567,12 +553,12 @@ export default function SchedulePage() {
               <AlertTriangle className="h-6 w-6" />
             </div>
             <h3 className="text-lg font-bold text-zinc-900">
-              {isEmergencyPaused ? 'Resume Bookings Today?' : 'Pause All Bookings Today?'}
+              {isPausedToday ? 'Resume Bookings Today?' : 'Pause All Bookings Today?'}
             </h3>
             <p className="text-xs text-zinc-700 leading-relaxed">
-              {isEmergencyPaused
-                ? 'Your center will immediately re-appear as Online on the citizen booking directory and accept remaining slots for today.'
-                : 'This will instantly prevent citizens from reserving any new time slots for today. Existing confirmed appointments remain visible in your Bookings queue.'}
+              {isPausedToday
+                ? "Citizens will be able to book today's remaining slots again."
+                : 'Citizens will not be able to book any more slots for today. Bookings you already have stay in your queue, and tomorrow opens as usual.'}
             </p>
             <div className="flex justify-end gap-3 pt-2">
               <button
@@ -584,10 +570,11 @@ export default function SchedulePage() {
               </button>
               <button
                 type="button"
-                onClick={toggleEmergencyPause}
-                className="rounded-xl bg-amber-500 px-5 py-2 text-xs font-bold text-white hover:bg-amber-400"
+                onClick={() => void togglePauseToday()}
+                disabled={holidayBusy}
+                className="rounded-xl bg-amber-500 px-5 py-2 text-xs font-bold text-white hover:bg-amber-400 disabled:opacity-50"
               >
-                Confirm
+                {holidayBusy ? 'Saving...' : 'Confirm'}
               </button>
             </div>
           </div>
@@ -645,7 +632,8 @@ export default function SchedulePage() {
               </button>
               <button
                 type="button"
-                onClick={handleAddOverride}
+                onClick={() => void handleAddOverride()}
+                disabled={holidayBusy}
                 className="rounded-xl bg-amber-500 px-5 py-2 text-xs font-bold text-white hover:bg-amber-400"
               >
                 Add Blackout

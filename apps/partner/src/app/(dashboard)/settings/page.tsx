@@ -4,21 +4,19 @@ import { AccountSettings } from '@/components/account-settings';
 import { useEffect, useState } from 'react';
 import { INDIA_DISTRICTS, INDIAN_STATES } from '@/lib/india-districts';
 import { DistrictInput } from '@/components/district-input';
+import { KycDocuments } from '@/components/kyc-documents';
 import { usePartnerAuth } from '@/lib/auth-context';
 import { updatePartner, uploadPartnerDoc } from '@/lib/api';
-import type { PartnerUpdateInput } from '@applyfields/types';
+import type { PartnerDetail, PartnerUpdateInput } from '@applyfields/types';
 import {
   AlertCircle,
   Building2,
-  FileCheck2,
-  FileText,
   LocateFixed,
   Lock,
   Mail,
   MapPin,
   Phone,
   Save,
-  ShieldCheck,
   UploadCloud,
   User,
   Compass,
@@ -27,21 +25,8 @@ import {
   ZoomOut,
   Navigation,
   Users,
-  UserPlus,
-  Shield,
-  X,
 } from 'lucide-react';
-import { DeleteButton, SuccessCheck } from '@applyfields/ui';
-
-interface SubOperatorItem {
-  id: string;
-  name: string;
-  phone: string;
-  counterName: string;
-  role: 'staff';
-  status: 'active' | 'suspended';
-  addedOn: string;
-}
+import { SuccessCheck } from '@applyfields/ui';
 
 export default function PartnerSettingsPage() {
   const { partner, user, refreshSession, setPartnerOptimistic } = usePartnerAuth();
@@ -63,75 +48,25 @@ export default function PartnerSettingsPage() {
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const [staffList, setStaffList] = useState<SubOperatorItem[]>([
-    {
-      id: 'staff-1',
-      name: 'Ramesh Varma',
-      phone: '+91 98480 11223',
-      counterName: 'Counter 1 (Recruitment & Job Desk)',
-      role: 'staff',
-      status: 'active',
-      addedOn: '15 Oct 2026',
-    },
-    {
-      id: 'staff-2',
-      name: 'Priya Mudhiraj',
-      phone: '+91 98480 33445',
-      counterName: 'Counter 2 (Scanning & MeeSeva Desk)',
-      role: 'staff',
-      status: 'active',
-      addedOn: '22 Oct 2026',
-    },
-  ]);
-  const [showAddStaffModal, setShowAddStaffModal] = useState(false);
-  const [newStaffName, setNewStaffName] = useState('');
-  const [newStaffPhone, setNewStaffPhone] = useState('');
-  const [newStaffCounter, setNewStaffCounter] = useState('Counter 1 (Intake Desk)');
+  function fillForm(p: PartnerDetail) {
+    setBusinessName(p.business_name);
+    setOwnerName(p.owner_name || '');
+    setPhone(p.phone || '');
+    setWhatsapp(p.whatsapp || '');
+    setAddress(p.address || '');
+    setCity(p.city || '');
+    setDistrict(p.district || '');
+    setStateCode(p.state_code || 'TS');
+    setPincode(p.pincode || '');
+    setLatitude(p.latitude);
+    setLongitude(p.longitude);
+  }
 
-  const handleAddStaff = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newStaffName.trim() || !newStaffPhone.trim()) return;
-
-    const newOperator: SubOperatorItem = {
-      id: `staff-${Date.now()}`,
-      name: newStaffName.trim(),
-      phone: newStaffPhone.trim(),
-      counterName: newStaffCounter,
-      role: 'staff',
-      status: 'active',
-      addedOn: 'Today',
-    };
-
-    setStaffList((prev) => [...prev, newOperator]);
-    setNewStaffName('');
-    setNewStaffPhone('');
-    setShowAddStaffModal(false);
-    setSuccess('New counter operator account created.');
-    setTimeout(() => setSuccess(null), 3000);
-  };
-
-  const handleRemoveStaff = (id: string) => {
-    setStaffList((prev) => prev.filter((s) => s.id !== id));
-    setSuccess('Operator account removed.');
-    setTimeout(() => setSuccess(null), 3000);
-  };
-
-  // Sync state if partner changes
+  // Once per centre, not on every refresh: uploading a licence file must not wipe unsaved edits.
   useEffect(() => {
-    if (partner) {
-      setBusinessName(partner.business_name);
-      setOwnerName(partner.owner_name || '');
-      setPhone(partner.phone || '');
-      setWhatsapp(partner.whatsapp || '');
-      setAddress(partner.address || '');
-      setCity(partner.city || '');
-      setDistrict(partner.district || '');
-      setStateCode(partner.state_code || 'TS');
-      setPincode(partner.pincode || '');
-      setLatitude(partner.latitude);
-      setLongitude(partner.longitude);
-    }
-  }, [partner]);
+    if (partner) fillForm(partner);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [partner?.id]);
 
   function handleDetectGps() {
     if (!navigator.geolocation) {
@@ -180,6 +115,7 @@ export default function PartnerSettingsPage() {
     }
 
     setPartnerOptimistic(() => res.data);
+    fillForm(res.data);
     setSuccess('Center profile updated successfully!');
     setTimeout(() => setSuccess(null), 3000);
     await refreshSession();
@@ -490,187 +426,18 @@ export default function PartnerSettingsPage() {
           </div>
         </div>
 
-        {/* KYC Documents Section */}
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-zinc-900" />
-              Verified KYC & License Records
-            </h2>
-            <span className="rounded-full bg-[#EAEAEA] px-2.5 py-0.5 text-xs font-semibold text-zinc-900">
-              {partner?.verification_status === 'verified' ? 'Verified' : 'Under Review'}
-            </span>
-          </div>
+        {/* Licence and KYC files: the real review status of each upload */}
+        {partner && <KycDocuments partner={partner} onUploaded={refreshSession} />}
 
-          <div className="space-y-2 text-xs">
-            <div className="flex items-center justify-between rounded-xl border border-zinc-200 bg-[#F7F7F7] p-3">
-              <div className="flex items-center gap-2.5">
-                <FileText className="h-4 w-4 text-zinc-500" />
-                <span className="text-zinc-900 font-medium">Shop & Establishment / CSC Certificate</span>
-              </div>
-              <span className="font-semibold text-zinc-900">Active</span>
-            </div>
-
-            <div className="flex items-center justify-between rounded-xl border border-zinc-200 bg-[#F7F7F7] p-3">
-              <div className="flex items-center gap-2.5">
-                <FileCheck2 className="h-4 w-4 text-zinc-500" />
-                <span className="text-zinc-900 font-medium">Storefront Exterior Name Board Photo</span>
-              </div>
-              <span className="font-semibold text-zinc-900">Inspected</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Staff & Counter Operator Permissions Section */}
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-zinc-200 pb-4">
-            <div>
-              <h2 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
-                <Users className="h-4 w-4 text-zinc-900" />
-                Staff Sub-Accounts & Counter Access
-              </h2>
-              <p className="text-xs text-zinc-500 mt-0.5">
-                Grant counter staff logins for walk-in POS, document scanning, and order filing without sharing wallet or settlement access.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowAddStaffModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#F5F5F5] border border-zinc-200 px-3.5 py-2 text-xs font-bold text-zinc-900 hover:bg-[#EAEAEA] transition shrink-0"
-            >
-              <UserPlus className="h-3.5 w-3.5 text-zinc-900" />
-              <span>Add Counter Staff</span>
-            </button>
-          </div>
-
-          {/* Active Staff List */}
-          <div className="space-y-3">
-            {staffList.map((staff) => (
-              <div
-                key={staff.id}
-                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-zinc-200 bg-[#F7F7F7] p-4 text-xs"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-zinc-900 text-sm">{staff.name}</span>
-                    <span className="rounded bg-amber-100/80 px-2 py-0.5 text-[10px] font-bold text-amber-700">
-                      Counter Operator
-                    </span>
-                    <span className="rounded bg-[#EAEAEA] px-2 py-0.5 text-[10px] font-bold text-zinc-900">
-                      {staff.status}
-                    </span>
-                  </div>
-                  <p className="text-zinc-500 font-mono">
-                    {staff.phone} - Assigned to: <strong className="text-zinc-900">{staff.counterName}</strong>
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <span className="text-[11px] text-zinc-400 font-mono">Added: {staff.addedOn}</span>
-                  <DeleteButton label="Remove" aria-label={`Remove operator ${staff.phone}`} onClick={() => handleRemoveStaff(staff.id)} />
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Permissions Matrix */}
-          <div className="rounded-xl border border-zinc-200 bg-[#F5F5F5] p-4 space-y-3 text-xs">
-            <div className="flex items-center gap-2 font-bold text-zinc-700">
-              <Shield className="size-4 text-zinc-900" />
-              <span>Role Permissions Breakdown</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
-              <div className="space-y-1 text-zinc-700">
-                <p className="font-semibold text-zinc-900">Center Owner (Current Account):</p>
-                <p className="text-zinc-500">Full control over Cash Drawer, Bank IFSC/Account settings, Escrow payout withdrawals, and rate cards.</p>
-              </div>
-              <div className="space-y-1 text-zinc-700">
-                <p className="font-semibold text-amber-700">Counter Staff / Sub-Operators:</p>
-                <p className="text-zinc-500">Restricted to walk-in customer POS intake, camera/scanner tools, order filing, and customer WhatsApp dispatch.</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Add Staff Modal */}
-          {showAddStaffModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#F7F7F7] p-4 backdrop-blur-sm">
-              <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs space-y-4">
-                <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
-                  <h3 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
-                    <UserPlus className="size-4 text-zinc-900" />
-                    <span>Create Counter Operator Login</span>
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={() => setShowAddStaffModal(false)}
-                    className="rounded-lg p-1 text-zinc-500 hover:bg-[#F5F5F5] hover:text-zinc-900"
-                  >
-                    <X className="size-4" />
-                  </button>
-                </div>
-
-                <div className="space-y-3 text-xs">
-                  <div>
-                    <label className="block font-semibold text-zinc-700">Staff Full Name</label>
-                    <input
-                      type="text"
-                      value={newStaffName}
-                      onChange={(e) => setNewStaffName(e.target.value)}
-                      placeholder="e.g. Suresh Reddy"
-                      className="mt-1 block w-full rounded-xl border border-zinc-200 bg-[#F5F5F5] px-3.5 py-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-300 focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-zinc-700">Mobile Number (Login Identifier)</label>
-                    <input
-                      type="text"
-                      value={newStaffPhone}
-                      onChange={(e) => setNewStaffPhone(e.target.value)}
-                      placeholder="+91 98480 99887"
-                      className="mt-1 block w-full rounded-xl border border-zinc-200 bg-[#F5F5F5] px-3.5 py-2 text-zinc-900 font-mono placeholder:text-zinc-400 focus:border-zinc-300 focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-zinc-700">Assigned Desk / Counter</label>
-                    <select
-                      value={newStaffCounter}
-                      onChange={(e) => setNewStaffCounter(e.target.value)}
-                      className="mt-1 block w-full rounded-xl border border-zinc-200 bg-[#F5F5F5] px-3.5 py-2 text-zinc-900 focus:border-zinc-300 focus:outline-none"
-                    >
-                      <option value="Counter 1 (Intake & POS)">Counter 1 (Intake & POS)</option>
-                      <option value="Counter 2 (Govt Filing Desk)">Counter 2 (Govt Filing Desk)</option>
-                      <option value="Counter 3 (Scanning & Photo Desk)">Counter 3 (Scanning & Photo Desk)</option>
-                    </select>
-                  </div>
-
-                  <div className="rounded-xl border border-amber-500/30 bg-amber-50 p-3 text-[11px] text-amber-800 space-y-1">
-                    <p className="font-bold">Security Constraint:</p>
-                    <p>This operator will not have access to your bank settlement ledger or wallet withdrawals.</p>
-                  </div>
-                </div>
-
-                <div className="flex justify-end gap-2 pt-2 border-t border-zinc-200">
-                  <button
-                    type="button"
-                    onClick={() => setShowAddStaffModal(false)}
-                    className="rounded-xl border border-zinc-200 px-4 py-2 text-xs font-semibold text-zinc-700 hover:bg-[#F5F5F5]"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleAddStaff}
-                    disabled={!newStaffName.trim() || !newStaffPhone.trim()}
-                    className="rounded-xl bg-zinc-900 px-5 py-2 text-xs font-bold text-white hover:bg-zinc-800 disabled:opacity-50"
-                  >
-                    Create Account
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
+        {/* Staff logins: nothing on the server supports them yet */}
+        <div className="rounded-2xl border border-zinc-200 bg-white p-6">
+          <h2 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
+            <Users className="h-4 w-4 text-zinc-900" />
+            Counter staff logins
+          </h2>
+          <p className="text-xs text-zinc-500 mt-1">
+            Separate logins for counter staff are not available yet.
+          </p>
         </div>
 
         {/* Save Button */}
