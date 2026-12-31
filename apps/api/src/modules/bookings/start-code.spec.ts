@@ -95,7 +95,7 @@ describe('booking start code', () => {
         partner_members: { findFirst: vi.fn(async () => ({ partner_id: PARTNER })) },
       };
       const svc = new BookingsService(prisma);
-      vi.spyOn(svc as any, 'mapToDetail').mockImplementation((r: any) => ({ id: r.id, status: r.status }));
+      vi.spyOn(svc as any, 'mapToDetail').mockImplementation((r: any) => ({ id: r.id, status: r.status, events: [] }));
       vi.spyOn(svc as any, 'isPartnerMember').mockResolvedValue(true);
       return svc;
     };
