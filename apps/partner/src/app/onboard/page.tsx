@@ -8,7 +8,9 @@ import { apiGet, getMyPartner, MAIN_WEB_URL, registerPartner, uploadPartnerFile 
 import { canUseDashboard, partnerHome, usePartnerAuth } from '@/lib/auth-context';
 import { INDIA_DISTRICTS, INDIAN_STATES } from '@/lib/india-districts';
 import { DistrictInput } from '@/components/district-input';
-import type { GovServiceList, PartnerRegistrationInput, PartnerType } from '@applyfields/types';
+import { EMPTY_TAX, TaxFields } from '@/components/tax-details';
+import type { GovServiceList, PartnerRegistrationInput, PartnerTaxInput, PartnerType } from '@applyfields/types';
+import { cleanPartnerTax, MAX_SERVED_PINS, parsePinCodes, partnerTaxProblem } from '@applyfields/types/src/partner-tax';
 import {
   AlertCircle,
   ArrowLeft,
@@ -151,6 +153,7 @@ export default function OnboardWizardPage() {
   const [district, setDistrict] = useState('');
   const [city, setCity] = useState('');
   const [pincode, setPincode] = useState('');
+  const [servedPins, setServedPins] = useState('');
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
   const [gpsStatus, setGpsStatus] = useState<'idle' | 'locating' | 'success' | 'error'>('idle');
@@ -162,6 +165,11 @@ export default function OnboardWizardPage() {
   const [storefrontFile, setStorefrontFile] = useState<File | null>(null);
   const [storefrontPreview, setStorefrontPreview] = useState<string | null>(null);
   const [ownerIdFile, setOwnerIdFile] = useState<File | null>(null);
+
+  const [tax, setTax] = useState<PartnerTaxInput>(EMPTY_TAX);
+  const cleanTax = cleanPartnerTax(tax);
+  // "Skip for now" can leave these half filled: then they are not sent, and the next page asks again.
+  const taxReady = partnerTaxProblem(cleanTax) === null;
 
   // Step 5: Terms Agreement
   const [agreeTerms, setAgreeTerms] = useState(true);
@@ -273,6 +281,11 @@ export default function OnboardWizardPage() {
         setError('Please enter a valid 6-digit Indian PIN code.');
         return false;
       }
+      const served = parsePinCodes(servedPins);
+      if (!served || served.length > MAX_SERVED_PINS) {
+        setError(`Other PIN codes you serve: enter up to ${MAX_SERVED_PINS} six-digit PIN codes with commas between them.`);
+        return false;
+      }
       return true;
     }
 
@@ -284,6 +297,11 @@ export default function OnboardWizardPage() {
       // Staff can't approve a centre without all three (API: REQUIRED_CENTRE_DOCUMENTS).
       if (!certFile || !storefrontFile || !ownerIdFile) {
         setError('Upload all three: your licence, a shop-front photo, and the owner Aadhaar or PAN.');
+        return false;
+      }
+      const taxProblem = partnerTaxProblem(cleanTax);
+      if (taxProblem) {
+        setError(taxProblem);
         return false;
       }
       return true;
@@ -338,7 +356,8 @@ export default function OnboardWizardPage() {
         pincode: pincode.trim(),
         latitude: latitude ?? undefined,
         longitude: longitude ?? undefined,
-        service_areas: [city.trim(), district.trim(), pincode.trim()],
+        service_areas: parsePinCodes(servedPins) ?? [],
+        tax: taxReady ? cleanTax : undefined,
         description: regCode.trim() ? `Registration / licence no: ${regCode.trim()}` : undefined,
         services: selectedServices.map((p) => ({
           name: p.name,
@@ -840,6 +859,21 @@ export default function OnboardWizardPage() {
                     className="mt-1 block w-full rounded-xl border border-[#d4d4d8] bg-white px-4 py-2.5 text-sm font-mono text-[#18181b] placeholder-[#71717a] focus:border-[#18181b] focus:outline-none focus:ring-1 focus:ring-[#18181b]/20"
                   />
                 </div>
+
+                <div className="sm:col-span-2">
+                  <label htmlFor="served-pins" className="block text-xs font-semibold text-[#3f3f46]">
+                    Other PIN codes you serve (optional)
+                  </label>
+                  <input
+                    id="served-pins"
+                    type="text"
+                    value={servedPins}
+                    onChange={(e) => setServedPins(e.target.value)}
+                    placeholder="500038, 500072"
+                    className="mt-1 block w-full rounded-xl border border-[#d4d4d8] bg-white px-4 py-2.5 text-sm font-mono text-[#18181b] placeholder-[#71717a] focus:border-[#18181b] focus:outline-none focus:ring-1 focus:ring-[#18181b]/20"
+                  />
+                  <p className="mt-1 text-[11px] text-[#71717a]">People searching these PIN codes will find your centre too.</p>
+                </div>
               </div>
             </div>
           )}
@@ -962,6 +996,16 @@ export default function OnboardWizardPage() {
                   />
                 </div>
               )}
+
+              <div className="space-y-4 border-t border-[#e4e4e7] pt-6">
+                <div>
+                  <h3 className="text-sm font-bold text-[#18181b]">Tax and bank details</h3>
+                  <p className="mt-1 text-xs text-[#52525b]">
+                    Used to work out tax and pay you. Citizens never see this. Your account number is stored encrypted.
+                  </p>
+                </div>
+                <TaxFields value={tax} onChange={setTax} />
+              </div>
             </div>
           )}
 
@@ -1002,6 +1046,9 @@ export default function OnboardWizardPage() {
                   <div className="font-medium text-[#18181b] mt-0.5">
                     {address}, {city}, {district}, {stateCode} - {pincode}
                   </div>
+                  {servedPins.trim() && (
+                    <div className="mt-1 text-[#3f3f46]">Also serves: {(parsePinCodes(servedPins) ?? []).join(', ')}</div>
+                  )}
                   {latitude && longitude && (
                     <div className="mt-1.5 flex items-center gap-2 text-[#18181b] text-[11px] font-mono">
                       <MapPin className="h-3.5 w-3.5" /> LAT: {latitude}, LNG: {longitude}
@@ -1027,6 +1074,15 @@ export default function OnboardWizardPage() {
                 <div>
                   <span className="text-[#52525b]">KYC License Code:</span>
                   <div className="font-mono text-[#18181b] font-bold mt-0.5">{regCode || 'Add later'}</div>
+                </div>
+
+                <div className="border-t border-[#e4e4e7] pt-3">
+                  <span className="text-[#52525b]">Tax and bank details:</span>
+                  <div className="mt-0.5 font-semibold text-[#18181b]">
+                    {taxReady
+                      ? `PAN ${cleanTax.pan}, ${cleanTax.gstin ? `GSTIN ${cleanTax.gstin}` : 'not registered for GST'}, bank account ending ${cleanTax.bank_account?.slice(-4)}`
+                      : 'Add later'}
+                  </div>
                 </div>
               </div>
 

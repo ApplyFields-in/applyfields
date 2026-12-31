@@ -72,6 +72,11 @@ export default function PartnerDashboardPage() {
         { label: 'Place your centre on the map', done: partner.latitude != null, href: '/settings' },
         { label: 'Upload your verification documents', done: kycSubmitted(partner), href: '/under-review' },
         { label: 'Get approved by ApplyFields', done: isVerified, href: null },
+        {
+          label: 'Get a service approved',
+          done: partner.services.some((s) => s.is_active && s.approval_status === 'verified'),
+          href: '/services',
+        },
       ]
     : [];
   const setupLeft = setup.filter((s) => !s.done).length;

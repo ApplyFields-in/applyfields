@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { apiGet, apiPatch } from '@/lib/api';
+import { ServicesReview } from './partner-review-cards';
 
 interface PartnersClientProps {
   initialItems: AdminPartnerItem[];
@@ -145,7 +146,7 @@ export function PartnersClient({
           verified_at: null,
           created_at: partner.created_at,
           updated_at: partner.updated_at,
-          services: partner.services ? partner.services.map((s) => ({ ...s, created_at: '', updated_at: '' })) : [],
+          services: partner.services ? partner.services.map((s) => ({ ...s, approval_note: null, created_at: '', updated_at: '' })) : [],
           documents: [],
         });
       }
@@ -601,6 +602,11 @@ export function PartnersClient({
                             Rejected
                           </Badge>
                         )}
+                        {partner.pending_services_count > 0 && (
+                          <Link href={`/partners/${partner.id}`} className="mt-1 block text-[11px] font-semibold text-amber-800 underline">
+                            {partner.pending_services_count} service{partner.pending_services_count === 1 ? '' : 's'} to approve
+                          </Link>
+                        )}
                       </td>
 
                       {/* Directory Status */}
@@ -1043,45 +1049,18 @@ export function PartnersClient({
                       <p className="text-xs text-teal/70">Assistance services published by this center for citizen bookings.</p>
                     </div>
 
-                    {(!partnerDetail?.services || partnerDetail.services.length === 0) ? (
-                      <div className="rounded-2xl border border-dashed border-teal/20 p-8 text-center space-y-2 bg-cream/20">
-                        <Store className="size-8 text-teal/40 mx-auto" />
-                        <h5 className="text-sm font-bold text-teal">No service catalog items added yet</h5>
-                        <p className="text-xs text-teal/70 max-w-md mx-auto">
-                          The operator can add Xerox, MeeSeva, and Form Filing services via their partner dashboard rate card.
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="rounded-2xl border border-teal/15 overflow-hidden">
-                        <table className="w-full text-left text-xs">
-                          <thead className="bg-canvas/80 border-b border-teal/10 text-teal/70 font-semibold uppercase">
-                            <tr>
-                              <th className="px-4 py-2.5">Service Name</th>
-                              <th className="px-3 py-2.5">Customer Fee</th>
-                              <th className="px-3 py-2.5">Turnaround Time</th>
-                              <th className="px-3 py-2.5">Availability</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-teal/10">
-                            {partnerDetail.services.map((svc) => (
-                              <tr key={svc.id} className="hover:bg-cream/30">
-                                <td className="px-4 py-2.5 font-bold text-teal">{svc.name}</td>
-                                <td className="px-3 py-2.5 font-semibold text-emerald-700">
-                                  ₹{((svc.charge_paise ?? 0) / 100).toFixed(2)}
-                                </td>
-                                <td className="px-3 py-2.5 text-teal/70">{svc.estimated_time_text || 'Instant'}</td>
-                                <td className="px-3 py-2.5">
-                                  {svc.is_active ? (
-                                    <span className="text-emerald-700 font-semibold">Active</span>
-                                  ) : (
-                                    <span className="text-slate-400">Paused</span>
-                                  )}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
+                    {partnerDetail && (
+                      <ServicesReview
+                        partnerId={partnerDetail.id}
+                        services={partnerDetail.services}
+                        onChange={(services) => {
+                          setPartnerDetail((prev) => (prev ? { ...prev, services } : prev));
+                          const waiting = services.filter((x) => x.is_active && x.approval_status === 'pending').length;
+                          setItems((prev) =>
+                            prev.map((i) => (i.id === partnerDetail.id ? { ...i, pending_services_count: waiting } : i)),
+                          );
+                        }}
+                      />
                     )}
                   </div>
                 )}

@@ -4,7 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Clock, Download, Lock, Receipt, RefreshCw, Wallet, AlertCircle, UserCheck } from 'lucide-react';
 import type { PartnerEarningsSummary } from '@applyfields/types';
 import { usePartnerAuth } from '@/lib/auth-context';
-import { apiGet } from '@/lib/api';
+import Link from 'next/link';
+import { apiGet, getMyTax } from '@/lib/api';
 
 const rupees = (paise: number) =>
   `₹${(paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -24,6 +25,7 @@ export function SettlementClient() {
   const [data, setData] = useState<PartnerEarningsSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [needsTax, setNeedsTax] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -34,7 +36,9 @@ export function SettlementClient() {
   };
 
   useEffect(() => {
-    if (activeRole !== 'staff') void load();
+    if (activeRole === 'staff') return;
+    void load();
+    void getMyTax().then((r) => setNeedsTax(!!r.data && !r.data.details));
   }, [activeRole]);
 
   if (activeRole === 'staff') {
@@ -84,6 +88,14 @@ export function SettlementClient() {
 
   return (
     <div className="mx-auto max-w-[1500px] px-4 py-8 sm:px-6 lg:px-8 space-y-6 text-zinc-900">
+      {needsTax && (
+        <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          We can&apos;t pay you yet.{' '}
+          <Link href="/settings#tax" className="font-semibold underline underline-offset-4">
+            Add your PAN, GST and bank details
+          </Link>
+        </p>
+      )}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-200 pb-5">
         <div>
           <div className="text-xs font-semibold text-zinc-500">

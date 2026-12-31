@@ -61,6 +61,7 @@ export default function Account() {
             <Link label="Centre details & location" icon="storefront-outline" onPress={go('/centre-profile')} />
             <Link label="Operating schedule" icon="time-outline" onPress={go('/schedule')} />
             <Link label="Earnings & payouts" icon="wallet-outline" onPress={go('/earnings')} />
+            <Link label="Tax & bank details" icon="card-outline" onPress={go('/tax-details')} />
           </>
         ) : (
           <>

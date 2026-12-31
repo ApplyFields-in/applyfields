@@ -5,6 +5,7 @@ export * from './api.js';
 export * from './auth.js';
 export * from './schedule.js';
 export * from './partner-documents.js';
+export * from './partner-tax.js';
 export * from './preferences.js';
 export * from './fees.js';
 export * from './resume.js';

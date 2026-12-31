@@ -69,6 +69,13 @@ export default function Services() {
                     .filter(Boolean)
                     .join(' · ') || 'No price set'}
                 </Muted>
+                {item.approval_status !== 'verified' ? (
+                  <Text style={{ color: item.approval_status === 'rejected' ? C.bad : C.warn, fontSize: 12, fontWeight: '700' }}>
+                    {item.approval_status === 'pending'
+                      ? 'Waiting for approval. Citizens can’t see it yet.'
+                      : `Not approved: ${item.approval_note ?? 'ask ApplyFields'}. Tap to correct it.`}
+                  </Text>
+                ) : null}
               </View>
               <Switch
                 accessibilityLabel={`${item.name} offered`}

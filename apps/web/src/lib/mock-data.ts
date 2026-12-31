@@ -847,10 +847,10 @@ export const MOCK_PARTNER_SUMMARIES: PartnerSummary[] = [
     rating_avg: 4.9,
     rating_count: 218,
     services: [
-      { id: 'ps-1', partner_id: 'pt-1', service_id: 'srv-pan-card', name: 'PAN Card Form 49A Application', description: 'PAN card application with photo and signature upload.', charge_paise: 15000, charge_text: '₹150', estimated_time_text: '1-2 days', is_active: true },
-      { id: 'ps-2', partner_id: 'pt-1', service_id: null, name: 'Aadhaar PVC Card Print & Lamination', description: 'Color print and thermal lamination of official Aadhaar PVC.', charge_paise: 5000, charge_text: '₹50', estimated_time_text: 'Same day', is_active: true },
-      { id: 'ps-3', partner_id: 'pt-1', service_id: 'srv-caste-certificate', name: 'Caste & Income Certificate Online Filing', description: 'Submission on MeeSeva portal with Tahsildar approval tracking.', charge_paise: 10000, charge_text: '₹100', estimated_time_text: '3-5 days', is_active: true },
-      { id: 'ps-4', partner_id: 'pt-1', service_id: null, name: 'Govt Job Online Form Submission (UPSC/SSC/APPSC)', description: 'Document resizing, fee payment, and final PDF generation.', charge_paise: 20000, charge_text: '₹200', estimated_time_text: '1 hour', is_active: true },
+      { id: 'ps-1', partner_id: 'pt-1', service_id: 'srv-pan-card', name: 'PAN Card Form 49A Application', description: 'PAN card application with photo and signature upload.', charge_paise: 15000, charge_text: '₹150', estimated_time_text: '1-2 days', is_active: true, approval_status: 'verified' },
+      { id: 'ps-2', partner_id: 'pt-1', service_id: null, name: 'Aadhaar PVC Card Print & Lamination', description: 'Color print and thermal lamination of official Aadhaar PVC.', charge_paise: 5000, charge_text: '₹50', estimated_time_text: 'Same day', is_active: true, approval_status: 'verified' },
+      { id: 'ps-3', partner_id: 'pt-1', service_id: 'srv-caste-certificate', name: 'Caste & Income Certificate Online Filing', description: 'Submission on MeeSeva portal with Tahsildar approval tracking.', charge_paise: 10000, charge_text: '₹100', estimated_time_text: '3-5 days', is_active: true, approval_status: 'verified' },
+      { id: 'ps-4', partner_id: 'pt-1', service_id: null, name: 'Govt Job Online Form Submission (UPSC/SSC/APPSC)', description: 'Document resizing, fee payment, and final PDF generation.', charge_paise: 20000, charge_text: '₹200', estimated_time_text: '1 hour', is_active: true, approval_status: 'verified' },
     ],
   },
   {
@@ -887,9 +887,9 @@ export const MOCK_PARTNER_SUMMARIES: PartnerSummary[] = [
     rating_avg: 4.8,
     rating_count: 145,
     services: [
-      { id: 'ps-5', partner_id: 'pt-2', service_id: 'srv-passport', name: 'Tatkaal Passport Appointment & Form Filling', description: 'Expedited passport filing and appointment slot allocation.', charge_paise: 35000, charge_text: '₹350', estimated_time_text: 'Same day', is_active: true },
-      { id: 'ps-6', partner_id: 'pt-2', service_id: null, name: 'National Scholarship Portal (NSP) Application', description: 'Income proof upload, bonafide certificate submission.', charge_paise: 12000, charge_text: '₹120', estimated_time_text: '1-2 days', is_active: true },
-      { id: 'ps-7', partner_id: 'pt-2', service_id: 'srv-driving-license', name: 'Driving License Online Learner Slot Booking', description: 'Sarathi portal registration and RTO test slot lock.', charge_paise: 15000, charge_text: '₹150', estimated_time_text: 'Same day', is_active: true },
+      { id: 'ps-5', partner_id: 'pt-2', service_id: 'srv-passport', name: 'Tatkaal Passport Appointment & Form Filling', description: 'Expedited passport filing and appointment slot allocation.', charge_paise: 35000, charge_text: '₹350', estimated_time_text: 'Same day', is_active: true, approval_status: 'verified' },
+      { id: 'ps-6', partner_id: 'pt-2', service_id: null, name: 'National Scholarship Portal (NSP) Application', description: 'Income proof upload, bonafide certificate submission.', charge_paise: 12000, charge_text: '₹120', estimated_time_text: '1-2 days', is_active: true, approval_status: 'verified' },
+      { id: 'ps-7', partner_id: 'pt-2', service_id: 'srv-driving-license', name: 'Driving License Online Learner Slot Booking', description: 'Sarathi portal registration and RTO test slot lock.', charge_paise: 15000, charge_text: '₹150', estimated_time_text: 'Same day', is_active: true, approval_status: 'verified' },
     ],
   },
   {
@@ -927,9 +927,9 @@ export const MOCK_PARTNER_SUMMARIES: PartnerSummary[] = [
     rating_avg: 5.0,
     rating_count: 312,
     services: [
-      { id: 'ps-8', partner_id: 'pt-3', service_id: null, name: 'AP EAMCET / NEET UG Form Registration & Photo Resize', description: 'Accurate category certificate upload and fee payment.', charge_paise: 15000, charge_text: '₹150', estimated_time_text: '1 hour', is_active: true },
-      { id: 'ps-9', partner_id: 'pt-3', service_id: null, name: 'AP Jagananna Vidya Deevena Fee Reimbursement Verification', description: 'Village secretarial authentication document collection.', charge_paise: 8000, charge_text: '₹80', estimated_time_text: '1 day', is_active: true },
-      { id: 'ps-10', partner_id: 'pt-3', service_id: 'srv-ration-card', name: 'Ration Card Member Addition Online', description: 'Family member Aadhaar biometric seeding form.', charge_paise: 10000, charge_text: '₹100', estimated_time_text: '2-3 days', is_active: true },
+      { id: 'ps-8', partner_id: 'pt-3', service_id: null, name: 'AP EAMCET / NEET UG Form Registration & Photo Resize', description: 'Accurate category certificate upload and fee payment.', charge_paise: 15000, charge_text: '₹150', estimated_time_text: '1 hour', is_active: true, approval_status: 'verified' },
+      { id: 'ps-9', partner_id: 'pt-3', service_id: null, name: 'AP Jagananna Vidya Deevena Fee Reimbursement Verification', description: 'Village secretarial authentication document collection.', charge_paise: 8000, charge_text: '₹80', estimated_time_text: '1 day', is_active: true, approval_status: 'verified' },
+      { id: 'ps-10', partner_id: 'pt-3', service_id: 'srv-ration-card', name: 'Ration Card Member Addition Online', description: 'Family member Aadhaar biometric seeding form.', charge_paise: 10000, charge_text: '₹100', estimated_time_text: '2-3 days', is_active: true, approval_status: 'verified' },
     ],
   },
 ];

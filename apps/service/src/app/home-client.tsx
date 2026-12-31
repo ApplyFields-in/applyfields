@@ -28,6 +28,8 @@ export interface VerifiedCenter {
   city: string;
   district: string;
   pincode: string;
+  /** Other PIN codes the centre says it serves. */
+  serves?: string[];
   phone: string;
   isOpenToday: boolean;
   openHours: string;
@@ -234,6 +236,7 @@ export default function ServicesHomePage() {
               city: p.city ?? '',
               district: p.district ?? '',
               pincode: p.pincode ?? '',
+              serves: p.service_areas,
               phone: p.phone ?? '',
               isOpenToday: p.is_available,
               openHours: '',
@@ -292,6 +295,8 @@ export default function ServicesHomePage() {
 
   // Near the chosen place: by distance when we have coordinates, else by matching the place name.
   const isNearby = (c: VerifiedCenter) => {
+    // It serves the chosen place's PIN code, however far its shop is.
+    if (pickedHere?.pincode && c.serves?.includes(pickedHere.pincode)) return true;
     if (gpsFarAway) return false;
     if (!isSpecificLocation || userLocation) return true;
     const tokens = loc.split(/[\s,/-]+/).filter((t) => t.length > 2);
@@ -301,7 +306,8 @@ export default function ServicesHomePage() {
         c.district.toLowerCase().includes(token) ||
         c.address.toLowerCase().includes(token) ||
         (c.landmark && c.landmark.toLowerCase().includes(token)) ||
-        c.pincode.includes(token),
+        c.pincode.includes(token) ||
+        c.serves?.includes(token),
     );
   };
 
@@ -314,6 +320,7 @@ export default function ServicesHomePage() {
       c.city.toLowerCase().includes(q) ||
       c.address.toLowerCase().includes(q) ||
       c.pincode.includes(q) ||
+      c.serves?.some((pin) => pin.includes(q)) ||
       c.rateCard.some((s) => s.title.toLowerCase().includes(q));
     return matchesNeed && matchesSearch;
   };

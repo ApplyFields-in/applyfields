@@ -29,6 +29,7 @@ import {
 } from '@/lib/api';
 import { DeleteButton, ServiceIcon, SuccessCheck } from '@applyfields/ui';
 import { serviceKind, type ServiceKind } from '@applyfields/types/src/service-kind';
+import type { PartnerServiceDetail } from '@applyfields/types';
 
 export interface ServiceItem {
   id: string;
@@ -37,6 +38,9 @@ export interface ServiceItem {
   categoryLabel: string;
   description: string;
   price: number | null; // in INR; null = the partner hasn't set one
+  /** Staff approval; missing until the service is saved. */
+  approval?: PartnerServiceDetail['approval_status'];
+  approvalNote?: string | null;
   turnaround: string; // e.g. "Instant", "1-2 Hours", "Same Day", "24 Hours"
   requiredDocs: string[];
   isActive: boolean;
@@ -289,6 +293,8 @@ export default function ServicesPage() {
             turnaround: s.estimated_time_text || '',
             requiredDocs: ['Original Documents', 'Valid Government ID Proof'],
             isActive: s.is_active,
+            approval: s.approval_status,
+            approvalNote: s.approval_note,
             isCustom: true,
           }));
           setActiveServices(mapped);
@@ -413,11 +419,14 @@ export default function ServicesPage() {
           if (res.error) failed.push(service.title);
         } else {
           const res = await createPartnerService(payload);
-          if (res.data?.id) service.id = res.data.id;
+          if (res.data?.id) {
+            service.id = res.data.id;
+            service.approval = res.data.approval_status;
+          }
           else failed.push(service.title);
         }
       }
-      showToast(failed.length ? `Could not save: ${failed.join(', ')}. Please try again.` : 'Rate card saved.');
+      showToast(failed.length ? `Could not save: ${failed.join(', ')}. Please try again.` : 'Rate card saved. New services go live once ApplyFields approves them.');
     } catch {
       showToast('Rate card saved locally.');
     } finally {
@@ -663,6 +672,17 @@ export default function ServicesPage() {
                     {service.title}
                   </h3>
                   <p className="mt-1 text-xs text-zinc-500 leading-relaxed">{service.description}</p>
+                  {service.approval === 'pending' && (
+                    <p className="mt-2 text-xs font-semibold text-amber-800">
+                      Waiting for approval. Citizens can&apos;t see it yet.
+                    </p>
+                  )}
+                  {service.approval === 'rejected' && (
+                    <p className="mt-2 text-xs font-semibold text-rose-700">
+                      Not approved{service.approvalNote ? `: ${service.approvalNote}` : '.'} Remove it and add a corrected one to
+                      have it checked again.
+                    </p>
+                  )}
 
                   {/* Required Documents Tags */}
                   {service.requiredDocs.length > 0 && (

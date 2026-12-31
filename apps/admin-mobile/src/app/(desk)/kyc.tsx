@@ -11,14 +11,17 @@ import { STATUS_COLOR, typeLabel } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { C, S, card, column } from '@/theme';
 
-const FILTERS: { value: PartnerVerificationStatus; label: string }[] = [
+/** 'services' = approved centres that have services waiting for approval. */
+type Filter = PartnerVerificationStatus | 'services';
+const FILTERS: { value: Filter; label: string }[] = [
   { value: 'pending', label: 'Waiting' },
+  { value: 'services', label: 'Services to approve' },
   { value: 'verified', label: 'Approved' },
   { value: 'rejected', label: 'Rejected' },
 ];
 
 export default function KycQueue() {
-  const [status, setStatus] = useState<PartnerVerificationStatus>('pending');
+  const [status, setStatus] = useState<Filter>('pending');
   const [text, setText] = useState('');
   const [q, setQ] = useState('');
   useEffect(() => {
@@ -27,7 +30,7 @@ export default function KycQueue() {
   }, [text]);
 
   const { data, error, loading, refreshing, refresh } = useApi<AdminPartnerListResponse>(
-    `/admin/partners?status=${status}&limit=50${q ? `&q=${encodeURIComponent(q)}` : ''}`,
+    `/admin/partners?${status === 'services' ? 'services=pending' : `status=${status}`}&limit=50${q ? `&q=${encodeURIComponent(q)}` : ''}`,
   );
 
   return (
@@ -70,6 +73,7 @@ function PartnerRow({ p }: { p: AdminPartnerItem }) {
         <View style={s.meta}>
           <Badge label={typeLabel(p.verification_status)} color={STATUS_COLOR[p.verification_status]} />
           <Muted>
+            {p.pending_services_count > 0 ? `${p.pending_services_count} to approve · ` : ''}
             {p.documents_count} document{p.documents_count === 1 ? '' : 's'} · joined{' '}
             {new Date(p.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
           </Muted>

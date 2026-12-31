@@ -9,12 +9,15 @@ import type {
   InstitutionSummary,
   PartnerDetail,
   PartnerRegistrationInput,
+  PartnerTaxInput,
   PartnerType,
 } from '@applyfields/types';
+import { cleanPartnerTax, MAX_SERVED_PINS, parsePinCodes, partnerTaxProblem } from '@applyfields/types/src/partner-tax';
 import * as Location from 'expo-location';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { EMPTY_TAX, TaxFields } from '@/components/tax-fields';
 import { Button, Card, Chips, ErrorNote, Field, Muted, Page, SectionTitle } from '@/components/ui';
 import { api } from '@/lib/api';
 import { CENTRE_TYPES, PHONE_RE, PIN_RE } from '@/lib/format';
@@ -50,12 +53,17 @@ export default function Onboard() {
   const [type, setType] = useState<PartnerType>('meeseva');
   const [f, setF] = useState({ ...blank, email: me?.user.email ?? '', phone: me?.user.phone ?? '' });
   const [gps, setGps] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [servedPins, setServedPins] = useState('');
+  const [tax, setTax] = useState<PartnerTaxInput>(EMPTY_TAX);
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const set = (key: keyof typeof blank) => (value: string) => setF((p) => ({ ...p, [key]: value }));
   const isCentre = persona === 'centre';
+  const cleanTax = cleanPartnerTax(tax);
+  // Can be left empty now and filled in later (Tax & bank details); half filled is a mistake to fix.
+  const taxStarted = !!(cleanTax.pan || cleanTax.gstin || cleanTax.account_holder || cleanTax.bank_account || cleanTax.ifsc);
 
   // College directory search (website: institution/onboard). Picking one fills the address.
   const [collegeQuery, setCollegeQuery] = useState('');
@@ -132,6 +140,13 @@ export default function Onboard() {
     if (f.city.trim().length < 2 || f.district.trim().length < 2) return 'Enter the city and district.';
     if (!/^[A-Za-z]{2}$/.test(f.state_code.trim())) return 'State code is two letters, like TS or AP.';
     if (!PIN_RE.test(f.pincode.trim())) return 'Enter the 6-digit PIN code.';
+    if (isCentre) {
+      const served = parsePinCodes(servedPins);
+      if (!served || served.length > MAX_SERVED_PINS) {
+        return `Other PIN codes you serve: up to ${MAX_SERVED_PINS} six-digit PIN codes, with commas between them.`;
+      }
+      if (taxStarted) return partnerTaxProblem(cleanTax);
+    }
     return null;
   }
 
@@ -162,6 +177,7 @@ export default function Onboard() {
         ? f.description.trim() || undefined
         : [`Accreditation: ${accreditation.toUpperCase()}.`, f.description.trim()].filter(Boolean).join(' '),
       ...(isCentre && gps ? gps : {}),
+      ...(isCentre ? { service_areas: parsePinCodes(servedPins) ?? [], tax: taxStarted ? cleanTax : undefined } : {}),
     };
     const res = await api.post<PartnerDetail>('/partners/register', body);
     setBusy(false);
@@ -316,6 +332,16 @@ export default function Onboard() {
             />
           </View>
         </View>
+        {isCentre ? (
+          <Field
+            label="Other PIN codes you serve (optional)"
+            value={servedPins}
+            onChangeText={setServedPins}
+            placeholder="500038, 500072"
+            hint="People searching these PIN codes will find your centre too."
+            keyboardType="numbers-and-punctuation"
+          />
+        ) : null}
         <Field
           label="About (optional)"
           value={f.description}
@@ -324,6 +350,14 @@ export default function Onboard() {
           placeholder={isCentre ? 'Services you offer, languages spoken…' : 'Accreditation, flagship programs…'}
         />
       </Card>
+
+      {isCentre ? (
+        <Card style={st.card}>
+          <SectionTitle>Tax & bank details</SectionTitle>
+          <TaxFields value={tax} onChange={setTax} />
+          <Muted>No details with you? Leave these empty and add them later from Account.</Muted>
+        </Card>
+      ) : null}
 
       <ErrorNote text={error} />
       <Button label={busy ? 'Submitting…' : 'Submit for verification'} disabled={busy} onPress={submit} />

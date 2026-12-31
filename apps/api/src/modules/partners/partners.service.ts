@@ -12,6 +12,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import type {
   AdminPartnerItem,
   AdminPartnerListResponse,
+  AdminPartnerServiceVerifyInput,
   AdminPartnerVerifyInput,
   AvailableSlotsResponse,
   CreateSlotOverrideInput,
@@ -26,7 +27,10 @@ import type {
   PartnerScheduleMatrix,
   PartnerServiceDetail,
   PartnerServiceInput,
+  PartnerServiceSummary,
   PartnerSummary,
+  PartnerTaxInput,
+  PartnerTaxResponse,
   PartnerType,
   PartnerUpdateInput,
   PartnerVerificationStatus,
@@ -47,6 +51,7 @@ import {
   REQUIRED_CENTRE_DOCUMENTS,
   REQUIRED_COLLEGE_DOCUMENTS,
 } from './partner-documents.js';
+import { cleanPartnerTax, MAX_SERVED_PINS, partnerTaxProblem } from './partner-tax.js';
 
 import type {
   partner_type,
@@ -57,6 +62,11 @@ const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
 
 /** Services sent with each centre in the directory. The apps filter centres by service from these, so a short cut-off hides centres. */
 const DIRECTORY_SERVICES = 100;
+
+/** The services citizens may see and book: switched on by the centre and approved by staff. */
+export const LIVE_SERVICE = { is_active: true, approval_status: 'verified' as const };
+
+const PIN_CODE = /^[1-9][0-9]{5}$/;
 
 export const partnerDirectoryQuerySchema = z.object({
   q: z.string().trim().optional(),
@@ -81,6 +91,16 @@ export function distanceKm(lat1: number, lng1: number, lat2: number, lng2: numbe
     Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
   return 6371 * 2 * Math.asin(Math.sqrt(a));
 }
+
+/** Shape only; the rules (PAN, GSTIN check digit, IFSC…) are partnerTaxProblem, run in taxColumns(). */
+export const partnerTaxSchema = z.object({
+  pan: z.string().max(20),
+  gst_registered: z.boolean(),
+  gstin: z.string().max(30).optional(),
+  account_holder: z.string().max(200),
+  ifsc: z.string().max(20),
+  bank_account: z.string().max(40).optional(),
+});
 
 export const partnerRegisterSchema = z.object({
   business_name: z.string().trim().min(2).max(150),
@@ -115,7 +135,7 @@ export const partnerRegisterSchema = z.object({
     .regex(/^[1-9][0-9]{5}$/, 'Invalid 6-digit Indian PIN code'),
   latitude: z.number().optional(),
   longitude: z.number().optional(),
-  service_areas: z.array(z.string().trim()).optional().default([]),
+  service_areas: z.array(z.string().trim().max(100)).max(MAX_SERVED_PINS + 10).optional().default([]),
   working_hours: z
     .record(z.string(), z.array(z.string()))
     .optional()
@@ -134,6 +154,7 @@ export const partnerRegisterSchema = z.object({
     )
     .max(40)
     .optional(),
+  tax: partnerTaxSchema.optional(),
 });
 
 export const partnerUpdateSchema = z.object({
@@ -159,6 +180,11 @@ export const partnerUpdateSchema = z.object({
   longitude: z.number().optional(),
   working_hours: z.record(z.string(), z.array(z.string())).optional(),
   is_available: z.boolean().optional(),
+  service_areas: z
+    .array(z.string().trim().regex(PIN_CODE, 'Areas you serve must be 6-digit PIN codes'))
+    .max(MAX_SERVED_PINS, `You can list up to ${MAX_SERVED_PINS} PIN codes`)
+    .transform((pins) => [...new Set(pins)])
+    .optional(),
 });
 
 const MAX_PARTNER_DOCUMENT_BYTES = 10 * 1024 * 1024;
@@ -186,6 +212,17 @@ export const partnerVerifySchema = z.object({
   is_listed: z.boolean(),
   reviewer_note: z.string().trim().max(500).optional(),
 });
+
+export const partnerServicesVerifySchema = z
+  .object({
+    service_ids: z.array(z.string().uuid()).min(1).max(200),
+    status: z.enum(['verified', 'rejected']),
+    note: z.string().trim().max(500).optional(),
+  })
+  .refine((v) => v.status === 'verified' || !!v.note, {
+    message: 'Write why the service is rejected: the centre sees it.',
+    path: ['note'],
+  });
 
 export const dayScheduleSchema = z.object({
   dayOfWeek: z.number().int().min(0).max(6),
@@ -513,10 +550,10 @@ export class PartnersService {
           type: 'system' as const,
           title: college
             ? 'Your college desk & services are approved'
-            : 'Your service & centre are approved on ApplyFields',
+            : 'Your centre is approved on ApplyFields',
           body: college
             ? `${p.business_name} has been verified and approved. Sign in to manage your courses, fees, and student admission enquiries.`
-            : `${p.business_name} and your service desk have been approved and are now live in the ApplyFields Services Hub. Citizens can discover your centre, see your prices, and book a slot.`,
+            : `${p.business_name} is approved and live in the ApplyFields Services Hub. Citizens can see and book each of your services once staff approve it.`,
           link: `${base}${college ? '/institution/dashboard' : '/dashboard'}`,
         }
       : {
@@ -591,7 +628,9 @@ export class PartnersService {
       where.district = { contains: query.district, mode: 'insensitive' };
     }
     if (query.pincode) {
-      where.pincode = query.pincode.trim();
+      // The centre's own PIN, or one it says it serves. AND, because `q` below owns where.OR.
+      const pin = query.pincode.trim();
+      where.AND = [{ OR: [{ pincode: pin }, { service_areas: { has: pin } }] }];
     }
     if (query.q) {
       const q = query.q.trim();
@@ -600,11 +639,12 @@ export class PartnersService {
         { city: { contains: q, mode: 'insensitive' } },
         { district: { contains: q, mode: 'insensitive' } },
         { pincode: { contains: q } },
+        { service_areas: { has: q } },
         {
           partner_services: {
             some: {
               name: { contains: q, mode: 'insensitive' },
-              is_active: true,
+              ...LIVE_SERVICE,
             },
           },
         },
@@ -614,7 +654,7 @@ export class PartnersService {
       where.partner_services = {
         some: {
           name: { contains: query.service.trim(), mode: 'insensitive' },
-          is_active: true,
+          ...LIVE_SERVICE,
         },
       };
     }
@@ -632,7 +672,7 @@ export class PartnersService {
         orderBy: [{ rating_avg: 'desc' }, { created_at: 'desc' }],
         include: {
           partner_services: {
-            where: { is_active: true },
+            where: LIVE_SERVICE,
             take: DIRECTORY_SERVICES,
           },
         },
@@ -667,7 +707,7 @@ export class PartnersService {
 
     const rows = await this.prisma.partners.findMany({
       where: { id: { in: page.map((p) => p.id) } },
-      include: { partner_services: { where: { is_active: true }, take: DIRECTORY_SERVICES } },
+      include: { partner_services: { where: LIVE_SERVICE, take: DIRECTORY_SERVICES } },
     });
     const byId = new Map(rows.map((r) => [r.id, r]));
     const items = page.flatMap((p) => {
@@ -730,7 +770,7 @@ export class PartnersService {
       where: { slug },
       include: {
         partner_services: {
-          where: { is_active: true },
+          where: LIVE_SERVICE,
           orderBy: { name: 'asc' },
         },
       },
@@ -790,6 +830,8 @@ export class PartnersService {
       if (found !== catalogIds.length) throw new BadRequestException('One of the selected services no longer exists. Reload and try again.');
     }
 
+    const tax = input.tax && !isCollege ? this.taxColumns(input.tax) : null;
+
     const partner = await this.prisma.$transaction(async (tx) => {
       const created = await tx.partners.create({
         data: {
@@ -833,6 +875,8 @@ export class PartnersService {
           })),
         });
       }
+
+      if (tax) await tx.partner_tax_details.create({ data: { partner_id: created.id, ...tax } });
 
       if (userId) {
         await tx.partner_members.create({
@@ -978,6 +1022,7 @@ export class PartnersService {
         ...(input.is_available !== undefined && {
           is_available: input.is_available,
         }),
+        ...(input.service_areas && { service_areas: input.service_areas }),
       },
       include: {
         partner_services: true,
@@ -988,6 +1033,126 @@ export class PartnersService {
     return this.mapToDetail(updated);
   }
 
+  /** Validate typed PAN / GST / bank details and turn them into columns. The account number is stored encrypted. */
+  private taxColumns(
+    raw: PartnerTaxInput,
+    saved?: { bank_account_enc: Uint8Array<ArrayBuffer>; bank_account_key: Uint8Array<ArrayBuffer>; bank_account_last4: string } | null,
+  ) {
+    const t = cleanPartnerTax(raw);
+    const problem = partnerTaxProblem(t, !!saved);
+    if (problem) throw new BadRequestException(problem);
+    let account = saved;
+    if (t.bank_account) {
+      const { data, encryptedKey } = this.vault.encrypt(Buffer.from(t.bank_account, 'utf8'));
+      account = {
+        bank_account_enc: new Uint8Array(data),
+        bank_account_key: new Uint8Array(encryptedKey),
+        bank_account_last4: t.bank_account.slice(-4),
+      };
+    }
+    return {
+      pan: t.pan,
+      gst_registered: t.gst_registered,
+      gstin: t.gstin ?? null,
+      account_holder: t.account_holder,
+      ifsc: t.ifsc,
+      bank_account_enc: account!.bank_account_enc,
+      bank_account_key: account!.bank_account_key,
+      bank_account_last4: account!.bank_account_last4,
+    };
+  }
+
+  /** PAN, GST and bank details. withAccount adds the full account number (admins, to make the payout). */
+  private async readTax(partnerId: string, withAccount = false): Promise<PartnerTaxResponse> {
+    const row = await this.prisma.partner_tax_details.findUnique({ where: { partner_id: partnerId } });
+    if (!row) return { details: null };
+    return {
+      details: {
+        pan: row.pan,
+        gst_registered: row.gst_registered,
+        gstin: row.gstin,
+        account_holder: row.account_holder,
+        ifsc: row.ifsc,
+        bank_account_last4: row.bank_account_last4,
+        updated_at: row.updated_at.toISOString(),
+        ...(withAccount && {
+          bank_account: this.vault
+            .decrypt(Buffer.from(row.bank_account_enc), Buffer.from(row.bank_account_key))
+            .toString('utf8'),
+        }),
+      },
+    };
+  }
+
+  private async requireTaxOwner(userId: string): Promise<string> {
+    const membership = await this.requirePartnerOwner(userId);
+    if (membership.role !== 'owner') {
+      throw new ForbiddenException('Only the centre owner can see or change tax and bank details.');
+    }
+    return membership.partner_id;
+  }
+
+  async getTax(userId: string): Promise<PartnerTaxResponse> {
+    return this.readTax(await this.requireTaxOwner(userId));
+  }
+
+  async adminGetTax(partnerId: string, withAccount: boolean): Promise<PartnerTaxResponse> {
+    return this.readTax(partnerId, withAccount);
+  }
+
+  async saveTax(userId: string, input: PartnerTaxInput): Promise<PartnerTaxResponse> {
+    const partnerId = await this.requireTaxOwner(userId);
+    const saved = await this.prisma.partner_tax_details.findUnique({ where: { partner_id: partnerId } });
+    const data = this.taxColumns(input, saved);
+    // Which fields changed, never their values: this goes to the audit log.
+    const changed = (['pan', 'gst_registered', 'gstin', 'account_holder', 'ifsc'] as const).filter(
+      (k) => saved?.[k] !== data[k],
+    ) as string[];
+    if (input.bank_account?.trim()) changed.push('bank_account');
+
+    await this.prisma.$transaction([
+      this.prisma.partner_tax_details.upsert({
+        where: { partner_id: partnerId },
+        create: { partner_id: partnerId, ...data },
+        update: { ...data, updated_at: new Date() },
+      }),
+      this.prisma.audit_logs.create({
+        data: {
+          actor_id: userId,
+          action: 'partner_tax_details_saved',
+          target_type: 'partner',
+          target_id: partnerId,
+          details: { changed },
+        },
+      }),
+    ]);
+    // A changed account is how a stolen login redirects payouts, so staff always hear about it.
+    if (saved && changed.length) {
+      this.alertSupport(
+        'Centre changed its tax or bank details',
+        `Changed: ${changed.join(', ').replace(/_/g, ' ')}. Call the centre to confirm before the next payout.`,
+        partnerId,
+        `staff_partner_tax:${partnerId}:${Date.now()}`,
+      );
+    }
+    return this.readTax(partnerId);
+  }
+
+  /** A live centre added or renamed a service. One alert an hour per centre: a saved rate card adds many at once. */
+  private async alertServiceReview(partnerId: string): Promise<void> {
+    if (!this.notifications) return;
+    const p = await this.prisma.partners
+      .findUnique({ where: { id: partnerId }, select: { business_name: true, verification_status: true } })
+      .catch(() => null);
+    if (p?.verification_status !== 'verified') return; // still under review: staff see its services then
+    this.alertSupport(
+      'New services to approve',
+      `${p.business_name} added or changed services. Approve them so citizens can book.`,
+      partnerId,
+      `staff_partner_services:${partnerId}:${Math.floor(Date.now() / 3_600_000)}`,
+    );
+  }
+
   async listServices(userId: string): Promise<PartnerServiceDetail[]> {
     const membership = await this.requirePartnerOwner(userId);
 
@@ -996,19 +1161,7 @@ export class PartnersService {
       orderBy: { created_at: 'desc' },
     });
 
-    return services.map((s) => ({
-      id: s.id,
-      partner_id: s.partner_id,
-      service_id: s.service_id,
-      name: s.name,
-      description: s.description,
-      charge_paise: s.charge_paise,
-      charge_text: s.charge_text,
-      estimated_time_text: s.estimated_time_text,
-      is_active: s.is_active,
-      created_at: s.created_at.toISOString(),
-      updated_at: s.updated_at.toISOString(),
-    }));
+    return services.map((s) => this.mapService(s));
   }
 
   async addService(
@@ -1030,19 +1183,8 @@ export class PartnersService {
       },
     });
 
-    return {
-      id: created.id,
-      partner_id: created.partner_id,
-      service_id: created.service_id,
-      name: created.name,
-      description: created.description,
-      charge_paise: created.charge_paise,
-      charge_text: created.charge_text,
-      estimated_time_text: created.estimated_time_text,
-      is_active: created.is_active,
-      created_at: created.created_at.toISOString(),
-      updated_at: created.updated_at.toISOString(),
-    };
+    void this.alertServiceReview(membership.partner_id);
+    return this.mapService(created);
   }
 
   async updateService(
@@ -1060,9 +1202,16 @@ export class PartnersService {
       throw new NotFoundException('Service not found or unauthorized');
     }
 
+    // Staff approved it under its old name, so a new name is checked again. A rejected one goes back in the
+    // queue once the centre corrects its name or description. Prices are the centre's own call.
+    const renamed = !!input.name && input.name !== existing.name;
+    const reworded = input.description !== undefined && input.description !== (existing.description ?? '');
+    const review = renamed || (reworded && existing.approval_status === 'rejected');
+
     const updated = await this.prisma.partner_services.update({
       where: { id: serviceId },
       data: {
+        ...(review && { approval_status: 'pending' as const, approval_note: null }),
         ...(input.name && { name: input.name }),
         ...(input.description !== undefined && {
           description: input.description,
@@ -1080,19 +1229,8 @@ export class PartnersService {
       },
     });
 
-    return {
-      id: updated.id,
-      partner_id: updated.partner_id,
-      service_id: updated.service_id,
-      name: updated.name,
-      description: updated.description,
-      charge_paise: updated.charge_paise,
-      charge_text: updated.charge_text,
-      estimated_time_text: updated.estimated_time_text,
-      is_active: updated.is_active,
-      created_at: updated.created_at.toISOString(),
-      updated_at: updated.updated_at.toISOString(),
-    };
+    if (review) void this.alertServiceReview(membership.partner_id);
+    return this.mapService(updated);
   }
 
   async deleteService(
@@ -1601,6 +1739,8 @@ export class PartnersService {
     status?: string;
     type?: string;
     q?: string;
+    /** 'pending': only approved centres that have services waiting for approval. */
+    services?: string;
     page?: number;
     limit?: number;
   }): Promise<AdminPartnerListResponse> {
@@ -1614,6 +1754,10 @@ export class PartnersService {
     }
     if (query.type) {
       where.type = query.type as partner_type;
+    }
+    if (query.services === 'pending') {
+      where.verification_status = 'verified';
+      where.partner_services = { some: { is_active: true, approval_status: 'pending' } };
     }
     if (query.q) {
       const q = query.q.trim();
@@ -1656,6 +1800,7 @@ export class PartnersService {
         owner_user_id: ownerMember?.users?.id ?? null,
         owner_user_email: ownerMember?.users?.email ?? null,
         documents_count: p._count?.partner_documents ?? 0,
+        pending_services_count: p.partner_services.filter((s) => s.approval_status === 'pending').length,
         created_at: p.created_at.toISOString(),
         updated_at: p.updated_at.toISOString(),
       };
@@ -1711,6 +1856,70 @@ export class PartnersService {
     if (updated.verification_status !== existing.verification_status) this.notifyDecision(updated);
 
     return this.mapToDetail(updated);
+  }
+
+  /** Approve or reject some of a centre's services. Citizens see and book only approved ones. */
+  async adminVerifyServices(
+    partnerId: string,
+    reviewerId: string,
+    input: AdminPartnerServiceVerifyInput,
+  ): Promise<PartnerServiceDetail[]> {
+    const partner = await this.prisma.partners.findUnique({
+      where: { id: partnerId },
+      select: { business_name: true, verification_status: true, partner_services: { select: { id: true, name: true } } },
+    });
+    if (!partner) throw new NotFoundException(`Partner with ID "${partnerId}" not found`);
+    const picked = partner.partner_services.filter((s) => input.service_ids.includes(s.id));
+    if (picked.length !== new Set(input.service_ids).size) {
+      throw new BadRequestException('One of these services is no longer on the centre\'s rate card. Reload and try again.');
+    }
+
+    const approved = input.status === 'verified';
+    await this.prisma.$transaction([
+      this.prisma.partner_services.updateMany({
+        where: { id: { in: input.service_ids }, partner_id: partnerId },
+        data: { approval_status: input.status, approval_note: approved ? null : input.note, updated_at: new Date() },
+      }),
+      this.prisma.audit_logs.create({
+        data: {
+          actor_id: reviewerId,
+          action: approved ? 'partner_services_approved' : 'partner_services_rejected',
+          target_type: 'partner',
+          target_id: partnerId,
+          details: { service_ids: input.service_ids, note: input.note ?? null },
+        },
+      }),
+    ]);
+
+    // Approvals during the centre's own review stay quiet: "Your centre is approved" follows.
+    if (this.notifications && (!approved || partner.verification_status === 'verified')) {
+      const what = picked.length === 1 ? `"${picked[0].name}"` : `${picked.length} services`;
+      const link = `${(process.env.PARTNER_URL ?? 'https://applyfields.vercel.app').replace(/\/$/, '')}/services`;
+      const at = Date.now();
+      void this.prisma.partner_members
+        .findMany({ where: { partner_id: partnerId }, select: { user_id: true } })
+        .then((members) =>
+          this.notifications!.notify(
+            members.map((m) => m.user_id),
+            {
+              type: 'system',
+              title: approved ? `${what} approved` : `${what} not approved`,
+              body: approved
+                ? `Citizens can now book ${picked.length === 1 ? 'it' : 'them'} at ${partner.business_name}.`
+                : `${input.note} Correct it on your rate card to send it back for review.`,
+              link,
+            },
+            () => `partner_services:${partnerId}:${at}`,
+          ),
+        )
+        .catch((err: Error) => this.logger.warn(`Service review message failed for ${partnerId}: ${err.message}`));
+    }
+
+    const services = await this.prisma.partner_services.findMany({
+      where: { partner_id: partnerId },
+      orderBy: { created_at: 'desc' },
+    });
+    return services.map((s) => this.mapService(s));
   }
 
   async adminGetPartner(partnerId: string): Promise<PartnerDetail> {
@@ -1832,6 +2041,30 @@ export class PartnersService {
     return membership;
   }
 
+  private mapServiceSummary(s: any): PartnerServiceSummary {
+    return {
+      id: s.id,
+      partner_id: s.partner_id,
+      service_id: s.service_id,
+      name: s.name,
+      description: s.description,
+      charge_paise: s.charge_paise,
+      charge_text: s.charge_text,
+      estimated_time_text: s.estimated_time_text,
+      is_active: s.is_active,
+      approval_status: s.approval_status,
+    };
+  }
+
+  private mapService(s: any): PartnerServiceDetail {
+    return {
+      ...this.mapServiceSummary(s),
+      approval_note: s.approval_note ?? null,
+      created_at: (s.created_at ?? new Date()).toISOString(),
+      updated_at: (s.updated_at ?? new Date()).toISOString(),
+    };
+  }
+
   private mapToSummary(p: any): PartnerSummary {
     return {
       id: p.id,
@@ -1858,17 +2091,7 @@ export class PartnersService {
       is_listed: p.is_listed,
       rating_avg: p.rating_avg ? Number(p.rating_avg) : 0,
       rating_count: p.rating_count || 0,
-      services: (p.partner_services || []).map((s: any) => ({
-        id: s.id,
-        partner_id: s.partner_id,
-        service_id: s.service_id,
-        name: s.name,
-        description: s.description,
-        charge_paise: s.charge_paise,
-        charge_text: s.charge_text,
-        estimated_time_text: s.estimated_time_text,
-        is_active: s.is_active,
-      })),
+      services: (p.partner_services || []).map((s: any) => this.mapServiceSummary(s)),
     };
   }
 
@@ -1885,23 +2108,7 @@ export class PartnersService {
       updated_at: p.updated_at
         ? p.updated_at.toISOString()
         : new Date().toISOString(),
-      services: (p.partner_services || []).map((s: any) => ({
-        id: s.id,
-        partner_id: s.partner_id,
-        service_id: s.service_id,
-        name: s.name,
-        description: s.description,
-        charge_paise: s.charge_paise,
-        charge_text: s.charge_text,
-        estimated_time_text: s.estimated_time_text,
-        is_active: s.is_active,
-        created_at: s.created_at
-          ? s.created_at.toISOString()
-          : new Date().toISOString(),
-        updated_at: s.updated_at
-          ? s.updated_at.toISOString()
-          : new Date().toISOString(),
-      })),
+      services: (p.partner_services || []).map((s: any) => this.mapService(s)),
       documents: (p.partner_documents || []).map((d: any) => ({
         id: d.id,
         partner_id: d.partner_id,

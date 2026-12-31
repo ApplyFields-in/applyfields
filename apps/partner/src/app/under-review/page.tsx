@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { KycDocuments } from '@/components/kyc-documents';
+import { TaxDetailsCard } from '@/components/tax-details';
 import { RejectedNotice } from '@/components/rejected-notice';
 import { NotifyMeButton } from '@/components/notify-me-button';
 import { canUseDashboard, partnerHome, usePartnerAuth } from '@/lib/auth-context';
@@ -218,6 +219,10 @@ export default function UnderReviewPage() {
           </div>
 
           {partner && <KycDocuments partner={partner} onUploaded={refreshSession} />}
+
+          <div className="mt-6">
+            <TaxDetailsCard />
+          </div>
 
           {/* Need help bar */}
           <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-[#e4e4e7] bg-white p-4 text-xs">

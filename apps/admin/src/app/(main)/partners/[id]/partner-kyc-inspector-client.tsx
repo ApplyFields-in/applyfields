@@ -41,7 +41,9 @@ import {
   ZoomOut,
   AlertTriangle,
 } from 'lucide-react';
+import { COLLEGE_PARTNER_TYPES } from '@applyfields/types/src/partner-documents';
 import { apiPatch } from '@/lib/api';
+import { ServicesReview, TaxReview } from '../partner-review-cards';
 
 interface PartnerKycInspectorClientProps {
   partner: PartnerDetail;
@@ -375,6 +377,27 @@ export function PartnerKycInspectorClient({ partner: initialPartner }: PartnerKy
               </div>
             </div>
           </Card>
+
+          {!COLLEGE_PARTNER_TYPES.includes(partner.type) && (
+            <>
+              <Card className="space-y-3 border-teal/15 p-4 sm:p-5">
+                <h4 className="border-b border-teal/10 pb-2 text-xs font-bold uppercase tracking-wider text-teal">
+                  Services to approve
+                </h4>
+                <ServicesReview
+                  partnerId={partner.id}
+                  services={partner.services}
+                  onChange={(services) => setPartner((prev) => ({ ...prev, services }))}
+                />
+              </Card>
+              <Card className="space-y-3 border-teal/15 p-4 sm:p-5">
+                <h4 className="border-b border-teal/10 pb-2 text-xs font-bold uppercase tracking-wider text-teal">
+                  Tax and bank details
+                </h4>
+                <TaxReview partnerId={partner.id} />
+              </Card>
+            </>
+          )}
 
           {/* Verification Compliance Checklist */}
           <Card className="p-4 sm:p-5 border-teal/15 space-y-3">

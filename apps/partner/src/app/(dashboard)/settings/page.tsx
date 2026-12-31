@@ -5,9 +5,11 @@ import { useEffect, useState } from 'react';
 import { INDIA_DISTRICTS, INDIAN_STATES } from '@/lib/india-districts';
 import { DistrictInput } from '@/components/district-input';
 import { KycDocuments } from '@/components/kyc-documents';
+import { TaxDetailsCard } from '@/components/tax-details';
 import { usePartnerAuth } from '@/lib/auth-context';
 import { updatePartner, uploadPartnerDoc } from '@/lib/api';
 import type { PartnerDetail, PartnerUpdateInput } from '@applyfields/types';
+import { MAX_SERVED_PINS, parsePinCodes } from '@applyfields/types/src/partner-tax';
 import {
   AlertCircle,
   Building2,
@@ -28,6 +30,10 @@ import {
 } from 'lucide-react';
 import { SuccessCheck } from '@applyfields/ui';
 
+/** The other PIN codes a centre serves, as editable text. Older sign-ups also saved city names here: left out. */
+const servedText = (p: PartnerDetail | null | undefined) =>
+  (p?.service_areas ?? []).filter((a) => /^\d{6}$/.test(a) && a !== p?.pincode).join(', ');
+
 export default function PartnerSettingsPage() {
   const { partner, user, refreshSession, setPartnerOptimistic } = usePartnerAuth();
 
@@ -40,6 +46,7 @@ export default function PartnerSettingsPage() {
   const [district, setDistrict] = useState(partner?.district || '');
   const [stateCode, setStateCode] = useState(partner?.state_code || 'TS');
   const [pincode, setPincode] = useState(partner?.pincode || '');
+  const [servedPins, setServedPins] = useState(servedText(partner));
   const [latitude, setLatitude] = useState<number | null>(partner?.latitude || null);
   const [longitude, setLongitude] = useState<number | null>(partner?.longitude || null);
   const [mapZoom, setMapZoom] = useState(15);
@@ -58,6 +65,7 @@ export default function PartnerSettingsPage() {
     setDistrict(p.district || '');
     setStateCode(p.state_code || 'TS');
     setPincode(p.pincode || '');
+    setServedPins(servedText(p));
     setLatitude(p.latitude);
     setLongitude(p.longitude);
   }
@@ -88,9 +96,15 @@ export default function PartnerSettingsPage() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    setSaving(true);
     setError(null);
     setSuccess(null);
+    const served = parsePinCodes(servedPins);
+    if (!served || served.length > MAX_SERVED_PINS) {
+      setError(`Other PIN codes you serve: enter up to ${MAX_SERVED_PINS} six-digit PIN codes with commas between them.`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    setSaving(true);
 
     const input: PartnerUpdateInput = {
       business_name: businessName.trim(),
@@ -104,6 +118,7 @@ export default function PartnerSettingsPage() {
       pincode: pincode.trim(),
       latitude: latitude ?? undefined,
       longitude: longitude ?? undefined,
+      service_areas: served,
     };
 
     const res = await updatePartner(input);
@@ -315,6 +330,21 @@ export default function PartnerSettingsPage() {
               />
             </div>
 
+            <div className="sm:col-span-2">
+              <label htmlFor="served-pins" className="block text-xs font-semibold text-zinc-700">
+                Other PIN codes you serve
+              </label>
+              <input
+                id="served-pins"
+                type="text"
+                value={servedPins}
+                onChange={(e) => setServedPins(e.target.value)}
+                placeholder="500038, 500072"
+                className="mt-1 block w-full rounded-xl border border-zinc-200 bg-[#F5F5F5] px-4 py-2.5 text-sm font-mono text-zinc-900 focus:border-zinc-300 focus:outline-none"
+              />
+              <p className="mt-1 text-[11px] text-zinc-500">People searching these PIN codes will find your centre too.</p>
+            </div>
+
             <div>
               <label className="block text-xs font-semibold text-zinc-700">
                 GPS Latitude
@@ -452,6 +482,8 @@ export default function PartnerSettingsPage() {
           </button>
         </div>
       </form>
+
+      <TaxDetailsCard />
 
       <AccountSettings />
     </div>

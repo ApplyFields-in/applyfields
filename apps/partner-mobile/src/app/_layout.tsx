@@ -97,6 +97,11 @@ function Navigator() {
         <Stack.Screen name="programs" options={{ title: 'Programs & seats' }} />
       </Stack.Protected>
 
+      {/* Centres only, but also while still under review (sign-up lets them skip it). */}
+      <Stack.Protected guard={status === 'centre' || status === 'pending' || status === 'rejected'}>
+        <Stack.Screen name="tax-details" options={{ title: 'Tax & bank details' }} />
+      </Stack.Protected>
+
       <Stack.Protected guard={workspace}>
         <Stack.Screen name="account" options={{ title: 'Account' }} />
         <Stack.Screen name="alerts" options={{ title: 'Alerts' }} />

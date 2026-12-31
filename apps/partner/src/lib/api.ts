@@ -9,6 +9,8 @@ import type {
   PartnerRegistrationInput,
   PartnerServiceDetail,
   PartnerServiceInput,
+  PartnerTaxInput,
+  PartnerTaxResponse,
   PartnerUpdateInput,
   SendChatMessageInput,
   UpdateBookingStatusInput,
@@ -352,6 +354,14 @@ export async function registerPartner(input: PartnerRegistrationInput): Promise<
 
 export async function updatePartner(input: PartnerUpdateInput): Promise<ApiResponse<PartnerDetail>> {
   return apiPatch<PartnerDetail, PartnerUpdateInput>('/partners/me', input);
+}
+
+export async function getMyTax(): Promise<ApiResponse<PartnerTaxResponse>> {
+  return apiGet<PartnerTaxResponse>('/partners/me/tax');
+}
+
+export async function saveMyTax(input: PartnerTaxInput): Promise<ApiResponse<PartnerTaxResponse>> {
+  return apiPut<PartnerTaxResponse, PartnerTaxInput>('/partners/me/tax', input);
 }
 
 export async function uploadPartnerDoc(payload: {
