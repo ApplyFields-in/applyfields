@@ -30,3 +30,10 @@ def test_reads_notifications_and_their_pdfs_from_the_bundle():
 
 def test_shell_without_bundle_finds_nothing():
     assert APPoliceScraper().find_notices("<html><body><div id=root></div></body></html>") == []
+
+
+def test_reads_pdfs_after_a_site_build_renames_the_base_variable():
+    renamed = APPoliceScraper().parse_bundle(JS.replace("${M}", "${j}").replace("N(", "Gn("))
+
+    assert renamed == APPoliceScraper().parse_bundle(JS)
+    assert len(renamed) == 3
