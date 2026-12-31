@@ -13,7 +13,7 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <Image src="/logo-mark.png" alt="ApplyFields Logo" width={28} height={28} className="size-7 object-contain" />
+              <Image src="/logo-mark-on-dark.png" alt="ApplyFields Logo" width={28} height={28} className="size-7 object-contain" />
               <span className="text-sm font-black tracking-tight text-white">ApplyFields Resume Maker</span>
             </div>
             <p className="text-[#a8c1de] leading-relaxed">

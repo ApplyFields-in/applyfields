@@ -17,7 +17,7 @@ export function DarkNavyFooter() {
           {/* Brand Column */}
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
-              <Image src="/logo-mark.png" alt="" width={40} height={32} unoptimized className="h-8 w-10 object-contain" />
+              <Image src="/logo-mark-on-dark.png" alt="" width={40} height={32} unoptimized className="h-8 w-10 object-contain" />
               <span className="text-lg font-bold tracking-tight text-white">Apply<span className="text-[#0e7bf4]">Fields</span></span>
             </div>
             <p className="max-w-sm text-xs leading-relaxed text-[#c8d5e6]">
