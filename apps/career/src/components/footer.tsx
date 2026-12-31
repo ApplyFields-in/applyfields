@@ -10,7 +10,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-[1360px] grid-cols-1 gap-8 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:px-8">
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <Image src="/logo-mark.png" alt="" width={28} height={28} className="size-7 object-contain" />
+            <Image src="/logo-mark-on-dark.png" alt="" width={28} height={28} className="size-7 object-contain" />
             <span className="text-sm font-black tracking-tight text-white">ApplyFields Career</span>
           </div>
           <p className="leading-relaxed text-[#a8c1de]">
