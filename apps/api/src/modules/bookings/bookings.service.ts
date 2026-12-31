@@ -177,6 +177,22 @@ export const createReviewSchema = z.object({
   comment: z.string().trim().max(500).optional(),
 });
 
+/** What anyone holding the link may see: centre, service, slot and status. No name, phone, address, notes or files. */
+function withoutPersonalDetails(b: BookingDetail): BookingDetail {
+  return {
+    ...b,
+    user_id: null,
+    user_note: null,
+    partner_note: null,
+    cancelled_reason: null,
+    official_app_number: null,
+    has_acknowledgment_slip: false,
+    events: b.events.map((e) => ({ ...e, note: null, actor_user_id: null })),
+    review: null,
+    shared_documents: [],
+  };
+}
+
 /** Lean selection projection for service request queries to eliminate heavy JSON/blob payload overhead. */
 export const LEAN_BOOKING_INCLUDE = {
   partners: {
@@ -700,17 +716,13 @@ export class BookingsService {
       throw new NotFoundException(`Booking "${bookingId}" not found`);
     }
 
-    if (
-      req.user_id &&
-      userId &&
-      req.user_id !== userId &&
-      !(await this.isPartnerMember(userId, req.partner_id))
-    ) {
-      throw new ForbiddenException(`You are not authorized to view this booking`);
-    }
-
     const detail = this.mapToDetail(req);
-    return req.user_id && req.user_id === userId ? withStartCode(detail) : detail;
+    if (req.user_id && req.user_id === userId) return withStartCode(detail);
+    if (userId && (await this.isPartnerMember(userId, req.partner_id))) return detail;
+    if (userId && req.user_id) throw new ForbiddenException('You are not authorized to view this booking');
+    // Signed out, or a guest booking: the link still opens (guests land here after checkout and the
+    // link is shared on WhatsApp), but only with the visit itself.
+    return withoutPersonalDetails(detail);
   }
 
   async cancelUserBooking(
