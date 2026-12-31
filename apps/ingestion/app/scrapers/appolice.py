@@ -24,7 +24,8 @@ from app.scrapers.base import BaseScraper, NoticeLink
 _RECORD = re.compile(
     r"\{notificationNo:`([^`]+)`,date:`([^`]*)`,posts:\[([^\]]*)\](.*?)\}(?=,\{|\])", re.S
 )
-_ATTACHMENT = re.compile(r"\$\{M\}/+([^`]+?\.pdf)`")
+# The base-path variable is renamed by the minifier on every site build (M in Nov, j in Dec 2026).
+_ATTACHMENT = re.compile(r"\$\{[\w$]+\}/+([^`]+?\.pdf)`")
 
 
 def _date(value: str) -> dt.date | None:
