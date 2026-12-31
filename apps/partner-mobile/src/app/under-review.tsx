@@ -1,5 +1,6 @@
 /** Holding screen while staff verify the partner (web: /under-review and /institution/under-review). */
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,6 +13,7 @@ import { C, S } from '@/theme';
 
 export default function UnderReview() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { partner, status, reload, logout } = useSession();
   const [checking, setChecking] = useState(false);
   const rejected = status === 'rejected';
@@ -61,6 +63,9 @@ export default function UnderReview() {
         ) : null}
 
         {partner ? <KycDocuments partner={partner} onUploaded={() => void reload()} /> : null}
+        {partner && !isInstitution(partner) ? (
+          <Button label="Tax & bank details" icon="card-outline" variant="secondary" onPress={() => router.push('/tax-details')} />
+        ) : null}
 
         <Button label={checking ? 'Checking…' : 'Check status'} icon="refresh" disabled={checking} onPress={check} />
         <Button label="Sign out" variant="secondary" onPress={() => void logout()} />

@@ -27,6 +27,8 @@ import type {
   PartnerScheduleMatrix,
   PartnerServiceDetail,
   PartnerServiceInput,
+  PartnerTaxInput,
+  PartnerTaxResponse,
   PartnerUpdateInput,
   UpdatePartnerScheduleInput,
 } from '@applyfields/types';
@@ -46,6 +48,7 @@ import {
   partnerRegisterSchema,
   partnerServiceInputSchema,
   PartnersService,
+  partnerTaxSchema,
   partnerUpdateSchema,
   updatePartnerScheduleSchema,
 } from './partners.service.js';
@@ -109,6 +112,22 @@ export class PartnersController {
     @Body(new ZodPipe(partnerUpdateSchema)) body: PartnerUpdateInput,
   ): Promise<PartnerDetail> {
     return this.partnersService.updateProfile(req.user.userId, body);
+  }
+
+  /** PAN, GST and bank details (owner only; the account number comes back as its last 4 digits). */
+  @Get('me/tax')
+  @UseGuards(AuthGuard)
+  async getMyTax(@Req() req: AuthenticatedRequest): Promise<PartnerTaxResponse> {
+    return this.partnersService.getTax(req.user.userId);
+  }
+
+  @Put('me/tax')
+  @UseGuards(AuthGuard)
+  async saveMyTax(
+    @Req() req: AuthenticatedRequest,
+    @Body(new ZodPipe(partnerTaxSchema)) body: PartnerTaxInput,
+  ): Promise<PartnerTaxResponse> {
+    return this.partnersService.saveTax(req.user.userId, body);
   }
 
   @Get('me/services')

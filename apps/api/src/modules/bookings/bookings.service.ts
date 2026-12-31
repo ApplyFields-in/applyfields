@@ -39,6 +39,7 @@ import {
   buildDaySlots,
   countBookings,
   istDay,
+  LIVE_SERVICE,
   matchesSlot,
 } from '../partners/partners.service.js';
 import type { request_status } from '../../generated/prisma/enums.js';
@@ -304,12 +305,14 @@ export class BookingsService {
 
     let initialQuotedPaise: number | null = null;
     if (input.partner_service_id) {
-      const partnerService = await this.prisma.partner_services.findUnique({
-        where: { id: input.partner_service_id },
+      // This centre's own service, switched on and approved by staff (what the public directory shows).
+      const partnerService = await this.prisma.partner_services.findFirst({
+        where: { id: input.partner_service_id, partner_id: partner.id, ...LIVE_SERVICE },
       });
-      if (partnerService && partnerService.charge_paise) {
-        initialQuotedPaise = partnerService.charge_paise;
+      if (!partnerService) {
+        throw new BadRequestException('This service is not available at this centre right now. Please pick another one.');
       }
+      initialQuotedPaise = partnerService.charge_paise || null;
     }
 
     const created = await this.prisma.$transaction(async (tx) => {

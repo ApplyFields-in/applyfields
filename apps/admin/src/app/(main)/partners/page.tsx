@@ -24,7 +24,9 @@ export default async function PartnersAdminPage({
 
   const query = new URLSearchParams();
   if (q) query.set('q', q);
-  if (status) query.set('status', status);
+  // 'services' = approved centres with services waiting for approval.
+  if (status === 'services') query.set('services', 'pending');
+  else if (status) query.set('status', status);
   if (page > 1) query.set('page', String(page));
 
   const data = await apiGet<AdminPartnerListResponse>(
@@ -119,7 +121,7 @@ export default async function PartnersAdminPage({
 
       <div className="space-y-5">
         {/* Top KPI counters */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           <StatCard
             label="All Applications"
             count={displayData.total}
@@ -139,6 +141,13 @@ export default async function PartnersAdminPage({
             active={status === 'verified'}
             href={buildUrl({ status: 'verified' })}
             tone="teal"
+          />
+          <StatCard
+            label="Services to approve"
+            count={displayData.items.reduce((n, p) => n + (p.verification_status === 'verified' ? p.pending_services_count : 0), 0)}
+            active={status === 'services'}
+            href={buildUrl({ status: 'services' })}
+            tone="celadon"
           />
           <StatCard
             label="Rejected"

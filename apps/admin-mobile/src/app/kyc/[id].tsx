@@ -7,7 +7,14 @@
  * - Approve & list is enabled only when every required document is verified; rejecting the partner
  *   needs a note, because the partner sees it (PATCH /admin/partners/:id/verify).
  */
-import type { PartnerDetail, PartnerDocumentSummary, PartnerVerificationStatus } from '@applyfields/types';
+import type {
+  AdminPartnerServiceVerifyInput,
+  PartnerDetail,
+  PartnerDocumentSummary,
+  PartnerServiceDetail,
+  PartnerTaxResponse,
+  PartnerVerificationStatus,
+} from '@applyfields/types';
 import { CENTRE_KYC_DOCUMENTS, COLLEGE_KYC_DOCUMENTS } from '@applyfields/types/src/partner-documents';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -50,6 +57,7 @@ export default function KycInspector() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { data: p, error, loading, setData } = useApi<PartnerDetail>(`/admin/partners/${id}`);
+  const { data: tax } = useApi<PartnerTaxResponse>(`/admin/partners/${id}/tax`);
   const [page, setPage] = useState(0);
   const [zoom, setZoom] = useState<{ uri: string; title: string } | null>(null);
   const [note, setNote] = useState('');
@@ -95,6 +103,28 @@ export default function KycInspector() {
     // Verified → straight on to the next document still to check.
     if (status === 'verified' && page < rows.length - 1) setPage(page + 1);
   }
+
+  async function reviewServices(ids: string[], status: 'verified' | 'rejected') {
+    if (status === 'rejected' && !note.trim()) {
+      return setActionError('Write a note first: the centre sees why the service was rejected.');
+    }
+    setBusy(`services:${status}`);
+    setActionError(null);
+    const body: AdminPartnerServiceVerifyInput = {
+      service_ids: ids,
+      status,
+      note: status === 'rejected' ? note.trim() : undefined,
+    };
+    const res = await api.patch<PartnerServiceDetail[]>(`/admin/partners/${p!.id}/services/verify`, body);
+    setBusy(null);
+    if (!res.data) return setActionError(res.error);
+    const services = res.data;
+    setData((prev) => prev && { ...prev, services });
+    if (status === 'rejected') setNote('');
+  }
+
+  const waiting = p.services.filter((x) => x.approval_status === 'pending');
+  const taxDetails = tax?.details;
 
   async function decide(verification_status: PartnerVerificationStatus) {
     if (verification_status === 'rejected' && !note.trim()) {
@@ -241,6 +271,70 @@ export default function KycInspector() {
           )}
           <Fact icon="time-outline" text={`Joined ${shortDate(p.created_at)}`} />
         </View>
+
+        {!isInstitutionType(p.type) ? (
+          <>
+            {tax ? (
+              <View style={s.facts}>
+                <Text style={s.docTitle}>Tax and bank details</Text>
+                {taxDetails ? (
+                  <>
+                    <Fact icon="card-outline" text={`PAN ${taxDetails.pan}`} />
+                    <Fact icon="receipt-outline" text={taxDetails.gstin ? `GSTIN ${taxDetails.gstin}` : 'Not registered for GST'} />
+                    <Fact
+                      icon="business-outline"
+                      text={`${taxDetails.account_holder} · ${taxDetails.ifsc} · account ${taxDetails.bank_account ?? `ending ${taxDetails.bank_account_last4}`}`}
+                    />
+                  </>
+                ) : (
+                  <Muted>Not given yet. Tax and payouts need them.</Muted>
+                )}
+              </View>
+            ) : null}
+
+            <View style={s.facts}>
+              <Text style={s.docTitle}>Services to approve</Text>
+              <Muted>Citizens see and book only approved services. To reject one, write the note below first.</Muted>
+              {p.services.length === 0 ? <Muted>No services added yet.</Muted> : null}
+              {waiting.length > 1 ? (
+                <Button
+                  label={`Approve all ${waiting.length} waiting`}
+                  disabled={!!busy}
+                  onPress={() => void reviewServices(waiting.map((x) => x.id), 'verified')}
+                />
+              ) : null}
+              {p.services.map((svc) => (
+                <View key={svc.id} style={s.service}>
+                  <View style={s.docHead}>
+                    <Text style={[s.factText, { fontWeight: '700' }]}>{svc.name}</Text>
+                    <Badge
+                      label={{ pending: 'To check', verified: 'Approved', rejected: 'Rejected' }[svc.approval_status]}
+                      color={STATUS_COLOR[svc.approval_status]}
+                    />
+                  </View>
+                  <Muted>
+                    {[
+                      svc.charge_paise != null ? `₹${svc.charge_paise / 100}` : svc.charge_text || 'No price set',
+                      svc.is_active ? null : 'Paused by the centre',
+                      svc.description,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </Muted>
+                  {svc.approval_note ? <Muted>Reason given: {svc.approval_note}</Muted> : null}
+                  <View style={s.decide}>
+                    {svc.approval_status !== 'rejected' ? (
+                      <Button label="Reject" variant="danger" disabled={!!busy} onPress={() => void reviewServices([svc.id], 'rejected')} style={{ flex: 1 }} />
+                    ) : null}
+                    {svc.approval_status !== 'verified' ? (
+                      <Button label="Approve" disabled={!!busy} onPress={() => void reviewServices([svc.id], 'verified')} style={{ flex: 1 }} />
+                    ) : null}
+                  </View>
+                </View>
+              ))}
+            </View>
+          </>
+        ) : null}
       </ScrollView>
 
       {/* Decision bar */}
@@ -334,6 +428,7 @@ const s = StyleSheet.create({
   decide: { flexDirection: 'row', gap: S.sm },
   facts: { margin: S.lg, padding: S.md, gap: S.xs, borderRadius: R.lg, backgroundColor: C.white, borderWidth: 1, borderColor: C.line },
   fact: { flexDirection: 'row', alignItems: 'center', gap: S.sm, paddingVertical: 4 },
+  service: { gap: S.xs, paddingVertical: S.sm, borderTopWidth: 1, borderTopColor: C.line },
   factText: { flex: 1, color: C.navy, fontSize: 14 },
   bottom: {
     gap: S.sm,

@@ -1,5 +1,6 @@
 /** Edit the centre's public details and GPS pin. PATCH /partners/me. */
 import type { PartnerDetail, PartnerUpdateInput } from '@applyfields/types';
+import { MAX_SERVED_PINS, parsePinCodes } from '@applyfields/types/src/partner-tax';
 import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -26,6 +27,10 @@ export default function CentreProfile() {
     state_code: partner?.state_code ?? '',
     pincode: partner?.pincode ?? '',
   });
+  // Older sign-ups also saved city names here: only PIN codes are kept.
+  const [servedPins, setServedPins] = useState(
+    (partner?.service_areas ?? []).filter((a) => PIN_RE.test(a) && a !== partner?.pincode).join(', '),
+  );
   const [gps, setGps] = useState(
     partner?.latitude != null && partner.longitude != null
       ? { latitude: partner.latitude, longitude: partner.longitude }
@@ -60,6 +65,10 @@ export default function CentreProfile() {
     if (f.pincode && !PIN_RE.test(f.pincode.trim())) return setError('Enter the 6-digit PIN code.');
     if (f.state_code && !/^[A-Za-z]{2}$/.test(f.state_code.trim())) return setError('State code is two letters.');
     if (f.address.trim().length < 3) return setError('Enter the full address.');
+    const served = parsePinCodes(servedPins);
+    if (!served || served.length > MAX_SERVED_PINS) {
+      return setError(`Other PIN codes you serve: up to ${MAX_SERVED_PINS} six-digit PIN codes, with commas between them.`);
+    }
 
     // Blank optional fields are left out rather than sent as "" (the API rejects short strings).
     const body: PartnerUpdateInput = {
@@ -73,6 +82,7 @@ export default function CentreProfile() {
       district: f.district.trim() || undefined,
       state_code: f.state_code.trim().toUpperCase() || undefined,
       pincode: f.pincode.trim() || undefined,
+      service_areas: served,
       ...(gps ?? {}),
     };
     setBusy(true);
@@ -131,6 +141,14 @@ export default function CentreProfile() {
             <Field label="PIN code" value={f.pincode} onChangeText={set('pincode')} keyboardType="number-pad" maxLength={6} />
           </View>
         </View>
+        <Field
+          label="Other PIN codes you serve (optional)"
+          value={servedPins}
+          onChangeText={setServedPins}
+          placeholder="500038, 500072"
+          hint="People searching these PIN codes will find your centre too."
+          keyboardType="numbers-and-punctuation"
+        />
       </Card>
       <ErrorNote text={error} />
       <Button label={busy ? 'Saving…' : 'Save details'} disabled={busy} onPress={save} />

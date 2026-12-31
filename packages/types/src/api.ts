@@ -16,6 +16,8 @@ import type {
   UpdateKind,
 } from './opportunity.js';
 
+import type { PartnerTaxInput } from './partner-tax.js';
+
 export interface ApiHealth {
   status: 'ok';
   service: string;
@@ -1420,9 +1422,13 @@ export interface PartnerServiceSummary {
   charge_text: string | null;
   estimated_time_text: string | null;
   is_active: boolean;
+  /** Staff approve each service; citizens only ever get 'verified' ones. */
+  approval_status: PartnerVerificationStatus;
 }
 
 export interface PartnerServiceDetail extends PartnerServiceSummary {
+  /** Staff's reason when the service was rejected. */
+  approval_note: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -1556,6 +1562,8 @@ export interface PartnerRegistrationInput {
   institution_id?: string;
   /** Shops: services ticked at sign-up (service_id for catalog services); price in paise, optional. */
   services?: Array<{ name: string; service_id?: string; charge_paise?: number }>;
+  /** Shops: PAN, GST and bank details. Can be given later (PUT /partners/me/tax). */
+  tax?: PartnerTaxInput;
 }
 
 export interface PartnerUpdateInput {
@@ -1573,6 +1581,8 @@ export interface PartnerUpdateInput {
   longitude?: number;
   working_hours?: Record<string, string[]>;
   is_available?: boolean;
+  /** Other PIN codes the centre serves (replaces the saved list). */
+  service_areas?: string[];
 }
 
 export interface PartnerServiceInput {
@@ -1589,6 +1599,8 @@ export interface AdminPartnerItem extends PartnerSummary {
   owner_user_id?: string | null;
   owner_user_email?: string | null;
   documents_count: number;
+  /** Switched-on services waiting for staff approval. */
+  pending_services_count: number;
   created_at: string;
   updated_at: string;
 }
@@ -1596,6 +1608,13 @@ export interface AdminPartnerItem extends PartnerSummary {
 export interface AdminPartnerListResponse {
   total: number;
   items: AdminPartnerItem[];
+}
+
+export interface AdminPartnerServiceVerifyInput {
+  service_ids: string[];
+  status: 'verified' | 'rejected';
+  /** Needed to reject: the centre sees it. */
+  note?: string;
 }
 
 export interface AdminPartnerVerifyInput {
