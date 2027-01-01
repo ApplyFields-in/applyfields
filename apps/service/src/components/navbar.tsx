@@ -4,7 +4,7 @@ import Image from 'next/image';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ShoppingBag, User, ArrowUpRight, LogOut, ChevronDown, MapPin, FileCheck2 } from 'lucide-react';
+import { ShoppingBag, User, ArrowUpRight, LogOut, ChevronDown, CircleHelp, MapPin, FileCheck2 } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { MAIN_WEB_URL } from '@/lib/api';
 import { useCart } from '@/lib/cart-context';
@@ -71,6 +71,9 @@ export function Navbar() {
               <a href={`${MAIN_WEB_URL}/apply`} className={`rounded px-2 py-1.5 text-zinc-600 hover:text-zinc-900 ${focusRing}`}>
                 {tr('Apply', 'దరఖాస్తు')}
               </a>
+              <Link href="/faq" aria-current={pathname === '/faq' ? 'page' : undefined} className={`rounded px-2 py-1.5 text-zinc-600 hover:text-zinc-900 aria-[current=page]:font-medium aria-[current=page]:text-zinc-900 ${focusRing}`}>
+                {tr('FAQs', 'తరచూ అడిగే ప్రశ్నలు')}
+              </Link>
             </div>
           </div>
 
@@ -85,11 +88,16 @@ export function Navbar() {
               <span className="hidden xl:inline">{t('myBookings')}</span>
             </Link>
 
+            {/* Below lg the links on the left are hidden, so FAQs is an icon here */}
+            <Link href="/faq" className={`${ghost} inline-flex px-1.5! lg:hidden`} title={tr('FAQs', 'తరచూ అడిగే ప్రశ్నలు')} aria-label={tr('FAQs', 'తరచూ అడిగే ప్రశ్నలు')}>
+              <CircleHelp className="size-4 shrink-0" />
+            </Link>
+
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setShowLangMenu(!showLangMenu)}
-                className={`${ghost} inline-flex`}
+                className={`${ghost} inline-flex max-sm:px-1.5!`}
                 aria-expanded={showLangMenu}
                 title={t('languageSelect')}
               >
@@ -119,7 +127,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className={`ml-1 inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg bg-crimson px-3.5 text-sm font-medium text-white hover:bg-burgundy ${focusRing}`}
+              className={`ml-1 inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg bg-crimson px-3 text-sm sm:px-3.5 font-medium text-white hover:bg-burgundy ${focusRing}`}
             >
               <ShoppingBag className="size-4" />
               <span className="hidden sm:inline">{t('cart')}</span>

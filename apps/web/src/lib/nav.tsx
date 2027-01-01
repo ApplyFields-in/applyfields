@@ -5,6 +5,7 @@ import {
   Bell,
   Bookmark,
   Briefcase,
+  CircleHelp,
   ClipboardList,
   FileDown,
   FileText,
@@ -52,6 +53,7 @@ export const NAV: NavGroup[] = [
     items: [
       { href: '/profile', label: 'Profile', icon: <UserRound /> },
       { href: '/account', label: 'Account & plans', icon: <Settings /> },
+      { href: '/faq', label: 'FAQs', icon: <CircleHelp /> },
       { href: '/help', label: 'Help centre', icon: <LifeBuoy /> },
     ],
   },

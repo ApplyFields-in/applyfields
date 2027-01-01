@@ -5,6 +5,7 @@ import {
   Briefcase,
   Building,
   ClipboardList,
+  CircleHelp,
   Clock,
   Compass,
   CreditCard,
@@ -108,6 +109,7 @@ const PAGE = {
   reports: { href: '/reports', label: 'Reports', icon: <Flag /> },
   audit: { href: '/audit', label: 'Activity log', icon: <ScrollText /> },
   scheduled: { href: '/scheduled-tasks', label: 'Scheduled jobs', icon: <Clock /> },
+  faq: { href: '/faq', label: 'FAQs', icon: <CircleHelp /> },
 };
 const home = (item: (typeof PAGE)[keyof typeof PAGE]) => ({ ...item, exact: true });
 
@@ -119,21 +121,21 @@ export const SUPER_ADMIN_NAV: NavGroup[] = [
   { label: 'Citizen services', items: [PAGE.services, PAGE.assistance, PAGE.support, PAGE.disputes, PAGE.payments] },
   { label: 'Colleges & careers', items: [PAGE.colleges, PAGE.careers] },
   { label: 'Insights', items: [PAGE.analytics, PAGE.reports, PAGE.audit] },
-  { label: 'People & settings', items: [PAGE.users, PAGE.staff, PAGE.notifications, PAGE.scheduled] },
+  { label: 'People & settings', items: [PAGE.users, PAGE.staff, PAGE.notifications, PAGE.scheduled, PAGE.faq] },
 ];
 
 /** Support staff: partners. */
 export const PARTNERS_NAV: NavGroup[] = [
   { items: [PAGE.centres, PAGE.collegePartners, PAGE.enquiries, PAGE.partnerMap] },
   { label: 'Support', items: [PAGE.assistance, PAGE.support, PAGE.users] },
-  { label: 'Records', items: [PAGE.payments, PAGE.reports, PAGE.audit] },
+  { label: 'Records', items: [PAGE.payments, PAGE.reports, PAGE.audit, PAGE.faq] },
 ];
 
 /** Support staff: citizen services. */
 export const SERVICES_NAV: NavGroup[] = [
   { items: [home(PAGE.services)] },
   { label: 'Support', items: [PAGE.assistance, PAGE.support, PAGE.users] },
-  { label: 'Records', items: [PAGE.reports, PAGE.payments, PAGE.audit] },
+  { label: 'Records', items: [PAGE.reports, PAGE.payments, PAGE.audit, PAGE.faq] },
 ];
 
 /** Reviewers / editors: jobs, exams, scholarships, admissions. */
@@ -148,7 +150,7 @@ export const APPLY_NAV: NavGroup[] = [
       { href: '/opportunities?type=admission', label: 'Admissions', icon: <GraduationCap /> },
     ],
   },
-  { label: 'Tools', items: [PAGE.scrapers, PAGE.updates, PAGE.analytics, PAGE.audit] },
+  { label: 'Tools', items: [PAGE.scrapers, PAGE.updates, PAGE.analytics, PAGE.audit, PAGE.faq] },
 ];
 
 /** Reviewers / editors: colleges and careers. */
@@ -162,7 +164,7 @@ export const CAREER_NAV: NavGroup[] = [
       PAGE.updates,
     ],
   },
-  { label: 'Insights', items: [PAGE.analytics, PAGE.audit] },
+  { label: 'Insights', items: [PAGE.analytics, PAGE.audit, PAGE.faq] },
 ];
 
 /** Helper to retrieve the appropriate navigation menu for a department */

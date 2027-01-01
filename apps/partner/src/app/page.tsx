@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import type { PartnerDirectoryResponse } from '@applyfields/types';
 import { apiGet } from '@/lib/api';
 import { partnerHome, usePartnerAuth } from '@/lib/auth-context';
 import { DeskPreview } from '@/components/desk-preview';
+import { PublicHeader } from '@/components/public-header';
 import { StepArt, type StepArtKind } from '@/components/step-art';
 
 /* Public home of the partner portal: centres and colleges deciding whether to join.
@@ -45,39 +45,7 @@ export default function PartnerLandingPage() {
 
   return (
     <div className="min-h-screen bg-white text-zinc-900">
-      <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/95 backdrop-blur">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-8" aria-label="Main">
-          <Link href="/" className={`flex items-center gap-2.5 rounded ${focusRing}`}>
-            <Image src="/logo-mark.png" alt="" width={28} height={28} className="size-7 object-contain" priority />
-            <span className="text-[15px] font-semibold tracking-tight">
-              ApplyFields <span className="hidden font-normal text-zinc-500 sm:inline">Partners</span>
-            </span>
-          </Link>
-
-          <div className="flex items-center gap-1 text-sm">
-            <a href="#how" className={`hidden rounded px-3 py-2 text-zinc-600 hover:text-zinc-900 md:block ${focusRing}`}>
-              How it works
-            </a>
-            <a href="#colleges" className={`hidden rounded px-3 py-2 text-zinc-600 hover:text-zinc-900 md:block ${focusRing}`}>
-              For colleges
-            </a>
-            {signedIn ? (
-              <Link href={deskHref} className={`ml-2 rounded-lg bg-zinc-900 px-4 py-2 font-medium text-white hover:bg-zinc-700 ${focusRing}`}>
-                Go to your desk
-              </Link>
-            ) : (
-              <>
-                <Link href="/login" className={`rounded px-3 py-2 font-medium text-zinc-900 ${focusRing}`}>
-                  Sign in
-                </Link>
-                <Link href="/onboard" className={`ml-1 rounded-lg bg-zinc-900 px-4 py-2 font-medium text-white hover:bg-zinc-700 ${focusRing}`}>
-                  Register
-                </Link>
-              </>
-            )}
-          </div>
-        </nav>
-      </header>
+      <PublicHeader />
 
       <main>
         {/* Hero: the promise on the left, the desk itself on the right */}

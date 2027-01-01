@@ -5,7 +5,7 @@ import { GLIDE_PILL_CLASS, useGlide } from '@applyfields/ui';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowUpRight, BookOpen, Compass, Lightbulb, LogOut, Route, University, User, UserRound } from 'lucide-react';
+import { ArrowUpRight, BookOpen, CircleHelp, Compass, Lightbulb, LogOut, Route, University, User, UserRound } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { MAIN_WEB_URL, goToMainSite } from '@/lib/urls';
 
@@ -15,6 +15,7 @@ const SECTIONS = [
   { href: '/skills', label: 'Skills', icon: Lightbulb },
   { href: '/courses', label: 'Courses', icon: BookOpen },
   { href: '/colleges', label: 'Colleges', icon: University },
+  { href: '/faq', label: 'FAQs', icon: CircleHelp },
 ];
 
 export function Navbar() {

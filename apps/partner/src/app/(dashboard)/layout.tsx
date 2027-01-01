@@ -12,6 +12,7 @@ import {
   Calendar,
   Camera,
   Compass,
+  CircleHelp,
   FileCheck2,
   Layers,
   LayoutDashboard,
@@ -77,6 +78,7 @@ export default function PartnerDashboardLayout({
           { name: 'Services & Rates', href: '/services', icon: Layers, badge: undefined },
           { name: 'Schedule', href: '/schedule', icon: Calendar, badge: undefined },
           { name: 'Messages', href: '/messages', icon: MessageSquare, badge: undefined },
+          { name: 'FAQs', href: '/faq', icon: CircleHelp, badge: undefined },
           {
             name: activeRole === 'staff' ? 'Cash Drawer (Locked)' : 'Settlement',
             href: '/settlement',

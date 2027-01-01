@@ -21,51 +21,10 @@ import {
 } from 'lucide-react';
 import { apiPost } from '@/lib/api';
 import { useLanguage } from '@/lib/i18n/language-context';
+import { FAQS } from '@/lib/faqs';
+import { FaqAnswer } from '@applyfields/ui';
 
-interface FaqItem {
-  question: string;
-  answer: string;
-  category: string;
-}
-
-const FAQS: FaqItem[] = [
-  {
-    category: 'Applying & Links',
-    question: 'Is ApplyFields an official government website?',
-    answer:
-      'No. ApplyFields is an independent guidance and discovery platform for Indian citizens and students. We never host payment gateways for official application fees or issue admit cards ourselves. Every opportunity listing displays a direct, verified link to the official commission portal (such as ssc.gov.in, upsc.gov.in, or state recruitment portals).',
-  },
-  {
-    category: 'Applying & Links',
-    question: 'How do you verify official links?',
-    answer:
-      'Our team and automated scrapers verify government domain origins (.gov.in, .nic.in, or accredited university domains). We reject phishing portals, unofficial private job boards, and unauthorized intermediaries.',
-  },
-  {
-    category: 'Eligibility',
-    question: 'How does the Eligibility Check work?',
-    answer:
-      'We compare your date of birth, highest completed educational qualification, social reservation category (General, OBC, SC, ST, EWS), and state domicile against the exact eligibility clauses in the official notification. Age relaxations (e.g. +3 years for OBC, +5 years for SC/ST) are calculated against the specific cut-off date stated in the gazette notice.',
-  },
-  {
-    category: 'Notifications',
-    question: 'When will I receive deadline reminders?',
-    answer:
-      'When you save a recruitment notice and enable notifications, you receive reminders 7 days, 3 days, and 24 hours before the application window closes. You will also receive alerts when hall tickets/admit cards or final results are published.',
-  },
-  {
-    category: 'Documents',
-    question: 'Are my uploaded certificates and resumes safe?',
-    answer:
-      'Yes. Your documents in My Documents are stored in an encrypted, private vault accessible only by you. We mask sensitive identifiers such as Aadhaar numbers to the last 4 digits.',
-  },
-  {
-    category: 'Pipeline Tracker',
-    question: 'Does the Application Tracker sync with the exam board automatically?',
-    answer:
-      'The Application Tracker is a self-tracked pipeline for personal planning. Because government portals do not offer citizen APIs, stages (Planning, Applied, Exam Date, Roll Number) are entered by you to keep your deadlines and credentials safe in one place.',
-  },
-];
+const QUESTIONS = FAQS.flatMap((g) => g.items.map((item) => ({ ...item, category: g.title })));
 
 export default function HelpPage() {
   const { t } = useLanguage();
@@ -86,12 +45,8 @@ export default function HelpPage() {
   const [contactSubmitting, setContactSubmitting] = useState(false);
   const [contactFeedback, setContactFeedback] = useState<{ text: string; ticketId?: string; error?: boolean } | null>(null);
 
-  const filteredFaqs = FAQS.filter(
-    (f) =>
-      f.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      f.answer.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      f.category.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const query = searchQuery.trim().toLowerCase();
+  const filteredFaqs = QUESTIONS.filter((f) => [f.q, f.a, f.category, ...(f.steps ?? [])].some((text) => text.toLowerCase().includes(query)));
 
   const toggleFaq = (idx: number) => {
     setOpenIdx(openIdx === idx ? null : idx);
@@ -212,7 +167,7 @@ export default function HelpPage() {
               const isOpen = openIdx === idx;
               return (
                 <div
-                  key={faq.question}
+                  key={faq.q}
                   className="rounded-2xl border border-[#c4d2e3] bg-white transition shadow-xs"
                 >
                   <button
@@ -220,7 +175,7 @@ export default function HelpPage() {
                     onClick={() => toggleFaq(idx)}
                     className="flex w-full items-center justify-between p-4 text-left font-bold text-xs sm:text-sm text-[#082046]"
                   >
-                    <span className="pr-4">{faq.question}</span>
+                    <span className="pr-4">{faq.q}</span>
                     {isOpen ? (
                       <ChevronUp className="size-4 text-[#0e7bf4] shrink-0" />
                     ) : (
@@ -233,7 +188,7 @@ export default function HelpPage() {
                       <span className="mb-2 inline-block rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-[#0e7bf4]">
                         {faq.category}
                       </span>
-                      <p>{faq.answer}</p>
+                      <FaqAnswer item={faq} />
                     </div>
                   )}
                 </div>

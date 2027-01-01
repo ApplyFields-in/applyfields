@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { MAIN_WEB_URL } from '@/lib/api';
 
 // Public pages only; the operator and institution desks render their own footer.
-const PUBLIC_PATHS = ['/', '/onboard', '/login', '/under-review', '/institution/onboard', '/institution/under-review'];
+const PUBLIC_PATHS = ['/', '/faq', '/onboard', '/login', '/under-review', '/institution/onboard', '/institution/under-review'];
 
 export function Footer() {
   const pathname = usePathname();
@@ -45,7 +45,8 @@ export function Footer() {
             <ul className="space-y-2">
               <li><Link href="/login" className="hover:text-zinc-900">Operator login</Link></li>
               <li><Link href="/" className="hover:text-zinc-900">How it works</Link></li>
-              <li><a href={`${MAIN_WEB_URL}/help`} className="hover:text-zinc-900">Help &amp; FAQs</a></li>
+              <li><Link href="/faq" className="hover:text-zinc-900">FAQs</Link></li>
+              <li><a href={`${MAIN_WEB_URL}/help`} className="hover:text-zinc-900">Help</a></li>
             </ul>
           </div>
 
