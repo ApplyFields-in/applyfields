@@ -1,9 +1,8 @@
 'use client';
 
 import type { BookingDetail, PartnerServiceDetail } from '@applyfields/types';
-import { ArrowRight, Camera, Check, CreditCard, Layers, QrCode, Receipt, User } from 'lucide-react';
+import { ArrowRight, Check, CreditCard, Layers, QrCode, Receipt, User } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { createWalkIn, listPartnerBookings, listPartnerServices } from '@/lib/api';
 
@@ -21,7 +20,6 @@ const isTodaysWalkIn = (b: BookingDetail) =>
  * Services come from the centre's own rate card; the operator confirms what was actually collected.
  */
 export function CounterClient() {
-  const router = useRouter();
   const [services, setServices] = useState<PartnerServiceDetail[] | null>(null);
   const [today, setToday] = useState<BookingDetail[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -51,7 +49,7 @@ export function CounterClient() {
     if (svc?.charge_paise != null) setAmount(String(svc.charge_paise / 100));
   }
 
-  async function save(openScanner: boolean) {
+  async function save() {
     const phone = mobile.replace(/\D/g, '');
     const rupees = Number(amount);
     const svc = services?.find((s) => s.id === serviceId);
@@ -82,11 +80,6 @@ export function CounterClient() {
     setAmount('');
     setServiceId('');
     setOtherName('');
-    if (openScanner) {
-      router.push(
-        `/scanner?token=${token(booking.id)}&name=${encodeURIComponent(citizenName.trim())}&service=${encodeURIComponent(serviceName)}`,
-      );
-    }
   }
 
   const input =
@@ -101,12 +94,6 @@ export function CounterClient() {
             Register citizens who come in person. Each walk-in is saved to your Bookings and counts in Earnings once completed.
           </p>
         </div>
-        <Link
-          href="/scanner"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#F5F5F5] border border-zinc-200 px-4 py-2.5 text-xs font-bold text-zinc-900 hover:bg-[#EAEAEA] transition"
-        >
-          <Camera className="size-4 text-zinc-900" /> Open document scanner
-        </Link>
       </div>
 
       {saved && (
@@ -228,18 +215,10 @@ export function CounterClient() {
             <button
               type="button"
               disabled={saving}
-              onClick={() => void save(true)}
+              onClick={() => void save()}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-zinc-800 transition disabled:opacity-60"
             >
-              <Camera className="size-4" /> {saving ? 'Saving…' : 'Save & open scanner'}
-            </button>
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => void save(false)}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-[#F5F5F5] px-4 py-2 text-xs font-bold text-zinc-900 hover:bg-[#EAEAEA] transition disabled:opacity-60"
-            >
-              <ArrowRight className="size-4 text-zinc-900" /> Save walk-in
+              <ArrowRight className="size-4" /> {saving ? 'Saving…' : 'Save walk-in'}
             </button>
           </section>
 

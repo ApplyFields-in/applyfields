@@ -107,13 +107,25 @@ const NOT_STARTED = new Set(['new', 'accepted']);
 const withStartCode = <T extends { id: string; status: string }>(b: T) =>
   ({ ...b, start_code: NOT_STARTED.has(b.status) ? startCode(b.id) : null });
 
+/**
+ * First event of a booking with several services or copies: "Booked: PAN card, 2 × Xerox".
+ * ponytail: the list lives in this server-written note; give it its own table when the full bill is built (K1).
+ */
+const BOOKED = 'Booked: ';
+
 export const createBookingSchema = z.object({
   partner_id: z.string().uuid(),
   partner_service_id: z.string().uuid().optional(),
   service_id: z.string().uuid().optional(),
   opportunity_id: z.string().uuid().optional(),
+  items: z
+    .array(z.object({ partner_service_id: z.string().uuid(), quantity: z.number().int().min(1).max(99) }))
+    .min(1)
+    .max(20)
+    .optional(),
   appointment_at: z.string().datetime().optional(),
-  user_note: z.string().trim().max(500).optional(),
+  // Holds the whole service form as JSON (PAN, print options…), so 500 was too short.
+  user_note: z.string().trim().max(4000).optional(),
   contact_phone: z.string().trim().regex(/^(\+91)?[6-9]\d{9}$/, 'Invalid Indian mobile number').optional(),
 });
 
@@ -320,15 +332,31 @@ export class BookingsService {
     }
 
     let initialQuotedPaise: number | null = null;
-    if (input.partner_service_id) {
-      // This centre's own service, switched on and approved by staff (what the public directory shows).
-      const partnerService = await this.prisma.partner_services.findFirst({
-        where: { id: input.partner_service_id, partner_id: partner.id, ...LIVE_SERVICE },
+    let booked: string | null = null;
+    const wanted =
+      input.items ?? (input.partner_service_id ? [{ partner_service_id: input.partner_service_id, quantity: 1 }] : []);
+    if (wanted.length) {
+      // This centre's own services, switched on and approved by staff (what the public directory shows).
+      const ids = [...new Set(wanted.map((i) => i.partner_service_id))];
+      const live = await this.prisma.partner_services.findMany({
+        where: { id: { in: ids }, partner_id: partner.id, ...LIVE_SERVICE },
+        select: { id: true, name: true, charge_paise: true },
       });
-      if (!partnerService) {
-        throw new BadRequestException('This service is not available at this centre right now. Please pick another one.');
+      const byId = new Map(live.map((s) => [s.id, s]));
+      const lines = wanted.map((i) => {
+        const service = byId.get(i.partner_service_id);
+        if (!service) {
+          throw new BadRequestException('This service is not available at this centre right now. Please pick another one.');
+        }
+        return { ...service, quantity: i.quantity };
+      });
+      // One service without a price: the total isn't known yet, so the centre quotes it.
+      if (lines.every((l) => l.charge_paise)) {
+        initialQuotedPaise = lines.reduce((sum, l) => sum + l.charge_paise! * l.quantity, 0);
       }
-      initialQuotedPaise = partnerService.charge_paise || null;
+      if (lines.length > 1 || lines[0].quantity > 1) {
+        booked = lines.map((l) => (l.quantity > 1 ? `${l.quantity} × ${l.name}` : l.name)).join(', ');
+      }
     }
 
     const created = await this.prisma.$transaction(async (tx) => {
@@ -340,7 +368,7 @@ export class BookingsService {
         data: {
           user_id: userId,
           partner_id: input.partner_id,
-          partner_service_id: input.partner_service_id ?? null,
+          partner_service_id: wanted[0]?.partner_service_id ?? null,
           service_id: input.service_id ?? null,
           opportunity_id: input.opportunity_id ?? null,
           status: 'new',
@@ -356,7 +384,7 @@ export class BookingsService {
           request_id: req.id,
           from_status: null,
           to_status: 'new',
-          note: 'Assistance request submitted by citizen.',
+          note: booked ? BOOKED + booked : 'Assistance request submitted by citizen.',
           actor_user_id: userId,
         },
       });
@@ -365,6 +393,7 @@ export class BookingsService {
     });
 
     const detail = this.mapToDetail(created);
+    if (booked) detail.service_name = booked; // `created` was read before its first event
     // The booking is saved either way; a failed alert only gets logged.
     void this.notifyCentreNewBooking(detail, userId).catch((err: Error) =>
       this.logger.warn(`New-booking alert failed for ${detail.id}: ${err.message}`),
@@ -1445,6 +1474,9 @@ export class BookingsService {
   // =========================================================================
 
   private mapToDetail(r: any): BookingDetail {
+    const booked: string | undefined = (r.service_request_events || []).find(
+      (e: any) => e.from_status === null && e.note?.startsWith(BOOKED),
+    )?.note;
     return {
       id: r.id,
       user_id: r.user_id,
@@ -1458,7 +1490,7 @@ export class BookingsService {
         ? `${r.partners.address}, ${r.partners.city || r.partners.district || ''}`
         : null,
       partner_service_id: r.partner_service_id,
-      service_name: r.partner_services?.name ?? null,
+      service_name: booked?.slice(BOOKED.length) ?? r.partner_services?.name ?? null,
       service_id: r.service_id,
       opportunity_id: r.opportunity_id,
       status: r.status as BookingRequestStatus,

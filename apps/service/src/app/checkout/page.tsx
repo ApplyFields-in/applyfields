@@ -26,6 +26,7 @@ import { createBooking, listMyAddresses, shareBookingDocuments } from '@/lib/api
 import type { SavedAddress } from '@applyfields/types';
 import { counterFeePaise } from '@applyfields/types/src/fees';
 import { ShareLockerDocuments } from '@/components/share-locker-documents';
+import { usePrintFiles } from '@/lib/use-print-files';
 import { trackServiceEvent } from '@/lib/analytics/tracker';
 import { addressLabel, useLanguage } from '@/lib/i18n';
 
@@ -54,6 +55,9 @@ export default function CheckoutPage() {
   const [selectedAddressId, setSelectedAddressId] = useState<string>('');
   const [intakePayload, setIntakePayload] = useState<CombinedIntakePayload>({});
   const [sharedDocIds, setSharedDocIds] = useState<string[]>([]);
+  const printFiles = usePrintFiles();
+  const printStates = Object.values(printFiles.status);
+  const sendingFiles = printStates.some((f) => f.state === 'sending');
   const [paymentMode, setPaymentMode] = useState<'counter' | 'online'>('counter');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -109,6 +113,11 @@ export default function CheckoutPage() {
       setSubmitError(tr('Please pick a time slot.', 'దయచేసి ఒక సమయం ఎంచుకోండి.'));
       return;
     }
+    const documentIds = [...new Set([...sharedDocIds, ...printStates.flatMap((f) => f.documentId ?? [])])];
+    if (documentIds.length > 15) {
+      setSubmitError(tr('You can send up to 15 files with one booking. Please remove some.', 'ఒక బుకింగ్‌తో 15 ఫైళ్ళ వరకే పంపగలరు. కొన్ని తీసేయండి.'));
+      return;
+    }
 
     // Check if partner has a valid database UUID
     const isUuid = !!partner?.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(partner.id);
@@ -133,10 +142,6 @@ export default function CheckoutPage() {
 
     if (isUuid && partner) {
       try {
-        const firstService = items[0];
-        const serviceUuid = firstService?.serviceId && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(firstService.serviceId)
-          ? firstService.serviceId
-          : undefined;
 
         const chosenAddr = savedAddresses.find((a) => a.id === selectedAddressId);
         const addrText = chosenAddr
@@ -145,7 +150,8 @@ export default function CheckoutPage() {
 
         const bookingRes = await createBooking({
           partner_id: partner.id,
-          partner_service_id: serviceUuid,
+          partner_service_id: items[0].serviceId,
+          items: items.map((it) => ({ partner_service_id: it.serviceId, quantity: it.quantity })),
           appointment_at: appointmentAt,
           contact_phone: cleanPhone,
           user_note: `Applicant: ${candidateName.trim()}; Contact: ${cleanPhone}${addrText}; Services: ${items.map((it) => `${it.quantity}x ${it.title}`).join(', ')}; Intake: ${JSON.stringify(intakePayload)}`,
@@ -203,11 +209,11 @@ export default function CheckoutPage() {
     });
 
     clearCart();
-    // The booking exists either way; a failed share shows on the booking page as "no documents shared".
-    if (sharedDocIds.length) await shareBookingDocuments(bookingRecordId, sharedDocIds).catch(() => null);
+    // The booking exists either way; if the files didn't go, the booking page says to bring them.
+    const shared = documentIds.length ? await shareBookingDocuments(bookingRecordId, documentIds) : null;
 
     setIsSubmitting(false);
-    router.push(`/bookings/${bookingRecordId}`);
+    router.push(`/bookings/${bookingRecordId}${shared?.error ? '?files=failed' : ''}`);
   }
 
   return (
@@ -320,6 +326,7 @@ export default function CheckoutPage() {
             <DynamicIntakeForm
               items={items}
               onChange={(payload) => setIntakePayload(payload)}
+              printFiles={user ? printFiles : undefined}
             />
             <ShareLockerDocuments signedIn={Boolean(user)} selected={sharedDocIds} onChange={setSharedDocIds} />
           </div>
@@ -452,12 +459,14 @@ export default function CheckoutPage() {
             {/* Confirm Button */}
             <button
               type="button"
-              disabled={isSubmitting}
+              disabled={isSubmitting || sendingFiles}
               onClick={handleConfirmBooking}
               className="cut-corner-btn w-full rounded-2xl bg-crimson py-3.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-burgundy active:scale-[0.99] transition disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {isSubmitting ? (
                 tr('Reserving Slot...', 'బుక్ అవుతోంది...')
+              ) : sendingFiles ? (
+                tr('Uploading your files...', 'మీ ఫైళ్ళు వెళ్తున్నాయి...')
               ) : (
                 <>
                   {tr('Confirm & Lock Slot', 'బుకింగ్ ఖరారు చేయండి')} <ArrowRight className="h-4 w-4" />

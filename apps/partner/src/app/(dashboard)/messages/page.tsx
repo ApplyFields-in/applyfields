@@ -350,7 +350,6 @@ export default function PartnerMessagesPage() {
             <span className="rounded-lg bg-[#F5F5F5] px-2 py-0.5 text-[11px] font-bold text-zinc-900">
               Live Real-Time
             </span>
-            <span className="text-xs text-zinc-500">Session 21 Operational Suite</span>
           </div>
           <h1 className="text-2xl font-bold text-zinc-900 tracking-tight mt-1">
             Citizen ↔ Partner Communication Desk
@@ -462,9 +461,9 @@ export default function PartnerMessagesPage() {
           {activeThread ? (
             <>
               {/* Chat Header */}
-              <div className="p-4 border-b border-zinc-200 bg-white flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
+              <div className="p-4 border-b border-zinc-200 bg-white flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <h2 className="font-bold text-sm text-zinc-900">{activeThread.citizenName}</h2>
                     <span className="font-mono text-xs font-bold text-zinc-900">
                       #{activeThread.token}
@@ -473,11 +472,11 @@ export default function PartnerMessagesPage() {
                       Confirmed Slot
                     </span>
                   </div>
-                  <div className="text-[11px] text-zinc-500 flex items-center gap-2">
+                  <div className="text-[11px] text-zinc-500 flex flex-wrap items-center gap-x-2">
                     <span>{activeThread.serviceTitle}</span>
                     <span>•</span>
                     <span className="text-zinc-700 font-mono flex items-center gap-1">
-                      <Clock className="h-3 w-3 text-zinc-900" /> {activeThread.slotTime} ({activeThread.slotDate})
+                      <Clock className="h-3 w-3 text-zinc-900" /> {activeThread.slotDate ? `${activeThread.slotTime} (${activeThread.slotDate})` : 'No time booked'}
                     </span>
                   </div>
                 </div>

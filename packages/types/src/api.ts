@@ -1748,6 +1748,8 @@ export interface BookingListResponse {
 export interface CreateBookingInput {
   partner_id: string;
   partner_service_id?: string;
+  /** Every service in the cart. The API prices them from the centre's rate card. */
+  items?: Array<{ partner_service_id: string; quantity: number }>;
   service_id?: string;
   opportunity_id?: string;
   appointment_at?: string;
