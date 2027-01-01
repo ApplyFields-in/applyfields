@@ -38,7 +38,7 @@ export default function Quiz() {
     setSaving(true);
     await saveAnswers({ stage, interests: picked }, signedIn);
     setSaving(false);
-    router.back();
+    router.dismissTo('/'); // the matches are on Discover, also when the quiz was opened from My path
   }
 
   return (

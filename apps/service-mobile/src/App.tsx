@@ -13,7 +13,8 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { SplitIntro } from './split-intro';
+import { KeyboardSpace } from './keyboard-space';
+import { SplashIntro } from './splash-intro';
 import { googleIdToken, googleSignInAvailable, googleSignOut } from './lib/google';
 import { registerForPush, unregisterPush } from './lib/push';
 import { WebView, type WebViewMessageEvent, type WebViewNavigation } from 'react-native-webview';
@@ -69,6 +70,8 @@ function ServiceWebShell() {
   const [canGoBack, setCanGoBack] = useState(false);
   const [loading, setLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const [startUrl, setStartUrl] = useState(SERVICE_URL);
+  const loadedRef = useRef(false);
 
   const lastResponse = Notifications.useLastNotificationResponse();
 
@@ -83,7 +86,9 @@ function ServiceWebShell() {
       const targetUrl = rawLink.startsWith('http')
         ? rawLink
         : `${SERVICE_URL}${rawLink.startsWith('/') ? rawLink : `/${rawLink}`}`;
-      webViewRef.current?.injectJavaScript?.(`window.location.assign(${JSON.stringify(targetUrl)}); true;`);
+      // Opened by the notification: there is no page to run script in yet, so start on the link itself.
+      if (loadedRef.current) webViewRef.current?.injectJavaScript?.(`window.location.assign(${JSON.stringify(targetUrl)}); true;`);
+      else setStartUrl(targetUrl);
     }
   }, [lastResponse]);
 
@@ -169,7 +174,7 @@ function ServiceWebShell() {
       ) : (
         <NativeWebView
           ref={webViewRef}
-          source={{ uri: SERVICE_URL }}
+          source={{ uri: startUrl }}
           style={styles.webview}
           javaScriptEnabled
           domStorageEnabled
@@ -185,10 +190,12 @@ function ServiceWebShell() {
           onLoadStart={() => setLoading(true)}
           onLoadEnd={() => {
             setLoading(false);
+            loadedRef.current = true;
             webViewRef.current?.injectJavaScript?.(AUTH_BRIDGE_SCRIPT);
           }}
           onError={() => {
             setLoading(false);
+            loadedRef.current = false;
             setHasError(true);
           }}
         />
@@ -206,8 +213,10 @@ function ServiceWebShell() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <ServiceWebShell />
-      <SplitIntro />
+      <KeyboardSpace>
+        <ServiceWebShell />
+      </KeyboardSpace>
+      <SplashIntro />
     </SafeAreaProvider>
   );
 }

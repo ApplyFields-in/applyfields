@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 
 import { refreshDeadlinesWidget } from '@/widgets/refresh';
 
-import { api, onSessionExpired, saveSession, setToken } from './api';
+import { api, onSessionExpired, saveSession, setToken, unreachable } from './api';
 import { clearPersonalOffline } from './offline';
 import { registerForPush, unregisterPush } from './push';
 import { clearApiCache } from './use-api';
@@ -67,17 +67,27 @@ if (googleSignInAvailable) {
   });
 }
 
+const RETRY_SECONDS = [5, 15, 30];
+
 const AuthContext = createContext<AuthValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [me, setMe] = useState<MeResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const reload = useCallback(async () => {
+  const loadMe = useCallback(async (attempt: number): Promise<void> => {
     const res = await api.get<MeResponse>('/me');
+    // The server can take longer than one request to wake up, and the phone may be offline. The saved
+    // session is still good then, so keep whoever is signed in and ask again in the background.
+    if (unreachable(res.status)) {
+      setLoading(false);
+      if (attempt < RETRY_SECONDS.length) setTimeout(() => void loadMe(attempt + 1), RETRY_SECONDS[attempt] * 1000);
+      return;
+    }
     setMe(res.data);
     setLoading(false);
   }, []);
+  const reload = useCallback(() => loadMe(0), [loadMe]);
 
   useEffect(() => {
     void reload();

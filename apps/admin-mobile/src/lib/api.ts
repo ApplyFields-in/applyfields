@@ -52,6 +52,9 @@ export async function saveSession(session: { accessToken?: string; refreshToken?
   if (session.refreshToken) await SecureStore.setItemAsync(REFRESH_KEY, session.refreshToken).catch(() => undefined);
 }
 
+/** No answer, too many requests or a server fault (Render waking up): says nothing about the session. */
+export const unreachable = (status: number) => status === 0 || status === 429 || status >= 500;
+
 export interface ApiResponse<T> {
   data: T | null;
   error: string | null;
@@ -99,6 +102,16 @@ async function refreshSession(): Promise<boolean | null> {
   return refreshing;
 }
 
+const expiredListeners = new Set<() => void>();
+
+/** Called when the API rejects the refresh token: the session ended without logout(). */
+export function onSessionExpired(fn: () => void): () => void {
+  expiredListeners.add(fn);
+  return () => {
+    expiredListeners.delete(fn);
+  };
+}
+
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 async function request<T>(
@@ -126,7 +139,13 @@ async function request<T>(
     if (res.status === 401 && !path.startsWith('/auth/')) {
       const refreshed = await refreshSession();
       if (refreshed) res = await send(await getToken());
-      else if (refreshed === false) await setToken(null); // offline (null) keeps the session
+      else if (refreshed === false) {
+        await setToken(null);
+        for (const fn of expiredListeners) fn();
+      } else {
+        // Could not reach the server to renew: that is a connection problem, not a sign-out.
+        return { data: null, error: 'No connection to ApplyFields. Check your internet and try again.', status: 0 };
+      }
     }
 
     const json = await res.json().catch(() => null);

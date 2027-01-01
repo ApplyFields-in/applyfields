@@ -65,6 +65,9 @@ export async function setLocale(locale: string): Promise<void> {
   await SecureStore.setItemAsync(LOCALE_KEY, locale).catch(() => undefined);
 }
 
+/** No answer, too many requests or a server fault (Render waking up): says nothing about the session. */
+export const unreachable = (status: number) => status === 0 || status === 429 || status >= 500;
+
 export interface ApiResponse<T> {
   data: T | null;
   error: string | null;
@@ -154,9 +157,11 @@ async function request<T>(
       const refreshed = await refreshSession();
       if (refreshed) res = await send(await getToken());
       else if (refreshed === false) {
-        // offline (null) keeps the session
         await setToken(null);
         for (const fn of expiredListeners) fn();
+      } else {
+        // Could not reach the server to renew: that is a connection problem, not a sign-out.
+        return { data: null, error: 'No connection to ApplyFields. Check your internet and try again.', status: 0 };
       }
     }
 

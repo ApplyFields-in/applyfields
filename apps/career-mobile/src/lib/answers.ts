@@ -28,7 +28,8 @@ export async function saveAnswers(answers: Answers, signedIn: boolean): Promise<
   await SecureStore.setItemAsync(KEY, JSON.stringify(answers)).catch(() => undefined);
   if (!signedIn) return;
   // POST replaces the whole profile, so start from what the website already saved.
-  const current = (await api.get<UserCareerProfile | null>('/career/profile/me')).data;
+  const { data: current, error } = await api.get<UserCareerProfile | null>('/career/profile/me');
+  if (error) return; // unknown profile: saving now would wipe what the website has
   await api.post('/career/profile/me', {
     ...(current ?? {}),
     education_stage: 'school',

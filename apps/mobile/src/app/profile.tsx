@@ -31,6 +31,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { KeyboardSpace } from '@/components/keyboard-space';
 import { ToolLinks } from '@/components/tool-links';
 import { NotificationRules } from '@/components/notification-rules';
 import { Badge, Button, Card, Loading, Muted, SectionTitle } from '@/components/ui';
@@ -428,228 +429,234 @@ export default function Profile() {
 
       {/* MODAL 1: Edit Personal Details */}
       <Modal visible={showPersonalModal} animationType="slide" transparent>
-        <View style={s.modalOverlay}>
-          <View style={s.modalBox}>
-            <View style={s.modalHeader}>
-              <Text style={s.modalTitle}>Edit Personal Details</Text>
-              <Pressable onPress={() => setShowPersonalModal(false)}>
-                <Ionicons name="close" size={22} color={C.navy} />
-              </Pressable>
-            </View>
-
-            <ScrollView contentContainerStyle={s.modalBody}>
-              <Text style={s.fieldLabel}>Full Name</Text>
-              <TextInput
-                value={fullName}
-                onChangeText={setFullName}
-                placeholder="Full Name as per records"
-                placeholderTextColor={C.muted}
-                style={s.input}
-              />
-
-              <Text style={s.fieldLabel}>Date of Birth (YYYY-MM-DD)</Text>
-              <TextInput
-                value={dob}
-                onChangeText={setDob}
-                placeholder="2002-05-15"
-                placeholderTextColor={C.muted}
-                style={s.input}
-              />
-
-              <Text style={s.fieldLabel}>Gender (male / female / other)</Text>
-              <TextInput
-                value={gender}
-                onChangeText={(v) => setGender(v.toLowerCase())}
-                placeholder="male / female / other"
-                placeholderTextColor={C.muted}
-                style={s.input}
-              />
-
-              <Text style={s.fieldLabel}>Social category (GEN / OBC / SC / ST / EWS)</Text>
-              <TextInput
-                value={category}
-                onChangeText={(v) => setCategory(v.trim().toUpperCase())}
-                placeholder="general / obc_ncl / sc / st / ews"
-                placeholderTextColor={C.muted}
-                style={s.input}
-              />
-
-              <Text style={s.fieldLabel}>Annual Family Income (INR)</Text>
-              <TextInput
-                value={familyIncome}
-                onChangeText={setFamilyIncome}
-                placeholder="e.g. 350000"
-                keyboardType="numeric"
-                placeholderTextColor={C.muted}
-                style={s.input}
-              />
-
-              <View style={s.modalActionRow}>
-                <Button
-                  label="Cancel"
-                  variant="secondary"
-                  onPress={() => setShowPersonalModal(false)}
-                  style={{ flex: 1 }}
-                />
-                <Button
-                  label={saving ? 'Saving…' : 'Save'}
-                  onPress={handleSavePersonal}
-                  disabled={saving}
-                  style={{ flex: 1 }}
-                />
+        <KeyboardSpace>
+          <View style={s.modalOverlay}>
+            <View style={s.modalBox}>
+              <View style={s.modalHeader}>
+                <Text style={s.modalTitle}>Edit Personal Details</Text>
+                <Pressable onPress={() => setShowPersonalModal(false)}>
+                  <Ionicons name="close" size={22} color={C.navy} />
+                </Pressable>
               </View>
-            </ScrollView>
+
+              <ScrollView contentContainerStyle={s.modalBody}>
+                <Text style={s.fieldLabel}>Full Name</Text>
+                <TextInput
+                  value={fullName}
+                  onChangeText={setFullName}
+                  placeholder="Full Name as per records"
+                  placeholderTextColor={C.muted}
+                  style={s.input}
+                />
+
+                <Text style={s.fieldLabel}>Date of Birth (YYYY-MM-DD)</Text>
+                <TextInput
+                  value={dob}
+                  onChangeText={setDob}
+                  placeholder="2002-05-15"
+                  placeholderTextColor={C.muted}
+                  style={s.input}
+                />
+
+                <Text style={s.fieldLabel}>Gender (male / female / other)</Text>
+                <TextInput
+                  value={gender}
+                  onChangeText={(v) => setGender(v.toLowerCase())}
+                  placeholder="male / female / other"
+                  placeholderTextColor={C.muted}
+                  style={s.input}
+                />
+
+                <Text style={s.fieldLabel}>Social category (GEN / OBC / SC / ST / EWS)</Text>
+                <TextInput
+                  value={category}
+                  onChangeText={(v) => setCategory(v.trim().toUpperCase())}
+                  placeholder="general / obc_ncl / sc / st / ews"
+                  placeholderTextColor={C.muted}
+                  style={s.input}
+                />
+
+                <Text style={s.fieldLabel}>Annual Family Income (INR)</Text>
+                <TextInput
+                  value={familyIncome}
+                  onChangeText={setFamilyIncome}
+                  placeholder="e.g. 350000"
+                  keyboardType="numeric"
+                  placeholderTextColor={C.muted}
+                  style={s.input}
+                />
+
+                <View style={s.modalActionRow}>
+                  <Button
+                    label="Cancel"
+                    variant="secondary"
+                    onPress={() => setShowPersonalModal(false)}
+                    style={{ flex: 1 }}
+                  />
+                  <Button
+                    label={saving ? 'Saving…' : 'Save'}
+                    onPress={handleSavePersonal}
+                    disabled={saving}
+                    style={{ flex: 1 }}
+                  />
+                </View>
+              </ScrollView>
+            </View>
           </View>
-        </View>
+        </KeyboardSpace>
       </Modal>
 
       {/* MODAL 2: Edit Address & Domicile */}
       <Modal visible={showAddressModal} animationType="slide" transparent>
-        <View style={s.modalOverlay}>
-          <View style={s.modalBox}>
-            <View style={s.modalHeader}>
-              <Text style={s.modalTitle}>Edit Address & Domicile</Text>
-              <Pressable onPress={() => setShowAddressModal(false)}>
-                <Ionicons name="close" size={22} color={C.navy} />
-              </Pressable>
-            </View>
-
-            <ScrollView contentContainerStyle={s.modalBody}>
-              <Text style={s.fieldLabel}>State Code (e.g. KA, MH, DL, TS, AP)</Text>
-              <TextInput
-                value={stateCode}
-                onChangeText={setStateCode}
-                placeholder="KA"
-                maxLength={2}
-                autoCapitalize="characters"
-                placeholderTextColor={C.muted}
-                style={s.input}
-              />
-
-              <Text style={s.fieldLabel}>District</Text>
-              <TextInput
-                value={district}
-                onChangeText={setDistrict}
-                placeholder="e.g. Bengaluru, Pune, Hyderabad"
-                placeholderTextColor={C.muted}
-                style={s.input}
-              />
-
-              <Text style={s.fieldLabel}>Domicile State Code (for Native Reservation)</Text>
-              <TextInput
-                value={domicileCode}
-                onChangeText={setDomicileCode}
-                placeholder="KA"
-                maxLength={2}
-                autoCapitalize="characters"
-                placeholderTextColor={C.muted}
-                style={s.input}
-              />
-
-              <View style={s.modalActionRow}>
-                <Button
-                  label="Cancel"
-                  variant="secondary"
-                  onPress={() => setShowAddressModal(false)}
-                  style={{ flex: 1 }}
-                />
-                <Button
-                  label={saving ? 'Saving…' : 'Save'}
-                  onPress={handleSaveAddress}
-                  disabled={saving}
-                  style={{ flex: 1 }}
-                />
+        <KeyboardSpace>
+          <View style={s.modalOverlay}>
+            <View style={s.modalBox}>
+              <View style={s.modalHeader}>
+                <Text style={s.modalTitle}>Edit Address & Domicile</Text>
+                <Pressable onPress={() => setShowAddressModal(false)}>
+                  <Ionicons name="close" size={22} color={C.navy} />
+                </Pressable>
               </View>
-            </ScrollView>
+
+              <ScrollView contentContainerStyle={s.modalBody}>
+                <Text style={s.fieldLabel}>State Code (e.g. KA, MH, DL, TS, AP)</Text>
+                <TextInput
+                  value={stateCode}
+                  onChangeText={setStateCode}
+                  placeholder="KA"
+                  maxLength={2}
+                  autoCapitalize="characters"
+                  placeholderTextColor={C.muted}
+                  style={s.input}
+                />
+
+                <Text style={s.fieldLabel}>District</Text>
+                <TextInput
+                  value={district}
+                  onChangeText={setDistrict}
+                  placeholder="e.g. Bengaluru, Pune, Hyderabad"
+                  placeholderTextColor={C.muted}
+                  style={s.input}
+                />
+
+                <Text style={s.fieldLabel}>Domicile State Code (for Native Reservation)</Text>
+                <TextInput
+                  value={domicileCode}
+                  onChangeText={setDomicileCode}
+                  placeholder="KA"
+                  maxLength={2}
+                  autoCapitalize="characters"
+                  placeholderTextColor={C.muted}
+                  style={s.input}
+                />
+
+                <View style={s.modalActionRow}>
+                  <Button
+                    label="Cancel"
+                    variant="secondary"
+                    onPress={() => setShowAddressModal(false)}
+                    style={{ flex: 1 }}
+                  />
+                  <Button
+                    label={saving ? 'Saving…' : 'Save'}
+                    onPress={handleSaveAddress}
+                    disabled={saving}
+                    style={{ flex: 1 }}
+                  />
+                </View>
+              </ScrollView>
+            </View>
           </View>
-        </View>
+        </KeyboardSpace>
       </Modal>
 
       {/* MODAL 3: Add Education */}
       <Modal visible={showEducationModal} animationType="slide" transparent>
-        <View style={s.modalOverlay}>
-          <View style={s.modalBox}>
-            <View style={s.modalHeader}>
-              <Text style={s.modalTitle}>Add Educational Qualification</Text>
-              <Pressable onPress={() => setShowEducationModal(false)}>
-                <Ionicons name="close" size={22} color={C.navy} />
-              </Pressable>
-            </View>
-
-            <ScrollView contentContainerStyle={s.modalBody}>
-              <Text style={s.fieldLabel}>Level (10th / 12th / diploma / graduate / post_graduate)</Text>
-              <TextInput
-                value={eduLevel}
-                onChangeText={(v) => setEduLevel(v.toLowerCase() as EducationLevel)}
-                placeholder="graduate"
-                placeholderTextColor={C.muted}
-                style={s.input}
-              />
-
-              <Text style={s.fieldLabel}>Degree / Qualification Title</Text>
-              <TextInput
-                value={eduDegree}
-                onChangeText={setEduDegree}
-                placeholder="e.g. B.Tech / B.Com / Higher Secondary"
-                placeholderTextColor={C.muted}
-                style={s.input}
-              />
-
-              <Text style={s.fieldLabel}>Stream / Major Branch</Text>
-              <TextInput
-                value={eduStream}
-                onChangeText={setEduStream}
-                placeholder="e.g. Computer Science / Commerce"
-                placeholderTextColor={C.muted}
-                style={s.input}
-              />
-
-              <Text style={s.fieldLabel}>College or Institution Name *</Text>
-              <TextInput
-                value={eduInst}
-                onChangeText={setEduInst}
-                placeholder="e.g. Bangalore University / NITK"
-                placeholderTextColor={C.muted}
-                style={s.input}
-              />
-
-              <Text style={s.fieldLabel}>Year of Passing</Text>
-              <TextInput
-                value={eduYear}
-                onChangeText={setEduYear}
-                placeholder="2025"
-                keyboardType="numeric"
-                placeholderTextColor={C.muted}
-                style={s.input}
-              />
-
-              <Text style={s.fieldLabel}>Score / CGPA / %</Text>
-              <TextInput
-                value={eduScore}
-                onChangeText={setEduScore}
-                placeholder="e.g. 82.5 or 8.4"
-                keyboardType="numeric"
-                placeholderTextColor={C.muted}
-                style={s.input}
-              />
-
-              <View style={s.modalActionRow}>
-                <Button
-                  label="Cancel"
-                  variant="secondary"
-                  onPress={() => setShowEducationModal(false)}
-                  style={{ flex: 1 }}
-                />
-                <Button
-                  label={saving ? 'Saving…' : 'Add to Profile'}
-                  onPress={handleSaveEducation}
-                  disabled={saving}
-                  style={{ flex: 1 }}
-                />
+        <KeyboardSpace>
+          <View style={s.modalOverlay}>
+            <View style={s.modalBox}>
+              <View style={s.modalHeader}>
+                <Text style={s.modalTitle}>Add Educational Qualification</Text>
+                <Pressable onPress={() => setShowEducationModal(false)}>
+                  <Ionicons name="close" size={22} color={C.navy} />
+                </Pressable>
               </View>
-            </ScrollView>
+
+              <ScrollView contentContainerStyle={s.modalBody}>
+                <Text style={s.fieldLabel}>Level (10th / 12th / diploma / graduate / post_graduate)</Text>
+                <TextInput
+                  value={eduLevel}
+                  onChangeText={(v) => setEduLevel(v.toLowerCase() as EducationLevel)}
+                  placeholder="graduate"
+                  placeholderTextColor={C.muted}
+                  style={s.input}
+                />
+
+                <Text style={s.fieldLabel}>Degree / Qualification Title</Text>
+                <TextInput
+                  value={eduDegree}
+                  onChangeText={setEduDegree}
+                  placeholder="e.g. B.Tech / B.Com / Higher Secondary"
+                  placeholderTextColor={C.muted}
+                  style={s.input}
+                />
+
+                <Text style={s.fieldLabel}>Stream / Major Branch</Text>
+                <TextInput
+                  value={eduStream}
+                  onChangeText={setEduStream}
+                  placeholder="e.g. Computer Science / Commerce"
+                  placeholderTextColor={C.muted}
+                  style={s.input}
+                />
+
+                <Text style={s.fieldLabel}>College or Institution Name *</Text>
+                <TextInput
+                  value={eduInst}
+                  onChangeText={setEduInst}
+                  placeholder="e.g. Bangalore University / NITK"
+                  placeholderTextColor={C.muted}
+                  style={s.input}
+                />
+
+                <Text style={s.fieldLabel}>Year of Passing</Text>
+                <TextInput
+                  value={eduYear}
+                  onChangeText={setEduYear}
+                  placeholder="2025"
+                  keyboardType="numeric"
+                  placeholderTextColor={C.muted}
+                  style={s.input}
+                />
+
+                <Text style={s.fieldLabel}>Score / CGPA / %</Text>
+                <TextInput
+                  value={eduScore}
+                  onChangeText={setEduScore}
+                  placeholder="e.g. 82.5 or 8.4"
+                  keyboardType="numeric"
+                  placeholderTextColor={C.muted}
+                  style={s.input}
+                />
+
+                <View style={s.modalActionRow}>
+                  <Button
+                    label="Cancel"
+                    variant="secondary"
+                    onPress={() => setShowEducationModal(false)}
+                    style={{ flex: 1 }}
+                  />
+                  <Button
+                    label={saving ? 'Saving…' : 'Add to Profile'}
+                    onPress={handleSaveEducation}
+                    disabled={saving}
+                    style={{ flex: 1 }}
+                  />
+                </View>
+              </ScrollView>
+            </View>
           </View>
-        </View>
+        </KeyboardSpace>
       </Modal>
     </ScrollView>
   );

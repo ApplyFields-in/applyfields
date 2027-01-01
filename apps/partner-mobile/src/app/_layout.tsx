@@ -7,7 +7,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Button, Empty, Loading } from '@/components/ui';
-import { SplitIntro } from '@/components/split-intro';
+import { KeyboardSpace } from '@/components/keyboard-space';
+import { SplashIntro } from '@/components/splash-intro';
 import { notificationRoute } from '@/lib/notification-route';
 import { SessionProvider, useSession, type SessionStatus } from '@/lib/session';
 import { C, S } from '@/theme';
@@ -118,8 +119,10 @@ export default function RootLayout() {
         <SessionProvider>
           <ThemeProvider value={THEME}>
             <StatusBar style="dark" />
-            <Navigator />
-            <SplitIntro />
+            <KeyboardSpace>
+              <Navigator />
+            </KeyboardSpace>
+            <SplashIntro />
           </ThemeProvider>
         </SessionProvider>
       </SafeAreaProvider>

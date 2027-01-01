@@ -47,6 +47,11 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "owner": "likhithkumar"
+    "owner": "likhithkumar",
+    "extra": {
+      "eas": {
+        "projectId": "f4e4327c-563f-4e3f-85b4-ab50852b727a"
+      }
+    }
   }
 }

@@ -69,6 +69,9 @@ export function useApi<T>(path: string | null) {
   const [loading, setLoading] = useState(path !== null);
   const [refreshing, setRefreshing] = useState(false);
 
+  // What this screen shows now: a slow refresh of the previous filter must not replace it.
+  const current = useRef(key);
+
   const apply = useCallback((res: ApiResponse<T>, key: string, path: string) => {
     if (res.data !== null) {
       writeCached(key, path, res.data);
@@ -93,7 +96,8 @@ export function useApi<T>(path: string | null) {
         return;
       }
       if (isRefresh) setRefreshing(true);
-      apply(await api.get<T>(path), key, path);
+      const res = await api.get<T>(path);
+      if (current.current === key) apply(res, key, path);
       setLoading(false);
       setRefreshing(false);
     },
@@ -102,6 +106,7 @@ export function useApi<T>(path: string | null) {
 
   useEffect(() => {
     let live = true;
+    current.current = key;
     if (path === null || key === null) {
       setLoading(false);
       return;
