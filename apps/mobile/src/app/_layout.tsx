@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { OfflineScreen } from '@/components/offline-screen';
+import { KeyboardSpace } from '@/components/keyboard-space';
 import { SplashIntro } from '@/components/splash-intro';
 import { AuthProvider } from '@/lib/auth';
 import { LocaleProvider } from '@/lib/locale';
@@ -47,46 +48,48 @@ export default function RootLayout() {
           <AuthProvider>
             <ThemeProvider value={THEME}>
               <StatusBar style="dark" />
-              <Stack
-                screenOptions={{
-                  headerStyle: { backgroundColor: C.canvas },
-                  headerShadowVisible: false,
-                  headerTintColor: C.navy,
-                  headerTitleStyle: { fontWeight: '800' },
-                  contentStyle: { backgroundColor: C.canvas },
-                }}
-              >
-                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                <Stack.Screen name="opportunity/[slug]" options={{ title: '' }} />
-                <Stack.Screen name="service/[slug]" options={{ title: '' }} />
-                <Stack.Screen name="centres" options={{ title: 'Centres near you' }} />
-                <Stack.Screen name="bookings" options={{ title: 'My bookings' }} />
-                <Stack.Screen name="applications" options={{ title: 'My applications' }} />
-                <Stack.Screen name="updates" options={{ title: 'Results & updates' }} />
-                <Stack.Screen name="chat/[id]" options={{ title: 'Chat' }} />
-                <Stack.Screen name="apply" options={{ title: 'Official application' }} />
-                <Stack.Screen name="profile" options={{ title: 'Profile' }} />
-                <Stack.Screen name="eligibility" options={{ title: 'Eligibility check' }} />
-                <Stack.Screen name="compare" options={{ title: 'Compare' }} />
-                <Stack.Screen name="resume" options={{ title: 'Resume builder' }} />
-                <Stack.Screen name="photo-tool" options={{ title: 'Photo & signature resizer' }} />
-                <Stack.Screen name="community" options={{ title: 'Community' }} />
-                <Stack.Screen name="community/[id]" options={{ title: 'Discussion' }} />
-                <Stack.Screen
-                  name="login"
-                  options={{ headerShown: false, presentation: 'modal' }}
-                />
-                <Stack.Screen name="register" options={{ headerShown: false, presentation: 'modal' }} />
-                <Stack.Screen name="forgot" options={{ headerShown: false, presentation: 'modal' }} />
-                <Stack.Screen
-                  name="assistant"
-                  options={{
-                    headerShown: false,
-                    presentation: 'transparentModal',
-                    animation: 'slide_from_bottom',
+              <KeyboardSpace>
+                <Stack
+                  screenOptions={{
+                    headerStyle: { backgroundColor: C.canvas },
+                    headerShadowVisible: false,
+                    headerTintColor: C.navy,
+                    headerTitleStyle: { fontWeight: '800' },
+                    contentStyle: { backgroundColor: C.canvas },
                   }}
-                />
-              </Stack>
+                >
+                  <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                  <Stack.Screen name="opportunity/[slug]" options={{ title: '' }} />
+                  <Stack.Screen name="service/[slug]" options={{ title: '' }} />
+                  <Stack.Screen name="centres" options={{ title: 'Centres near you' }} />
+                  <Stack.Screen name="bookings" options={{ title: 'My bookings' }} />
+                  <Stack.Screen name="applications" options={{ title: 'My applications' }} />
+                  <Stack.Screen name="updates" options={{ title: 'Results & updates' }} />
+                  <Stack.Screen name="chat/[id]" options={{ title: 'Chat' }} />
+                  <Stack.Screen name="apply" options={{ title: 'Official application' }} />
+                  <Stack.Screen name="profile" options={{ title: 'Profile' }} />
+                  <Stack.Screen name="eligibility" options={{ title: 'Eligibility check' }} />
+                  <Stack.Screen name="compare" options={{ title: 'Compare' }} />
+                  <Stack.Screen name="resume" options={{ title: 'Resume builder' }} />
+                  <Stack.Screen name="photo-tool" options={{ title: 'Photo & signature resizer' }} />
+                  <Stack.Screen name="community" options={{ title: 'Community' }} />
+                  <Stack.Screen name="community/[id]" options={{ title: 'Discussion' }} />
+                  <Stack.Screen
+                    name="login"
+                    options={{ headerShown: false, presentation: 'modal' }}
+                  />
+                  <Stack.Screen name="register" options={{ headerShown: false, presentation: 'modal' }} />
+                  <Stack.Screen name="forgot" options={{ headerShown: false, presentation: 'modal' }} />
+                  <Stack.Screen
+                    name="assistant"
+                    options={{
+                      headerShown: false,
+                      presentation: 'transparentModal',
+                      animation: 'slide_from_bottom',
+                    }}
+                  />
+                </Stack>
+              </KeyboardSpace>
               <OfflineScreen />
               <SplashIntro />
             </ThemeProvider>

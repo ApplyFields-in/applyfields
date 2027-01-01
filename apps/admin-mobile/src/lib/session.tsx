@@ -9,7 +9,7 @@
 import type { AdminMeResponse, AuthResponse } from '@applyfields/types';
 import { createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
 
-import { api, hasStoredSession, saveSession, setToken } from './api';
+import { api, hasStoredSession, onSessionExpired, saveSession, setToken, unreachable } from './api';
 import { googleIdToken, googleSignOut } from './google';
 import { registerForPush, unregisterPush } from './push';
 import { loginId } from './staff';
@@ -58,7 +58,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     setStaff(null);
-    if (res.status === 0) {
+    if (unreachable(res.status)) {
       setStatus('offline');
       setError(res.error);
       return;
@@ -75,6 +75,17 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  // A session that died mid-use (refresh token rejected) goes to sign-in, not just api.ts.
+  useEffect(
+    () =>
+      onSessionExpired(() => {
+        setStaff(null);
+        setFresh(false);
+        setStatus('signed_out');
+      }),
+    [],
+  );
 
   const startLogin = useCallback<SessionValue['startLogin']>(async (identifier, password) => {
     const res = await api.post<{ channel: 'email' | 'sms'; sentTo: string }>('/auth/login/start', {

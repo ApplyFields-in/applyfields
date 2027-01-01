@@ -85,7 +85,7 @@ export default function CareerScreen() {
         label="Ask a question about this"
         icon="chatbubble-ellipses-outline"
         variant="secondary"
-        onPress={() => router.push({ pathname: '/ask', params: { q: `How do I become a ${data.title}?` } })}
+        onPress={() => router.push({ pathname: '/ask', params: { q: `How do I become ${/^[aeiou]/i.test(data.title) ? 'an' : 'a'} ${data.title}?` } })}
       />
     </Page>
   );

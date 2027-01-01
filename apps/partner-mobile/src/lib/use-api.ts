@@ -10,16 +10,22 @@ export function useApi<T>(path: string | null) {
   const [loading, setLoading] = useState(path !== null);
   const [refreshing, setRefreshing] = useState(false);
   const live = useRef(true);
+  // Only the newest request may write: a slow answer for the last search must not replace this one.
+  const latest = useRef(0);
 
   const load = useCallback(
     async (isRefresh: boolean) => {
+      const id = ++latest.current;
       if (path === null) {
+        setData(null); // signed out: don't keep the last account's data
         setLoading(false);
+        setRefreshing(false);
         return;
       }
       if (isRefresh) setRefreshing(true);
+      else setLoading(true);
       const res = await api.get<T>(path);
-      if (!live.current) return;
+      if (!live.current || id !== latest.current) return;
       // A failed re-fetch keeps what is on screen; the error shows only when there is nothing.
       if (res.data !== null) {
         setData(res.data);

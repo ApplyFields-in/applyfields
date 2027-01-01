@@ -7,7 +7,7 @@
 import type { AuthResponse, MeResponse } from '@applyfields/types';
 import { createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
 
-import { api, hasStoredSession, saveSession, setToken } from './api';
+import { api, hasStoredSession, onSessionExpired, saveSession, setToken, unreachable } from './api';
 
 type Tokens = AuthResponse & { accessToken?: string; refreshToken?: string };
 
@@ -20,6 +20,8 @@ interface SessionValue {
   logout: () => Promise<void>;
 }
 
+const RETRY_SECONDS = [5, 15, 30];
+
 const SessionContext = createContext<SessionValue | null>(null);
 
 /** Emails are lower-cased; phone numbers go as typed. */
@@ -29,16 +31,32 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [me, setMe] = useState<MeResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const reload = useCallback(async () => {
+  const loadMe = useCallback(async (attempt: number): Promise<void> => {
     // Nothing saved → signed out at once; don't wait for the API to wake up.
-    const res = (await hasStoredSession()) ? await api.get<MeResponse>('/me') : null;
-    setMe(res?.data ?? null);
+    if (!(await hasStoredSession())) {
+      setMe(null);
+      setLoading(false);
+      return;
+    }
+    const res = await api.get<MeResponse>('/me');
+    // The server can take longer than one request to wake up, and the phone may be offline. The saved
+    // session is still good then, so keep whoever is signed in and ask again in the background.
+    if (unreachable(res.status)) {
+      setLoading(false);
+      if (attempt < RETRY_SECONDS.length) setTimeout(() => void loadMe(attempt + 1), RETRY_SECONDS[attempt] * 1000);
+      return;
+    }
+    setMe(res.data);
     setLoading(false);
   }, []);
+  const reload = useCallback(() => loadMe(0), [loadMe]);
 
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  // A session that died mid-use (refresh token rejected) signs the app out, not just api.ts.
+  useEffect(() => onSessionExpired(() => setMe(null)), []);
 
   const startLogin = useCallback<SessionValue['startLogin']>(
     async (identifier, password) => {

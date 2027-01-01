@@ -11,7 +11,7 @@ import type { AuthResponse, MeResponse, PartnerDetail } from '@applyfields/types
 import { kycSubmitted } from '@applyfields/types/src/partner-documents';
 import { createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
 
-import { api, hasStoredSession, saveSession, setToken } from './api';
+import { api, hasStoredSession, onSessionExpired, saveSession, setToken, unreachable } from './api';
 import { googleIdToken, googleSignOut } from './google';
 import { registerForPush, unregisterPush } from './push';
 import { clearSharedDocuments } from './shared-docs';
@@ -86,15 +86,15 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     if (!meRes.data) {
       setMe(null);
       setPartnerState(null);
-      // status 0 = no network; anything else (401) means there is no session.
-      setStatus(meRes.status === 0 ? 'offline' : 'signed_out');
-      setError(meRes.status === 0 ? meRes.error : null);
+      const down = unreachable(meRes.status); // anything else (401) means there is no session
+      setStatus(down ? 'offline' : 'signed_out');
+      setError(down ? meRes.error : null);
       return;
     }
     setMe(meRes.data);
 
     const pRes = await api.get<PartnerDetail>('/partners/me');
-    if (pRes.status === 0) {
+    if (unreachable(pRes.status)) {
       setStatus('offline');
       setError(pRes.error);
       return;
@@ -108,6 +108,18 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  // A session that died mid-use (refresh token rejected) goes to sign-in, not just api.ts.
+  useEffect(
+    () =>
+      onSessionExpired(() => {
+        clearSharedDocuments();
+        setMe(null);
+        setPartnerState(null);
+        setStatus('signed_out');
+      }),
+    [],
+  );
 
   useEffect(() => {
     if (me) void registerForPush();
