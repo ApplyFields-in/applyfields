@@ -1,17 +1,6 @@
-import { Metadata } from 'next';
-import { Suspense } from 'react';
-import { ScannerClient } from './scanner-client';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = {
-  title: 'Document Scanner & Asset Resizer',
-  description: 'In-browser photo cropping, signature binarizing, and multi-page certificate PDF bundler.',
-};
-
+// The old scanner was a demo that always said "100% Passed". Hidden until a real one is built.
 export default function ScannerPage() {
-  return (
-    <Suspense fallback={<div className="p-8 text-xs text-[#52525b]">Loading Scanner Workstation...</div>}>
-      <ScannerClient />
-    </Suspense>
-  );
+  redirect('/counter');
 }
-

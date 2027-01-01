@@ -111,7 +111,7 @@ export async function apiGet<T>(path: string): Promise<ApiResponse<T>> {
   }
 }
 
-export async function apiPost<T, B = unknown>(path: string, body?: B): Promise<ApiResponse<T>> {
+export async function apiPost<T, B = unknown>(path: string, body?: B, timeoutMs = 30000): Promise<ApiResponse<T>> {
   try {
     const res = await send(`${API_URL}${path.startsWith('/') ? path : `/${path}`}`, () => ({
       method: 'POST',
@@ -122,7 +122,7 @@ export async function apiPost<T, B = unknown>(path: string, body?: B): Promise<A
       },
       body: body ? JSON.stringify(body) : undefined,
       credentials: 'include',
-      signal: AbortSignal.timeout(30000),}));
+      signal: AbortSignal.timeout(timeoutMs),}));
 
     if (!res.ok) {
       let errText = `Request failed (${res.status})`;
@@ -240,6 +240,30 @@ export async function getSharedDocumentUrl(bookingId: string, shareId: string): 
 /** The signed-in citizen's Document Locker (GET /documents). */
 export async function listMyDocuments(): Promise<ApiResponse<UserDocumentListResponse>> {
   return apiGet<UserDocumentListResponse>('/documents');
+}
+
+/** Saves a print file to the citizen's My documents (POST /documents), ready to share with a booking. */
+export async function uploadPrintFile(file: File): Promise<ApiResponse<{ id: string }>> {
+  const fileBase64 = await new Promise<string>((resolve) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result));
+    r.onerror = () => resolve('');
+    r.readAsDataURL(file);
+  });
+  if (!fileBase64) return { data: null, error: 'This file could not be read.', status: 0 };
+  // Some phones and Windows give no type for .docx; the API checks the real content either way.
+  const mimeType = file.type || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  const res = await apiPost<{ id?: string; document?: { id: string } }>(
+    '/documents',
+    { documentTypeCode: 'other', title: `Print: ${file.name}`.slice(0, 200), fileName: file.name, mimeType, fileBase64 },
+    120_000, // a 3 MB file on a slow phone connection
+  );
+  const id = res.data?.document?.id ?? res.data?.id;
+  return id ? { data: { id }, error: null, status: res.status } : { data: null, error: res.error, status: res.status };
+}
+
+export async function deleteMyDocument(id: string): Promise<ApiResponse<unknown>> {
+  return apiDelete(`/documents/${encodeURIComponent(id)}`);
 }
 
 export async function getMyBookings(): Promise<ApiResponse<BookingListResponse>> {

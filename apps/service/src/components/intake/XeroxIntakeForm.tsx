@@ -10,7 +10,9 @@ import {
   Layers,
   FileText,
 } from 'lucide-react';
+import { MAIN_WEB_URL } from '@/lib/api';
 import { useLanguage } from '@/lib/i18n';
+import type { PrintFiles } from '@/lib/use-print-files';
 
 export interface XeroxUploadedFile {
   id: string;
@@ -34,15 +36,17 @@ interface XeroxIntakeFormProps {
   initialData?: Partial<XeroxIntakeData>;
   onChange: (data: XeroxIntakeData) => void;
   onValidationChange?: (isValid: boolean) => void;
+  printFiles?: PrintFiles;
 }
 
 export function XeroxIntakeForm({
   initialData,
   onChange,
   onValidationChange,
+  printFiles,
 }: XeroxIntakeFormProps) {
   // Labels only: ids and option values are sent to the centre and stay in English
-  const { tr } = useLanguage();
+  const { tr, trError } = useLanguage();
   const [files, setFiles] = useState<XeroxUploadedFile[]>(
     initialData?.files || [],
   );
@@ -95,9 +99,11 @@ export function XeroxIntakeForm({
     onValidationChange?.(nextData.files.length > 0 && nextData.copies >= 1);
   }
 
-  function handleSimulatedUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    if (!e.target.files || e.target.files.length === 0) return;
-    const newItems: XeroxUploadedFile[] = Array.from(e.target.files).map((file, idx) => ({
+  function handlePick(e: React.ChangeEvent<HTMLInputElement>) {
+    const picked = Array.from(e.target.files ?? []);
+    e.target.value = ''; // so the same file can be picked again after a failure
+    if (picked.length === 0) return;
+    const newItems: XeroxUploadedFile[] = picked.map((file, idx) => ({
       id: `file-${Date.now()}-${idx}`,
       name: file.name,
       sizeMb: Number((file.size / (1024 * 1024)).toFixed(1)),
@@ -107,6 +113,7 @@ export function XeroxIntakeForm({
     const nextFiles = [...files, ...newItems];
     setFiles(nextFiles);
     broadcast({ files: nextFiles });
+    newItems.forEach((item, i) => printFiles?.send(item.id, picked[i]));
   }
 
   function setPages(id: string, pages: number) {
@@ -115,7 +122,34 @@ export function XeroxIntakeForm({
     broadcast({ files: nextFiles });
   }
 
+  /** What happened to a picked file: sending, sent to My documents, or why not. */
+  function fileStatus(id: string) {
+    const f = printFiles?.status[id];
+    if (!f) return null;
+    if (f.state === 'sending') return <p className="text-[11px] font-medium text-zinc-500">{tr('Uploading…', 'అప్‌లోడ్ అవుతోంది…')}</p>;
+    if (f.state === 'sent') {
+      return <p className="text-[11px] font-semibold text-emerald-700">{tr('Ready. The centre gets it when you book.', 'సిద్ధం. బుక్ చేయగానే కేంద్రానికి అందుతుంది.')}</p>;
+    }
+    return (
+      <p role="alert" className="text-[11px] font-semibold text-rose-600">
+        {f.reason === 'size' ? (
+          tr('Too big to send (limit 3 MB). Bring it on your phone or a pen drive.', 'ఫైల్ పెద్దది (3 MB వరకే). ఫోన్‌లో లేదా పెన్ డ్రైవ్‌లో తీసుకురండి.')
+        ) : f.reason === 'consent' ? (
+          <>
+            {tr('Turn on My documents once, then add the file again. ', 'ముందు ఒకసారి "నా పత్రాలు" ఆన్ చేసి, ఫైల్ మళ్ళీ చేర్చండి. ')}
+            <a href={`${MAIN_WEB_URL}/documents`} target="_blank" rel="noreferrer" className="underline">
+              {tr('Open My documents', 'నా పత్రాలు తెరవండి')}
+            </a>
+          </>
+        ) : (
+          trError(f.error, 'Could not send this file. Remove it and try again, or bring it with you.', 'ఈ ఫైల్ వెళ్ళలేదు. తీసేసి మళ్ళీ ప్రయత్నించండి, లేదా మీతో తీసుకురండి.')
+        )}
+      </p>
+    );
+  }
+
   function removeFile(id: string) {
+    printFiles?.drop(id);
     const nextFiles = files.filter((f) => f.id !== id);
     setFiles(nextFiles);
     broadcast({ files: nextFiles });
@@ -150,8 +184,9 @@ export function XeroxIntakeForm({
           <input
             type="file"
             multiple
-            accept=".pdf,.docx,.doc,.jpg,.jpeg,.png"
-            onChange={handleSimulatedUpload}
+            accept=".pdf,.docx,.jpg,.jpeg,.png"
+            aria-label={tr('Choose files to print', 'ప్రింట్ ఫైళ్ళు ఎంచుకోండి')}
+            onChange={handlePick}
             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
           />
           <div className="flex flex-col items-center justify-center space-y-2">
@@ -163,7 +198,9 @@ export function XeroxIntakeForm({
                 {tr('Click or drag & drop PDF documents here', 'ఫైళ్ళు ఎంచుకోవడానికి ఇక్కడ నొక్కండి')}
               </p>
               <p className="text-[11px] text-zinc-500 mt-0.5 font-medium">
-                {tr("Pick the files to estimate the cost, then enter each file's page count. Bring them on a pen drive or share them below from your Document Locker.", 'ధర అంచనా కోసం ఫైళ్ళు ఎంచుకుని, ఎన్ని పేజీలో రాయండి. ఫైళ్ళను పెన్ డ్రైవ్‌లో తీసుకురండి, లేదా కింద మీ పత్రాల లాకర్ నుండి పంపండి.')}
+                {printFiles
+                  ? tr('PDF, Word (DOCX), JPG or PNG, up to 3 MB each. Enter the page count of each file. They are saved in My documents, and only the centre you book can open them.', 'PDF, Word (DOCX), JPG లేదా PNG, ఒక్కోటి 3 MB వరకు. ఒక్కో ఫైల్‌లో ఎన్ని పేజీలో రాయండి. ఇవి మీ "నా పత్రాలు"లో ఉంటాయి, మీరు బుక్ చేసిన కేంద్రం మాత్రమే తెరవగలదు.')
+                  : tr('Sign in to send the files to the centre. Without signing in, this only estimates the cost: bring the files on your phone or a pen drive.', 'ఫైళ్ళు కేంద్రానికి పంపడానికి సైన్ ఇన్ చేయండి. సైన్ ఇన్ చేయకపోతే ఇది ధర అంచనా మాత్రమే: ఫైళ్ళు ఫోన్‌లో లేదా పెన్ డ్రైవ్‌లో తీసుకురండి.')}
               </p>
             </div>
           </div>
@@ -177,9 +214,12 @@ export function XeroxIntakeForm({
                 key={file.id}
                 className="flex items-center justify-between rounded-xl border border-zinc-200 bg-zinc-100 px-3.5 py-2 text-xs shadow-sm"
               >
-                <div className="flex items-center gap-2.5 overflow-hidden">
-                  <FileText className="h-4 w-4 text-crimson shrink-0" />
-                  <span className="font-semibold text-zinc-900 truncate max-w-xs">{file.name}</span>
+                <div className="min-w-0 space-y-1">
+                  <span className="flex items-center gap-2.5 font-semibold text-zinc-900">
+                    <FileText className="h-4 w-4 text-crimson shrink-0" />
+                    <span className="truncate">{file.name}</span>
+                  </span>
+                  {fileStatus(file.id)}
                   <label className="flex items-center gap-1 text-[10px] text-zinc-600 font-medium">
                     <input
                       type="number"
@@ -195,6 +235,7 @@ export function XeroxIntakeForm({
                 </div>
                 <button
                   type="button"
+                  aria-label={tr(`Remove ${file.name}`, `${file.name} తీసేయండి`)}
                   onClick={() => removeFile(file.id)}
                   className="text-zinc-400 hover:text-rose-600 p-1 transition-colors"
                 >

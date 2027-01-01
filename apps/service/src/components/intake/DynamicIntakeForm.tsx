@@ -7,6 +7,7 @@ import { MeesevaIntakeForm, type MeesevaIntakeData } from './MeesevaIntakeForm';
 import { XeroxIntakeForm, type XeroxIntakeData } from './XeroxIntakeForm';
 import { FileCheck, AlertCircle } from 'lucide-react';
 import type { CartItem } from '@/lib/cart-context';
+import type { PrintFiles } from '@/lib/use-print-files';
 import { useLanguage } from '@/lib/i18n';
 
 export interface CombinedIntakePayload {
@@ -21,12 +22,15 @@ interface DynamicIntakeFormProps {
   items: CartItem[];
   onChange: (payload: CombinedIntakePayload) => void;
   onValidityChange?: (isValid: boolean) => void;
+  /** Sends xerox files to the centre. Left out when signed out. */
+  printFiles?: PrintFiles;
 }
 
 export function DynamicIntakeForm({
   items,
   onChange,
   onValidityChange,
+  printFiles,
 }: DynamicIntakeFormProps) {
   const [payload, setPayload] = useState<CombinedIntakePayload>({});
   const [generalNotes, setGeneralNotes] = useState('');
@@ -103,6 +107,7 @@ export function DynamicIntakeForm({
         <XeroxIntakeForm
           initialData={payload.xeroxData}
           onChange={(xeroxData) => updatePayload({ xeroxData })}
+          printFiles={printFiles}
         />
       )}
 

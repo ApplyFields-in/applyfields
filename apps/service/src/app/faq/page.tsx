@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/faq' },
 };
 
-// Only what the site really does today. Online payment and sending print files are not live yet.
+// Only what the site really does today. Online payment is not live yet.
 const GROUPS: FaqGroup[] = [
   {
     title: 'Booking a centre',
@@ -73,7 +73,7 @@ const GROUPS: FaqGroup[] = [
       },
       {
         q: 'How do I give the centre my file?',
-        a: 'Bring it with you, on your phone or a pen drive. The booking only tells the centre the file name and number of pages. If the file is saved in My documents, you can share it with the centre while booking.',
+        a: 'Sign in and add it while booking: PDF, Word (DOCX), JPG or PNG, up to 3 MB each. It is saved in My documents and shared only with the centre you book. For a bigger file, or if you book without signing in, bring it on your phone or a pen drive.',
       },
       {
         q: 'Do you deliver prints to my home?',

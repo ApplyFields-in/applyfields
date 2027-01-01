@@ -76,7 +76,7 @@ export default function Account() {
           onPress={() => WebBrowser.openBrowserAsync(PARTNER_WEB_URL)}
         />
       </Card>
-      {centre ? <Muted>Walk-in counter and document scanner are on the partner website.</Muted> : null}
+      {centre ? <Muted>The walk-in counter is on the partner website.</Muted> : null}
 
       <SectionTitle>Legal</SectionTitle>
       <Card style={{ overflow: 'hidden' }}>

@@ -11,7 +11,8 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 
 export const askGuidanceDtoSchema = z.object({
   question: z.string().trim().min(2),
-  conversation_id: z.string().uuid().optional(),
+  // Guests get 'guest-session' back and send it again: treat anything that isn't a real id as no conversation.
+  conversation_id: z.string().uuid().optional().catch(undefined),
   student_stage: z.string().trim().optional(),
 });
 

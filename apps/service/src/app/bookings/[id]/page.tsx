@@ -101,6 +101,10 @@ export default function BookingDetailsPage() {
   const [isChatOpen, setIsChatOpen] = useState(
     () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('chat') === '1',
   );
+  // Checkout adds ?files=failed when the booking was saved but its files didn't reach the centre.
+  const [filesFailed] = useState(
+    () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('files') === 'failed',
+  );
   const [newMsgText, setNewMsgText] = useState('');
   const [messages, setMessages] = useState<Array<{ id: string; sender: 'citizen' | 'partner'; text: string; time: string }>>([
     {
@@ -342,6 +346,12 @@ export default function BookingDetailsPage() {
           <ArrowLeft className="h-3.5 w-3.5" /> {tr('Back to Citizen Services', 'సేవలకు తిరిగి వెళ్ళండి')}
         </Link>
       </div>
+
+      {filesFailed && (
+        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+          {tr('Your booking is saved, but your files did not reach the centre. Please bring them on your phone or a pen drive.', 'మీ బుకింగ్ అయింది, కానీ ఫైళ్ళు కేంద్రానికి అందలేదు. వాటిని ఫోన్‌లో లేదా పెన్ డ్రైవ్‌లో తీసుకురండి.')}
+        </p>
+      )}
 
       {/* Main Digital Appointment Token Slip */}
       <div className="cut-corner-card rounded-2xl border border-white bg-white p-6 sm:p-8 space-y-6 shadow-clay-card">

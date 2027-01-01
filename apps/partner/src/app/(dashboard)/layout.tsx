@@ -10,7 +10,6 @@ import { ReviewGate } from '@/components/review-gate';
 import { NotificationBell } from '@/components/notification-bell';
 import {
   Calendar,
-  Camera,
   Compass,
   CircleHelp,
   FileCheck2,
@@ -69,7 +68,6 @@ export default function PartnerDashboardLayout({
           { name: 'Overview', href: '/dashboard', icon: LayoutDashboard, badge: undefined },
           { name: 'Bookings', href: '/bookings', icon: FileCheck2, badge: undefined },
           { name: 'Walk-in counter', href: '/counter', icon: Receipt, badge: undefined },
-          { name: 'Scanner', href: '/scanner', icon: Camera, badge: undefined },
         ],
       },
       {

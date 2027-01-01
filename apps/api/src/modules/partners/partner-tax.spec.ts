@@ -130,13 +130,13 @@ describe('service approval', () => {
   });
 
   it('booking refuses a service that is not approved, switched on and this centre’s own', async () => {
-    const findFirst = vi.fn(async (_: any) => null);
+    const findMany = vi.fn(async (_: any) => []);
     const service = new BookingsService({
       partners: { findUnique: vi.fn(async () => ({ id: 'p1', verification_status: 'verified', is_listed: true })) },
-      partner_services: { findFirst },
+      partner_services: { findMany },
     } as any);
     await expect(service.createBooking('u1', { partner_id: 'p1', partner_service_id: 's1' })).rejects.toThrow('not available');
-    expect(findFirst.mock.calls[0][0].where).toEqual({ id: 's1', partner_id: 'p1', ...live });
+    expect(findMany.mock.calls[0][0].where).toEqual({ id: { in: ['s1'] }, partner_id: 'p1', ...live });
   });
 });
 
