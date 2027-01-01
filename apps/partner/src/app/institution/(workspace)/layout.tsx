@@ -10,6 +10,7 @@ import { ReviewGate } from '@/components/review-gate';
 import { NotificationBell } from '@/components/notification-bell';
 import {
   Building2,
+  CircleHelp,
   Compass,
   ExternalLink,
   GraduationCap,
@@ -81,6 +82,7 @@ export default function InstitutionWorkspaceLayout({
             badge: String(instProfile?.courses_count ?? 0),
           },
           { name: 'Campus Profile', href: '/institution/profile', icon: Building2, badge: undefined },
+          { name: 'FAQs', href: '/faq', icon: CircleHelp, badge: undefined },
         ],
       },
     ],

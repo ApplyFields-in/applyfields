@@ -14,6 +14,7 @@ import {
   User,
   Settings,
   ChevronDown,
+  CircleHelp,
   MessageSquare,
   Building2,
   Printer,
@@ -50,8 +51,9 @@ export function FloatingCapsuleNavbar() {
   const isHome = !onModuleSite && pathname === '/';
   const isCommunity = pathname.startsWith('/community');
   const isDocuments = pathname.startsWith('/documents');
-  // Home / Community / Documents: one white pill glides to the current (or just-tapped) link.
-  const { pill: glidePill, lit: glideLit, press: glidePress } = useGlide(isHome ? '/' : isCommunity ? '/community' : isDocuments ? '/documents' : null, pathname);
+  const isFaq = pathname === '/faq';
+  // Home / Community / Documents / FAQs: one white pill glides to the current (or just-tapped) link.
+  const { pill: glidePill, lit: glideLit, press: glidePress } = useGlide(isHome ? '/' : isCommunity ? '/community' : isDocuments ? '/documents' : isFaq ? '/faq' : null, pathname);
 
   const syncAuth = useCallback(async () => {
     if (typeof window === 'undefined') return;
@@ -186,7 +188,7 @@ export function FloatingCapsuleNavbar() {
       {/* xl+: 1fr / auto / 1fr grid keeps the mode switcher dead centre with equal space on both sides */}
       <div className="flex items-center justify-between gap-1.5 sm:gap-3.5 lg:gap-4 w-full xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         {/* Left: Brand + Home, Community, Resources */}
-        <div className="flex h-12 sm:h-14 shrink-0 items-center gap-2 sm:gap-3 rounded-full border border-white bg-[#F0F4F8] px-3 sm:px-4 xl:justify-self-start shadow-[10px_14px_32px_-10px_rgba(8,32,70,0.20),-8px_-8px_24px_rgba(255,255,255,0.95)]">
+        <div className="flex h-12 sm:h-14 shrink-0 items-center gap-2 sm:gap-3 rounded-full border border-white bg-[#F0F4F8] px-2 sm:px-4 xl:justify-self-start shadow-[10px_14px_32px_-10px_rgba(8,32,70,0.20),-8px_-8px_24px_rgba(255,255,255,0.95)]">
           <Link href="/" className="flex items-center gap-2 group shrink-0" aria-label={onModuleSite ? 'ApplyFields Apply home' : 'ApplyFields Home'}>
             {/* ApplyFields Logo */}
             <Image
@@ -262,6 +264,19 @@ export function FloatingCapsuleNavbar() {
             </Link>
             </>
             )}
+            <Link
+              data-glide="/faq"
+              href="/faq"
+              onClick={() => glidePress('/faq')}
+              aria-current={isFaq ? 'page' : undefined}
+              title={t('nav_faq', 'FAQs')}
+              className={`relative flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 transition-colors ${
+                glideLit === '/faq' ? 'text-[#0e7bf4] font-black' : 'hover:bg-white hover:text-[#082046]'
+              }`}
+            >
+              <CircleHelp className="size-4.5" />
+              <span className="hidden 2xl:inline">{t('nav_faq', 'FAQs')}</span>
+            </Link>
           </nav>
         </div>
 
@@ -271,7 +286,7 @@ export function FloatingCapsuleNavbar() {
             <Link
               href={siteHref(site, '/apply')}
               data-tour="apply"
-              className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 lg:px-4 text-[14px] font-extrabold transition-all ${
+              className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 max-sm:px-2 py-2 lg:px-4 text-[14px] font-extrabold transition-all ${
                 isApply
                   ? 'bg-[#F0F4F8] text-[#0e7bf4] shadow-[2px_2px_6px_#d8e0eb,-2px_-2px_6px_#ffffff]'
                   : 'text-[#082046] hover:text-[#0e7bf4]'
@@ -284,7 +299,7 @@ export function FloatingCapsuleNavbar() {
               href={SERVICE_PORTAL_URL}
               onClick={(e) => void goToServicePortal(e)}
               data-tour="services"
-              className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 lg:px-4 text-[14px] font-extrabold transition-all text-[#082046] hover:text-[#0e7bf4] relative group"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 max-sm:px-2 py-2 lg:px-4 text-[14px] font-extrabold transition-all text-[#082046] hover:text-[#0e7bf4] relative group"
               title="Citizen Services: MeeSeva, CSC, PAN, Aadhaar & Xerox"
             >
               <Printer className="size-4 sm:size-4.5 text-[#0e7bf4]" />
@@ -296,7 +311,7 @@ export function FloatingCapsuleNavbar() {
         </div>
 
         {/* Right: Search + Notifications + Saved + Settings + User Avatar / Sign In */}
-        <div className="flex h-12 sm:h-14 min-w-0 max-w-full items-center justify-end gap-1 sm:gap-2 rounded-full border border-white bg-[#F0F4F8] px-2 sm:px-3.5 xl:justify-self-end shadow-[10px_14px_32px_-10px_rgba(8,32,70,0.20),-8px_-8px_24px_rgba(255,255,255,0.95)]">
+        <div className="flex h-12 sm:h-14 min-w-0 max-w-full items-center justify-end gap-0 sm:gap-2 rounded-full border border-white bg-[#F0F4F8] px-1 sm:px-3.5 xl:justify-self-end shadow-[10px_14px_32px_-10px_rgba(8,32,70,0.20),-8px_-8px_24px_rgba(255,255,255,0.95)]">
           {/* Inline search bar inside the navbar (navigates within page to /search, no popup overlay) */}
           <form
             onSubmit={handleSearchSubmit}
@@ -329,12 +344,22 @@ export function FloatingCapsuleNavbar() {
           <Link
             href="/notifications"
             data-tour="notifications"
-            className="relative min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-[#082046] transition-colors hover:bg-white hover:text-[#0e7bf4] focus-visible:ring-2 focus-visible:ring-[#0e7bf4] focus-visible:outline-none"
+            className="relative min-h-[44px] min-w-[34px] sm:min-w-[44px] flex items-center justify-center rounded-full text-[#082046] transition-colors hover:bg-white hover:text-[#0e7bf4] focus-visible:ring-2 focus-visible:ring-[#0e7bf4] focus-visible:outline-none"
             title={t('nav_notifications', 'Notifications')}
             aria-label="Notifications"
           >
             <BellIcon />
-            <span className="absolute top-2.5 right-2.5 size-2 bg-[#0e7bf4] rounded-full" />
+            <span className="absolute top-2.5 right-1.5 sm:right-2.5 size-2 bg-[#0e7bf4] rounded-full" />
+          </Link>
+
+          {/* FAQs: below xl the left capsule has no links, so it sits here */}
+          <Link
+            href="/faq"
+            className="flex max-[359px]:hidden xl:hidden min-h-[44px] min-w-[34px] sm:min-w-[44px] shrink-0 items-center justify-center rounded-full text-[#082046] transition-colors hover:bg-white hover:text-[#0e7bf4] focus-visible:ring-2 focus-visible:ring-[#0e7bf4] focus-visible:outline-none"
+            title={t('nav_faq', 'FAQs')}
+            aria-label={t('nav_faq', 'FAQs')}
+          >
+            <CircleHelp className="size-4.5 sm:size-5" />
           </Link>
 
           {/* Bookmarks / Saved */}

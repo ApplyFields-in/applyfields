@@ -25,3 +25,5 @@ export { OfflineScreen } from './components/offline-screen';
 export { BoyArt, Lottie } from './components/lottie';
 export type { BoyPose } from './components/lottie';
 export { openRazorpayCheckout, type RazorpayOptions, type RazorpayResult } from './razorpay';
+export { FaqAnswer, FaqPage } from './components/faq';
+export type { FaqGroup, FaqItem } from './components/faq';
