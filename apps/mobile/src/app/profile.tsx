@@ -127,7 +127,7 @@ export default function Profile() {
   const missing = [
     !p?.date_of_birth && 'date of birth',
     !p?.category && 'category',
-    !p?.state_code && 'state',
+    !p?.domicile_state_code && 'domicile state',
     !education?.length && 'education',
   ].filter(Boolean) as string[];
 
@@ -160,7 +160,7 @@ export default function Profile() {
   const openPersonalEdit = () => {
     setFullName(p?.full_name || '');
     setDob(p?.date_of_birth || '');
-    setGender(p?.gender || 'male');
+    setGender(p?.gender || '');
     setCategory(p?.category || '');
     setFamilyIncome(p?.annual_family_income ? p.annual_family_income.toString() : '');
     setShowPersonalModal(true);
@@ -174,7 +174,7 @@ export default function Profile() {
       gender: (gender as UserGender) || undefined,
       // Only the API's codes; anything else is left out so the rest of the profile still saves.
       category: (['GEN', 'OBC', 'SC', 'ST', 'EWS'] as SocialCategory[]).includes(category as SocialCategory) ? (category as SocialCategory) : undefined,
-      annual_family_income: familyIncome ? parseInt(familyIncome, 10) : undefined,
+      annual_family_income: familyIncome.trim() ? parseInt(familyIncome, 10) : null, // null clears it
     });
     setSaving(false);
 
@@ -219,7 +219,7 @@ export default function Profile() {
     setEduDegree('');
     setEduStream('');
     setEduInst('');
-    setEduYear(new Date().getFullYear().toString());
+    setEduYear('');
     setEduScore('');
     setEduStatus('completed');
     setShowEducationModal(true);

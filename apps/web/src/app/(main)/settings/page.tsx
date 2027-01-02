@@ -23,7 +23,7 @@ import { showAppToast } from '@/components/toast-notification-provider';
 import { useWebPush } from '@/lib/push/use-web-push';
 import { NotificationSettings } from '@/components/notification-center';
 import { apiGet, apiPut } from '@/lib/api';
-import type { NotificationPreferences, MeResponse } from '@applyfields/types';
+import type { NotificationPreferences } from '@applyfields/types';
 
 type SettingsTab = 'language' | 'notifications' | 'display' | 'preferences';
 type ReadingTheme = 'default' | 'sepia' | 'high-contrast';
@@ -100,20 +100,9 @@ export default function SettingsPage() {
       })
       .catch(() => null);
 
-    // Load preferred state from server profile, fallback to localStorage
-    apiGet<MeResponse>('/me')
-      .then((me) => {
-        if (me?.profile?.state_code) {
-          setPreferredState(me.profile.state_code);
-        } else {
-          const savedState = localStorage.getItem('applyfields_pref_state');
-          if (savedState) setPreferredState(savedState);
-        }
-      })
-      .catch(() => {
-        const savedState = localStorage.getItem('applyfields_pref_state');
-        if (savedState) setPreferredState(savedState);
-      });
+    // A filter for the lists on this device. Never saved to the profile: that is the home address.
+    const savedState = localStorage.getItem('applyfields_pref_state');
+    if (savedState) setPreferredState(savedState);
   }, [push.isSubscribed]);
 
   // Language Change Handler
@@ -151,10 +140,6 @@ export default function SettingsPage() {
     if (typeof window !== 'undefined') {
       localStorage.setItem('applyfields_pref_state', preferredState);
       window.dispatchEvent(new CustomEvent('preferences-changed'));
-      // Persist preferred state directly to user profile on server
-      void apiPut('/me/profile', {
-        state_code: preferredState === 'ALL' ? undefined : preferredState,
-      }).catch(() => null);
     }
     const res = await apiPut<NotificationPreferences>('/notifications/preferences', {
       email_enabled: emailEnabled,
