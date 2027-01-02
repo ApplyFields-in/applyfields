@@ -66,7 +66,7 @@ export function Footer() {
         </div>
 
         <div className="border-t border-zinc-200 pt-6 text-xs text-zinc-400">
-          <p>© 2026 ApplyFields Technologies Inc. · partners.applyfields.com</p>
+          <p>© {new Date().getFullYear()} ApplyFields</p>
         </div>
       </div>
     </footer>

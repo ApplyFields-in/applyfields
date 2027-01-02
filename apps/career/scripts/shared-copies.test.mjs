@@ -7,26 +7,37 @@ import { test } from 'node:test';
 
 const SHARED = [
   'lib/api.ts',
-  'lib/server-api.ts',
   'lib/og-card.tsx',
   'lib/analytics/tracker.ts',
   'lib/cookies/use-cookie-consent.ts',
   'lib/i18n/language-context.tsx',
+  'components/save-burst.tsx',
+  'components/layout/breadcrumbs.tsx',
+];
+// Same code, but career has its own rounder, cream look: everything except className must match.
+const SHARED_EXCEPT_STYLE = [
   'components/active-filter-tray.tsx',
   'components/print-export-button.tsx',
-  'components/save-burst.tsx',
   'components/toast-notification-provider.tsx',
-  'components/layout/breadcrumbs.tsx',
   'components/share/share-modal.tsx',
   'components/summary/quick-summary-modal.tsx',
 ];
 // Deliberately different: save-button.tsx (career links "View Saved" to the main site),
-// layout/sticky-mobile-action-bar.tsx (no picture-in-picture apply on career pages).
+// layout/sticky-mobile-action-bar.tsx (no picture-in-picture apply on career pages),
+// lib/server-api.ts (the application tracker is only on the main site).
 
 const read = (app, file) => readFileSync(new URL(`../../${app}/src/${file}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 for (const file of SHARED) {
   test(`${file} matches apps/web`, () => {
     assert.equal(read('career', file), read('web', file), `apps/career/src/${file} drifted from apps/web/src/${file}`);
+  });
+}
+
+const withoutStyle = (text) => text.replace(/className=("[^"]*"|\{`[^`]*`\})/g, 'className');
+
+for (const file of SHARED_EXCEPT_STYLE) {
+  test(`${file} matches apps/web except its styling`, () => {
+    assert.equal(withoutStyle(read('career', file)), withoutStyle(read('web', file)), `apps/career/src/${file} drifted from apps/web/src/${file}`);
   });
 }

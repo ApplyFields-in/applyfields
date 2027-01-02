@@ -133,7 +133,7 @@ export function XeroxIntakeForm({
     return (
       <p role="alert" className="text-[11px] font-semibold text-rose-600">
         {f.reason === 'size' ? (
-          tr('Too big to send (limit 3 MB). Bring it on your phone or a pen drive.', 'ఫైల్ పెద్దది (3 MB వరకే). ఫోన్‌లో లేదా పెన్ డ్రైవ్‌లో తీసుకురండి.')
+          tr('Too big to send (limit 10 MB). Bring it on your phone or a pen drive.', 'ఫైల్ పెద్దది (10 MB వరకే). ఫోన్‌లో లేదా పెన్ డ్రైవ్‌లో తీసుకురండి.')
         ) : f.reason === 'consent' ? (
           <>
             {tr('Turn on My documents once, then add the file again. ', 'ముందు ఒకసారి "నా పత్రాలు" ఆన్ చేసి, ఫైల్ మళ్ళీ చేర్చండి. ')}
@@ -199,7 +199,7 @@ export function XeroxIntakeForm({
               </p>
               <p className="text-[11px] text-zinc-500 mt-0.5 font-medium">
                 {printFiles
-                  ? tr('PDF, Word (DOCX), JPG or PNG, up to 3 MB each. Enter the page count of each file. They are saved in My documents, and only the centre you book can open them.', 'PDF, Word (DOCX), JPG లేదా PNG, ఒక్కోటి 3 MB వరకు. ఒక్కో ఫైల్‌లో ఎన్ని పేజీలో రాయండి. ఇవి మీ "నా పత్రాలు"లో ఉంటాయి, మీరు బుక్ చేసిన కేంద్రం మాత్రమే తెరవగలదు.')
+                  ? tr('PDF, Word (DOCX), JPG or PNG, up to 10 MB each. Enter the page count of each file. They are saved in My documents, and only the centre you book can open them.', 'PDF, Word (DOCX), JPG లేదా PNG, ఒక్కోటి 10 MB వరకు. ఒక్కో ఫైల్‌లో ఎన్ని పేజీలో రాయండి. ఇవి మీ "నా పత్రాలు"లో ఉంటాయి, మీరు బుక్ చేసిన కేంద్రం మాత్రమే తెరవగలదు.')
                   : tr('Sign in to send the files to the centre. Without signing in, this only estimates the cost: bring the files on your phone or a pen drive.', 'ఫైళ్ళు కేంద్రానికి పంపడానికి సైన్ ఇన్ చేయండి. సైన్ ఇన్ చేయకపోతే ఇది ధర అంచనా మాత్రమే: ఫైళ్ళు ఫోన్‌లో లేదా పెన్ డ్రైవ్‌లో తీసుకురండి.')}
               </p>
             </div>

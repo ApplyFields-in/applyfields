@@ -1,3 +1,5 @@
+import { DIRECT_UPLOAD_TIMEOUT_MS, directApiBase } from '@applyfields/types/src/direct-api';
+
 /**
  * Browser-side API client for the Next.js web application.
  * Points to the NestJS API at NEXT_PUBLIC_API_URL or defaults to localhost:4000/api/v1.
@@ -214,12 +216,16 @@ export async function apiPost<T, B = unknown>(path: string, body?: B, _token?: s
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     };
 
-    const timeoutMs = path.includes('/resume') ? 60000 : 35000;
-    let res = await apiFetch(`${API_URL}${path}`, {
+    const payload = body ? JSON.stringify(body) : undefined;
+    const direct = directApiBase(payload, process.env.NEXT_PUBLIC_API_URL); // file too big for Vercel
+    const url = `${direct ?? API_URL}${path}`;
+    const credentials: RequestCredentials = direct ? 'omit' : 'include';
+    const timeoutMs = direct ? DIRECT_UPLOAD_TIMEOUT_MS : path.includes('/resume') ? 60000 : 35000;
+    let res = await apiFetch(url, {
       method: 'POST',
       headers,
-      body: body ? JSON.stringify(body) : undefined,
-      credentials: 'include',
+      body: payload,
+      credentials,
       signal: AbortSignal.timeout(timeoutMs),
     });
 
@@ -236,11 +242,11 @@ export async function apiPost<T, B = unknown>(path: string, body?: B, _token?: s
           'Content-Type': 'application/json',
           ...(refreshedToken ? { Authorization: `Bearer ${refreshedToken}` } : {}),
         };
-        res = await apiFetch(`${API_URL}${path}`, {
+        res = await apiFetch(url, {
           method: 'POST',
           headers: retryHeaders,
-          body: body ? JSON.stringify(body) : undefined,
-          credentials: 'include',
+          body: payload,
+          credentials,
           signal: AbortSignal.timeout(timeoutMs),
         });
       }
