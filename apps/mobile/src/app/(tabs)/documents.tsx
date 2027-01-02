@@ -32,7 +32,7 @@ import {
   useOfflineFiles,
 } from '@/lib/offline';
 import { useApi } from '@/lib/use-api';
-import { C, S, TAP, card, column } from '@/theme';
+import { C, S, TAP, card, column, page } from '@/theme';
 import { Spinner } from '@/components/animated-icons';
 
 /** kB / MB, whichever reads better. */
@@ -78,7 +78,7 @@ export default function Documents() {
   const savedKeys = new Set(offline.map((f) => f.key));
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.canvas }}>
+    <View style={page}>
       <AppHeader subtitle="My documents" />
 
       <TabFlatList

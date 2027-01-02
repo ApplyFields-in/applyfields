@@ -89,7 +89,6 @@ export function AppHeader({ subtitle }: { subtitle?: string }) {
 
 const s = StyleSheet.create({
   bar: {
-    backgroundColor: C.canvas,
     paddingBottom: S.sm,
     paddingHorizontal: S.md,
     borderBottomWidth: 1,

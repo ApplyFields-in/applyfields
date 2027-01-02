@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 
 import { ScrollView as GestureScrollView } from 'react-native-gesture-handler';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { C, CHROME_FONT_SCALE, R, S, TAP, card, column } from '../theme';
 import { Spinner } from './animated-icons';
@@ -64,6 +65,24 @@ export function Badge({ label, color }: { label: string; color: string }) {
         {label}
       </Text>
     </View>
+  );
+}
+
+const SHAKE = Object.fromEntries(
+  [0, -6, 5, -4, 3, -2, 0].map((translateX, i) => [`${i * 12}%`, { transform: [{ translateX }] }]),
+);
+
+/** Shakes softly once when it appears, like the website's error messages. */
+export function Shake({ children }: { children: React.ReactNode }) {
+  const reduce = useReducedMotion();
+  return <Animated.View style={reduce ? undefined : { animationName: SHAKE, animationDuration: '500ms' }}>{children}</Animated.View>;
+}
+
+export function ErrorText({ children }: { children: React.ReactNode }) {
+  return (
+    <Shake>
+      <Text accessibilityRole="alert" accessibilityLiveRegion="assertive" style={s.error}>{children}</Text>
+    </Shake>
   );
 }
 
@@ -195,6 +214,7 @@ export function Empty({
 const s = StyleSheet.create({
   title: { color: C.navy, fontSize: 16, fontWeight: '700' },
   muted: { color: C.muted, fontSize: 13, lineHeight: 19 },
+  error: { color: C.bad, fontSize: 13, fontWeight: '600' },
   section: {
     color: C.navy,
     fontSize: 12,

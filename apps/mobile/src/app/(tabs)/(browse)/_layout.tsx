@@ -6,7 +6,7 @@ import { AppHeader } from '@/components/app-header';
 import { FieldyMascot } from '@/components/fieldy-mascot';
 import { useFollowTabBar } from '@/components/tab-motion';
 import { TopNav } from '@/components/top-nav';
-import { C, R } from '@/theme';
+import { C, R, page } from '@/theme';
 
 /**
  * Header, then the Apply/Services navbar, then whichever mode is open.
@@ -17,7 +17,7 @@ export default function BrowseLayout() {
   const router = useRouter();
   const { barHeight, follow } = useFollowTabBar();
   return (
-    <View style={{ flex: 1, backgroundColor: C.canvas }}>
+    <View style={page}>
       <AppHeader />
       <TopNav />
       <Slot />

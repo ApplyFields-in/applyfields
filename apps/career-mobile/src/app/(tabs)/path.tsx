@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button, Empty, ErrorNote, Loading, Muted, Page } from '@/components/ui';
 import { useSession } from '@/lib/session';
-import { WEB_URL } from '@/lib/urls';
+import { CAREER_WEB_URL, WEB_URL } from '@/lib/urls';
 import { useApi } from '@/lib/use-api';
 import { C, R, S, card } from '@/theme';
 
@@ -31,6 +31,7 @@ export default function MyPath() {
           variant="secondary"
           onPress={() => void WebBrowser.openBrowserAsync(`${WEB_URL}/register`)}
         />
+        <FaqButton />
       </Page>
     );
   }
@@ -61,9 +62,16 @@ export default function MyPath() {
           onPress={() => router.push(`/roadmap/${i.slug}`)}
         />
       ))}
-      <Button label="Sign out" variant="secondary" icon="log-out-outline" onPress={() => void logout()} style={{ marginTop: S.xl }} />
+      <View style={{ marginTop: S.xl, gap: S.md }}>
+        <FaqButton />
+        <Button label="Sign out" variant="secondary" icon="log-out-outline" onPress={() => void logout()} />
+      </View>
     </Page>
   );
+}
+
+function FaqButton() {
+  return <Button label="FAQs" variant="secondary" icon="help-circle-outline" onPress={() => void WebBrowser.openBrowserAsync(`${CAREER_WEB_URL}/faq`)} />;
 }
 
 /** One started roadmap with its progress bar (one GET per roadmap; a student has a handful). */

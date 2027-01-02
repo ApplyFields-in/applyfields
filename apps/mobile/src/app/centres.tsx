@@ -18,7 +18,7 @@ import { Badge, Button, Empty, Loading, Muted } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { useLocale } from '@/lib/locale';
 import { useApi } from '@/lib/use-api';
-import { C, R, S, TAP, card, column } from '@/theme';
+import { C, R, S, TAP, card, column, page } from '@/theme';
 
 type Point = { lat: number; lng: number };
 
@@ -102,7 +102,7 @@ export default function Centres() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.canvas }}>
+    <View style={page}>
       {centre ? (
         <MapView
           ref={mapRef}

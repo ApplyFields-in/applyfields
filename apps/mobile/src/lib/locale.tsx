@@ -6,6 +6,8 @@
  */
 import { createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
 
+import { profileText, type ProfileTextKey } from '@applyfields/types/src/profile-text';
+
 import { loadLocale, setLocale as persistLocale } from './api';
 
 export type Locale = 'en' | 'te' | 'hi';
@@ -44,4 +46,10 @@ export function useLocale(): LocaleValue {
   const ctx = use(LocaleContext);
   if (!ctx) throw new Error('useLocale must be used inside <LocaleProvider>');
   return ctx;
+}
+
+/** The website's My Profile words, in the app's language. */
+export function useProfileText() {
+  const { locale } = useLocale();
+  return (key: ProfileTextKey, vars?: Record<string, string | number>) => profileText(locale, key, vars);
 }

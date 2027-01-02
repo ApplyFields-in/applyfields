@@ -19,7 +19,7 @@ import { formatDate } from '@/lib/format';
 import { setUnread } from '@/lib/unread';
 import { useApi, useRefreshOnFocus } from '@/lib/use-api';
 import { noteNotifications } from '@/services/mascot/IconManager';
-import { C, S, card, column } from '@/theme';
+import { C, S, card, column, page } from '@/theme';
 
 const ICON: Record<string, keyof typeof Ionicons.glyphMap> = {
   closing_reminder: 'alarm-outline',
@@ -72,7 +72,7 @@ export default function Alerts() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.canvas }}>
+    <View style={page}>
       <AppHeader subtitle={data?.unread ? `${data.unread} unread` : 'Reminders and results'} />
 
       {authLoading ? (

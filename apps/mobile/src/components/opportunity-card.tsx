@@ -30,7 +30,7 @@ export function OpportunityCard({ item }: { item: Card_ }) {
     <Pressable
       accessibilityRole="button"
       onPress={() => router.push(`/opportunity/${item.slug}`)}
-      style={({ pressed }) => [card, s.wrap, pressed && { opacity: 0.92 }]}
+      style={({ pressed }) => [card, s.wrap, pressed && { opacity: 0.92, transform: [{ scale: 0.985 }] }]}
     >
       {/* Header with IconTile, Title/Org, and Bookmark */}
       <View style={s.headerRow}>
