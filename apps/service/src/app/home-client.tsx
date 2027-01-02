@@ -421,7 +421,7 @@ export default function ServicesHomePage() {
               setNeed(need === k.id ? null : k.id);
               if (need !== k.id) document.getElementById('centres')?.scrollIntoView({ behavior: 'smooth' });
             }}
-            className={`flex flex-col items-center gap-2 rounded-xl border px-1.5 py-4 text-center ${focusRing} ${
+            className={`grow-card flex flex-col items-center gap-2 rounded-xl border px-1.5 py-4 text-center ${focusRing} ${
               need === k.id ? 'border-crimson bg-crimson text-white' : 'border-zinc-300 bg-white hover:border-crimson'
             }`}
           >
@@ -644,7 +644,7 @@ export default function ServicesHomePage() {
                   return (
                     <article
                       key={center.id}
-                      className="flex flex-col rounded-xl border border-zinc-200 bg-white p-5 transition-colors hover:border-blush"
+                      className="grow-card flex flex-col rounded-xl border border-zinc-200 bg-white p-5 hover:border-blush"
                     >
                       <div className="flex items-start justify-between gap-3 text-xs">
                         <span className="text-zinc-500">

@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { apiGet, apiPost } from '@/lib/api';
-import { Spinner } from '@applyfields/ui';
+import { ProgressButton, Spinner } from '@applyfields/ui';
 
 const EDUCATION_STAGES = [
   '10th Grade / Secondary School',
@@ -84,7 +84,7 @@ export default function CareerProfilePage() {
   const [recommendations, setRecommendations] = useState<CareerSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [savedSuccess, setSavedSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadData() {
@@ -129,9 +129,9 @@ export default function CareerProfilePage() {
 
   const handleSave = async () => {
     setSaving(true);
-    setSavedSuccess(false);
+    setSaveError(null);
     try {
-      await apiPost('/career/profile/me', {
+      const res = await apiPost('/career/profile/me', {
         education_stage: stage,
         current_qualification: stage,
         subjects: [],
@@ -141,15 +141,18 @@ export default function CareerProfilePage() {
         goals: goal,
         preferred_direction: preferredDirection,
       });
+      if (res.error) {
+        setSaveError(res.status === 401 ? 'Sign in to save your profile.' : res.error);
+        return;
+      }
 
       // Refresh recommendations
       const recs = await apiGet<CareerSummary[]>('/career/recommendations');
       if (recs) setRecommendations(recs);
 
-      setSavedSuccess(true);
-      setTimeout(() => setSavedSuccess(false), 4000);
     } catch (err) {
       console.error('Failed to save career profile:', err);
+      setSaveError('Could not save your profile. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -334,27 +337,18 @@ export default function CareerProfilePage() {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              {savedSuccess && (
-                <span className="text-xs font-bold text-[#082046] flex items-center gap-1">
-                  <Check className="size-3.5" /> Saved!
-                </span>
-              )}
-              <button
+              {saveError && <span role="alert" className="text-xs font-bold text-rose-700">{saveError}</span>}
+              <ProgressButton
                 type="button"
                 onClick={handleSave}
-                disabled={saving}
-                className={'inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#082046] px-4 text-sm font-semibold text-[#ffffff] hover:bg-[#0c2e63] disabled:opacity-50'}
+                busy={saving}
+                failed={Boolean(saveError)}
+                busyLabel="Saving…"
+                doneLabel="Saved"
+                className="inline-flex min-h-10 min-w-36 items-center justify-center rounded-lg bg-[#082046] px-4 text-sm font-semibold text-white hover:bg-[#0c2e63]"
               >
-                {saving ? (
-                  <>
-                    <Spinner size={16} /> Saving...
-                  </>
-                ) : (
-                  <>
-                    <Save className="size-4" /> Save Profile
-                  </>
-                )}
-              </button>
+                <Save className="size-4" /> Save Profile
+              </ProgressButton>
             </div>
           </div>
         </div>

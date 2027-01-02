@@ -30,7 +30,7 @@ export function ListSkeleton() {
 export function BandListSkeleton() {
   return (
     <div>
-      <div className="border-y border-[#c4d2e3] bg-[#DCE7F3]">
+      <div className="border-y border-[#c4d2e3]">
         <div className="mx-auto max-w-[1360px] space-y-5 px-4 pt-8 pb-7 sm:px-6 sm:pt-10 sm:pb-8 lg:px-8">
           <div className="space-y-2">
             <Skeleton className="h-8 w-56 rounded-lg" />

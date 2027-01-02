@@ -22,7 +22,7 @@
   --color-zinc-100: #fbeae7;
   --color-zinc-200: #f0dcd9;
   --color-zinc-300: #dfc3c1;
-  --color-zinc-500: #6b6266;
+  --color-zinc-500: #5e5559;
 
   /* Shared components (offline screen, toasts) read these names. */
   --color-teal: #4c0910;
@@ -33,6 +33,10 @@
 }
 
 @layer utilities {
+  /* Main buttons and chosen options: crimson running into burgundy instead of one flat red. */
+  :is(a, button).bg-crimson { background-image: linear-gradient(135deg, #bd1a2b, #8a0f1c 60%, #6b0d18); }
+  :is(a, button).bg-crimson:hover { background-image: linear-gradient(135deg, #a01321, #4c0910); }
+
   /* The old clay / cut-corner class names stay so pages need no edits:
      cut corners become plain rounded corners, clay shadows become one hairline shadow. */
   .cut-corner-card { border-radius: 1rem; }
@@ -49,12 +53,15 @@
 
 @layer base {
   html {
+    --glow: var(--color-crimson); /* grow-card */
     color-scheme: light;
     accent-color: var(--color-crimson); /* checkboxes and radios */
   }
 
   body {
     background-color: var(--color-page);
+    /* light at the top, a little darker red at the bottom */
+    background-image: linear-gradient(180deg, #fff8f4 0, #fdeae6 45%, #f3cccb 80%, #e8b0b2 100%);
     color: #18181b;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }

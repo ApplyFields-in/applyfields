@@ -9,7 +9,6 @@ import {
   Filter,
   Check,
   SunMedium,
-  Moon,
   Eye,
   Type,
   Sliders,
@@ -26,7 +25,7 @@ import { apiGet, apiPut } from '@/lib/api';
 import type { NotificationPreferences } from '@applyfields/types';
 
 type SettingsTab = 'language' | 'notifications' | 'display' | 'preferences';
-type ReadingTheme = 'default' | 'sepia' | 'high-contrast';
+type ReadingTheme = 'default' | 'sepia';
 type TextScale = 'normal' | 'medium' | 'large';
 
 // The Apply page reads applyfields_pref_state (these codes) to pre-filter by state
@@ -81,7 +80,7 @@ export default function SettingsPage() {
     }
 
     // Load display preferences
-    const savedTheme = (localStorage.getItem('applyfields_reading_theme') as ReadingTheme) || 'default';
+    const savedTheme = localStorage.getItem('applyfields_reading_theme') === 'sepia' ? 'sepia' : 'default';
     setReadingTheme(savedTheme);
 
     const savedScale = (localStorage.getItem('applyfields_text_scale') as TextScale) || 'normal';
@@ -501,19 +500,18 @@ export default function SettingsPage() {
                 {t('settings_display_theme')}
               </h2>
               <p className="mt-1 text-xs text-[#526987]">
-                Choose daylight, sepia or high-contrast theme to reduce eye fatigue.
+                Choose daylight, or sepia to go easier on your eyes.
               </p>
             </div>
 
             {/* Theme cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {[
                 {
                   id: 'default' as ReadingTheme,
                   label: t('settings_display_clean'),
                   desc: t('settings_theme_clean_desc'),
                   icon: SunMedium,
-                  previewClass: 'theme-preview-card-light',
                   cardBg: 'bg-white',
                   textColor: 'text-[#082046]',
                   iconColor: 'text-[#082046]',
@@ -524,22 +522,10 @@ export default function SettingsPage() {
                   label: t('settings_display_sepia'),
                   desc: t('settings_theme_sepia_desc'),
                   icon: Eye,
-                  previewClass: 'theme-preview-card-sepia',
                   cardBg: 'bg-[#f4ebd0]',
                   textColor: 'text-[#432c12]',
                   iconColor: 'text-[#432c12]',
                   selectedBorder: 'border-[#b45309] ring-2 ring-[#b45309]/30 shadow-md',
-                },
-                {
-                  id: 'high-contrast' as ReadingTheme,
-                  label: t('settings_display_contrast'),
-                  desc: t('settings_theme_dark_desc'),
-                  icon: Moon,
-                  previewClass: 'theme-preview-card-dark',
-                  cardBg: 'bg-[#06111f]',
-                  textColor: 'text-white',
-                  iconColor: 'text-[#38bdf8]',
-                  selectedBorder: 'border-[#38bdf8] ring-2 ring-[#38bdf8]/60 shadow-[0_0_15px_rgba(56,189,248,0.4)]',
                 },
               ].map((thm) => {
                 const Icon = thm.icon;
@@ -549,7 +535,7 @@ export default function SettingsPage() {
                     key={thm.id}
                     type="button"
                     onClick={() => handleThemeChange(thm.id)}
-                    className={`theme-preview-card ${thm.previewClass} flex flex-col items-start p-5 rounded-2xl border-2 text-left transition-all ${thm.cardBg} ${
+                    className={`flex flex-col items-start p-5 rounded-2xl border-2 text-left transition-all ${thm.cardBg} ${
                       isSelected
                         ? thm.selectedBorder
                         : 'border-[#c4d2e3] hover:shadow-sm'

@@ -39,7 +39,7 @@ export function CollegeTabs({ tabs }: { tabs: CollegeTab[] }) {
           return (
             <article
               key={c.slug}
-              className="group relative flex flex-col gap-2 rounded-2xl border border-[#e8dcc6] bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#c9b48f] hover:shadow-[0_14px_30px_-18px_rgba(8,32,70,0.35)]"
+              className="group relative flex flex-col gap-2 rounded-2xl border border-[#e8dcc6] bg-white p-4 grow-card hover:border-[#c9b48f]"
             >
               <div className="flex items-start gap-3">
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#082046] text-sm font-black text-white">

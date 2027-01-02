@@ -54,7 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AuthProvider>
             <div className="flex min-h-screen flex-col">
               <Navbar />
-              <main className="w-full flex-1 pt-3">{children}</main>
+              <main className="shrink-headline w-full flex-1 pt-3">{children}</main>
               <Footer />
             </div>
             <ToastNotificationProvider />

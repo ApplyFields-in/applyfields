@@ -17,7 +17,7 @@ export function ReadingThemeInitializer() {
       }
 
       const savedTheme = localStorage.getItem('applyfields_reading_theme');
-      if (savedTheme && (savedTheme === 'sepia' || savedTheme === 'high-contrast')) {
+      if (savedTheme === 'sepia') {
         document.documentElement.setAttribute('data-reading-theme', savedTheme);
       } else {
         document.documentElement.removeAttribute('data-reading-theme');

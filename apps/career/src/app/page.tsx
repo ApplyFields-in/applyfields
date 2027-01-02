@@ -118,7 +118,7 @@ export default async function HomePage() {
                 <Link
                   key={key}
                   href={STAGES[key].path}
-                  className="group flex items-center gap-3 rounded-xl border border-[#dec9a5] bg-white p-2.5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#082046] hover:shadow-md min-[480px]:flex-col min-[480px]:items-stretch"
+                  className="group flex items-center gap-3 rounded-xl border border-[#dec9a5] bg-white p-2.5 shadow-sm grow-card hover:border-[#d9981e] min-[480px]:flex-col min-[480px]:items-stretch"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP files in public/home */}
                   <img

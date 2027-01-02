@@ -120,10 +120,12 @@ export function HoldToConfirmButton({
 
 /**
  * A button that turns into a progress bar while `busy`, fills to the end when the work finishes,
- * shows `doneLabel` for a moment, then turns back into the button. Pass any normal button props.
+ * shows a tick and `doneLabel` for a moment, then turns back into the button. Set `failed` in the same
+ * update that clears `busy` and the tick is skipped. Pass any normal button props.
  */
 export function ProgressButton({
   busy,
+  failed = false,
   children,
   busyLabel = 'Working…',
   doneLabel = 'Done',
@@ -131,6 +133,7 @@ export function ProgressButton({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   busy: boolean;
+  failed?: boolean;
   busyLabel?: ReactNode;
   doneLabel?: ReactNode;
 }) {
@@ -138,12 +141,17 @@ export function ProgressButton({
   const wasBusy = useRef(false);
   useEffect(() => {
     if (wasBusy.current && !busy) {
+      if (failed) {
+        wasBusy.current = false;
+        return;
+      }
       setDone(true);
       const t = setTimeout(() => setDone(false), 1100);
       wasBusy.current = false;
       return () => clearTimeout(t);
     }
     wasBusy.current = busy;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `failed` is only read when `busy` changes
   }, [busy]);
 
   const phase = busy ? 'busy' : done ? 'done' : 'idle';

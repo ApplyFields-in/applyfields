@@ -1089,6 +1089,7 @@ export default function DocumentsPage() {
                 <ProgressButton
                   type="submit"
                   busy={isUploading}
+                  failed={Boolean(error)}
                   busyLabel="Uploading…"
                   doneLabel="Uploaded"
                   className="min-w-36 rounded-xl bg-[#082046] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#061835]"
