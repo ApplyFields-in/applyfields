@@ -24,6 +24,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { PullSheet } from '@/components/pull-sheet';
 import { Loading, Muted } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -240,8 +241,13 @@ export default function Chat() {
 
       <Modal visible={picking} animationType="slide" transparent onRequestClose={() => setPicking(false)}>
         <Pressable style={st.backdrop} onPress={() => setPicking(false)} accessibilityLabel="Close" />
-        <View style={[st.sheet, { paddingBottom: S.lg + insets.bottom }]}>
-          <Text style={st.sheetTitle}>Share from your locker</Text>
+        <PullSheet
+          half={0.65}
+          fit
+          style={[st.sheet, { paddingBottom: S.lg + insets.bottom }]}
+          onSwipeAway={() => setPicking(false)}
+          header={<Text style={st.sheetTitle}>Share from your locker</Text>}
+        >
           <Muted style={{ marginBottom: S.sm }}>
             Only this centre can open it, until a week after your appointment. Every opening is logged.
           </Muted>
@@ -265,7 +271,6 @@ export default function Chat() {
             <FlatList
               data={locker.data?.items ?? []}
               keyExtractor={(d) => d.id}
-              style={{ maxHeight: 360 }}
               renderItem={({ item: d }) => (
                 <Pressable
                   accessibilityRole="button"
@@ -289,7 +294,7 @@ export default function Chat() {
               )}
             />
           )}
-        </View>
+        </PullSheet>
       </Modal>
     </KeyboardAvoidingView>
   );
@@ -326,8 +331,8 @@ const st = StyleSheet.create({
     backgroundColor: C.ice,
   },
   clip: { width: TAP, height: TAP, alignItems: 'center', justifyContent: 'center' },
-  backdrop: { flex: 1, backgroundColor: 'rgba(8, 32, 70, 0.35)' },
-  sheet: { backgroundColor: C.white, borderTopLeftRadius: R.card, borderTopRightRadius: R.card, padding: S.lg, gap: 4 },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(8, 32, 70, 0.35)' },
+  sheet: { backgroundColor: C.white, paddingHorizontal: S.lg, gap: 4 },
   sheetTitle: { color: C.navy, fontSize: 17, fontWeight: '800' },
   sheetLink: { minHeight: TAP, justifyContent: 'center' },
   sheetLinkText: { color: C.blue, fontSize: 14, fontWeight: '700' },

@@ -11,6 +11,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type T
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { KeyboardSpace } from '@/components/keyboard-space';
+import { PullSheet } from '@/components/pull-sheet';
 import { Button, ErrorText, Muted } from '@/components/ui';
 import { api } from '@/lib/api';
 import { parseDob, showDob } from '@/lib/eligibility';
@@ -158,7 +159,7 @@ export function EducationForm({ item, onClose, onSaved }: FormProps & { item?: U
   );
 }
 
-/** Bottom sheet with Cancel and Save. `onSave` gives back what went wrong, or null; null closes the sheet. */
+/** Half-page sheet with Cancel and Save. `onSave` gives back what went wrong, or null; null closes the sheet. */
 function Sheet({
   title,
   ready = true,
@@ -190,13 +191,19 @@ function Sheet({
     <Modal visible animationType="slide" transparent onRequestClose={onClose}>
       <KeyboardSpace>
         <View style={s.overlay}>
-          <View style={[s.sheet, { paddingBottom: S.lg + insets.bottom }]}>
-            <View style={s.head}>
-              <Text accessibilityRole="header" style={s.title}>{title}</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel={tx('close')} onPress={onClose} hitSlop={12}>
-                <Ionicons name="close" size={22} color={C.navy} />
-              </Pressable>
-            </View>
+          <PullSheet
+            half={0.75}
+            fit
+            style={[s.sheet, { paddingBottom: S.lg + insets.bottom }]}
+            header={
+              <View style={s.head}>
+                <Text accessibilityRole="header" style={s.title}>{title}</Text>
+                <Pressable accessibilityRole="button" accessibilityLabel={tx('close')} onPress={onClose} hitSlop={12}>
+                  <Ionicons name="close" size={22} color={C.navy} />
+                </Pressable>
+              </View>
+            }
+          >
             <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
               {children}
             </ScrollView>
@@ -206,7 +213,7 @@ function Sheet({
               <Button label={tx('cancel')} variant="secondary" onPress={onClose} style={{ flex: 1 }} />
               <Button label={tx(saving ? 'saving' : 'save')} onPress={() => void save()} disabled={saving || !ready} style={{ flex: 1 }} />
             </View>
-          </View>
+          </PullSheet>
         </View>
       </KeyboardSpace>
     </Modal>
@@ -266,14 +273,10 @@ function Pick({
 }
 
 const s = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: 'rgba(8, 32, 70, 0.45)', justifyContent: 'flex-end' },
+  overlay: { flex: 1, backgroundColor: 'rgba(8, 32, 70, 0.45)' },
   sheet: {
     backgroundColor: C.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: S.lg,
-    maxHeight: '90%',
-    width: '100%',
+    paddingHorizontal: S.lg,
     maxWidth: 720,
     alignSelf: 'center',
   },
