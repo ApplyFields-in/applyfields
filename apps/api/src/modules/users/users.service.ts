@@ -78,6 +78,17 @@ export class UsersService {
     if (!user) {
       throw new NotFoundException('User not found');
     }
+    // The website also keeps the name in two halves (surname: / lastname:). A new name sent without them
+    // (the app, resume autofill) would leave the old halves, and the old name, showing on the website.
+    if (dto.full_name !== undefined && dto.special_conditions === undefined) {
+      const saved = (await this.store.getProfile(userId))?.special_conditions ?? [];
+      const half = (tag: string) => saved.find((c) => c.startsWith(tag))?.slice(tag.length) ?? '';
+      const words = (name: string | null) => (name ?? '').trim().replace(/\s+/g, ' ');
+      const old = words(`${half('surname:')} ${half('lastname:')}`);
+      if (old && old !== words(dto.full_name)) {
+        dto = { ...dto, special_conditions: saved.filter((c) => !/^(surname|lastname):/.test(c)) };
+      }
+    }
     return await this.store.updateProfile(userId, dto);
   }
 

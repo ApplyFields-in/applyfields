@@ -1,6 +1,8 @@
 'use client';
 
-import React, { createContext, useContext, useSyncExternalStore } from 'react';
+import React, { createContext, useContext, useEffect, useSyncExternalStore } from 'react';
+import { getStoredConsent } from '@/lib/cookies/use-cookie-consent';
+import { readLocale, saveLocale } from './locale-store';
 import {
   translations,
   type SupportedLanguage,
@@ -23,8 +25,8 @@ const LanguageContext = createContext<LanguageContextType>({
   t: (key: TranslationKey, fallback?: string) => fallback || key,
 });
 
-const STORAGE_KEY = 'applyfields_locale';
-const isLanguage = (v: string | null): v is SupportedLanguage => v === 'en' || v === 'te' || v === 'hi';
+/** False only after someone chose cookies without "Remember my choices". */
+const mayRemember = () => getStoredConsent()?.functional !== false;
 
 /** The saved language, re-read when setLocale changes it here or another tab does. Server render and hydration use 'en'. */
 function subscribeLocale(onChange: () => void) {
@@ -35,18 +37,24 @@ function subscribeLocale(onChange: () => void) {
     window.removeEventListener('storage', onChange);
   };
 }
-function readLocale(): SupportedLanguage {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  return isLanguage(saved) ? saved : 'en';
-}
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const locale = useSyncExternalStore(subscribeLocale, readLocale, (): SupportedLanguage => 'en');
+  const locale = useSyncExternalStore(subscribeLocale, () => readLocale() ?? 'en', (): SupportedLanguage => 'en');
+
+  // The cookie choice was made or changed: keep the saved language for a year, or only until the browser closes.
+  useEffect(() => {
+    const apply = () => {
+      const saved = readLocale();
+      if (saved) saveLocale(saved, mayRemember());
+    };
+    if (!mayRemember()) apply(); // refused before this rule existed
+    window.addEventListener('cookie-consent-changed', apply);
+    return () => window.removeEventListener('cookie-consent-changed', apply);
+  }, []);
 
   const setLocale = (lang: SupportedLanguage) => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem(STORAGE_KEY, lang);
-      document.cookie = `NEXT_LOCALE=${lang}; path=/; max-age=31536000; SameSite=Lax`;
+      saveLocale(lang, mayRemember());
       window.dispatchEvent(new CustomEvent('locale-changed', { detail: lang }));
     }
   };

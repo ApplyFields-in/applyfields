@@ -16,12 +16,12 @@ import type {
 const execFileAsync = promisify(execFile);
 
 function findTesseractBinary(): string | null {
-  if (process.env.TESSERACT_PATH && existsSync(process.env.TESSERACT_PATH)) {
-    return process.env.TESSERACT_PATH;
-  }
-  const defaultWin = 'C:\\Program Files\\Tesseract-OCR\\tesseract.exe';
-  if (existsSync(defaultWin)) return defaultWin;
-  return null;
+  const places = [
+    process.env.TESSERACT_PATH,
+    'C:\\Program Files\\Tesseract-OCR\\tesseract.exe',
+    '/usr/bin/tesseract',
+  ];
+  return places.find((p): p is string => !!p && existsSync(p)) ?? null;
 }
 
 /**
@@ -223,6 +223,10 @@ export function extractEducationFromResume(
       )
     ) {
       return 'post_graduate';
+    }
+    // Before "College" and "University": these teach 11th and 12th.
+    if (/\b(?:Junior|PU|Pre[- ]?University) College\b/i.test(line)) {
+      return '12th';
     }
     if (
       /\b(?:College|University|Campus|Institute of Technology)\b/i.test(line) ||

@@ -11,6 +11,7 @@ const SHARED = [
   'lib/analytics/tracker.ts',
   'lib/cookies/use-cookie-consent.ts',
   'lib/i18n/language-context.tsx',
+  'lib/i18n/locale-store.ts',
   'components/save-burst.tsx',
   'components/layout/breadcrumbs.tsx',
 ];

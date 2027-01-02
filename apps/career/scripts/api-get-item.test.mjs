@@ -15,9 +15,9 @@ const server = createServer((req, res) => {
 });
 let apiGetItem;
 
-// Next finds '@applyfields/types/src/x' without an extension; plain Node needs the '.ts'.
+// Next finds '@applyfields/types/src/x' and './i18n/x' without an extension; plain Node needs the '.ts'.
 registerHooks({
-  resolve: (name, context, next) => next(/^@applyfields\/types\/src\/[\w-]+$/.test(name) ? `${name}.ts` : name, context),
+  resolve: (name, context, next) => next(/^(@applyfields\/types\/src|\.\/i18n)\/[\w-]+$/.test(name) ? `${name}.ts` : name, context),
 });
 
 before(async () => {
