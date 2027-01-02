@@ -73,7 +73,7 @@ const GROUPS: FaqGroup[] = [
       },
       {
         q: 'How do I give the centre my file?',
-        a: 'Sign in and add it while booking: PDF, Word (DOCX), JPG or PNG, up to 3 MB each. It is saved in My documents and shared only with the centre you book. For a bigger file, or if you book without signing in, bring it on your phone or a pen drive.',
+        a: 'Sign in and add it while booking: PDF, Word (DOCX), JPG or PNG, up to 10 MB each. It is saved in My documents and shared only with the centre you book. For a bigger file, or if you book without signing in, bring it on your phone or a pen drive.',
       },
       {
         q: 'Do you deliver prints to my home?',

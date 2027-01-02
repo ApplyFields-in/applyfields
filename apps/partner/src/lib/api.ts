@@ -23,6 +23,7 @@ import type {
   InstitutionSummary,
 } from '@applyfields/types';
 import { PARTNER_DOCUMENT_MIME_TYPES } from '@applyfields/types/src/partner-documents';
+import { DIRECT_UPLOAD_TIMEOUT_MS, directApiBase } from '@applyfields/types/src/direct-api';
 
 
 
@@ -157,31 +158,26 @@ export async function apiGet<T>(path: string): Promise<ApiResponse<T>> {
 
 export async function apiPost<T, B = unknown>(path: string, body?: B): Promise<ApiResponse<T>> {
   try {
-    let res = await fetch(`${API_URL}${path.startsWith('/') ? path : `/${path}`}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        ...getAuthHeader(),
-      },
-      body: body ? JSON.stringify(body) : undefined,
-      credentials: 'include',
-      signal: AbortSignal.timeout(30000),
-    });
+    const payload = body ? JSON.stringify(body) : undefined;
+    const direct = directApiBase(payload, process.env.NEXT_PUBLIC_API_URL); // file too big for Vercel
+    const post = () =>
+      fetch(`${direct ?? API_URL}${path.startsWith('/') ? path : `/${path}`}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          ...getAuthHeader(),
+        },
+        body: payload,
+        credentials: direct ? 'omit' : 'include',
+        signal: AbortSignal.timeout(direct ? DIRECT_UPLOAD_TIMEOUT_MS : 30000),
+      });
+    let res = await post();
 
     if (res.status === 401 && typeof window !== 'undefined' && !path.includes('/auth/login') && !path.includes('/auth/refresh')) {
       const refreshed = await attemptTokenRefresh();
       if (refreshed) {
-        res = await fetch(`${API_URL}${path.startsWith('/') ? path : `/${path}`}`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: body ? JSON.stringify(body) : undefined,
-          credentials: 'include',
-          signal: AbortSignal.timeout(30000),
-        });
+        res = await post();
       }
     }
 

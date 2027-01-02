@@ -1,3 +1,5 @@
+import { DIRECT_UPLOAD_TIMEOUT_MS, directApiBase } from '@applyfields/types/src/direct-api';
+
 const BACKEND_API_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') ||
   'http://localhost:4000/api/v1';
@@ -113,16 +115,18 @@ export async function apiGet<T>(path: string): Promise<ApiResponse<T>> {
 
 export async function apiPost<T, B = unknown>(path: string, body?: B, timeoutMs = 30000): Promise<ApiResponse<T>> {
   try {
-    const res = await send(`${API_URL}${path.startsWith('/') ? path : `/${path}`}`, () => ({
+    const payload = body ? JSON.stringify(body) : undefined;
+    const direct = directApiBase(payload, process.env.NEXT_PUBLIC_API_URL); // file too big for Vercel
+    const res = await send(`${direct ?? API_URL}${path.startsWith('/') ? path : `/${path}`}`, () => ({
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
         ...getAuthHeader(),
       },
-      body: body ? JSON.stringify(body) : undefined,
-      credentials: 'include',
-      signal: AbortSignal.timeout(timeoutMs),}));
+      body: payload,
+      credentials: direct ? 'omit' : 'include',
+      signal: AbortSignal.timeout(direct ? DIRECT_UPLOAD_TIMEOUT_MS : timeoutMs),}));
 
     if (!res.ok) {
       let errText = `Request failed (${res.status})`;
@@ -256,7 +260,7 @@ export async function uploadPrintFile(file: File): Promise<ApiResponse<{ id: str
   const res = await apiPost<{ id?: string; document?: { id: string } }>(
     '/documents',
     { documentTypeCode: 'other', title: `Print: ${file.name}`.slice(0, 200), fileName: file.name, mimeType, fileBase64 },
-    120_000, // a 3 MB file on a slow phone connection
+    120_000, // a few MB on a slow phone connection (bigger files get DIRECT_UPLOAD_TIMEOUT_MS)
   );
   const id = res.data?.document?.id ?? res.data?.id;
   return id ? { data: { id }, error: null, status: res.status } : { data: null, error: res.error, status: res.status };

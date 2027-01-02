@@ -3,8 +3,8 @@
 import { useRef, useState } from 'react';
 import { deleteMyDocument, uploadPrintFile } from './api';
 
-/** Vercel refuses requests over 4.5 MB and base64 adds a third, so this is the biggest file that gets through. */
-export const MAX_PRINT_FILE_BYTES = 3 * 1024 * 1024;
+/** Same limit as My documents (the API's MAX_DOCUMENT_BYTES). */
+export const MAX_PRINT_FILE_BYTES = 10 * 1024 * 1024;
 
 export interface PrintFile {
   state: 'sending' | 'sent' | 'failed';

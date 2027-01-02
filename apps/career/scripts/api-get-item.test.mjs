@@ -3,6 +3,7 @@
 // Run: pnpm --filter @applyfields/career test
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import { registerHooks } from 'node:module';
 import { after, before, test } from 'node:test';
 
 const answers = { '/ok': [200, '{"slug":"ok"}'], '/gone': [404, '{}'], '/crash': [500, '{}'], '/busy': [429, '{}'] };
@@ -13,6 +14,11 @@ const server = createServer((req, res) => {
   res.writeHead(status, { 'content-type': 'application/json' }).end(body);
 });
 let apiGetItem;
+
+// Next finds '@applyfields/types/src/x' without an extension; plain Node needs the '.ts'.
+registerHooks({
+  resolve: (name, context, next) => next(/^@applyfields\/types\/src\/[\w-]+$/.test(name) ? `${name}.ts` : name, context),
+});
 
 before(async () => {
   await new Promise((done) => server.listen(0, done));
