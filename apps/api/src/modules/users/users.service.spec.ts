@@ -45,6 +45,7 @@ describe('UsersService', () => {
     mockStore = {
       findUserById: vi.fn(),
       getProfile: vi.fn(),
+      updateProfile: vi.fn(),
       getUserEducation: vi.fn(),
       listSessionsForUser: vi.fn(),
       revokeSession: vi.fn(),
@@ -189,6 +190,30 @@ describe('UsersService', () => {
       expect(mockStore.markOtpUsed).toHaveBeenCalledWith('otp-1');
       // No reason given: deletion still goes ahead
       expect(mockStore.deleteUserAccount).toHaveBeenCalledWith('u-1', null, { reason: undefined, feedback: undefined });
+    });
+  });
+
+  describe('updateProfile: the name is also kept in two halves (surname: / lastname:)', () => {
+    const saved = ['surname:Venkata Rao', 'lastname:Asha', 'skill:Typing'];
+    beforeEach(() => {
+      mockStore.findUserById.mockResolvedValue({ id: 'u-1' });
+      mockStore.getProfile.mockResolvedValue({ special_conditions: saved });
+    });
+
+    it('drops the old halves when a client sends only a new full name', async () => {
+      await service.updateProfile('u-1', { full_name: 'Asha Devi' });
+      expect(mockStore.updateProfile).toHaveBeenCalledWith('u-1', { full_name: 'Asha Devi', special_conditions: ['skill:Typing'] });
+    });
+
+    it('keeps them when the name did not change, was not sent, or comes with its own halves', async () => {
+      for (const dto of [
+        { full_name: ' Venkata Rao  Asha ' },
+        { district: 'Guntur' },
+        { full_name: 'B Asha', special_conditions: ['surname:B', 'lastname:Asha'] },
+      ]) {
+        await service.updateProfile('u-1', dto);
+        expect(mockStore.updateProfile).toHaveBeenLastCalledWith('u-1', dto);
+      }
     });
   });
 

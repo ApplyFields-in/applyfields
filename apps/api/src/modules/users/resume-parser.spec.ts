@@ -153,6 +153,16 @@ describe('parseResumeDate', () => {
   });
 });
 
+describe('12th marks stay out of the degree', () => {
+  for (const college of ['Narayana Junior College, Guntur', 'MES Pre-University College', 'Vidya PU College']) {
+    it(`reads "${college}" as 12th`, () => {
+      const q = extractEducationFromResume(`EDUCATION\nB.Tech, Computer Science\nVignan University\nCGPA: 8.1 / 10\n2025\n${college}\n94%\n2021\n`);
+      expect(q.find((e) => e.level === '12th')).toMatchObject({ score: 94, year_of_passing: 2021 });
+      expect(q.find((e) => e.level === 'graduate')).toMatchObject({ score: 8.1, year_of_passing: 2025 });
+    });
+  }
+});
+
 describe('education never invents values', () => {
   it('leaves degree, board and institution empty when the resume does not say them', () => {
     const [grad] = extractEducationFromResume(`EDUCATION

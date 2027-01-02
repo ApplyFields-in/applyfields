@@ -1,3 +1,4 @@
+import { readLocale } from './i18n/locale-store';
 import { DIRECT_UPLOAD_TIMEOUT_MS, directApiBase } from '@applyfields/types/src/direct-api';
 
 /**
@@ -55,7 +56,7 @@ function getStoredToken(): string | null {
 
 function getStoredLocale(): string {
   if (typeof window === 'undefined') return 'en';
-  return localStorage.getItem('applyfields_locale') || 'en';
+  return readLocale() ?? 'en';
 }
 
 /** Attempt to refresh access token using the httpOnly refreshToken cookie or existing token */
