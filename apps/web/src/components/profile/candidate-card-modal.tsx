@@ -4,22 +4,18 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   Award,
-  Building,
   Check,
-  CheckCircle2,
   Copy,
-  Download,
   ExternalLink,
   GraduationCap,
   Mail,
   MapPin,
   Printer,
-  QrCode,
   Share2,
-  ShieldCheck,
   UserCheck,
   X,
 } from 'lucide-react';
+import { useProfileText } from '@/lib/i18n/profile-text';
 import { PixelAvatar } from '@/components/pixel-avatars';
 import { showAppToast } from '@/components/toast-notification-provider';
 import type { CompetitiveExamScore } from './competitive-exam-scores-card';
@@ -29,14 +25,16 @@ import { formatExamScoreDisplay } from '@/lib/education-catalog';
 interface CandidateCardModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Opens the section where the public page is switched on. */
+  onTurnOn: () => void;
   candidate: {
-    handle: string;
+    /** null while the public page is off: there is no link to share then. */
+    handle: string | null;
     fullName: string;
     avatarUrl?: string | null;
     stateName?: string | null;
     district?: string | null;
     domicileState?: string | null;
-    category?: string | null;
     highestDegree?: string | null;
     stream?: string | null;
     institution?: string | null;
@@ -49,7 +47,8 @@ interface CandidateCardModalProps {
   };
 }
 
-export function CandidateCardModal({ isOpen, onClose, candidate }: CandidateCardModalProps) {
+export function CandidateCardModal({ isOpen, onClose, onTurnOn, candidate }: CandidateCardModalProps) {
+  const tx = useProfileText();
   const [copied, setCopied] = useState(false);
 
   if (!isOpen) return null;
@@ -62,19 +61,19 @@ export function CandidateCardModal({ isOpen, onClose, candidate }: CandidateCard
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(publicUrl);
       setCopied(true);
-      showAppToast('Public candidate portfolio link copied.');
+      showAppToast(tx('pref_link_copied'));
       setTimeout(() => setCopied(false), 2500);
     }
   };
 
   const handleShareWhatsApp = () => {
-    const text = `Verified Candidate Portfolio for ${candidate.fullName}: ${publicUrl}`;
+    const text = `${candidate.fullName} on ApplyFields: ${publicUrl}`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
   };
 
   const handleShareEmail = () => {
-    const subject = `Verified Candidate Portfolio - ${candidate.fullName}`;
-    const body = `Hi,\n\nPlease find my verified academic and competitive credentials on ApplyFields:\n${publicUrl}\n\nRegards,\n${candidate.fullName}`;
+    const subject = `Profile of ${candidate.fullName}`;
+    const body = `Hi,\n\nHere is my ApplyFields profile with my education and exam scores:\n${publicUrl}\n\nRegards,\n${candidate.fullName}`;
     window.open(`mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, '_blank');
   };
 
@@ -91,11 +90,11 @@ export function CandidateCardModal({ isOpen, onClose, candidate }: CandidateCard
             <div className="flex items-center gap-2">
               <UserCheck className="size-5 text-[#082046]" />
               <h2 className="text-base sm:text-lg font-bold text-[#082046]">
-                Shareable Candidate Portfolio Card
+                {tx('share')}
               </h2>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Verified record for college counselors, mentors, and recruitment panels.
+              {tx('share_hint')}
             </p>
           </div>
 
@@ -104,24 +103,27 @@ export function CandidateCardModal({ isOpen, onClose, candidate }: CandidateCard
               type="button"
               onClick={handlePrint}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
-              title="Print or Export PDF"
+              title={tx('print')}
             >
               <Printer className="size-3.5" />
-              <span>Print / PDF</span>
+              <span>{tx('print')}</span>
             </button>
 
+            {candidate.handle && (
             <Link
               href={`/u/${candidate.handle}`}
               target="_blank"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#dec9a5] bg-[#F4E8D1] text-xs font-bold text-[#76562d] hover:bg-[#ebd8b7] transition-colors"
             >
               <ExternalLink className="size-3.5" />
-              <span>Open Public URL</span>
+              <span>{tx('view_live')}</span>
             </Link>
+            )}
 
             <button
               type="button"
               onClick={onClose}
+              aria-label={tx('close')}
               className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors ml-1"
             >
               <X className="size-5" />
@@ -130,9 +132,10 @@ export function CandidateCardModal({ isOpen, onClose, candidate }: CandidateCard
         </div>
 
         {/* Share Shortcuts Tray */}
+        {candidate.handle ? (
         <div className="px-5 py-3 bg-[#f8f5ef] border-b border-[#dec9a5]/60 flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-500 font-medium">Public URL:</span>
+            <span className="text-slate-500 font-medium">{tx('pref_link')}:</span>
             <span className="font-mono text-slate-800 bg-white px-2.5 py-1 rounded-md border border-slate-200 select-all font-semibold text-[11px] truncate max-w-[260px] sm:max-w-md">
               {publicUrl}
             </span>
@@ -147,12 +150,12 @@ export function CandidateCardModal({ isOpen, onClose, candidate }: CandidateCard
               {copied ? (
                 <>
                   <Check className="size-3.5 text-emerald-600" />
-                  <span className="text-emerald-700">Copied</span>
+                  <span className="text-emerald-700">{tx('copied')}</span>
                 </>
               ) : (
                 <>
                   <Copy className="size-3.5" />
-                  <span>Copy Link</span>
+                  <span>{tx('pref_copy_link')}</span>
                 </>
               )}
             </button>
@@ -176,11 +179,23 @@ export function CandidateCardModal({ isOpen, onClose, candidate }: CandidateCard
             </button>
           </div>
         </div>
+        ) : (
+          <div className="px-5 py-3 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+            <p className="text-xs font-semibold text-amber-900">{tx('share_off')}</p>
+            <button
+              type="button"
+              onClick={onTurnOn}
+              className="inline-flex min-h-[44px] items-center px-4 rounded-xl bg-[#082046] text-white text-xs font-bold hover:bg-slate-800 transition-colors"
+            >
+              {tx('share_turn_on')}
+            </button>
+          </div>
+        )}
 
-        {/* Scrollable Preview Card Body (A4/Official Indian Certificate Style) */}
+        {/* Preview of the public page */}
         <div className="p-5 sm:p-7 overflow-y-auto space-y-6">
           <div className="rounded-2xl border-2 border-[#dec9a5] bg-white p-6 sm:p-8 shadow-sm space-y-6 print:border-none print:shadow-none">
-            {/* Header / National Seal Look */}
+            {/* Name and place */}
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b-2 border-[#dec9a5]">
               <div className="flex items-start gap-4">
                 {candidate.avatarUrl && candidate.avatarUrl !== 'pixel-scholar' ? (
@@ -194,15 +209,6 @@ export function CandidateCardModal({ isOpen, onClose, candidate }: CandidateCard
                 )}
 
                 <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border border-[#dec9a5] bg-[#F4E8D1] text-[11px] font-bold text-[#76562d]">
-                      <ShieldCheck className="size-3 text-[#76562d]" /> Verified Candidate Record
-                    </span>
-                    <span className="text-[11px] font-mono text-slate-500">
-                      ID: AF-2026-{candidate.handle.toUpperCase().slice(0, 8)}
-                    </span>
-                  </div>
-
                   <h1 className="text-xl sm:text-2xl font-black text-[#082046] tracking-tight mt-1.5">
                     {candidate.fullName}
                   </h1>
@@ -215,18 +221,8 @@ export function CandidateCardModal({ isOpen, onClose, candidate }: CandidateCard
                     {candidate.domicileState && (
                       <span className="text-slate-400">· Domicile: <strong className="text-slate-700">{candidate.domicileState}</strong></span>
                     )}
-                    {candidate.category && (
-                      <span className="text-slate-400">· Category: <strong className="text-slate-700">{candidate.category}</strong></span>
-                    )}
                   </div>
                 </div>
-              </div>
-
-              <div className="text-left sm:text-right text-[11px] text-slate-400 shrink-0">
-                <span className="block font-bold text-[#082046] uppercase tracking-wider">
-                  ApplyFields Academic Registry
-                </span>
-                <span>Active Profile · 2026 Cycle</span>
               </div>
             </div>
 
@@ -235,7 +231,7 @@ export function CandidateCardModal({ isOpen, onClose, candidate }: CandidateCard
               <div className="flex items-center gap-2 mb-3">
                 <GraduationCap className="size-4 text-[#082046]" />
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#082046]">
-                  Primary Academic Qualification
+                  Highest qualification
                 </h3>
               </div>
 
@@ -243,19 +239,19 @@ export function CandidateCardModal({ isOpen, onClose, candidate }: CandidateCard
                 <div>
                   <span className="text-[11px] font-medium text-slate-500 block">Degree & Stream</span>
                   <span className="text-sm font-bold text-[#082046]">
-                    {[candidate.highestDegree, candidate.stream].filter(Boolean).join(' in ') || 'Graduate'}
+                    {[candidate.highestDegree, candidate.stream].filter(Boolean).join(' · ') || '—'}
                   </span>
                 </div>
                 <div>
                   <span className="text-[11px] font-medium text-slate-500 block">College / University</span>
                   <span className="text-xs font-semibold text-slate-800">
-                    {candidate.institution || 'Recognized Indian University'}
+                    {candidate.institution || '—'}
                   </span>
                 </div>
                 <div>
                   <span className="text-[11px] font-medium text-slate-500 block">Year & Score</span>
                   <span className="text-xs font-bold text-[#082046]">
-                    {candidate.yearOfPassing ? `Class of ${candidate.yearOfPassing}` : 'Graduated'}
+                    {candidate.yearOfPassing ?? '—'}
                     {candidate.score != null ? ` · ${candidate.score} ${candidate.scoreType === 'cgpa' ? 'CGPA' : '%'}` : ''}
                   </span>
                 </div>
@@ -267,7 +263,7 @@ export function CandidateCardModal({ isOpen, onClose, candidate }: CandidateCard
               <div className="flex items-center gap-2 mb-3">
                 <Award className="size-4 text-[#082046]" />
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#082046]">
-                  Competitive Exam Benchmarks & Ranks
+                  Competitive exam scores
                 </h3>
               </div>
 
@@ -297,7 +293,7 @@ export function CandidateCardModal({ isOpen, onClose, candidate }: CandidateCard
                         ) : exam.score ? (
                           <span className="font-bold text-[#082046]">{formatExamScoreDisplay(exam.score)}</span>
                         ) : (
-                          <span className="font-semibold text-emerald-700">Qualified</span>
+                          <span className="font-semibold text-slate-700">{exam.awardOrStatus || '—'}</span>
                         )}
 
                         {exam.percentile && (
@@ -309,7 +305,7 @@ export function CandidateCardModal({ isOpen, onClose, candidate }: CandidateCard
                 </div>
               ) : (
                 <div className="p-4 rounded-xl border border-dashed border-slate-200 text-center text-xs text-slate-400">
-                  No national entrance exam records entered yet.
+                  No exam scores added.
                 </div>
               )}
             </div>
@@ -318,7 +314,7 @@ export function CandidateCardModal({ isOpen, onClose, candidate }: CandidateCard
             {candidate.skills && candidate.skills.length > 0 && (
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#082046] mb-2.5">
-                  Verified Skills & Languages
+                  Skills and languages
                 </h3>
                 <div className="flex flex-wrap gap-1.5">
                   {candidate.skills.map((s) => (
@@ -337,7 +333,7 @@ export function CandidateCardModal({ isOpen, onClose, candidate }: CandidateCard
             {candidate.targetJobTypes && candidate.targetJobTypes.length > 0 && (
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#082046] mb-2.5">
-                  Target Career Domains & Preferences
+                  Looking for
                 </h3>
                 <div className="flex flex-wrap gap-1.5">
                   {candidate.targetJobTypes.map((t) => (
@@ -352,17 +348,10 @@ export function CandidateCardModal({ isOpen, onClose, candidate }: CandidateCard
               </div>
             )}
 
-            {/* Footer / QR / Official Verification Notice */}
+            {/* Who vouches for this: the person, not us */}
             <div className="pt-5 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] text-slate-400">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="size-4 text-emerald-600 shrink-0" />
-                <span>
-                  Profile verified by student declaration. Complies with DPDP Act 2023.
-                </span>
-              </div>
-              <div className="font-mono text-slate-500">
-                applyfields.com/u/{candidate.handle}
-              </div>
+              <span>Entered by {candidate.fullName}. ApplyFields has not checked these details.</span>
+              {candidate.handle && <div className="font-mono text-slate-500">applyfields.com/u/{candidate.handle}</div>}
             </div>
           </div>
         </div>

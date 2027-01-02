@@ -131,6 +131,22 @@ export interface UserDataExport {
   }>;
 }
 
+/** One exam on the public page: no roll number, registration number or category rank. */
+export type PublicExamScore = Pick<
+  UserCompetitiveExamScore,
+  | 'id'
+  | 'exam_type'
+  | 'exam_name'
+  | 'year'
+  | 'discipline_or_paper'
+  | 'score'
+  | 'marks'
+  | 'percentile'
+  | 'all_india_rank'
+  | 'award_or_status'
+>;
+
+/** GET /users/public/:handle, open to anyone with the link. Keep caste, ids and contact details out. */
 export interface PublicProfileResponse {
   fullName: string;
   handle: string;
@@ -138,7 +154,6 @@ export interface PublicProfileResponse {
   stateName?: string;
   district?: string;
   domicileState?: string;
-  category?: string;
   highestDegree?: string;
   stream?: string;
   institution?: string;
@@ -147,8 +162,7 @@ export interface PublicProfileResponse {
   scoreType?: string;
   skills: string[];
   targetJobTypes: string[];
-  examScores: UserCompetitiveExamScore[];
-  isVerified: boolean;
+  examScores: PublicExamScore[];
 }
 
 export interface UserEducation {

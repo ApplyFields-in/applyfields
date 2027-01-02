@@ -48,6 +48,17 @@ import type {
 } from '@applyfields/types';
 import type { PreferencesEntity, SavePreferencesInput } from './preferences.options.js';
 
+const EDUCATION_RANK = ['10th', '12th', 'iti', 'diploma', 'graduate', 'post_graduate', 'phd'];
+
+/** Highest level, then latest year. Same rule as highestEducation in the web app (lib/education-catalog.ts). */
+function highestEducation(list: UserEducation[]): UserEducation | undefined {
+  return [...list].sort(
+    (a, b) =>
+      EDUCATION_RANK.indexOf(b.level) - EDUCATION_RANK.indexOf(a.level) ||
+      (b.year_of_passing ?? 0) - (a.year_of_passing ?? 0),
+  )[0];
+}
+
 @Injectable()
 export class UsersService {
   constructor(
@@ -473,7 +484,11 @@ export class UsersService {
     }
 
     const { profile, education, examScores } = data;
-    const highestEdu = education.length > 0 ? education[0] : undefined;
+    const highestEdu = highestEducation(education);
+    const picked = (prefix: string) =>
+      (profile.special_conditions || [])
+        .filter((c) => c.startsWith(prefix))
+        .map((c) => c.slice(prefix.length));
 
     return {
       fullName: profile.full_name || handle,
@@ -482,7 +497,6 @@ export class UsersService {
       stateName: profile.state_code ?? undefined,
       district: profile.district ?? undefined,
       domicileState: profile.domicile_state_code ?? undefined,
-      category: profile.category ?? undefined,
       highestDegree:
         highestEdu?.degree ||
         highestEdu?.level?.replace(/_/g, ' ') ||
@@ -495,25 +509,21 @@ export class UsersService {
       yearOfPassing: highestEdu?.year_of_passing ?? undefined,
       score: highestEdu?.score ?? undefined,
       scoreType: highestEdu?.score_type ?? undefined,
-      skills: (profile.special_conditions || [])
-        .filter(
-          (c) =>
-            !c.startsWith('pincode:') &&
-            !c.startsWith('pref:') &&
-            !c.startsWith('surname:') &&
-            !c.startsWith('lastname:') &&
-            !c.startsWith('cert:'),
-        )
-        .map((c) => c.replace(/^(skill:|lang:)/, '')),
-      targetJobTypes: [
-        'Central Government PSUs',
-        'State Engineering Services',
-        'Higher Technical Education',
-      ],
-      examScores: examScores,
-      isVerified: Boolean(
-        data.user.email_verified_at || data.user.phone_verified_at,
-      ),
+      skills: [...picked('skill:'), ...picked('lang:')],
+      targetJobTypes: picked('pref:'),
+      // Listed field by field: caste (category_rank), roll and registration numbers must never reach this open page.
+      examScores: examScores.map((e) => ({
+        id: e.id,
+        exam_type: e.exam_type,
+        exam_name: e.exam_name,
+        year: e.year,
+        discipline_or_paper: e.discipline_or_paper,
+        score: e.score,
+        marks: e.marks,
+        percentile: e.percentile,
+        all_india_rank: e.all_india_rank,
+        award_or_status: e.award_or_status,
+      })),
     };
   }
 

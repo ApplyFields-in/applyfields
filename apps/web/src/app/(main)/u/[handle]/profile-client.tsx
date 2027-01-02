@@ -6,27 +6,18 @@ import { formatExamScoreDisplay } from '@/lib/education-catalog';
 import {
   ArrowLeft,
   Award,
-  BookOpen,
-  Building,
   Check,
-  CheckCircle2,
   Copy,
-  Download,
   ExternalLink,
   GraduationCap,
   Mail,
   MapPin,
   Printer,
-  QrCode,
   Share2,
-  ShieldCheck,
   ShieldAlert,
-  UserCheck,
-  UserX,
-  } from 'lucide-react';
-import { PixelAvatar } from '@/components/pixel-avatars';
+} from 'lucide-react';
 import { showAppToast } from '@/components/toast-notification-provider';
-import type { PublicProfileResponse, UserCompetitiveExamScore } from '@applyfields/types';
+import type { PublicExamScore, PublicProfileResponse } from '@applyfields/types';
 import { CAREER_PORTAL_URL } from '@/lib/urls';
 
 /** The server page loads the public profile; copy, share and print happen here. */
@@ -41,21 +32,21 @@ export function ProfileClient({ handle, profile }: { handle: string; profile: Pu
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(publicUrl);
       setCopied(true);
-      showAppToast('Candidate portfolio link copied to clipboard.');
+      showAppToast('Link copied.');
       setTimeout(() => setCopied(false), 2500);
     }
   };
 
   const handleShareWhatsApp = () => {
     const name = profile?.fullName || `@${handle}`;
-    const text = `Verified Candidate Portfolio for ${name}: ${publicUrl}`;
+    const text = `${name} on ApplyFields: ${publicUrl}`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
   };
 
   const handleShareEmail = () => {
     const name = profile?.fullName || `@${handle}`;
-    const subject = `Verified Candidate Portfolio - ${name}`;
-    const body = `Hi,\n\nPlease review my verified candidate credentials and competitive exam benchmarks on ApplyFields:\n${publicUrl}\n\nRegards,\n${name}`;
+    const subject = `Profile of ${name}`;
+    const body = `Hi,\n\nHere is an ApplyFields profile with education and exam scores:\n${publicUrl}\n\nRegards,\n${name}`;
     window.open(`mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, '_blank');
   };
 
@@ -155,9 +146,9 @@ export function ProfileClient({ handle, profile }: { handle: string; profile: Pu
           </div>
         </div>
 
-        {/* Verified Portfolio Document (A4/Official Indian Registry Style) */}
+        {/* The profile. Everything on it is what the person typed: never call it verified or official. */}
         <div className="rounded-2xl border-2 border-[#dec9a5] bg-white p-6 sm:p-10 shadow-sm space-y-8 print:border-none print:shadow-none print:p-0">
-          {/* Institutional Top Header */}
+          {/* Name and place */}
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-6 border-b-2 border-[#dec9a5]">
             <div className="flex items-start gap-4">
               <div className="size-20 rounded-xl bg-[#082046] text-[#F4E8D1] font-bold text-3xl flex items-center justify-center border border-[#dec9a5] shrink-0">
@@ -165,15 +156,6 @@ export function ProfileClient({ handle, profile }: { handle: string; profile: Pu
               </div>
 
               <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded border border-[#dec9a5] bg-[#F4E8D1] text-[11px] font-bold text-[#76562d]">
-                    <ShieldCheck className="size-3 text-[#76562d]" /> Verified Candidate Record
-                  </span>
-                  <span className="text-[11px] font-mono text-slate-500">
-                    ID: AF-2026-{handle.toUpperCase().slice(0, 8)}
-                  </span>
-                </div>
-
                 <h1 className="text-2xl sm:text-3xl font-black text-[#082046] tracking-tight">
                   {fullName}
                 </h1>
@@ -183,34 +165,16 @@ export function ProfileClient({ handle, profile }: { handle: string; profile: Pu
                     <MapPin className="size-3.5 text-[#76562d]" />
                     {[profile.district, profile.stateName].filter(Boolean).join(', ') || 'India'}
                   </span>
-                  {profile.stateName && (
+                  {profile.domicileState && (
                     <>
                       <span className="text-slate-400">·</span>
                       <span>
-                        State Domicile: <strong className="text-slate-800">{profile.domicileState || profile.stateName}</strong>
-                      </span>
-                    </>
-                  )}
-                  {profile.category && (
-                    <>
-                      <span className="text-slate-400">·</span>
-                      <span>
-                        Category: <strong className="text-slate-800">{profile.category}</strong>
+                        Domicile: <strong className="text-slate-800">{profile.domicileState}</strong>
                       </span>
                     </>
                   )}
                 </div>
               </div>
-            </div>
-
-            <div className="text-left sm:text-right text-xs text-slate-400 shrink-0 space-y-1">
-              <span className="block font-bold text-[#082046] uppercase tracking-wider text-[11px]">
-                ApplyFields Academic Registry
-              </span>
-              <span className="block text-[11px] text-slate-500">Official Candidate Ledger</span>
-              <span className="inline-block px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700">
-                Active Verification
-              </span>
             </div>
           </div>
 
@@ -219,7 +183,7 @@ export function ProfileClient({ handle, profile }: { handle: string; profile: Pu
             <div className="flex items-center gap-2">
               <GraduationCap className="size-4 text-[#082046]" />
               <h2 className="text-xs font-bold uppercase tracking-wider text-[#082046]">
-                Academic Qualifications
+                Highest qualification
               </h2>
             </div>
 
@@ -228,23 +192,21 @@ export function ProfileClient({ handle, profile }: { handle: string; profile: Pu
                 <div>
                   <span className="text-[11px] font-medium text-slate-500 block mb-0.5">Qualification & Branch</span>
                   <span className="text-sm font-bold text-[#082046] block">
-                    {profile.highestDegree || 'Graduate'} {profile.stream ? `in ${profile.stream}` : ''}
+                    {[profile.highestDegree, profile.stream].filter(Boolean).join(' · ') || '—'}
                   </span>
-                  <span className="text-xs text-slate-500">Regular Full-Time</span>
                 </div>
 
                 <div>
                   <span className="text-[11px] font-medium text-slate-500 block mb-0.5">College or Institution</span>
                   <span className="text-xs font-semibold text-slate-800 block">
-                    {profile.institution || 'Verified Higher Education Institution'}
+                    {profile.institution || '—'}
                   </span>
-                  <span className="text-[11px] text-slate-500">Recognized Institution</span>
                 </div>
 
                 <div>
                   <span className="text-[11px] font-medium text-slate-500 block mb-0.5">Year of Passing & Score</span>
                   <span className="text-xs font-bold text-[#082046] block">
-                    {profile.yearOfPassing ? `Class of ${profile.yearOfPassing}` : 'Completed'}
+                    {profile.yearOfPassing ?? '—'}
                   </span>
                   {profile.score != null && (
                     <span className="text-xs font-semibold text-emerald-700">
@@ -255,28 +217,25 @@ export function ProfileClient({ handle, profile }: { handle: string; profile: Pu
               </div>
             ) : (
               <div className="p-5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-500">
-                No verified educational degrees listed publicly.
+                No education added.
               </div>
             )}
           </div>
 
-          {/* Competitive Exam Benchmarks & Roll Numbers */}
+          {/* Exam scores */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Award className="size-4 text-[#082046]" />
                 <h2 className="text-xs font-bold uppercase tracking-wider text-[#082046]">
-                  Competitive Exam Benchmarks & National Ranks
+                  Competitive exam scores
                 </h2>
               </div>
-              <span className="text-[11px] text-slate-400 font-medium">
-                {examScores.length} Records Verified
-              </span>
             </div>
 
             {examScores.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {examScores.map((exam: UserCompetitiveExamScore) => (
+                {examScores.map((exam: PublicExamScore) => (
                   <div
                     key={exam.id}
                     className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs space-y-3"
@@ -303,7 +262,7 @@ export function ProfileClient({ handle, profile }: { handle: string; profile: Pu
                         <span className="text-sm font-extrabold text-[#082046]">
                           {exam.all_india_rank
                             ? `AIR ${exam.all_india_rank}`
-                            : formatExamScoreDisplay(exam.score) || 'Qualified'}
+                            : formatExamScoreDisplay(exam.score) || '—'}
                         </span>
                       </div>
 
@@ -312,25 +271,16 @@ export function ProfileClient({ handle, profile }: { handle: string; profile: Pu
                           Percentile / Status
                         </span>
                         <span className="text-sm font-bold text-[#0e7bf4]">
-                          {exam.percentile ? `${exam.percentile} %ile` : exam.award_or_status || 'Eligible'}
+                          {exam.percentile ? `${exam.percentile} %ile` : exam.award_or_status || '—'}
                         </span>
                       </div>
                     </div>
-
-                    {exam.roll_number && (
-                      <div className="text-[11px] text-slate-400 pt-1 border-t border-slate-100 flex items-center justify-between">
-                        <span>Roll No: <span className="font-mono text-slate-700">{exam.roll_number}</span></span>
-                        {exam.category_rank && (
-                          <span className="font-medium text-slate-600">{exam.category_rank}</span>
-                        )}
-                      </div>
-                    )}
                   </div>
                 ))}
               </div>
             ) : (
               <div className="p-5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-500">
-                No competitive exam scores published publicly.
+                No exam scores added.
               </div>
             )}
           </div>
@@ -373,17 +323,9 @@ export function ProfileClient({ handle, profile }: { handle: string; profile: Pu
             </div>
           )}
 
-          {/* Official Registry Seal & Disclaimer Footnote */}
+          {/* Who vouches for this: the person, not us */}
           <div className="pt-6 border-t-2 border-[#dec9a5] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-500">
-            <div className="flex items-center gap-2.5">
-              <ShieldCheck className="size-5 text-emerald-600 shrink-0" />
-              <div>
-                <p className="font-semibold text-slate-800">ApplyFields Verified Candidate Ledger</p>
-                <p className="text-[11px] text-slate-500">
-                  Data declaration verified by candidate. Complies with DPDP Act 2023 guidelines.
-                </p>
-              </div>
-            </div>
+            <p>Entered by {fullName}. ApplyFields has not checked these details.</p>
 
             <div className="text-left sm:text-right">
               <Link

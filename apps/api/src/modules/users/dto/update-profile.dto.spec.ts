@@ -20,3 +20,12 @@ describe('UpdateProfileDto.avatar_url', () => {
     expect(ok('http://example.com/a.png')).toBe(false);
   });
 });
+
+describe('UpdateProfileDto cleared fields', () => {
+  it('accepts null, which is how a form says "empty this field"', () => {
+    const cleared = { annual_family_income: null, pwbd_type: null, handle: null };
+    const dto = plainToInstance(UpdateProfileDto, cleared);
+    expect(validateSync(dto)).toEqual([]);
+    expect(dto).toMatchObject(cleared);
+  });
+});

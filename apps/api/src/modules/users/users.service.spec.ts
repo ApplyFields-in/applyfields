@@ -198,32 +198,80 @@ describe('UsersService', () => {
       await expect(service.getPublicProfile('nobody')).rejects.toThrow(NotFoundException);
     });
 
-    it('returns filtered public profile data for a public handle', async () => {
-      mockStore.findPublicProfileByHandle.mockResolvedValue({
-        profile: {
-          id: 'u-1',
-          full_name: 'Suresh Kumar',
-          handle: 'suresh',
-          is_public: true,
-          avatar_url: null,
-          target_role: 'Civil Engineer',
-          special_conditions: ['AutoCAD', 'STAAD.Pro'],
+    const publicRow = (over: Record<string, unknown> = {}) => ({
+      profile: {
+        user_id: 'u-1',
+        full_name: 'Suresh Kumar',
+        handle: 'suresh',
+        is_public: true,
+        avatar_url: null,
+        category: 'OBC',
+        special_conditions: ['skill:AutoCAD', 'lang:Telugu', 'pincode:500001', 'surname:Kumar', 'something-new:private'],
+      },
+      education: [{ id: 'ed-1', level: 'graduate', degree: 'B.Tech Civil', institution_name: 'IIT Hyderabad' }],
+      examScores: [
+        {
+          id: 'sc-1',
+          user_id: 'u-1',
+          exam_type: 'GATE',
+          exam_name: 'GATE 2024',
+          year: 2024,
+          score: '780',
+          percentile: '99.1',
+          roll_number: 'CS24S1',
+          registration_number: 'REG1',
+          category_rank: 'OBC-NCL 64',
+          verified: false,
         },
-        education: [
-          { id: 'ed-1', degree: 'B.Tech Civil', institution_name: 'IIT Hyderabad' },
-        ],
-        examScores: [
-          { id: 'sc-1', exam_name: 'GATE 2024', score: '780', percentile: '99.1' },
-        ],
-        user: { created_at: new Date('2024-01-01'), email_verified_at: '2024-01-01T00:00:00Z' },
-      });
+      ],
+      user: { created_at: new Date('2024-01-01'), email_verified_at: '2024-01-01T00:00:00Z' },
+      ...over,
+    });
+
+    it('returns name, degree, skills and scores for a public handle', async () => {
+      mockStore.findPublicProfileByHandle.mockResolvedValue(publicRow());
 
       const res = await service.getPublicProfile('suresh');
       expect(res.handle).toBe('suresh');
       expect(res.fullName).toBe('Suresh Kumar');
-      expect(res.examScores).toHaveLength(1);
+      expect(res.examScores).toEqual([
+        expect.objectContaining({ id: 'sc-1', exam_name: 'GATE 2024', score: '780', percentile: '99.1' }),
+      ]);
       expect(res.highestDegree).toBe('B.Tech Civil');
-      expect(res.isVerified).toBe(true);
+      expect(res.skills).toEqual(['AutoCAD', 'Telugu']);
+    });
+
+    it('never sends caste, roll numbers, ids or a "verified" claim to strangers', async () => {
+      mockStore.findPublicProfileByHandle.mockResolvedValue(publicRow());
+
+      const sent = JSON.stringify(await service.getPublicProfile('suresh'));
+      for (const secret of ['OBC', 'CS24S1', 'REG1', 'u-1', '500001', 'private', 'erified']) {
+        expect(sent).not.toContain(secret);
+      }
+    });
+
+    it('lists only the target jobs the person picked', async () => {
+      mockStore.findPublicProfileByHandle.mockResolvedValue(publicRow());
+      expect((await service.getPublicProfile('suresh')).targetJobTypes).toEqual([]);
+
+      const row = publicRow();
+      row.profile.special_conditions = ['pref:Banking & Insurance'];
+      mockStore.findPublicProfileByHandle.mockResolvedValue(row);
+      expect((await service.getPublicProfile('suresh')).targetJobTypes).toEqual(['Banking & Insurance']);
+    });
+
+    it('shows the highest qualification, not the last one added', async () => {
+      mockStore.findPublicProfileByHandle.mockResolvedValue(
+        publicRow({
+          education: [
+            { id: 'a', level: '10th', degree: 'SSC', year_of_passing: 2018 },
+            { id: 'b', level: 'graduate', degree: 'B.Sc', year_of_passing: 2022 },
+            { id: 'c', level: 'graduate', degree: 'B.Tech', year_of_passing: 2024 },
+            { id: 'd', level: 'diploma', degree: 'Diploma', year_of_passing: 2025 },
+          ],
+        }),
+      );
+      expect((await service.getPublicProfile('suresh')).highestDegree).toBe('B.Tech');
     });
   });
 

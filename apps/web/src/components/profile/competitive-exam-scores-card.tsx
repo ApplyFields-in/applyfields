@@ -3,15 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import {
   Award,
-  Calendar,
   Check,
   CheckCircle2,
   Copy,
-  Edit2,
-  ExternalLink,
   GraduationCap,
-  Hash,
-  Info,
   Pencil,
   Plus,
   ShieldCheck,
@@ -19,11 +14,12 @@ import {
   X,
 } from 'lucide-react';
 import { showAppToast } from '@/components/toast-notification-provider';
-import { useLanguage } from '@/lib/i18n/language-context';
+import { useProfileText } from '@/lib/i18n/profile-text';
 import { apiGet, apiPost, apiPut, apiDelete } from '@/lib/api';
 import type { UserCompetitiveExamScore } from '@applyfields/types';
 import { ModalPortal } from '@/components/ui/modal-portal';
 import { parseScoreFraction } from '@/lib/education-catalog';
+import { ProfileSection } from './profile-section';
 
 export type ExamType =
   | 'GATE'
@@ -89,9 +85,8 @@ interface CompetitiveExamScoresCardProps {
 }
 
 export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamScoresCardProps) {
-  const { t } = useLanguage();
+  const tx = useProfileText();
   const [scores, setScores] = useState<CompetitiveExamScore[]>([]);
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   const [showModal, setShowModal] = useState(false);
@@ -100,9 +95,9 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   // Form State
-  const [examType, setExamType] = useState<ExamType>('GATE');
+  const [examType, setExamType] = useState<ExamType | ''>('');
   const [examName, setExamName] = useState('');
-  const [year, setYear] = useState<number>(2025);
+  const [year, setYear] = useState('');
   const [rollNumber, setRollNumber] = useState('');
   const [registrationNumber, setRegistrationNumber] = useState('');
   const [disciplineOrPaper, setDisciplineOrPaper] = useState('');
@@ -115,7 +110,6 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
   const [awardOrStatus, setAwardOrStatus] = useState('');
 
   const loadScores = async () => {
-    setLoading(true);
     try {
       const data = await apiGet<UserCompetitiveExamScore[]>('/me/exam-scores');
       if (Array.isArray(data)) {
@@ -125,8 +119,6 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
       }
     } catch {
       // fallback
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -136,19 +128,19 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
 
   const handleOpenAddModal = () => {
     setEditingId(null);
-    setExamType('GATE');
-    setExamName('GATE 2025');
-    setYear(2025);
+    setExamType('');
+    setExamName('');
+    setYear('');
     setRollNumber('');
     setRegistrationNumber('');
-    setDisciplineOrPaper('Computer Science and Information Technology (CS)');
+    setDisciplineOrPaper('');
     setMarksObtained('');
     setMarksTotal('');
     setMarks('');
     setPercentile('');
     setAllIndiaRank('');
     setCategoryRank('');
-    setAwardOrStatus('Qualified');
+    setAwardOrStatus('');
     setFieldErrors({});
     setShowModal(true);
   };
@@ -157,7 +149,7 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
     setEditingId(item.id);
     setExamType(item.examType);
     setExamName(item.examName);
-    setYear(item.year);
+    setYear(String(item.year));
     setRollNumber(item.rollNumber || '');
     setRegistrationNumber(item.registrationNumber || '');
     setDisciplineOrPaper(item.disciplineOrPaper || '');
@@ -175,46 +167,37 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
 
   const handleExamTypeSelect = (selectedType: ExamType) => {
     setExamType(selectedType);
-    const preset = EXAM_PRESETS.find((p) => p.type === selectedType);
-    if (preset) {
-      setExamName(`${preset.type === 'OTHER' ? 'State Entrance Exam' : preset.type.replace('_', ' ')} ${year}`);
-    }
-    // Set sensible discipline default
-    if (selectedType === 'GATE') {
-      setDisciplineOrPaper('Computer Science & IT (CS)');
-    } else if (selectedType === 'NEET_UG' || selectedType === 'NEET_PG') {
-      setDisciplineOrPaper('Medical / Dental');
-    } else if (selectedType === 'JEE_MAIN' || selectedType === 'JEE_ADVANCED') {
-      setDisciplineOrPaper('Paper 1: B.E. / B.Tech');
-    } else if (selectedType === 'CAT') {
-      setDisciplineOrPaper('Management Aptitude (VARC, DILR, QA)');
-    } else if (selectedType === 'UGC_NET') {
-      setDisciplineOrPaper('Commerce / Computer Science');
-    }
+    if (fieldErrors.examType) setFieldErrors((prev) => ({ ...prev, examType: '' }));
+    // The name follows the exam they picked; "Other" is theirs to type
+    setExamName(selectedType === 'OTHER' ? '' : selectedType.replace('_', ' '));
   };
 
   const handleSaveExamScore = async (e: React.FormEvent) => {
     e.preventDefault();
     const errors: Record<string, string> = {};
 
+    if (!examType) {
+      errors.examType = tx('err_exam_type');
+    }
+
     if (!examName.trim()) {
-      errors.examName = 'Please enter a valid examination title.';
+      errors.examName = tx('err_exam_name');
     }
 
     const yr = Number(year);
     if (isNaN(yr) || yr < 1990 || yr > 2035) {
-      errors.year = 'Please enter a valid year between 1990 and 2035.';
+      errors.year = tx('err_year');
     }
 
     if (percentile.trim()) {
       const p = parseFloat(percentile.trim());
       if (isNaN(p) || p < 0 || p > 100) {
-        errors.percentile = 'Percentile must be between 0 and 100.';
+        errors.percentile = tx('err_percentile');
       }
     }
 
     if (marksTotal.trim() && !marksObtained.trim()) {
-      errors.score = 'Enter marks obtained along with the total marks.';
+      errors.score = tx('err_marks');
     }
 
     if (Object.keys(errors).length > 0) {
@@ -229,21 +212,22 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
       ? marksTotal.trim()
         ? `${marksObtained.trim()} / ${marksTotal.trim()}`
         : marksObtained.trim()
-      : undefined;
+      : null;
 
+    // null (not undefined, which JSON drops) is what empties a saved field
     const payload = {
       exam_type: examType,
-      exam_name: examName.trim() || `${examType} ${year}`,
-      year: Number(year) || new Date().getFullYear(),
-      roll_number: rollNumber.trim() || undefined,
-      registration_number: registrationNumber.trim() || undefined,
-      discipline_or_paper: disciplineOrPaper.trim() || undefined,
+      exam_name: examName.trim(),
+      year: yr,
+      roll_number: rollNumber.trim() || null,
+      registration_number: registrationNumber.trim() || null,
+      discipline_or_paper: disciplineOrPaper.trim() || null,
       score: formattedScore,
-      marks: marks.trim() || undefined,
-      percentile: percentile.trim() || undefined,
-      all_india_rank: allIndiaRank.trim() || undefined,
-      category_rank: categoryRank.trim() || undefined,
-      award_or_status: awardOrStatus.trim() || 'Qualified',
+      marks: marks.trim() || null,
+      percentile: percentile.trim() || null,
+      all_india_rank: allIndiaRank.trim() || null,
+      category_rank: categoryRank.trim() || null,
+      award_or_status: awardOrStatus.trim() || null,
     };
 
     try {
@@ -254,10 +238,10 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
           const next = scores.map((s) => (s.id === editingId ? updated : s));
           setScores(next);
           onScoresChange?.(next);
-          showAppToast({ message: 'Competitive exam score updated successfully.', type: 'success' });
+          showAppToast({ message: tx('saved_toast'), type: 'success' });
           setShowModal(false);
         } else {
-          showAppToast({ message: res.error || 'Failed to update exam score', type: 'info' });
+          showAppToast({ message: res.error || tx('save_failed'), type: 'info' });
         }
       } else {
         const res = await apiPost<UserCompetitiveExamScore>('/me/exam-scores', payload);
@@ -266,33 +250,33 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
           const next = [created, ...scores];
           setScores(next);
           onScoresChange?.(next);
-          showAppToast({ message: 'Competitive exam score added to your credentials.', type: 'success' });
+          showAppToast({ message: tx('saved_toast'), type: 'success' });
           setShowModal(false);
         } else {
-          showAppToast({ message: res.error || 'Failed to add exam score', type: 'info' });
+          showAppToast({ message: res.error || tx('save_failed'), type: 'info' });
         }
       }
     } catch {
-      showAppToast({ message: 'An unexpected network error occurred. Please try again.', type: 'info' });
+      showAppToast({ message: tx('save_failed'), type: 'info' });
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (confirm(`Remove record for ${name}?`)) {
+    if (confirm(tx('confirm_remove', { x: name }))) {
       try {
         const res = await apiDelete(`/me/exam-scores/${id}`);
         if (!res.error) {
           const next = scores.filter((s) => s.id !== id);
           setScores(next);
           onScoresChange?.(next);
-          showAppToast('Exam record removed.');
+          showAppToast(tx('removed'));
         } else {
-          showAppToast(res.error || 'Failed to remove exam record');
+          showAppToast(res.error || tx('remove_failed'));
         }
       } catch {
-        showAppToast('Failed to remove exam record');
+        showAppToast(tx('remove_failed'));
       }
     }
   };
@@ -301,40 +285,28 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(roll);
       setCopiedRollId(id);
-      showAppToast(`Roll number copied: ${roll}`);
+      showAppToast(tx('copied'));
       setTimeout(() => setCopiedRollId(null), 2500);
     }
   };
 
   return (
-    <div
-      id="exam-scores"
-      className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-sm transition-all"
-    >
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-        <div>
-          <div className="flex items-center gap-2">
-            <Award className="size-5 text-[#0e7bf4]" />
-            <h3 className="text-lg font-bold text-slate-900 tracking-tight">
-              {t('profile_exam_scores_title')}
-            </h3>
-          </div>
-          <p className="text-xs text-slate-500 mt-1">
-            {t('profile_exam_scores_desc')}
-          </p>
-        </div>
-
+    <ProfileSection
+      id="exam-scores-section"
+      icon={Award}
+      title={tx('exam_title')}
+      hint={tx('exam_hint')}
+      action={
         <button
           type="button"
           onClick={handleOpenAddModal}
-          className="inline-flex items-center justify-center min-h-[44px] gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-xs focus-visible:ring-2 focus-visible:ring-[#0e7bf4] focus-visible:outline-none transition-colors shrink-0"
+          className="inline-flex items-center justify-center min-h-[44px] gap-2 px-4 py-2 rounded-xl bg-[#082046] hover:bg-slate-800 text-white text-xs font-semibold shadow-xs focus-visible:ring-2 focus-visible:ring-[#0e7bf4] focus-visible:outline-none transition-colors shrink-0"
         >
           <Plus className="size-4 stroke-[2.5]" />
-          <span>{t('profile_btn_add_exam')}</span>
+          <span>{tx('exam_add')}</span>
         </button>
-      </div>
-
+      }
+    >
       {/* Scores Grid / Empty state */}
       {scores.length === 0 ? (
         <div className="py-10 text-center space-y-3">
@@ -342,18 +314,11 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
             <GraduationCap className="size-6 text-[#0e7bf4]" />
           </div>
           <div>
-            <h4 className="text-sm font-bold text-slate-800">{t('profile_no_exams')}</h4>
+            <h4 className="text-sm font-bold text-slate-800">{tx('exam_none')}</h4>
             <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1">
-              {t('profile_no_exams_desc')}
+              {tx('exam_none_hint')}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleOpenAddModal}
-            className="inline-flex items-center min-h-[44px] px-5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#0e7bf4] focus-visible:outline-none transition-colors"
-          >
-            {t('profile_btn_add_exam')}
-          </button>
         </div>
       ) : (
         <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -378,7 +343,7 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
                       </span>
                       {item.verified && (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700">
-                          <CheckCircle2 className="size-2.5 stroke-[3]" /> Verified
+                          <CheckCircle2 className="size-2.5 stroke-[3]" /> {tx('verified')}
                         </span>
                       )}
                     </div>
@@ -388,8 +353,8 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
                         type="button"
                         onClick={() => handleOpenEditModal(item)}
                         className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-[#0e7bf4] focus-visible:outline-none transition-colors"
-                        title="Edit Score"
-                        aria-label={`Edit ${item.examName}`}
+                        title={tx('edit')}
+                        aria-label={tx('edit_x', { x: item.examName })}
                       >
                         <Pencil className="size-4" />
                       </button>
@@ -397,8 +362,8 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
                         type="button"
                         onClick={() => handleDelete(item.id, item.examName)}
                         className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none transition-colors"
-                        title="Delete Record"
-                        aria-label={`Delete ${item.examName}`}
+                        title={tx('remove_x', { x: '' }).trim()}
+                        aria-label={tx('remove_x', { x: item.examName })}
                       >
                         <Trash2 className="size-4" />
                       </button>
@@ -422,24 +387,19 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
                     const parsedFraction = parseScoreFraction(item.score || item.marks);
                     const scoreDisplay = parsedFraction.total
                       ? `${parsedFraction.obtained} / ${parsedFraction.total}`
-                      : item.score || item.marks || 'Qualified';
+                      : item.score || item.marks || '—';
                     return (
                       <>
                         <div className="mt-3.5 grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/60">
                           <div>
                             <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider block">
-                              {hasRank ? 'All India Rank' : 'Marks Obtained'}
+                              {tx(hasRank ? 'exam_air' : 'edu_score')}
                             </span>
                             <span className="text-sm font-extrabold text-[#082046]">
                               {hasRank ? (
                                 `AIR ${item.allIndiaRank}`
                               ) : parsedFraction.total ? (
-                                <>
-                                  {parsedFraction.obtained}{' '}
-                                  <span className="text-xs font-semibold text-slate-500">
-                                    out of {parsedFraction.total}
-                                  </span>
-                                </>
+                                tx('exam_out_of', { a: parsedFraction.obtained, b: parsedFraction.total })
                               ) : (
                                 scoreDisplay
                               )}
@@ -448,10 +408,10 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
 
                           <div>
                             <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider block">
-                              {hasPercentile ? 'Percentile' : 'Status'}
+                              {tx(hasPercentile ? 'exam_percentile' : 'exam_result_short')}
                             </span>
                             <span className="text-sm font-bold text-[#0e7bf4]">
-                              {hasPercentile ? `${item.percentile} %ile` : item.awardOrStatus || 'Eligible'}
+                              {hasPercentile ? `${item.percentile} %ile` : item.awardOrStatus || '—'}
                             </span>
                           </div>
                         </div>
@@ -461,23 +421,23 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
                           <div className="mt-3 text-[11px] text-slate-600 space-y-1">
                             {(item.score && (hasRank || parsedFraction.total)) && (
                               <div className="flex items-center justify-between">
-                                <span className="text-slate-400 font-medium">Marks / Total:</span>
+                                <span className="text-slate-400 font-medium">{tx('edu_score')}:</span>
                                 <span className="font-semibold text-slate-800">
                                   {parsedFraction.total
-                                    ? `${parsedFraction.obtained} out of ${parsedFraction.total}`
+                                    ? tx('exam_out_of', { a: parsedFraction.obtained, b: parsedFraction.total })
                                     : item.score}
                                 </span>
                               </div>
                             )}
                             {item.marks && item.marks !== item.score && (
                               <div className="flex items-center justify-between">
-                                <span className="text-slate-400 font-medium">Marks:</span>
+                                <span className="text-slate-400 font-medium">{tx('edu_score')}:</span>
                                 <span className="font-semibold text-slate-800">{item.marks}</span>
                               </div>
                             )}
                             {item.categoryRank && (
                               <div className="flex items-center justify-between">
-                                <span className="text-slate-400 font-medium">Category Rank:</span>
+                                <span className="text-slate-400 font-medium">{tx('exam_catrank').replace(/\s*\(.*\)/, '')}:</span>
                                 <span className="font-semibold text-slate-800">{item.categoryRank}</span>
                               </div>
                             )}
@@ -492,23 +452,23 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
                 {item.rollNumber && (
                   <div className="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
                     <span className="text-[11px] text-slate-400 font-medium">
-                      Roll No: <span className="font-mono text-slate-700">{item.rollNumber}</span>
+                      {tx('exam_roll_short')}: <span className="font-mono text-slate-700">{item.rollNumber}</span>
                     </span>
                     <button
                       type="button"
                       onClick={() => handleCopyRollNumber(item.id, item.rollNumber!)}
                       className="min-h-[44px] px-2.5 text-[11px] font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1.5 rounded-lg focus-visible:ring-2 focus-visible:ring-[#0e7bf4] focus-visible:outline-none transition-colors"
-                      aria-label={`Copy roll number ${item.rollNumber}`}
+                      aria-label={`${tx('copy')}: ${item.rollNumber}`}
                     >
                       {copiedRollId === item.id ? (
                         <>
                           <Check className="size-3.5 text-emerald-600" />
-                          <span className="text-emerald-700">Copied</span>
+                          <span className="text-emerald-700">{tx('copied')}</span>
                         </>
                       ) : (
                         <>
                           <Copy className="size-3.5" />
-                          <span>Copy</span>
+                          <span>{tx('copy')}</span>
                         </>
                       )}
                     </button>
@@ -524,7 +484,7 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
       <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2 text-[11px] text-slate-500">
         <ShieldCheck className="size-3.5 text-slate-400 shrink-0" />
         <span>
-          Exam scores and roll numbers are saved directly to your ApplyFields account database and formatted for counseling verification and PSU job notifications.
+          {tx('exam_private')}
         </span>
       </div>
 
@@ -535,14 +495,14 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
               <div className="flex items-center gap-2">
                 <Award className="size-5 text-[#0e7bf4]" />
                 <h3 className="text-base font-bold text-slate-900">
-                  {editingId ? 'Edit Exam Score' : 'Add Competitive Exam Score'}
+                  {tx(editingId ? 'exam_edit' : 'exam_add')}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
                 className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none transition-colors"
-                aria-label="Close exam modal"
+                aria-label={tx('close')}
               >
                 <X className="size-5" />
               </button>
@@ -552,27 +512,34 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
               {/* Exam Selection Dropdown */}
               <div>
                 <label htmlFor="exam-type-select" className="block text-xs font-semibold text-slate-700 mb-1">
-                  Examination Type
+                  {tx('exam_type')} <span className="text-rose-500">*</span>
                 </label>
                 <select
                   id="exam-type-select"
+                  required
                   value={examType}
                   onChange={(e) => handleExamTypeSelect(e.target.value as ExamType)}
                   className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:border-[#0e7bf4] focus-visible:ring-2 focus-visible:ring-[#0e7bf4]/25 transition-all"
                 >
+                  <option value="" disabled>
+                    {tx('exam_type_select')}
+                  </option>
                   {EXAM_PRESETS.map((p) => (
                     <option key={p.type} value={p.type}>
                       {p.name} ({p.category})
                     </option>
                   ))}
                 </select>
+                {fieldErrors.examType && (
+                  <p className="mt-1 text-xs text-rose-600 font-medium">{fieldErrors.examType}</p>
+                )}
               </div>
 
               {/* Exam Display Title & Year */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
                   <label htmlFor="exam-title-input" className="block text-xs font-semibold text-slate-700 mb-1">
-                    Exam Title <span className="text-rose-500">*</span>
+                    {tx('exam_name')} <span className="text-rose-500">*</span>
                   </label>
                   <input
                     id="exam-title-input"
@@ -583,7 +550,6 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
                       setExamName(e.target.value);
                       if (fieldErrors.examName) setFieldErrors((prev) => ({ ...prev, examName: '' }));
                     }}
-                    placeholder="e.g. GATE 2025"
                     className={`w-full min-h-[44px] rounded-xl border px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0e7bf4] focus-visible:ring-2 focus-visible:ring-[#0e7bf4]/25 transition-all ${
                       fieldErrors.examName ? 'border-rose-400 bg-rose-50/20' : 'border-slate-200'
                     }`}
@@ -595,7 +561,7 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
                 </div>
                 <div>
                   <label htmlFor="exam-year-input" className="block text-xs font-semibold text-slate-700 mb-1">
-                    Year <span className="text-rose-500">*</span>
+                    {tx('year')} <span className="text-rose-500">*</span>
                   </label>
                   <input
                     id="exam-year-input"
@@ -605,7 +571,7 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
                     required
                     value={year}
                     onChange={(e) => {
-                      setYear(Number(e.target.value));
+                      setYear(e.target.value);
                       if (fieldErrors.year) setFieldErrors((prev) => ({ ...prev, year: '' }));
                     }}
                     className={`w-full min-h-[44px] rounded-xl border px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0e7bf4] focus-visible:ring-2 focus-visible:ring-[#0e7bf4]/25 transition-all ${
@@ -622,7 +588,7 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
               {/* Discipline / Paper */}
               <div>
                 <label htmlFor="exam-discipline-input" className="block text-xs font-semibold text-slate-700 mb-1">
-                  Discipline / Paper / Subject
+                  {tx('exam_paper')}
                 </label>
                 <input
                   id="exam-discipline-input"
@@ -638,7 +604,7 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="exam-roll-input" className="block text-xs font-semibold text-slate-700 mb-1">
-                    Roll Number / Hall Ticket No
+                    {tx('exam_roll')}
                   </label>
                   <input
                     id="exam-roll-input"
@@ -651,7 +617,7 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
                 </div>
                 <div>
                   <label htmlFor="exam-reg-input" className="block text-xs font-semibold text-slate-700 mb-1">
-                    Application / Registration No
+                    {tx('exam_reg')}
                   </label>
                   <input
                     id="exam-reg-input"
@@ -668,7 +634,7 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="exam-air-input" className="block text-xs font-semibold text-slate-700 mb-1">
-                    All India Rank (AIR)
+                    {tx('exam_air')}
                   </label>
                   <input
                     id="exam-air-input"
@@ -681,7 +647,7 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
                 </div>
                 <div>
                   <label htmlFor="exam-percentile-input" className="block text-xs font-semibold text-slate-700 mb-1">
-                    NTA / Overall Percentile
+                    {tx('exam_percentile')}
                   </label>
                   <input
                     id="exam-percentile-input"
@@ -707,7 +673,7 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label htmlFor="exam-score-obtained" className="block text-xs font-semibold text-slate-700 mb-1">
-                    Marks Obtained
+                    {tx('exam_marks')}
                   </label>
                   <input
                     id="exam-score-obtained"
@@ -725,7 +691,7 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
                 </div>
                 <div>
                   <label htmlFor="exam-score-total" className="block text-xs font-semibold text-slate-700 mb-1">
-                    Out of (Total)
+                    {tx('exam_total')}
                   </label>
                   <input
                     id="exam-score-total"
@@ -741,7 +707,7 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
                 </div>
                 <div>
                   <label htmlFor="exam-catrank-input" className="block text-xs font-semibold text-slate-700 mb-1">
-                    Category Rank (Optional)
+                    {tx('exam_catrank')}
                   </label>
                   <input
                     id="exam-catrank-input"
@@ -760,14 +726,14 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
               {/* Award / Status */}
               <div>
                 <label htmlFor="exam-award-input" className="block text-xs font-semibold text-slate-700 mb-1">
-                  Status / Award Qualification
+                  {tx('exam_result')}
                 </label>
                 <input
                   id="exam-award-input"
                   type="text"
                   value={awardOrStatus}
                   onChange={(e) => setAwardOrStatus(e.target.value)}
-                  placeholder="e.g. Qualified for PSU Recruitment / JRF & Assistant Professor"
+                  placeholder={tx('exam_result_ph')}
                   className="w-full min-h-[44px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0e7bf4] focus-visible:ring-2 focus-visible:ring-[#0e7bf4]/25 transition-all"
                 />
               </div>
@@ -779,20 +745,20 @@ export function CompetitiveExamScoresCard({ onScoresChange }: CompetitiveExamSco
                   onClick={() => setShowModal(false)}
                   className="min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none transition-colors"
                 >
-                  Cancel
+                  {tx('cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
                   className="inline-flex items-center min-h-[44px] px-6 py-2.5 rounded-xl bg-[#0e7bf4] hover:bg-blue-600 focus-visible:ring-2 focus-visible:ring-[#0e7bf4] focus-visible:outline-none disabled:opacity-50 text-white text-xs font-semibold shadow-xs transition-colors"
                 >
-                  {saving ? 'Saving…' : editingId ? 'Save Changes' : 'Record Score'}
+                  {tx(saving ? 'saving' : 'save')}
                 </button>
               </div>
             </form>
           </div>
       </ModalPortal>
-    </div>
+    </ProfileSection>
   );
 }
 

@@ -187,3 +187,14 @@ export function formatExamScoreDisplay(raw?: string | null): string {
   if (obtained && total) return `${obtained} out of ${total}`;
   return obtained || total;
 }
+
+const EDUCATION_RANK = ['10th', '12th', 'iti', 'diploma', 'graduate', 'post_graduate', 'phd'];
+
+/** Highest level, then latest year. The saved list is in the order things were added. */
+export function highestEducation<T extends { level: string; year_of_passing: number | null }>(list: T[]): T | undefined {
+  return [...list].sort(
+    (a, b) =>
+      EDUCATION_RANK.indexOf(b.level) - EDUCATION_RANK.indexOf(a.level) ||
+      (b.year_of_passing ?? 0) - (a.year_of_passing ?? 0),
+  )[0];
+}

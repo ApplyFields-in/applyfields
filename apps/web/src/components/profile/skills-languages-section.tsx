@@ -3,10 +3,8 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
   Plus,
-  Pencil,
   X,
   AlertCircle,
-  Check,
   Languages,
   Award,
   Search,
@@ -15,6 +13,8 @@ import type { UserProfile } from '@applyfields/types';
 import { apiPut } from '@/lib/api';
 import { showAppToast } from '@/components/toast-notification-provider';
 import { Spinner } from '@applyfields/ui';
+import { useProfileText } from '@/lib/i18n/profile-text';
+import { EditToggle, ProfileSection } from './profile-section';
 import { CERTIFICATION_CATEGORIES, SKILLS_CATALOG } from '@/lib/skills-catalog';
 
 export interface UserCertification {
@@ -65,6 +65,7 @@ export function SkillsLanguagesSection({
   profile,
   onProfileUpdate,
 }: SkillsLanguagesSectionProps) {
+  const tx = useProfileText();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,12 +80,8 @@ export function SkillsLanguagesSection({
     .map((c) => c.replace('lang:', ''));
   const initialCerts = parseCertifications(rawConditions);
 
-  const [skills, setSkills] = useState<string[]>(
-    initialSkills.length > 0 ? initialSkills : ['MS Excel', 'Data Entry', 'Accounting / Tally'],
-  );
-  const [languages, setLanguages] = useState<string[]>(
-    initialLanguages.length > 0 ? initialLanguages : ['English', 'Hindi'],
-  );
+  const [skills, setSkills] = useState<string[]>(initialSkills);
+  const [languages, setLanguages] = useState<string[]>(initialLanguages);
   const [certifications, setCertifications] = useState<UserCertification[]>(initialCerts);
 
   const [newSkill, setNewSkill] = useState('');
@@ -126,8 +123,8 @@ export function SkillsLanguagesSection({
   }, [newSkill, skills]);
 
   const handleStartEdit = () => {
-    setSkills(initialSkills.length > 0 ? initialSkills : ['MS Excel', 'Data Entry', 'Accounting / Tally']);
-    setLanguages(initialLanguages.length > 0 ? initialLanguages : ['English', 'Hindi']);
+    setSkills(initialSkills);
+    setLanguages(initialLanguages);
     setCertifications(initialCerts);
     setNewSkill('');
     setNewLanguage('');
@@ -185,8 +182,7 @@ export function SkillsLanguagesSection({
     setSkills(skills.filter((s) => s !== item));
   };
 
-  const handleAddLanguage = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleAddLanguage = () => {
     const trimmed = newLanguage.trim();
     if (!trimmed || languages.some((l) => l.toLowerCase() === trimmed.toLowerCase())) return;
     setLanguages([...languages, trimmed]);
@@ -262,60 +258,25 @@ export function SkillsLanguagesSection({
     setSaving(false);
 
     if (res.error || !res.data) {
-      setError(res.error || 'Failed to update skills, certifications & languages.');
+      setError(res.error || tx('save_failed'));
     } else {
       onProfileUpdate(res.data);
       setEditing(false);
       setSavedJustNow(true);
       setTimeout(() => setSavedJustNow(false), 4500);
-      showAppToast({ message: 'Skills, certifications & languages updated!', type: 'success' });
+      showAppToast({ message: tx('saved_toast'), type: 'success' });
     }
   };
 
   return (
-    <section id="skills-languages-section" className="rounded-3xl border border-[#c4d2e3] bg-white p-6 sm:p-7 shadow-xs">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="text-lg font-bold text-slate-900 tracking-tight">
-              Skills, Certifications & Languages
-            </h3>
-            {savedJustNow && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <Check className="size-3.5" />
-                Saved
-              </span>
-            )}
-          </div>
-          <p className="text-xs text-slate-500 mt-1">
-            Helps qualify for typing exams, stenographer posts, technical officer positions, and language proficiency tests.
-          </p>
-        </div>
-
-        <div>
-          {!editing ? (
-            <button
-              type="button"
-              onClick={handleStartEdit}
-              className="inline-flex items-center min-h-[44px] gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#0E7BF4] focus-visible:outline-none transition-colors shadow-2xs"
-            >
-              <Pencil className="size-3.5" />
-              <span>Edit Skills & Certs</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleCancelEdit}
-              className="inline-flex items-center min-h-[44px] gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-500 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none transition-colors"
-            >
-              <X className="size-3.5" />
-              <span>Cancel</span>
-            </button>
-          )}
-        </div>
-      </div>
-
+    <ProfileSection
+      id="skills-languages-section"
+      icon={Award}
+      title={tx('skills_title')}
+      hint={tx('skills_hint')}
+      saved={savedJustNow}
+      action={<EditToggle editing={editing} onEdit={handleStartEdit} onCancel={handleCancelEdit} />}
+    >
       {error && (
         <div className="mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2">
           <AlertCircle className="size-4 shrink-0" />
@@ -329,11 +290,11 @@ export function SkillsLanguagesSection({
           {/* Technical Skills */}
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">
-              Technical & Vocational Competencies
+              {tx('skills')}
             </span>
             <div className="flex flex-wrap gap-2">
-              {skills.length > 0 ? (
-                skills.map((s) => (
+              {initialSkills.length > 0 ? (
+                initialSkills.map((s) => (
                   <span
                     key={s}
                     className="px-3 py-1 rounded-xl bg-[#F8FBFF] text-[#082046] text-xs font-semibold border border-[#c4d2e3]/70"
@@ -342,7 +303,7 @@ export function SkillsLanguagesSection({
                   </span>
                 ))
               ) : (
-                <span className="text-xs text-slate-400 italic">No skills listed yet</span>
+                <span className="text-xs text-slate-400 italic">{tx('no_skills')}</span>
               )}
             </div>
           </div>
@@ -351,11 +312,11 @@ export function SkillsLanguagesSection({
           <div className="pt-4 border-t border-slate-100">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
               <Award className="size-3.5 text-[#0E7BF4]" />
-              Certifications & Credentials
+              {tx('certs')}
             </span>
-            {certifications.length > 0 ? (
+            {initialCerts.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {certifications.map((cert) => (
+                {initialCerts.map((cert) => (
                   <div
                     key={cert.id}
                     className="p-3.5 rounded-2xl border border-slate-200 bg-[#F8FBFF]/60 space-y-1"
@@ -376,7 +337,7 @@ export function SkillsLanguagesSection({
               </div>
             ) : (
               <span className="text-xs text-slate-400 italic">
-                No certifications added yet (click &ldquo;Edit Skills &amp; Certs&rdquo; to add CCC, Typing, NPTEL, NCC, Cloud, etc.)
+                {tx('no_certs')}
               </span>
             )}
           </div>
@@ -385,11 +346,11 @@ export function SkillsLanguagesSection({
           <div className="pt-4 border-t border-slate-100">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
               <Languages className="size-3.5 text-[#0E7BF4]" />
-              Languages Known
+              {tx('languages')}
             </span>
             <div className="flex flex-wrap gap-2">
-              {languages.length > 0 ? (
-                languages.map((l) => (
+              {initialLanguages.length > 0 ? (
+                initialLanguages.map((l) => (
                   <span
                     key={l}
                     className="px-3 py-1 rounded-xl bg-slate-100 text-slate-800 text-xs font-semibold border border-slate-200"
@@ -398,7 +359,7 @@ export function SkillsLanguagesSection({
                   </span>
                 ))
               ) : (
-                <span className="text-xs text-slate-400 italic">No languages listed yet</span>
+                <span className="text-xs text-slate-400 italic">{tx('no_languages')}</span>
               )}
             </div>
           </div>
@@ -409,10 +370,10 @@ export function SkillsLanguagesSection({
           {/* Technical Skills Editor with 200+ Live Recommendations */}
           <div ref={skillContainerRef}>
             <label htmlFor="input-new-skill" className="block text-xs font-semibold text-slate-700 mb-1">
-              Technical & Vocational Skills
+              {tx('skills')}
             </label>
             <p className="text-[11px] text-slate-500 mb-2.5">
-              Start typing (e.g. &ldquo;py&rdquo;, &ldquo;excel&rdquo;, &ldquo;steno&rdquo;, &ldquo;cad&rdquo;) to pick from 200+ recommended skills, or add your own.
+              {tx('skill_hint')}
             </p>
             <div className="flex flex-wrap gap-2 mb-3">
               {skills.map((s) => (
@@ -425,7 +386,7 @@ export function SkillsLanguagesSection({
                     type="button"
                     onClick={() => handleRemoveSkill(s)}
                     className="size-6 flex items-center justify-center rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                    aria-label={`Remove skill ${s}`}
+                    aria-label={tx('remove_x', { x: s })}
                   >
                     <X className="size-3.5" />
                   </button>
@@ -449,7 +410,7 @@ export function SkillsLanguagesSection({
                       setActiveSuggestionIdx(0);
                     }}
                     onKeyDown={handleSkillKeyDown}
-                    placeholder="Type skill (e.g. py → Python, Typing 40 WPM)..."
+                    placeholder={tx('skill_ph')}
                     autoComplete="off"
                     className="w-full min-h-[44px] rounded-xl border border-slate-200 pl-9 pr-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0E7BF4] focus-visible:ring-2 focus-visible:ring-[#0E7BF4]/25"
                   />
@@ -459,14 +420,14 @@ export function SkillsLanguagesSection({
                   onClick={handleAddSkill}
                   className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-[#0E7BF4] focus-visible:outline-none shrink-0 transition-colors"
                 >
-                  Add Skill
+                  {tx('add_skill')}
                 </button>
               </div>
 
               {(skillFocused || newSkill.trim().length > 0) && skillRecommendations.length > 0 && (
                 <div className="mt-1.5 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg">
                   <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    {newSkill.trim() ? 'Recommended Skills' : 'Popular Suggestions'}
+                    {tx('suggestions')}
                   </div>
                   <div className="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto">
                     {skillRecommendations.map((rec, idx) => (
@@ -496,11 +457,9 @@ export function SkillsLanguagesSection({
           {/* Certifications Editor */}
           <div className="pt-4 border-t border-slate-100 space-y-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Certifications
-              </label>
+              <span className="block text-xs font-semibold text-slate-700">{tx('certs')}</span>
               <p className="text-[11px] text-slate-500 mt-0.5">
-                Add official certificates (CCC/NIELIT, Typing/Shorthand, NPTEL, PMKVY, Cloud, NCC, etc.).
+                {tx('cert_hint')}
               </p>
             </div>
 
@@ -519,14 +478,14 @@ export function SkillsLanguagesSection({
                       <p className="text-[11px] text-slate-500 truncate">
                         {[cert.issuer, cert.year, cert.credentialId ? `ID: ${cert.credentialId}` : '']
                           .filter(Boolean)
-                          .join(' · ') || 'Details not specified'}
+                          .join(' · ')}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleRemoveCertification(cert.id)}
                       className="size-7 shrink-0 flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                      aria-label={`Remove certification ${cert.title}`}
+                      aria-label={tx('remove_x', { x: cert.title })}
                     >
                       <X className="size-3.5" />
                     </button>
@@ -539,7 +498,7 @@ export function SkillsLanguagesSection({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="cert-category" className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Which Certification (Type / Category)
+                    {tx('cert_type')}
                   </label>
                   <select
                     id="cert-category"
@@ -557,7 +516,7 @@ export function SkillsLanguagesSection({
 
                 <div>
                   <label htmlFor="cert-title" className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Certification Title
+                    {tx('cert_title')}
                   </label>
                   <input
                     id="cert-title"
@@ -573,7 +532,7 @@ export function SkillsLanguagesSection({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label htmlFor="cert-issuer" className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Issuing Organization
+                    {tx('cert_issuer')}
                   </label>
                   <input
                     id="cert-issuer"
@@ -586,7 +545,7 @@ export function SkillsLanguagesSection({
                 </div>
                 <div>
                   <label htmlFor="cert-year" className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Year
+                    {tx('year')}
                   </label>
                   <input
                     id="cert-year"
@@ -599,7 +558,7 @@ export function SkillsLanguagesSection({
                 </div>
                 <div>
                   <label htmlFor="cert-cred" className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Certificate ID (Optional)
+                    {tx('cert_id')}
                   </label>
                   <input
                     id="cert-cred"
@@ -620,7 +579,7 @@ export function SkillsLanguagesSection({
                   className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-40 transition-colors"
                 >
                   <Plus className="size-3.5" />
-                  <span>Add Certification</span>
+                  <span>{tx('add_cert')}</span>
                 </button>
               </div>
             </div>
@@ -629,7 +588,7 @@ export function SkillsLanguagesSection({
           {/* Languages Editor */}
           <div className="pt-4 border-t border-slate-100">
             <label htmlFor="input-new-lang" className="block text-xs font-semibold text-slate-700 mb-2">
-              Languages Known
+              {tx('languages')}
             </label>
             <div className="flex flex-wrap gap-2 mb-3">
               {languages.map((l) => (
@@ -642,7 +601,7 @@ export function SkillsLanguagesSection({
                     type="button"
                     onClick={() => handleRemoveLanguage(l)}
                     className="size-6 flex items-center justify-center rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                    aria-label={`Remove language ${l}`}
+                    aria-label={tx('remove_x', { x: l })}
                   >
                     <X className="size-3.5" />
                   </button>
@@ -655,15 +614,21 @@ export function SkillsLanguagesSection({
                 type="text"
                 value={newLanguage}
                 onChange={(e) => setNewLanguage(e.target.value)}
-                placeholder="e.g. Kannada / Telugu / Hindi"
-                className="flex-1 min-h-[44px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0E7BF4] focus-visible:ring-2 focus-visible:ring-[#0E7BF4]/25"
+                placeholder={tx('language_ph')}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddLanguage();
+                  }
+                }}
+                className="min-w-0 flex-1 min-h-[44px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-[#0E7BF4] focus-visible:ring-2 focus-visible:ring-[#0E7BF4]/25"
               />
               <button
                 type="button"
                 onClick={handleAddLanguage}
                 className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-[#0E7BF4] focus-visible:outline-none shrink-0 transition-colors"
               >
-                Add Language
+                {tx('add_language')}
               </button>
             </div>
           </div>
@@ -674,7 +639,7 @@ export function SkillsLanguagesSection({
               onClick={handleCancelEdit}
               className="min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none transition-colors"
             >
-              Cancel
+              {tx('cancel')}
             </button>
             <button
               type="submit"
@@ -682,11 +647,11 @@ export function SkillsLanguagesSection({
               className="inline-flex items-center min-h-[44px] gap-2 px-6 py-2.5 rounded-xl bg-[#0E7BF4] text-white text-xs font-semibold hover:bg-blue-600 focus-visible:ring-2 focus-visible:ring-[#0E7BF4] focus-visible:outline-none disabled:opacity-50 transition-colors shadow-xs"
             >
               {saving && <Spinner size={16} />}
-              <span>{saving ? 'Saving...' : 'Save Skills, Certs & Languages'}</span>
+              <span>{tx(saving ? 'saving' : 'save')}</span>
             </button>
           </div>
         </form>
       )}
-    </section>
+    </ProfileSection>
   );
 }

@@ -3,11 +3,7 @@
 import React, { useState } from 'react';
 import {
   MapPin,
-  Pencil,
-  X,
   AlertCircle,
-  Check,
-  Info,
 } from 'lucide-react';
 import type { UserProfile } from '@applyfields/types';
 import { apiPut } from '@/lib/api';
@@ -16,6 +12,8 @@ import { INDIAN_STATES } from '@/app/(main)/profile/page';
 import { DistrictInput } from '@/components/district-input';
 import { INDIA_DISTRICTS } from '@/lib/india-districts';
 import { Spinner } from '@applyfields/ui';
+import { useProfileText } from '@/lib/i18n/profile-text';
+import { EditToggle, ProfileSection } from './profile-section';
 
 interface AddressDomicileSectionProps {
   profile: UserProfile | null;
@@ -26,6 +24,7 @@ export function AddressDomicileSection({
   profile,
   onProfileUpdate,
 }: AddressDomicileSectionProps) {
+  const tx = useProfileText();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,10 +44,8 @@ export function AddressDomicileSection({
 
   const stateName = INDIAN_STATES.find((s) => s.code === (profile?.state_code || ''))?.name;
   const domicileName = INDIAN_STATES.find((s) => s.code === (profile?.domicile_state_code || ''))?.name;
-  const statesMatch = Boolean(
-    profile?.state_code &&
-      (!profile?.domicile_state_code || profile.state_code === profile.domicile_state_code),
-  );
+  // A missing domicile stays visible as missing: eligibility checks read domicile only, never the address
+  const statesMatch = Boolean(profile?.state_code && profile.state_code === profile.domicile_state_code);
 
   const handleStartEdit = () => {
     const currentSt = profile?.state_code || '';
@@ -76,16 +73,16 @@ export function AddressDomicileSection({
     const effectiveDomicile = sameAsCurrentState ? stateCode : domicileStateCode;
 
     if (!stateCode) {
-      errors.stateCode = 'Please select your current residence state.';
+      errors.stateCode = tx('err_state');
     }
     if (!district.trim()) {
-      errors.district = 'District name is required for local employment matching.';
+      errors.district = tx('err_district');
     }
     if (pinCode.trim() && !/^\d{6}$/.test(pinCode.trim())) {
-      errors.pinCode = 'PIN code must be exactly 6 numerical digits.';
+      errors.pinCode = tx('err_pincode');
     }
     if (!effectiveDomicile) {
-      errors.domicileStateCode = 'State of domicile is mandatory for reservation quota eligibility.';
+      errors.domicileStateCode = tx('err_domicile');
     }
 
     if (Object.keys(errors).length > 0) {
@@ -115,61 +112,25 @@ export function AddressDomicileSection({
     setSaving(false);
 
     if (res.error || !res.data) {
-      setError(res.error || "We couldn't save your address & domicile details. Please check your connection and try again.");
+      setError(res.error || tx('save_failed'));
     } else {
       onProfileUpdate(res.data);
       setEditing(false);
       setSavedJustNow(true);
       setTimeout(() => setSavedJustNow(false), 4500);
-      showAppToast({ message: 'Address & domicile details saved successfully!', type: 'success' });
+      showAppToast({ message: tx('saved_toast'), type: 'success' });
     }
   };
 
   return (
-    <section id="address-domicile-section" className="rounded-3xl border border-[#c4d2e3] bg-white p-6 sm:p-7 shadow-xs">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <MapPin className="size-5 text-[#0E7BF4]" />
-            <h3 className="text-lg font-bold text-slate-900 tracking-tight">
-              Address &amp; State Domicile
-            </h3>
-            {savedJustNow && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <Check className="size-3.5" />
-                Saved
-              </span>
-            )}
-          </div>
-          <p className="text-xs text-slate-500 mt-1">
-            Determines state-level public service commission reservation (KPSC, APPSC, MPSC, etc.) and native quota.
-          </p>
-        </div>
-
-        <div>
-          {!editing ? (
-            <button
-              type="button"
-              onClick={handleStartEdit}
-              className="inline-flex items-center min-h-[44px] gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#0E7BF4] focus-visible:outline-none transition-colors shadow-2xs"
-            >
-              <Pencil className="size-3.5" />
-              <span>Edit Address</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleCancelEdit}
-              className="inline-flex items-center min-h-[44px] gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-500 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none transition-colors"
-            >
-              <X className="size-3.5" />
-              <span>Cancel</span>
-            </button>
-          )}
-        </div>
-      </div>
-
+    <ProfileSection
+      id="address-domicile-section"
+      icon={MapPin}
+      title={tx('address_title')}
+      hint={tx('address_hint')}
+      saved={savedJustNow}
+      action={<EditToggle editing={editing} onEdit={handleStartEdit} onCancel={handleCancelEdit} />}
+    >
       {error && (
         <div className="mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2.5">
           <AlertCircle className="size-4.5 shrink-0 text-rose-600" />
@@ -184,54 +145,42 @@ export function AddressDomicileSection({
             <div className="p-3.5 rounded-2xl bg-[#F8FBFF] border border-[#c4d2e3]/60">
               <div className="flex items-center justify-between gap-2 mb-0.5">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  {statesMatch ? 'State & Domicile' : 'Current Residence State'}
+                  {tx(statesMatch ? 'state_and_domicile' : 'state_now')}
                 </span>
-                {statesMatch && (
-                  <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[9px] font-bold text-[#0E7BF4] border border-blue-200/80">
-                    Native Domicile
-                  </span>
-                )}
               </div>
               <span className="text-sm font-bold text-slate-900 block">
-                {stateName || <span className="text-slate-400 italic">Not set</span>}
+                {stateName || <span className="text-slate-400 italic">{tx('not_set')}</span>}
               </span>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-[#F8FBFF] border border-[#c4d2e3]/60">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
-                District
+                {tx('district')}
               </span>
               <span className="text-sm font-bold text-slate-900 block">
-                {profile?.district || <span className="text-slate-400 italic">Not set</span>}
+                {profile?.district || <span className="text-slate-400 italic">{tx('not_set')}</span>}
               </span>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-[#F8FBFF] border border-[#c4d2e3]/60">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
-                PIN Code
+                {tx('pincode')}
               </span>
               <span className="text-sm font-mono font-bold text-slate-900 block">
-                {initialPincode || <span className="text-slate-400 italic">Not set</span>}
+                {initialPincode || <span className="text-slate-400 italic">{tx('not_set')}</span>}
               </span>
             </div>
 
             {!statesMatch && (
               <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 block mb-0.5">
-                  State of Domicile (Native)
+                  {tx('domicile')}
                 </span>
                 <span className="text-sm font-bold text-amber-950 block">
-                  {domicileName || <span className="text-amber-600/70 italic">Not set (Action required)</span>}
+                  {domicileName || <span className="text-amber-600/70 italic">{tx('not_set')}</span>}
                 </span>
               </div>
             )}
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-2.5 text-xs text-slate-600">
-            <Info className="size-4 text-[#0E7BF4] shrink-0 mt-0.5" />
-            <p>
-              Your <strong>State of Domicile</strong> unlocks 85% state quota seats in NEET/CET counseling and exclusive local recruitment notifications under state government departments.
-            </p>
           </div>
         </div>
       ) : (
@@ -240,7 +189,7 @@ export function AddressDomicileSection({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label htmlFor="address-state" className="block text-xs font-semibold text-slate-700 mb-1">
-                Current Residence State <span className="text-rose-500">*</span>
+                {tx('state_now')} <span className="text-rose-500">*</span>
               </label>
               <select
                 id="address-state"
@@ -262,7 +211,7 @@ export function AddressDomicileSection({
                 }`}
                 aria-invalid={!!fieldErrors.stateCode}
               >
-                <option value="">Select State</option>
+                <option value="">{tx('state_select')}</option>
                 {INDIAN_STATES.map((st) => (
                   <option key={st.code} value={st.code}>
                     {st.name}
@@ -279,7 +228,7 @@ export function AddressDomicileSection({
 
             <div>
               <label htmlFor="address-district" className="block text-xs font-semibold text-slate-700 mb-1">
-                District <span className="text-rose-500">*</span>
+                {tx('district')} <span className="text-rose-500">*</span>
               </label>
               <DistrictInput
                 id="address-district"
@@ -304,7 +253,7 @@ export function AddressDomicileSection({
 
             <div>
               <label htmlFor="address-pincode" className="block text-xs font-semibold text-slate-700 mb-1">
-                PIN Code
+                {tx('pincode')}
               </label>
               <input
                 id="address-pincode"
@@ -321,13 +270,11 @@ export function AddressDomicileSection({
                 }`}
                 aria-invalid={!!fieldErrors.pinCode}
               />
-              {fieldErrors.pinCode ? (
+              {fieldErrors.pinCode && (
                 <p className="mt-1 text-xs text-rose-600 flex items-center gap-1 font-medium">
                   <AlertCircle className="size-3 shrink-0" />
                   {fieldErrors.pinCode}
                 </p>
-              ) : (
-                <p className="mt-1 text-[11px] text-slate-400">6 digits for regional center mapping</p>
               )}
             </div>
           </div>
@@ -350,13 +297,13 @@ export function AddressDomicileSection({
                 }}
                 className="size-4 rounded border-slate-300 text-[#0E7BF4] focus:ring-[#0E7BF4]"
               />
-              <span>My State of Domicile (Native State) is the same as my Current Residence State</span>
+              <span>{tx('same_state')}</span>
             </label>
 
             {!sameAsCurrentState && (
               <div className="max-w-sm">
                 <label htmlFor="address-domicile" className="block text-xs font-semibold text-amber-800 mb-1">
-                  Native State of Domicile <span className="text-rose-500">*</span>
+                  {tx('domicile')} <span className="text-rose-500">*</span>
                 </label>
                 <select
                   id="address-domicile"
@@ -370,7 +317,7 @@ export function AddressDomicileSection({
                   }`}
                   aria-invalid={!!fieldErrors.domicileStateCode}
                 >
-                  <option value="">Select Domicile State</option>
+                  <option value="">{tx('state_select')}</option>
                   {INDIAN_STATES.map((st) => (
                     <option key={st.code} value={st.code}>
                       {st.name}
@@ -393,7 +340,7 @@ export function AddressDomicileSection({
               onClick={handleCancelEdit}
               className="min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none transition-colors"
             >
-              Cancel
+              {tx('cancel')}
             </button>
             <button
               type="submit"
@@ -401,11 +348,11 @@ export function AddressDomicileSection({
               className="inline-flex items-center min-h-[44px] gap-2 px-6 py-2.5 rounded-xl bg-[#0E7BF4] text-white text-xs font-semibold hover:bg-blue-600 focus-visible:ring-2 focus-visible:ring-[#0E7BF4] focus-visible:outline-none disabled:opacity-50 transition-colors shadow-xs"
             >
               {saving && <Spinner size={16} />}
-              <span>{saving ? 'Saving...' : 'Save Address & Domicile'}</span>
+              <span>{tx(saving ? 'saving' : 'save')}</span>
             </button>
           </div>
         </form>
       )}
-    </section>
+    </ProfileSection>
   );
 }
