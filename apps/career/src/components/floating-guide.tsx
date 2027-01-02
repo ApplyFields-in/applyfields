@@ -23,15 +23,6 @@ const STARTERS = [
   'What are the eligibility criteria and milestones for UPSC IAS?',
 ];
 
-const CAPTION: Record<FieldyMood, string> = {
-  idle: 'Ask me about any career',
-  greeting: 'Hi! Ask me anything',
-  working: 'Reading along…',
-  thinking: 'Thinking…',
-  success: 'Here you go!',
-  'bored-idle': 'Still here when you need me',
-};
-
 /** Any link or button on the site opens the chat with href="#ask" (old /guidance links redirect to /#ask). */
 const ASK_HASH = '#ask';
 
@@ -171,7 +162,7 @@ export function FloatingGuide() {
   if (!open) {
     return (
       <aside
-        aria-label="Fieldy, the ApplyFields AI guide"
+        aria-label="Fieldy"
         className="fixed bottom-3 right-3 z-40 flex items-center gap-3 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 duration-300 lg:bottom-6 lg:right-6 print:hidden"
       >
         <button
@@ -180,7 +171,7 @@ export function FloatingGuide() {
           className="group hidden items-center gap-2.5 rounded-full border border-blue-200/80 bg-white/95 px-4 py-2.5 text-left shadow-xl shadow-blue-900/10 backdrop-blur-md transition hover:border-[#0e7bf4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e7bf4] xl:flex"
         >
           <span>
-            <span className="block text-[11px] font-black leading-tight text-[#082046]">Ask Fieldy AI</span>
+            <span className="block text-[11px] font-black leading-tight text-[#082046]">Ask Fieldy</span>
             <span className="block text-[10px] font-medium text-slate-500">Free, no sign-in needed</span>
           </span>
           <ArrowRight className="size-3 text-[#0e7bf4] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -193,7 +184,7 @@ export function FloatingGuide() {
           onMouseLeave={() => setOrbHover(false)}
           onFocus={() => setOrbHover(true)}
           onBlur={() => setOrbHover(false)}
-          aria-label="Ask Fieldy, the AI career guide"
+          aria-label="Ask Fieldy"
           className="flex size-16 items-center justify-center drop-shadow-[0_8px_14px_rgba(8,32,70,0.22)] transition-transform hover:scale-108 focus-visible:rounded-2xl focus-visible:outline-2 focus-visible:outline-[#0e7bf4] active:scale-95 lg:size-20"
         >
           <FieldyMascot mood={orbHover ? 'greeting' : orbMood} className="size-full bg-transparent!" />
@@ -205,7 +196,7 @@ export function FloatingGuide() {
   const questionIndex = messages.findLastIndex((m) => m.from === 'me');
   return (
     <section
-      aria-label="Fieldy, the ApplyFields AI career guide"
+      aria-label="Fieldy chat"
       onKeyDown={(e) => e.key === 'Escape' && closeChat()}
       className="fixed inset-x-3 bottom-3 z-50 flex h-[min(620px,calc(100dvh-6rem))] flex-col overflow-hidden rounded-3xl border border-[#0e7bf4]/25 bg-white shadow-2xl shadow-blue-950/25 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 duration-200 sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[420px] print:hidden"
     >
@@ -219,10 +210,7 @@ export function FloatingGuide() {
           <FieldyMascot mood={mood} replay={replay} className="size-12 rounded-2xl" />
         </button>
         <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-black leading-tight text-white">
-            Fieldy <span className="text-[11px] font-medium text-blue-200">· AI career guide</span>
-          </h2>
-          <p className="text-[11px] font-medium italic text-blue-100/80">{CAPTION[mood]}</p>
+          <h2 className="text-base font-black leading-tight text-white">Fieldy</h2>
         </div>
         {messages.length > 0 && !loading && (
           <button

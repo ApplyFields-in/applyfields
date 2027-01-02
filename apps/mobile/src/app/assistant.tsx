@@ -1,5 +1,5 @@
 /**
- * Fieldy, the AI advisor — the website's chat (POST /chatbot/query, 3 free chats a
+ * Fieldy — the website's chat (POST /chatbot/query, 3 free chats a
  * month) as a full screen. The mascot follows the conversation: waves on open,
  * "working" while you type, thinking (looping) until the answer lands, a cheer
  * when it does, dozing when left alone. Shortcuts open app screens and never
@@ -50,15 +50,6 @@ interface Quota {
 
 // Kept for the app session, like the website keeps it per browser tab.
 let history: Message[] = [];
-
-const CAPTION: Record<FieldyMood, string> = {
-  idle: 'Your first move starts here',
-  greeting: 'Hi! Ask me anything',
-  working: 'Reading along…',
-  thinking: 'Thinking…',
-  success: 'Here you go!',
-  'bored-idle': 'Still here when you need me',
-};
 
 const PROMPTS = [
   'Which exams are closing this week?',
@@ -346,12 +337,7 @@ export default function Assistant() {
                 />
               </Pressable>
               <View style={{ flex: 1 }}>
-                <Text style={s.name}>
-                  Fieldy <Text style={s.role}>· AI Advisor</Text>
-                </Text>
-                <Text style={s.caption} accessibilityLiveRegion="polite">
-                  {CAPTION[mood]}
-                </Text>
+                <Text style={s.name}>Fieldy</Text>
               </View>
               {remaining ? (
                 <View style={[s.quota, blocked && { backgroundColor: 'rgba(192,57,43,0.25)' }]}>
@@ -453,6 +439,7 @@ export default function Assistant() {
                 style={s.thinking}
                 accessibilityRole="progressbar"
                 accessibilityLabel="Fieldy is thinking"
+                accessibilityLiveRegion="polite"
               >
                 <FieldyMascot mood="thinking" size={72} radius={14} />
                 <Text style={s.thinkingText}>Fieldy is thinking…</Text>
@@ -543,8 +530,6 @@ const s = StyleSheet.create({
     backgroundColor: C.navy,
   },
   name: { color: C.white, fontSize: 16, fontWeight: '800' },
-  role: { color: '#BFDBFE', fontSize: 12, fontWeight: '500' },
-  caption: { color: '#DBEAFE', fontSize: 12, fontStyle: 'italic' },
   quota: {
     backgroundColor: 'rgba(16,185,129,0.25)',
     borderRadius: R.pill,

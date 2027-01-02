@@ -24,7 +24,7 @@ export default function BrowseLayout() {
       <Animated.View style={[s.fabSpot, { bottom: barHeight + 16 }, follow]}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Ask Fieldy, the AI advisor"
+          accessibilityLabel="Ask Fieldy"
           onPress={() => router.push('/assistant')}
           style={({ pressed }) => [s.fab, pressed && { transform: [{ scale: 0.94 }] }]}
         >
