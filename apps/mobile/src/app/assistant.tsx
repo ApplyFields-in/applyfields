@@ -1,6 +1,6 @@
 /**
  * Fieldy, the AI advisor — the website's chat (POST /chatbot/query, 3 free chats a
- * day) as a full screen. The mascot follows the conversation: waves on open,
+ * month) as a full screen. The mascot follows the conversation: waves on open,
  * "working" while you type, thinking (looping) until the answer lands, a cheer
  * when it does, dozing when left alone. Shortcuts open app screens and never
  * use a chat.
@@ -386,7 +386,7 @@ export default function Assistant() {
                 <Text style={s.welcomeTitle}>Ask Fieldy</Text>
                 <Text style={s.welcomeBody}>
                   Government jobs, closing dates, fee waivers, eligibility or career paths. Free
-                  accounts get <Text style={{ fontWeight: '800' }}>3 AI chats a day</Text>; shortcuts
+                  accounts get <Text style={{ fontWeight: '800' }}>3 AI chats a month</Text>; shortcuts
                   below are always free.
                 </Text>
               </View>
