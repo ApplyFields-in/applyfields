@@ -18,8 +18,9 @@ const TOOLS: { href?: Href; url?: string; icon: keyof typeof Ionicons.glyphMap; 
   { href: '/community', icon: 'chatbubbles-outline', title: 'Community Q&A', body: 'Ask other candidates' },
 ];
 
-// The legal pages live on the website (text from the company's legal docx); the app opens them in the in-app browser.
+// The FAQ and legal pages live on the website (legal text from the company's docx); the app opens them in the in-app browser.
 const LEGAL: [string, string][] = [
+  ['/faq', 'FAQs'],
   ['/terms', 'Terms of Use'],
   ['/privacy', 'Privacy Policy'],
   ['/refund-policy', 'Refunds'],
@@ -43,7 +44,7 @@ export function ToolLinks() {
           <Ionicons name="chevron-forward" size={16} color={C.muted} />
         </Pressable>
       ))}
-      <SectionTitle>Legal</SectionTitle>
+      <SectionTitle>Help & legal</SectionTitle>
       <View style={s.legal}>
         {LEGAL.map(([path, label]) => (
           <Text key={path} accessibilityRole="link" style={s.legalLink} onPress={() => void WebBrowser.openBrowserAsync(`${WEB_URL}${path}`)}>

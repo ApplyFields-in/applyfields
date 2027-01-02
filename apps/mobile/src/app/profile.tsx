@@ -1,44 +1,36 @@
 /**
  * Profile — who you are, what the eligibility engine knows, and the switches
- * for push alerts. In-app editing for personal details, address and education
- * backed by PUT /me/profile and POST /me/education.
+ * for push alerts. The three detail sections fold; their edit sheets are in
+ * components/profile-forms.tsx. "What's missing" on top opens the right sheet.
  */
-import type {
-  EducationLevel,
-  EducationStatus,
-  NotificationPreferences,
-  SocialCategory,
-  UserEducation,
-  UserGender,
-} from '@applyfields/types';
+import type { NotificationPreferences, UserEducation } from '@applyfields/types';
+import { INDIAN_STATES } from '@applyfields/types';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
-  ActivityIndicator,
   Alert,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Switch,
   Text,
-  TextInput,
   View,
   type LayoutChangeEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { KeyboardSpace } from '@/components/keyboard-space';
-import { ToolLinks } from '@/components/tool-links';
+import { SuccessCheck } from '@/components/animated-icons';
 import { NotificationRules } from '@/components/notification-rules';
+import { AddressForm, EducationForm, PersonalForm } from '@/components/profile-forms';
+import { ToolLinks } from '@/components/tool-links';
 import { Badge, Button, Card, Loading, Muted, SectionTitle } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDate, rupees } from '@/lib/format';
-import { LANGUAGES, useLocale } from '@/lib/locale';
+import { LANGUAGES, useLocale, useProfileText } from '@/lib/locale';
 import { registerForPush } from '@/lib/push';
 import { useApi } from '@/lib/use-api';
 import {
@@ -51,6 +43,9 @@ import type { MascotIcon } from '@/services/mascot/MascotEventTypes';
 import { C, R, S, TAP, column } from '@/theme';
 
 const SITE = 'https://applyfields.com';
+
+type SectionKey = 'eligibility' | 'address' | 'education';
+const stateName = (code?: string | null) => INDIAN_STATES.find((st) => st.code === code)?.name ?? code;
 
 export default function Profile() {
   const router = useRouter();
@@ -77,33 +72,12 @@ export default function Profile() {
     if (prefs) setPush(prefs.push_enabled);
   }, [prefs]);
 
-  // Modal states for in-app profile editing
-  const [showPersonalModal, setShowPersonalModal] = useState(false);
-  const [showAddressModal, setShowAddressModal] = useState(false);
-  const [showEducationModal, setShowEducationModal] = useState(false);
-
-  // Form states - Personal
-  const [fullName, setFullName] = useState('');
-  const [dob, setDob] = useState('');
-  const [gender, setGender] = useState<string>('');
-  const [category, setCategory] = useState<string>('');
-  const [familyIncome, setFamilyIncome] = useState('');
-
-  // Form states - Address
-  const [stateCode, setStateCode] = useState('');
-  const [district, setDistrict] = useState('');
-  const [domicileCode, setDomicileCode] = useState('');
-
-  // Form states - Education
-  const [eduLevel, setEduLevel] = useState<EducationLevel>('graduate');
-  const [eduDegree, setEduDegree] = useState('');
-  const [eduStream, setEduStream] = useState('');
-  const [eduInst, setEduInst] = useState('');
-  const [eduYear, setEduYear] = useState('');
-  const [eduScore, setEduScore] = useState('');
-  const [eduStatus, setEduStatus] = useState<EducationStatus>('completed');
-
-  const [saving, setSaving] = useState(false);
+  const tx = useProfileText();
+  // Folded until opened; a ?section= link opens its own.
+  const [open, setOpen] = useState<Partial<Record<SectionKey, boolean>>>({});
+  const [form, setForm] = useState<SectionKey | null>(null);
+  const [editing, setEditing] = useState<UserEducation | undefined>();
+  const [saved, setSaved] = useState<SectionKey | null>(null);
 
   if (loading) return <Loading />;
 
@@ -124,12 +98,37 @@ export default function Profile() {
   }
 
   const p = me.profile;
-  const missing = [
-    !p?.date_of_birth && 'date of birth',
-    !p?.category && 'category',
-    !p?.domicile_state_code && 'domicile state',
-    !education?.length && 'education',
-  ].filter(Boolean) as string[];
+  const schooling = education ?? me.education ?? [];
+  // Same five fields as EligibilityService.missing in the API: what the eligibility rules read.
+  const missing = (
+    [
+      ['dob', 'eligibility', p?.date_of_birth],
+      ['gender', 'eligibility', p?.gender],
+      ['category', 'eligibility', p?.category],
+      ['domicile', 'address', p?.domicile_state_code],
+      ['edu_title', 'education', schooling.length],
+    ] as const
+  ).filter(([, , value]) => !value);
+
+  function edit(key: SectionKey, item?: UserEducation) {
+    setSaved(null);
+    setEditing(item);
+    setForm(key);
+  }
+
+  /** After a good save: fresh data, and the section opens with a tick. */
+  async function onSaved() {
+    if (form === 'education') refreshEducation();
+    await reload();
+    setSaved(form);
+    if (form) setOpen((o) => ({ ...o, [form]: true }));
+  }
+
+  const sectionProps = (key: SectionKey) => ({
+    open: open[key] ?? section === key,
+    saved: saved === key,
+    onToggle: () => setOpen((o) => ({ ...o, [key]: !(o[key] ?? section === key) })),
+  });
 
   async function togglePush(next: boolean) {
     setPush(next);
@@ -156,117 +155,17 @@ export default function Profile() {
     ]);
   }
 
-  // Open Personal Modal with existing values
-  const openPersonalEdit = () => {
-    setFullName(p?.full_name || '');
-    setDob(p?.date_of_birth || '');
-    setGender(p?.gender || '');
-    setCategory(p?.category || '');
-    setFamilyIncome(p?.annual_family_income ? p.annual_family_income.toString() : '');
-    setShowPersonalModal(true);
-  };
-
-  const handleSavePersonal = async () => {
-    setSaving(true);
-    const res = await api.put('/me/profile', {
-      full_name: fullName.trim() || undefined,
-      date_of_birth: dob.trim() || undefined,
-      gender: (gender as UserGender) || undefined,
-      // Only the API's codes; anything else is left out so the rest of the profile still saves.
-      category: (['GEN', 'OBC', 'SC', 'ST', 'EWS'] as SocialCategory[]).includes(category as SocialCategory) ? (category as SocialCategory) : undefined,
-      annual_family_income: familyIncome.trim() ? parseInt(familyIncome, 10) : null, // null clears it
-    });
-    setSaving(false);
-
-    if (res.error) {
-      Alert.alert('Update failed', res.error);
-    } else {
-      await reload();
-      setShowPersonalModal(false);
-      Alert.alert('Success', 'Personal details updated successfully.');
-    }
-  };
-
-  // Open Address Modal with existing values
-  const openAddressEdit = () => {
-    setStateCode(p?.state_code || '');
-    setDistrict(p?.district || '');
-    setDomicileCode(p?.domicile_state_code || '');
-    setShowAddressModal(true);
-  };
-
-  const handleSaveAddress = async () => {
-    setSaving(true);
-    const res = await api.put('/me/profile', {
-      state_code: stateCode.trim().toUpperCase() || undefined,
-      district: district.trim() || undefined,
-      domicile_state_code: domicileCode.trim().toUpperCase() || undefined,
-    });
-    setSaving(false);
-
-    if (res.error) {
-      Alert.alert('Update failed', res.error);
-    } else {
-      await reload();
-      setShowAddressModal(false);
-      Alert.alert('Success', 'Address and domicile details updated.');
-    }
-  };
-
-  // Open Education Modal
-  const openAddEducation = () => {
-    setEduLevel('graduate');
-    setEduDegree('');
-    setEduStream('');
-    setEduInst('');
-    setEduYear('');
-    setEduScore('');
-    setEduStatus('completed');
-    setShowEducationModal(true);
-  };
-
-  const handleSaveEducation = async () => {
-    if (!eduInst.trim()) {
-      Alert.alert('Required', 'Please enter your institution or college name.');
-      return;
-    }
-
-    setSaving(true);
-    const res = await api.post('/me/education', {
-      level: eduLevel,
-      degree: eduDegree.trim() || undefined,
-      stream: eduStream.trim() || undefined,
-      institution_name: eduInst.trim(),
-      year_of_passing: eduYear ? parseInt(eduYear, 10) : undefined,
-      score: eduScore ? parseFloat(eduScore) : undefined,
-      status: eduStatus,
-    });
-    setSaving(false);
-
-    if (res.error) {
-      Alert.alert('Error', res.error);
-    } else {
-      await refreshEducation();
-      await reload();
-      setShowEducationModal(false);
-      Alert.alert('Success', 'Educational qualification added.');
-    }
-  };
-
-  const handleDeleteEducation = (id: string, label: string) => {
-    Alert.alert('Remove Qualification', `Are you sure you want to delete ${label}?`, [
-      { text: 'Cancel', style: 'cancel' },
+  const removeEducation = (id: string, label: string) => {
+    Alert.alert(tx('confirm_remove', { x: label }), undefined, [
+      { text: tx('cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: tx('remove_x', { x: label }),
         style: 'destructive',
         onPress: async () => {
           const res = await api.del(`/me/education/${id}`);
-          if (res.error) {
-            Alert.alert('Error', res.error);
-          } else {
-            await refreshEducation();
-            await reload();
-          }
+          if (res.error) return Alert.alert(tx('remove_failed'), res.error);
+          refreshEducation();
+          await reload();
         },
       },
     ]);
@@ -290,102 +189,97 @@ export default function Profile() {
         </View>
       </Card>
 
-      {/* Incomplete Nudge - Now opens in-app editor directly */}
       {missing.length ? (
-        <Pressable onPress={openPersonalEdit}>
-          <Card style={[s.card, { borderColor: '#BFDBFE', backgroundColor: C.ice }]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <SectionTitle>Finish your profile</SectionTitle>
-              <Ionicons name="create-outline" size={18} color={C.blue} />
-            </View>
-            <Muted style={{ marginTop: 2 }}>
-              Eligibility checks need your {missing.join(', ')}. Tap here to update directly on your phone.
-            </Muted>
-          </Card>
-        </Pressable>
-      ) : null}
-
-      {/* Personal & Eligibility Details Card */}
-      <View onLayout={mark('eligibility')} style={s.marker} />
-      <Card style={s.card}>
-        <View style={s.cardHeaderRow}>
-          <SectionTitle>Eligibility details</SectionTitle>
-          <Pressable onPress={openPersonalEdit} hitSlop={10} style={s.editActionBtn}>
-            <Ionicons name="create-outline" size={15} color={C.blue} />
-            <Text style={s.editActionText}>Edit</Text>
-          </Pressable>
-        </View>
-        <Row label="Date of birth" value={p?.date_of_birth ? formatDate(p.date_of_birth) : null} />
-        <Row label="Gender" value={p?.gender?.replace(/_/g, ' ')} />
-        <Row label="Category" value={p?.category} />
-        <Row
-          label="Family income"
-          value={p?.annual_family_income ? `${rupees(p.annual_family_income)} a year` : null}
-        />
-        {p?.is_pwbd ? <Row label="PwBD" value={p.pwbd_type ?? 'Yes'} /> : null}
-        {p?.is_ex_serviceman ? <Row label="Ex-serviceman" value="Yes" /> : null}
-      </Card>
-
-      {/* Address & Domicile Card */}
-      <View onLayout={mark('address')} style={s.marker} />
-      <Card style={s.card}>
-        <View style={s.cardHeaderRow}>
-          <SectionTitle>Address & Domicile</SectionTitle>
-          <Pressable onPress={openAddressEdit} hitSlop={10} style={s.editActionBtn}>
-            <Ionicons name="create-outline" size={15} color={C.blue} />
-            <Text style={s.editActionText}>Edit</Text>
-          </Pressable>
-        </View>
-        <Row label="State of residence" value={p?.state_code} />
-        <Row label="District" value={p?.district} />
-        <Row label="State of Domicile" value={p?.domicile_state_code} />
-      </Card>
-
-      {/* Education Card with Add and Delete */}
-      <View onLayout={mark('education')} style={s.marker} />
-      <Card style={s.card}>
-        <View style={s.cardHeaderRow}>
-          <SectionTitle>Education</SectionTitle>
-          <Pressable onPress={openAddEducation} hitSlop={10} style={s.editActionBtn}>
-            <Ionicons name="add-circle-outline" size={16} color={C.blue} />
-            <Text style={s.editActionText}>Add</Text>
-          </Pressable>
-        </View>
-
-        {education?.length ? (
-          education.map((e) => (
-            <View key={e.id} style={s.edu}>
-              <View style={{ flex: 1 }}>
-                <Text style={s.eduTitle}>
-                  {e.degree || e.level.replace(/_/g, ' ')}
-                  {e.stream ? ` · ${e.stream}` : ''}
-                </Text>
-                <Muted>
-                  {[
-                    e.institution_name || e.board_or_university,
-                    e.year_of_passing,
-                    e.score ? `${e.score} ${e.score_type ?? ''}`.trim() : null,
-                    e.status === 'pursuing' ? 'pursuing' : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </Muted>
-              </View>
-              <Pressable
-                onPress={() => handleDeleteEducation(e.id, e.degree || e.level)}
-                hitSlop={12}
-                style={{ padding: 4 }}
-              >
-                <Ionicons name="trash-outline" size={18} color="#EF4444" />
+        <Card style={[s.card, s.missing]}>
+          <Text accessibilityRole="header" style={s.h2}>{tx('missing_title')}</Text>
+          <Muted>{tx('missing_hint')}</Muted>
+          <View style={s.gaps}>
+            {missing.map(([word, key]) => (
+              <Pressable key={word} accessibilityRole="button" onPress={() => edit(key)} style={s.gap}>
+                <Ionicons name="add" size={16} color={C.blue} />
+                <Text style={s.gapText}>{tx(word)}</Text>
               </Pressable>
-            </View>
-          ))
+            ))}
+          </View>
+        </Card>
+      ) : (
+        <View style={s.ready}>
+          <Ionicons name="checkmark-circle" size={18} color={C.good} />
+          <Text style={s.readyText}>{tx('missing_none')}</Text>
+        </View>
+      )}
+
+      <View onLayout={mark('eligibility')} style={s.marker} />
+      <Section
+        {...sectionProps('eligibility')}
+        title={tx('personal_title')}
+        done={!!(p?.date_of_birth && p.gender && p.category)}
+        action={tx('edit')}
+        onAction={() => edit('eligibility')}
+      >
+        <Row label={tx('dob')} value={p?.date_of_birth ? formatDate(p.date_of_birth) : null} />
+        <Row label={tx('gender')} value={p?.gender ? tx(`gender_${p.gender}`) : null} />
+        <Row label={tx('category')} value={p?.category} />
+        <Row label={tx('income')} value={p?.annual_family_income ? rupees(p.annual_family_income) : null} />
+        {p?.is_pwbd ? <Row label={tx('pwbd')} value={p.pwbd_type ?? '✓'} /> : null}
+        {p?.is_ex_serviceman ? <Row label={tx('exserviceman')} value="✓" /> : null}
+      </Section>
+
+      <View onLayout={mark('address')} style={s.marker} />
+      <Section
+        {...sectionProps('address')}
+        title={tx('address_title')}
+        done={!!(p?.state_code && p.domicile_state_code)}
+        action={tx('edit')}
+        onAction={() => edit('address')}
+      >
+        <Row label={tx('state_now')} value={stateName(p?.state_code)} />
+        <Row label={tx('district')} value={p?.district} />
+        <Row label={tx('domicile')} value={stateName(p?.domicile_state_code)} />
+      </Section>
+
+      <View onLayout={mark('education')} style={s.marker} />
+      <Section
+        {...sectionProps('education')}
+        title={tx('edu_title')}
+        done={schooling.length > 0}
+        action={tx('edu_add')}
+        onAction={() => edit('education')}
+      >
+        {schooling.length ? (
+          schooling.map((e) => {
+            const label = e.degree || tx(`lvl_${e.level}`);
+            return (
+              <View key={e.id} style={s.edu}>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.eduTitle}>
+                    {label}
+                    {e.stream ? ` · ${e.stream}` : ''}
+                  </Text>
+                  <Muted>
+                    {[
+                      e.institution_name || e.board_or_university,
+                      e.year_of_passing,
+                      e.score ? `${e.score}${e.score_type === 'percentage' ? '%' : e.score_type === 'cgpa' ? ' CGPA' : ''}` : null,
+                      e.status === 'pursuing' ? tx('st_pursuing') : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </Muted>
+                </View>
+                <Pressable accessibilityRole="button" accessibilityLabel={tx('edit_x', { x: label })} onPress={() => edit('education', e)} style={s.iconButton}>
+                  <Ionicons name="create-outline" size={18} color={C.blue} />
+                </Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel={tx('remove_x', { x: label })} onPress={() => removeEducation(e.id, label)} style={s.iconButton}>
+                  <Ionicons name="trash-outline" size={18} color={C.bad} />
+                </Pressable>
+              </View>
+            );
+          })
         ) : (
-          <Muted style={{ paddingVertical: S.sm }}>
-            No qualifications added yet. Tap Add to record your degree or school certificate.
-          </Muted>
+          <Muted style={{ paddingVertical: S.sm }}>{tx('edu_none')}</Muted>
         )}
-      </Card>
+      </Section>
 
       <View onLayout={mark('language')} style={s.marker} />
       <LanguageCard />
@@ -427,237 +321,9 @@ export default function Profile() {
       />
       <Button label="Sign out" icon="log-out-outline" variant="danger" onPress={confirmLogout} />
 
-      {/* MODAL 1: Edit Personal Details */}
-      <Modal visible={showPersonalModal} animationType="slide" transparent>
-        <KeyboardSpace>
-          <View style={s.modalOverlay}>
-            <View style={s.modalBox}>
-              <View style={s.modalHeader}>
-                <Text style={s.modalTitle}>Edit Personal Details</Text>
-                <Pressable onPress={() => setShowPersonalModal(false)}>
-                  <Ionicons name="close" size={22} color={C.navy} />
-                </Pressable>
-              </View>
-
-              <ScrollView contentContainerStyle={s.modalBody}>
-                <Text style={s.fieldLabel}>Full Name</Text>
-                <TextInput
-                  value={fullName}
-                  onChangeText={setFullName}
-                  placeholder="Full Name as per records"
-                  placeholderTextColor={C.muted}
-                  style={s.input}
-                />
-
-                <Text style={s.fieldLabel}>Date of Birth (YYYY-MM-DD)</Text>
-                <TextInput
-                  value={dob}
-                  onChangeText={setDob}
-                  placeholder="2002-05-15"
-                  placeholderTextColor={C.muted}
-                  style={s.input}
-                />
-
-                <Text style={s.fieldLabel}>Gender (male / female / other)</Text>
-                <TextInput
-                  value={gender}
-                  onChangeText={(v) => setGender(v.toLowerCase())}
-                  placeholder="male / female / other"
-                  placeholderTextColor={C.muted}
-                  style={s.input}
-                />
-
-                <Text style={s.fieldLabel}>Social category (GEN / OBC / SC / ST / EWS)</Text>
-                <TextInput
-                  value={category}
-                  onChangeText={(v) => setCategory(v.trim().toUpperCase())}
-                  placeholder="general / obc_ncl / sc / st / ews"
-                  placeholderTextColor={C.muted}
-                  style={s.input}
-                />
-
-                <Text style={s.fieldLabel}>Annual Family Income (INR)</Text>
-                <TextInput
-                  value={familyIncome}
-                  onChangeText={setFamilyIncome}
-                  placeholder="e.g. 350000"
-                  keyboardType="numeric"
-                  placeholderTextColor={C.muted}
-                  style={s.input}
-                />
-
-                <View style={s.modalActionRow}>
-                  <Button
-                    label="Cancel"
-                    variant="secondary"
-                    onPress={() => setShowPersonalModal(false)}
-                    style={{ flex: 1 }}
-                  />
-                  <Button
-                    label={saving ? 'Saving…' : 'Save'}
-                    onPress={handleSavePersonal}
-                    disabled={saving}
-                    style={{ flex: 1 }}
-                  />
-                </View>
-              </ScrollView>
-            </View>
-          </View>
-        </KeyboardSpace>
-      </Modal>
-
-      {/* MODAL 2: Edit Address & Domicile */}
-      <Modal visible={showAddressModal} animationType="slide" transparent>
-        <KeyboardSpace>
-          <View style={s.modalOverlay}>
-            <View style={s.modalBox}>
-              <View style={s.modalHeader}>
-                <Text style={s.modalTitle}>Edit Address & Domicile</Text>
-                <Pressable onPress={() => setShowAddressModal(false)}>
-                  <Ionicons name="close" size={22} color={C.navy} />
-                </Pressable>
-              </View>
-
-              <ScrollView contentContainerStyle={s.modalBody}>
-                <Text style={s.fieldLabel}>State Code (e.g. KA, MH, DL, TS, AP)</Text>
-                <TextInput
-                  value={stateCode}
-                  onChangeText={setStateCode}
-                  placeholder="KA"
-                  maxLength={2}
-                  autoCapitalize="characters"
-                  placeholderTextColor={C.muted}
-                  style={s.input}
-                />
-
-                <Text style={s.fieldLabel}>District</Text>
-                <TextInput
-                  value={district}
-                  onChangeText={setDistrict}
-                  placeholder="e.g. Bengaluru, Pune, Hyderabad"
-                  placeholderTextColor={C.muted}
-                  style={s.input}
-                />
-
-                <Text style={s.fieldLabel}>Domicile State Code (for Native Reservation)</Text>
-                <TextInput
-                  value={domicileCode}
-                  onChangeText={setDomicileCode}
-                  placeholder="KA"
-                  maxLength={2}
-                  autoCapitalize="characters"
-                  placeholderTextColor={C.muted}
-                  style={s.input}
-                />
-
-                <View style={s.modalActionRow}>
-                  <Button
-                    label="Cancel"
-                    variant="secondary"
-                    onPress={() => setShowAddressModal(false)}
-                    style={{ flex: 1 }}
-                  />
-                  <Button
-                    label={saving ? 'Saving…' : 'Save'}
-                    onPress={handleSaveAddress}
-                    disabled={saving}
-                    style={{ flex: 1 }}
-                  />
-                </View>
-              </ScrollView>
-            </View>
-          </View>
-        </KeyboardSpace>
-      </Modal>
-
-      {/* MODAL 3: Add Education */}
-      <Modal visible={showEducationModal} animationType="slide" transparent>
-        <KeyboardSpace>
-          <View style={s.modalOverlay}>
-            <View style={s.modalBox}>
-              <View style={s.modalHeader}>
-                <Text style={s.modalTitle}>Add Educational Qualification</Text>
-                <Pressable onPress={() => setShowEducationModal(false)}>
-                  <Ionicons name="close" size={22} color={C.navy} />
-                </Pressable>
-              </View>
-
-              <ScrollView contentContainerStyle={s.modalBody}>
-                <Text style={s.fieldLabel}>Level (10th / 12th / diploma / graduate / post_graduate)</Text>
-                <TextInput
-                  value={eduLevel}
-                  onChangeText={(v) => setEduLevel(v.toLowerCase() as EducationLevel)}
-                  placeholder="graduate"
-                  placeholderTextColor={C.muted}
-                  style={s.input}
-                />
-
-                <Text style={s.fieldLabel}>Degree / Qualification Title</Text>
-                <TextInput
-                  value={eduDegree}
-                  onChangeText={setEduDegree}
-                  placeholder="e.g. B.Tech / B.Com / Higher Secondary"
-                  placeholderTextColor={C.muted}
-                  style={s.input}
-                />
-
-                <Text style={s.fieldLabel}>Stream / Major Branch</Text>
-                <TextInput
-                  value={eduStream}
-                  onChangeText={setEduStream}
-                  placeholder="e.g. Computer Science / Commerce"
-                  placeholderTextColor={C.muted}
-                  style={s.input}
-                />
-
-                <Text style={s.fieldLabel}>College or Institution Name *</Text>
-                <TextInput
-                  value={eduInst}
-                  onChangeText={setEduInst}
-                  placeholder="e.g. Bangalore University / NITK"
-                  placeholderTextColor={C.muted}
-                  style={s.input}
-                />
-
-                <Text style={s.fieldLabel}>Year of Passing</Text>
-                <TextInput
-                  value={eduYear}
-                  onChangeText={setEduYear}
-                  placeholder="2025"
-                  keyboardType="numeric"
-                  placeholderTextColor={C.muted}
-                  style={s.input}
-                />
-
-                <Text style={s.fieldLabel}>Score / CGPA / %</Text>
-                <TextInput
-                  value={eduScore}
-                  onChangeText={setEduScore}
-                  placeholder="e.g. 82.5 or 8.4"
-                  keyboardType="numeric"
-                  placeholderTextColor={C.muted}
-                  style={s.input}
-                />
-
-                <View style={s.modalActionRow}>
-                  <Button
-                    label="Cancel"
-                    variant="secondary"
-                    onPress={() => setShowEducationModal(false)}
-                    style={{ flex: 1 }}
-                  />
-                  <Button
-                    label={saving ? 'Saving…' : 'Add to Profile'}
-                    onPress={handleSaveEducation}
-                    disabled={saving}
-                    style={{ flex: 1 }}
-                  />
-                </View>
-              </ScrollView>
-            </View>
-          </View>
-        </KeyboardSpace>
-      </Modal>
+      {form === 'eligibility' ? <PersonalForm profile={p} onClose={() => setForm(null)} onSaved={onSaved} /> : null}
+      {form === 'address' ? <AddressForm profile={p} onClose={() => setForm(null)} onSaved={onSaved} /> : null}
+      {form === 'education' ? <EducationForm item={editing} onClose={() => setForm(null)} onSaved={onSaved} /> : null}
     </ScrollView>
   );
 }
@@ -757,13 +423,59 @@ function MascotIconCard() {
   );
 }
 
+/** A section that folds. Its header says whether it is filled, so a closed one still tells you something. */
+function Section({
+  title,
+  done,
+  open,
+  saved,
+  onToggle,
+  action,
+  onAction,
+  children,
+}: {
+  title: string;
+  done: boolean;
+  open: boolean;
+  saved: boolean;
+  onToggle: () => void;
+  action: string;
+  onAction: () => void;
+  children: React.ReactNode;
+}) {
+  const tx = useProfileText();
+  return (
+    <Card style={s.section}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={onToggle} style={s.sectionHead}>
+        <Text style={s.sectionTitle}>{title}</Text>
+        {saved ? (
+          <View accessibilityLiveRegion="polite" style={s.savedRow}>
+            <SuccessCheck size={20} color={C.good} />
+            <Text style={s.savedText}>{tx('saved')}</Text>
+          </View>
+        ) : done ? (
+          <Ionicons name="checkmark-circle" size={18} color={C.good} accessibilityLabel={tx('done')} />
+        ) : (
+          <Muted>{tx('not_done')}</Muted>
+        )}
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={C.muted} />
+      </Pressable>
+      {open ? (
+        <View style={s.sectionBody}>
+          {children}
+          <Button label={action} icon="create-outline" variant="secondary" onPress={onAction} style={{ marginTop: S.md }} />
+        </View>
+      ) : null}
+    </Card>
+  );
+}
+
 function Row({ label, value }: { label: string; value?: string | null }) {
+  const tx = useProfileText();
   return (
     <View style={s.row}>
       <Text style={s.rowKey}>{label}</Text>
-      <Text style={[s.rowValue, !value && { color: C.muted, fontWeight: '400' }]}>
-        {value || 'Not added'}
-      </Text>
+      <Text style={[s.rowValue, !value && { color: C.muted, fontWeight: '400' }]}>{value || tx('not_set')}</Text>
     </View>
   );
 }
@@ -775,24 +487,29 @@ const s = StyleSheet.create({
   gate: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: S.xl, gap: S.sm },
   gateButton: { alignSelf: 'stretch', marginTop: S.lg },
   card: { padding: S.lg },
-  cardHeaderRow: {
+  missing: { gap: S.xs, borderColor: '#F3D9A4', backgroundColor: '#FFF9EC' },
+  gaps: { flexDirection: 'row', flexWrap: 'wrap', gap: S.sm, marginTop: S.sm },
+  gap: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: S.xs,
-  },
-  editActionBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
+    gap: S.xs,
     minHeight: TAP,
-    minWidth: TAP,
-    paddingHorizontal: 12,
+    paddingHorizontal: S.md,
     borderRadius: R.md,
-    backgroundColor: C.ice,
+    borderWidth: 1,
+    borderColor: '#F3D9A4',
+    backgroundColor: C.white,
   },
-  editActionText: { color: C.blue, fontSize: 12, fontWeight: '700' },
+  gapText: { color: C.navy, fontSize: 14, fontWeight: '700' },
+  ready: { flexDirection: 'row', alignItems: 'center', gap: S.sm, paddingHorizontal: S.sm },
+  readyText: { flex: 1, color: C.good, fontSize: 13, fontWeight: '700' },
+  section: { paddingHorizontal: S.lg },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: S.sm, minHeight: 56, paddingVertical: S.sm },
+  sectionTitle: { flex: 1, color: C.navy, fontSize: 15, fontWeight: '800' },
+  sectionBody: { paddingBottom: S.lg },
+  savedRow: { flexDirection: 'row', alignItems: 'center', gap: S.xs },
+  savedText: { color: C.good, fontSize: 13, fontWeight: '700' },
+  iconButton: { width: TAP, height: TAP, alignItems: 'center', justifyContent: 'center' },
   identity: { flexDirection: 'row', alignItems: 'center', gap: S.lg },
   avatar: {
     width: 54,
@@ -820,7 +537,6 @@ const s = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
     maxWidth: '55%',
-    textTransform: 'capitalize',
   },
   edu: {
     flexDirection: 'row',
@@ -829,9 +545,9 @@ const s = StyleSheet.create({
     paddingVertical: S.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: C.line,
-    gap: S.md,
+    gap: S.xs,
   },
-  eduTitle: { color: C.navy, fontSize: 14, fontWeight: '700', textTransform: 'capitalize' },
+  eduTitle: { color: C.navy, fontSize: 14, fontWeight: '700' },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: S.md },
   switchLabel: { color: C.navy, fontSize: 14, fontWeight: '700' },
   langRow: { flexDirection: 'row', gap: S.sm, flexWrap: 'wrap' },
@@ -848,45 +564,4 @@ const s = StyleSheet.create({
   langActive: { backgroundColor: C.navy, borderColor: C.navy },
   langText: { color: C.navy, fontSize: 14, fontWeight: '700' },
   langTextActive: { color: C.white },
-
-  // Modal styles
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(8, 32, 70, 0.45)',
-    justifyContent: 'flex-end',
-  },
-  modalBox: {
-    backgroundColor: C.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: S.lg,
-    maxHeight: '85%',
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingBottom: S.md,
-    borderBottomWidth: 1,
-    borderBottomColor: C.line,
-  },
-  modalTitle: { color: C.navy, fontSize: 16, fontWeight: '800' },
-  modalBody: { paddingVertical: S.md, gap: S.sm },
-  fieldLabel: { color: C.navy, fontSize: 12, fontWeight: '700', marginTop: S.xs },
-  input: {
-    minHeight: TAP,
-    backgroundColor: C.canvas,
-    borderRadius: R.md,
-    borderWidth: 1,
-    borderColor: C.line,
-    paddingHorizontal: S.md,
-    fontSize: 14,
-    color: C.navy,
-  },
-  modalActionRow: {
-    flexDirection: 'row',
-    gap: S.md,
-    marginTop: S.lg,
-    paddingBottom: S.md,
-  },
 });

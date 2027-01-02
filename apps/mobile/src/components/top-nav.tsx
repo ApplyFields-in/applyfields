@@ -59,7 +59,7 @@ export function TopNav() {
 // The website's Segmented Capsule Switcher: a sunken pill track with
 // the active mode as a floating white/ice pill.
 const s = StyleSheet.create({
-  bar: { backgroundColor: C.canvas, paddingHorizontal: S.md, paddingBottom: S.xs, paddingTop: S.xs },
+  bar: { paddingHorizontal: S.md, paddingBottom: S.xs, paddingTop: S.xs },
   inner: {
     ...column,
     flexDirection: 'row',

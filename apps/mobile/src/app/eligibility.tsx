@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { OpportunityCard } from '@/components/opportunity-card';
-import { Button, Chips, Empty, Loading, Muted } from '@/components/ui';
+import { Button, Chips, Empty, ErrorText, Loading, Muted } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { CATEGORIES, EDUCATION_LEVELS, highestLevel, parseDob, showDob } from '@/lib/eligibility';
 import { useApi } from '@/lib/use-api';
@@ -101,7 +101,7 @@ export default function Eligibility() {
       <View style={s.bleed}>
         <Chips options={STATES} value={state} onChange={setState} />
       </View>
-      {error ? <Text style={s.error}>{error}</Text> : null}
+      {error ? <ErrorText>{error}</ErrorText> : null}
       <Button label="Check eligibility" icon="checkmark-done" onPress={() => check()} />
       {path && !loading && items.length ? (
         <Muted>{counts.filter(Boolean).join(' · ')}</Muted>
@@ -149,5 +149,4 @@ const s = StyleSheet.create({
   },
   // Chips pad their own row; cancel the list padding so they scroll edge to edge.
   bleed: { marginHorizontal: -S.lg, marginVertical: -S.sm },
-  error: { color: C.bad, fontSize: 13, fontWeight: '600' },
 });

@@ -16,7 +16,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { C, R, S, column } from '@/theme';
+import { Shake } from '@/components/ui';
+import { C, R, S, column, page } from '@/theme';
 
 const LOGO = require('../../assets/images/logo-mark.png');
 
@@ -25,7 +26,7 @@ export function AuthShell({ title, sub, children }: { title: string; sub: string
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: C.canvas }}
+      style={page}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={[s.topBar, { paddingTop: insets.top + S.sm }]}>
@@ -62,12 +63,13 @@ export function AuthShell({ title, sub, children }: { title: string; sub: string
 export function Notice({ error, success }: { error?: string | null; success?: string | null }) {
   if (!error && !success) return null;
   const color = error ? C.bad : C.good;
-  return (
-    <View style={[s.notice, { borderColor: `${color}33`, backgroundColor: `${color}0d` }]}>
+  const box = (
+    <View accessibilityRole={error ? 'alert' : undefined} style={[s.notice, { borderColor: `${color}33`, backgroundColor: `${color}0d` }]}>
       <Ionicons name={error ? 'alert-circle-outline' : 'checkmark-circle-outline'} size={16} color={color} />
       <Text style={[s.noticeText, { color }]}>{error || success}</Text>
     </View>
   );
+  return error ? <Shake key={error}>{box}</Shake> : box;
 }
 
 type FieldProps = TextInputProps & {

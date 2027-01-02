@@ -75,6 +75,7 @@ export default function Account() {
           icon="desktop-outline"
           onPress={() => WebBrowser.openBrowserAsync(PARTNER_WEB_URL)}
         />
+        <Link label="FAQs" icon="help-circle-outline" onPress={() => WebBrowser.openBrowserAsync(`${PARTNER_WEB_URL}/faq`)} />
       </Card>
       {centre ? <Muted>The walk-in counter is on the partner website.</Muted> : null}
 

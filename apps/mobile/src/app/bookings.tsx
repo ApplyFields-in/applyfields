@@ -141,7 +141,7 @@ export default function Bookings() {
 
 const s = StyleSheet.create({
   list: { padding: S.lg, gap: S.md, flexGrow: 1 },
-  gate: { flex: 1, justifyContent: 'center', backgroundColor: C.canvas },
+  gate: { flex: 1, justifyContent: 'center' },
   row: { padding: S.lg, gap: 4 },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: S.sm, justifyContent: 'space-between' },
   title: { flex: 1, color: C.navy, fontSize: 15, fontWeight: '800' },

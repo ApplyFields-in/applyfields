@@ -8,7 +8,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { Button, Card, Chips, Empty, Loading, Muted } from '@/components/ui';
+import { Button, Card, Chips, Empty, ErrorText, Loading, Muted } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
@@ -132,7 +132,7 @@ function NewThread({ category, onDone }: { category: CreateThreadInput['category
       {signedIn ? null : (
         <TextInput value={name} onChangeText={setName} placeholder="Your name (optional)" placeholderTextColor={C.muted} style={s.input} />
       )}
-      {error ? <Text style={s.error}>{error}</Text> : null}
+      {error ? <ErrorText>{error}</ErrorText> : null}
       <View style={s.pair}>
         <Button label="Cancel" variant="secondary" onPress={() => onDone(null)} style={{ flex: 1 }} />
         <Button label={busy ? 'Posting…' : 'Post'} icon="send-outline" onPress={post} disabled={busy} style={{ flex: 1 }} />
@@ -162,5 +162,4 @@ const s = StyleSheet.create({
   },
   multiline: { minHeight: 96, paddingTop: S.sm, textAlignVertical: 'top' },
   pair: { flexDirection: 'row', gap: S.md },
-  error: { color: C.bad, fontSize: 13, fontWeight: '600' },
 });

@@ -12,7 +12,7 @@ import { KeyboardSpace } from '@/components/keyboard-space';
 import { SplashIntro } from '@/components/splash-intro';
 import { AuthProvider } from '@/lib/auth';
 import { LocaleProvider } from '@/lib/locale';
-import { C } from '@/theme';
+import { C, page } from '@/theme';
 
 /**
  * A push notification carries the same site path the website uses
@@ -51,11 +51,11 @@ export default function RootLayout() {
               <KeyboardSpace>
                 <Stack
                   screenOptions={{
-                    headerStyle: { backgroundColor: C.canvas },
+                    headerStyle: { backgroundColor: C.top },
                     headerShadowVisible: false,
                     headerTintColor: C.navy,
                     headerTitleStyle: { fontWeight: '800' },
-                    contentStyle: { backgroundColor: C.canvas },
+                    contentStyle: page,
                   }}
                 >
                   <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

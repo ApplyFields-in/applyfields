@@ -12,7 +12,7 @@ import { Button, Empty, Loading, Muted } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { useApi, useRefreshOnFocus } from '@/lib/use-api';
 import { refreshDeadlinesWidget } from '@/widgets/refresh';
-import { C, S, card, column } from '@/theme';
+import { C, S, card, column, page } from '@/theme';
 
 export default function Saved() {
   const { signedIn, loading: authLoading } = useAuth();
@@ -28,7 +28,7 @@ export default function Saved() {
   }, [data]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.canvas }}>
+    <View style={page}>
       <AppHeader subtitle="Saved for later" />
 
       {authLoading ? (

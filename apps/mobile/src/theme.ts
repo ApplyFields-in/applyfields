@@ -10,6 +10,8 @@ export const C = {
   ice: '#E0EDFB',
   white: '#ffffff',
   canvas: '#F4F7FB',
+  /** Top of the page gradient; screen headers use it so they run into the page. */
+  top: '#D3E6FD',
   line: '#E2E8F0',
   lineBorder: 'rgba(8, 32, 70, 0.08)',
   subtleLine: 'rgba(8, 32, 70, 0.06)',
@@ -27,6 +29,13 @@ export const C = {
 export const S = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
 export const R = { sm: 8, md: 12, lg: 16, card: 20, pill: 999 } as const;
+
+/** Full-screen background, like the website: light blue at the top, fading into the canvas colour. */
+export const page = {
+  flex: 1,
+  backgroundColor: C.canvas,
+  backgroundImage: `linear-gradient(180deg, ${C.top} 0%, ${C.canvas} 60%)`,
+} as const;
 
 /** Apple/Google minimum touch target. Smaller visuals reach it with hitSlop. */
 export const TAP = 44;

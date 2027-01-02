@@ -13,7 +13,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, FlatList, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { Badge, Button, Card, Chips, Empty, Loading, Muted } from '@/components/ui';
+import { Badge, Button, Card, Chips, Empty, ErrorText, Loading, Muted } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
@@ -149,7 +149,7 @@ function Editor({ initial, onDone }: { initial: Form; onDone: (saved: boolean) =
       <Field label="Exam date" value={f.exam_date} onChange={set('exam_date')} placeholder="YYYY-MM-DD" />
       <Field label="Exam centre" value={f.exam_center} onChange={set('exam_center')} />
       <Field label="Notes" value={f.notes} onChange={set('notes')} multiline />
-      {error ? <Text style={s.error}>{error}</Text> : null}
+      {error ? <ErrorText>{error}</ErrorText> : null}
       <View style={s.pair}>
         <Button label="Cancel" variant="secondary" onPress={() => onDone(false)} style={{ flex: 1 }} />
         <Button label={saving ? 'Saving…' : 'Save'} disabled={saving} onPress={() => void save()} style={{ flex: 1 }} />
@@ -314,7 +314,7 @@ export default function Applications() {
 
 const s = StyleSheet.create({
   list: { padding: S.lg, gap: S.md, flexGrow: 1 },
-  gate: { flex: 1, justifyContent: 'center', backgroundColor: C.canvas },
+  gate: { flex: 1, justifyContent: 'center' },
   row: { padding: S.lg, gap: 4 },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: S.sm, justifyContent: 'space-between' },
   title: { flex: 1, color: C.navy, fontSize: 15, fontWeight: '800' },
@@ -333,5 +333,4 @@ const s = StyleSheet.create({
   },
   multiline: { minHeight: 88, paddingTop: S.sm, textAlignVertical: 'top' },
   pair: { flexDirection: 'row', gap: S.sm, flexWrap: 'wrap' },
-  error: { color: C.bad, fontSize: 13 },
 });

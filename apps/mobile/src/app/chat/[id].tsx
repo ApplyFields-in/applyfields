@@ -29,7 +29,7 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { openSharedDocument } from '@/lib/offline';
 import { useApi } from '@/lib/use-api';
-import { C, R, S, TAP, column } from '@/theme';
+import { C, R, S, TAP, column, page } from '@/theme';
 
 // ponytail: 5 s polling, same as the partner app; move to the realtime channel if chat volume grows.
 const POLL_MS = 5000;
@@ -123,7 +123,7 @@ export default function Chat() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: C.canvas }}
+      style={page}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top + 44 : 0}
     >
