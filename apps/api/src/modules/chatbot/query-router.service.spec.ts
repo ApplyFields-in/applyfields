@@ -246,7 +246,7 @@ describe('QueryRouterService (Fast-Path Deterministic Engine & Dual-Path AI)', (
     // 'fallback' when no GROQ_API_KEY: kept out of the cache so a restored key isn't masked for 12h.
     expect(['llm', 'rag', 'fallback']).toContain(res.mode);
     if (res.mode === 'fallback') {
-      expect(res.answer).toContain('ApplyFields AI Advisor');
+      expect(res.answer).toMatch(/Here is what I found|I am here to guide/);
     } else {
       expect(res.answer.length).toBeGreaterThan(0);
     }

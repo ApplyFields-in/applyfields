@@ -87,15 +87,6 @@ const SHORTCUTS = [
   { label: 'Help centres', hint: 'MeeSeva / CSC near me', href: '/services', icon: Store },
 ] as const;
 
-const MOOD_CAPTION: Record<FieldyMood, string> = {
-  idle: 'Your first move starts here',
-  greeting: 'Hi! Ask me anything',
-  working: 'Reading along…',
-  thinking: 'Thinking…',
-  success: 'Here you go!',
-  'bored-idle': 'Still here when you need me',
-};
-
 /** **bold** and [title](/site/path) -> HTML. Only links to our own pages (a path starting with "/"). */
 function inlineMarkdown(s: string): string {
   return s
@@ -391,37 +382,37 @@ export function FloatingAiAssistant() {
   const quickChips = currentOpportunitySlug
     ? [
         {
-          label: '📄 1-Page Official Digest',
+          label: '1-Page Official Digest',
           query: 'Show the 1-page official circular digest',
         },
-        { label: '📅 When is the final deadline?', query: 'When is the final deadline to apply?' },
+        { label: 'When is the final deadline?', query: 'When is the final deadline to apply?' },
         {
-          label: '💰 Fee for Gen / SC / ST / OBC?',
+          label: 'Fee for Gen / SC / ST / OBC?',
           query: 'What is the application fee for General / SC / ST / OBC?',
         },
         {
-          label: '🎓 Am I eligible with a Degree?',
+          label: 'Am I eligible with a Degree?',
           query: 'Am I eligible with a B.Tech / Degree qualification?',
         },
         {
-          label: '📝 Explain exam pattern & stages',
+          label: 'Explain exam pattern & stages',
           query: 'Explain the exam pattern and selection stages',
         },
-        { label: '📊 How many total vacancies?', query: 'How many total vacancies are announced?' },
+        { label: 'How many total vacancies?', query: 'How many total vacancies are announced?' },
         {
-          label: '🏪 Book CSC Assisted Filing',
+          label: 'Book CSC Assisted Filing',
           query: 'How to book assisted filing at a partner MeeSeva/CSC kiosk?',
         },
       ]
     : [
-        { label: '⏳ What exams close this week?', query: 'Which exams are closing this week?' },
+        { label: 'What exams close this week?', query: 'Which exams are closing this week?' },
         {
-          label: '📈 Top government jobs open now',
+          label: 'Top government jobs open now',
           query: 'What are the top government recruitments open now?',
         },
-        { label: '⭐ Check my saved applications', query: 'Show my saved applications' },
+        { label: 'Check my saved applications', query: 'Show my saved applications' },
         {
-          label: '🏪 Find MeeSeva/CSC partner centers',
+          label: 'Find MeeSeva/CSC partner centers',
           query: 'How can I get help filing my application at a CSC kiosk?',
         },
       ];
@@ -630,7 +621,7 @@ export function FloatingAiAssistant() {
       {/* ------------------------------------------------------------- */}
       {!isOpen && (
         <aside
-          aria-label="Fieldy - ApplyFields AI Assistant"
+          aria-label="Fieldy"
           className="fixed bottom-[calc(5rem+var(--apply-bar,0px))] right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-3 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 duration-300"
         >
           {/* Friendly Floating Greeting Tooltip */}
@@ -641,7 +632,7 @@ export function FloatingAiAssistant() {
           >
             <div className="flex flex-col text-left">
               <span className="text-[11px] leading-tight font-black text-[#082046]">
-                Ask Fieldy AI
+                Ask Fieldy
               </span>
               <span className="text-[9.5px] font-medium text-slate-500">
                 {quota.is_premium
@@ -660,7 +651,7 @@ export function FloatingAiAssistant() {
             onMouseLeave={() => setOrbHover(false)}
             onFocus={() => setOrbHover(true)}
             onBlur={() => setOrbHover(false)}
-            aria-label="Open Fieldy AI Advisor"
+            aria-label="Open Fieldy"
             className="group relative flex size-16 sm:size-20 min-h-[44px] min-w-[44px] items-center justify-center transition-transform hover:scale-108 active:scale-95 cursor-pointer drop-shadow-[0_8px_14px_rgba(8,32,70,0.22)] focus-visible:outline-2 focus-visible:outline-[#0e7bf4] focus-visible:rounded-2xl"
           >
             {/* Fieldy waves when you point at him; still poster otherwise (no download until then) */}
@@ -691,7 +682,7 @@ export function FloatingAiAssistant() {
       {/* ------------------------------------------------------------- */}
       {isOpen && (
         <section
-          aria-label="Fieldy · ApplyFields AI Advisor"
+          aria-label="Fieldy chat"
           className="fixed bottom-20 right-3 sm:bottom-5 sm:right-5 z-50 flex w-[calc(100vw-1.5rem)] sm:w-[420px] max-w-[420px] flex-col overflow-hidden rounded-3xl border border-[#0e7bf4]/25 bg-white shadow-2xl shadow-blue-950/25 backdrop-blur-2xl motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:fade-in duration-200"
           style={{ height: 'min(620px, calc(100vh - 6rem))' }}
         >
@@ -714,13 +705,7 @@ export function FloatingAiAssistant() {
                 <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full bg-emerald-400 border-2 border-[#082046]" />
               </button>
               <div>
-                <h3 className="text-sm font-black flex items-center gap-1.5 leading-tight">
-                  Fieldy
-                  <span className="text-[10px] font-medium text-blue-200">· AI Advisor</span>
-                </h3>
-                <p className="text-[10px] text-blue-100/80 italic font-medium" aria-live="polite">
-                  {MOOD_CAPTION[mood]}
-                </p>
+                <h3 className="text-base font-black leading-tight">Fieldy</h3>
               </div>
             </div>
 
@@ -800,9 +785,6 @@ export function FloatingAiAssistant() {
                 </button>
               )}
               <div className="min-w-0 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-black text-[#082046]">
-                  <span>Fieldy AI</span>
-                </div>
                 <p className="text-[11px] text-[#526987] leading-relaxed">
                   {currentOpportunitySlug ? (
                     <span>
@@ -826,9 +808,7 @@ export function FloatingAiAssistant() {
             {/* Quick Chips (shown when no messages yet) */}
             {messages.length === 0 && (
               <div className="space-y-1.5 pt-1">
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#526987]">
-                  Suggested Instant Prompts
-                </span>
+                <p className="text-xs font-semibold text-[#526987]">Try asking</p>
                 <div className="flex flex-wrap gap-1.5">
                   {quickChips.map((chip, idx) => (
                     <button
@@ -1110,7 +1090,6 @@ export function FloatingAiAssistant() {
                   </span>
                 )}
               </span>
-              <span>Fast-path: 0 tokens</span>
             </div>
           </footer>
         </section>

@@ -998,7 +998,7 @@ ${context}`;
       return {
         mode: 'fallback',
         intent: 'general',
-        answer: `### ✦ Fieldy · ApplyFields AI Advisor\n\nHere is what I found on ApplyFields for your question:\n\n${sources.map((s) => `• [**${s.title}**](${s.url})`).join('\n')}`,
+        answer: `Here is what I found on ApplyFields for your question:\n\n${sources.map((s) => `• [**${s.title}**](${s.url})`).join('\n')}`,
         actions,
       };
     }
@@ -1006,9 +1006,7 @@ ${context}`;
     return {
       mode: 'fallback',
       intent: 'general',
-      answer: `### ✦ Fieldy · ApplyFields AI Advisor
-
-I am here to guide your educational journey and competitive exam strategy.
+      answer: `I am here to guide your educational journey and competitive exam strategy.
 
 • **📅 Official Deadlines & Notifications**: Verified schedules from UPSC, SSC, RRB, IBPS, and State PSCs.
 • **💰 Fees & Concessions**: Category-wise fee structures and exemption rules.
