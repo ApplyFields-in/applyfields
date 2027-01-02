@@ -22,7 +22,7 @@ import {
 import type { HolidayOverride, PartnerScheduleMatrix } from '@applyfields/types';
 import { apiDelete, apiGet, apiPost, apiPut } from '@/lib/api';
 import { usePartnerAuth } from '@/lib/auth-context';
-import { DeleteButton, SuccessCheck } from '@applyfields/ui';
+import { DeleteButton, ProgressButton, SuccessCheck } from '@applyfields/ui';
 
 interface DaySchedule {
   dayOfWeek: number; // 0 = Sun, 1 = Mon ... 6 = Sat
@@ -69,6 +69,7 @@ export default function SchedulePage() {
   const [newOverrideDate, setNewOverrideDate] = useState<string>('');
   const [newOverrideReason, setNewOverrideReason] = useState<string>('');
   const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastIsError, setToastIsError] = useState(false);
 
@@ -190,6 +191,7 @@ export default function SchedulePage() {
   async function handleSaveSchedule() {
     setIsSaving(true);
     const res = await apiPut<PartnerScheduleMatrix>('/partners/me/schedule', { schedule, slotDuration, maxConcurrent });
+    setSaveFailed(!res.data);
     setIsSaving(false);
     if (!res.data) return showToast(`Schedule not saved: ${res.error || 'please try again.'}`, true);
     showToast('Weekly schedule & slot configuration saved successfully!');
@@ -261,15 +263,18 @@ export default function SchedulePage() {
             </span>
           </button>
 
-          <button
+          <ProgressButton
             type="button"
             onClick={handleSaveSchedule}
-            disabled={isSaving || !loaded}
-            className="inline-flex items-center gap-2 rounded-2xl bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white disabled:opacity-50 transition hover:bg-zinc-800 active:scale-95 shadow-xs shadow-none"
+            busy={isSaving}
+            failed={saveFailed}
+            busyLabel="Saving…"
+            doneLabel="Saved"
+            disabled={!loaded}
+            className={`inline-flex min-w-36 items-center justify-center rounded-2xl bg-zinc-900 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-zinc-800 active:scale-95 ${loaded ? '' : 'opacity-50'}`}
           >
-            <Save className="h-4 w-4" />
-            <span>{isSaving ? 'Saving...' : 'Save Schedule'}</span>
-          </button>
+            <Save className="h-4 w-4" /> Save Schedule
+          </ProgressButton>
         </div>
       </div>
 

@@ -25,10 +25,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
   return (
     <CompareProvider>
-      <div className="min-h-screen bg-[#F0F4F8] flex flex-col justify-between text-[#082046]">
+      <div className="page-gradient min-h-screen bg-[#F0F4F8] flex flex-col justify-between text-[#082046]">
         <FloatingCapsuleNavbar />
         <ModuleNav />
-        <main id="main" className="flex-1 w-full animate-rise pt-2 sm:pt-4 pb-24 sm:pb-0">
+        <main id="main" className="shrink-headline flex-1 w-full animate-rise pt-2 sm:pt-4 pb-24 sm:pb-0">
           <div className="px-4">
             <OpenInAppBanner pathname={internal} />
           </div>

@@ -1,9 +1,13 @@
 'use client';
 
-/** Ring + dot burst shown over a bookmark button for one save. Re-mount (key) to replay. */
+/** One save: the button turns into a tick for a moment, with a ring and dots around it. Re-mount (key) to replay. */
 export function SaveBurst() {
   return (
     <span className="af-save-fx pointer-events-none absolute inset-0 z-30 flex items-center justify-center" aria-hidden="true">
+      <svg viewBox="0 0 36 36" className="af-save-tick absolute size-full">
+        <circle cx="18" cy="18" r="18" fill="#0e7bf4" />
+        <path className="af-progress-check" d="M11 18.5l5 5 9.5-10" fill="none" stroke="#fff" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
       <span
         className="absolute inset-0 rounded-full border-2 border-[#0e7bf4]"
         style={{ animation: 'af-save-ring 0.6s ease-out forwards' }}

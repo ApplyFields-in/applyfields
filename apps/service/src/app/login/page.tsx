@@ -190,7 +190,7 @@ function ServiceLoginForm() {
       <div className="mt-4">
         <div className="rounded-2xl border border-white bg-white p-6 sm:p-7 shadow-xl shadow-zinc-200/50">
           {error && (
-            <div className="mb-5 flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+            <div role="alert" className="mb-5 flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>

@@ -69,7 +69,7 @@ export default function RootLayout({
               <div className="flex min-h-screen flex-col justify-between">
                 <Navbar />
                 <PageViewTracker />
-                <main className="flex-1 w-full animate-rise">{children}</main>
+                <main className="shrink-headline flex-1 w-full animate-rise">{children}</main>
                 <Footer />
               </div>
               <CartDrawer />

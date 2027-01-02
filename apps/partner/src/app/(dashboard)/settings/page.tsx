@@ -28,7 +28,7 @@ import {
   Navigation,
   Users,
 } from 'lucide-react';
-import { SuccessCheck } from '@applyfields/ui';
+import { ProgressButton, SuccessCheck } from '@applyfields/ui';
 
 /** The other PIN codes a centre serves, as editable text. Older sign-ups also saved city names here: left out. */
 const servedText = (p: PartnerDetail | null | undefined) =>
@@ -125,7 +125,7 @@ export default function PartnerSettingsPage() {
     setSaving(false);
 
     if (res.error || !res.data) {
-      setError(res.error || 'Failed to update center settings');
+      setError(res.error || 'Failed to update center settings'); // same update as setSaving: the button skips its tick
       return;
     }
 
@@ -472,14 +472,16 @@ export default function PartnerSettingsPage() {
 
         {/* Save Button */}
         <div className="flex justify-end">
-          <button
+          <ProgressButton
             type="submit"
-            disabled={saving}
-            className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-7 py-3 text-sm font-bold text-white hover:bg-zinc-800 transition shadow-xs shadow-none disabled:opacity-50"
+            busy={saving}
+            failed={Boolean(error)}
+            busyLabel="Saving…"
+            doneLabel="Saved"
+            className="inline-flex min-w-56 items-center justify-center rounded-xl bg-zinc-900 px-7 py-3 text-sm font-bold text-white transition hover:bg-zinc-800"
           >
-            <Save className="h-4 w-4" />
-            {saving ? 'Saving Changes...' : 'Save Profile Changes'}
-          </button>
+            <Save className="h-4 w-4" /> Save Profile Changes
+          </ProgressButton>
         </div>
       </form>
 

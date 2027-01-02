@@ -7,14 +7,13 @@ import {
   SunMedium,
   Eye,
   Check,
-  Moon,
 } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/language-context';
 import type { SupportedLanguage } from '@/lib/i18n/translations';
 import { showAppToast } from '@/components/toast-notification-provider';
 
 export type TextScale = 'normal' | 'medium' | 'large';
-export type ReadingTheme = 'default' | 'sepia' | 'high-contrast';
+export type ReadingTheme = 'default' | 'sepia';
 
 const TEXT_SCALE_MAP: Record<TextScale, { label: string; scale: string; fontSize: string }> = {
   normal: { label: 'Normal (100%)', scale: '100%', fontSize: '16px' },
@@ -38,14 +37,6 @@ const READING_THEMES: Record<ReadingTheme, { label: string; desc: string; icon: 
     previewBg: 'bg-[#f4ebd0]',
     previewText: 'text-[#432c12]',
     previewBorder: 'border-[#cbb387]',
-  },
-  'high-contrast': {
-    label: 'High-Contrast Navy',
-    desc: 'Deep navy background with maximum legible text contrast',
-    icon: Moon,
-    previewBg: 'bg-[#08182e]',
-    previewText: 'text-[#ffffff]',
-    previewBorder: 'border-[#38bdf8]',
   },
 };
 
@@ -174,12 +165,12 @@ export function AccessibilityReadingSettings() {
         </div>
       </div>
 
-      {/* 3. High-Contrast / Warm Sepia Reading Mode */}
+      {/* 3. Warm Sepia Reading Mode */}
       <div className="space-y-2 pt-2 border-t border-slate-100">
         <label className="text-xs font-bold uppercase tracking-wider text-[#76562d] flex items-center gap-1.5">
           <Eye className="size-3.5 text-[#0e7bf4]" /> Reading Theme &amp; Glare Reduction:
         </label>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {(Object.keys(READING_THEMES) as ReadingTheme[]).map((themeKey) => {
             const item = READING_THEMES[themeKey];
             const isActive = readingTheme === themeKey;

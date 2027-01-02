@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { SavedList, SaveResult } from '@applyfields/types';
 import { LiquidIcon, cn } from '@applyfields/ui';
 import { apiDelete, apiGet, apiPut } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { useStored } from '@/lib/use-stored';
+import { SaveBurst } from '@/components/save-burst';
 import { showAppToast } from '@/components/toast-notification-provider';
 
 /** Starred roadmap slugs on this device (newest first), and the account they were last synced with. */
@@ -79,21 +80,31 @@ export function StarSync() {
 export function StarButton({ slug, title, className, labelled }: { slug: string; title: string; className?: string; labelled?: boolean }) {
   const [starred, toggle] = useStarred();
   const on = starred.includes(slug);
+  // Bumped on every click so the tick replays (0 = none yet, so stars already set on page load stay still).
+  const [pulse, setPulse] = useState(0);
+  const burst = pulse > 0 && on && <SaveBurst key={pulse} />;
   return (
     <button
       type="button"
-      onClick={() => toggle(slug)}
+      onClick={() => {
+        setPulse((n) => n + 1);
+        toggle(slug);
+      }}
       aria-pressed={on}
       aria-label={labelled ? undefined : on ? `Unstar ${title}` : `Star ${title}`}
       title={on ? 'Starred' : 'Star this roadmap'}
       className={cn(
-        'shrink-0 rounded-full border transition active:scale-95',
+        'relative shrink-0 rounded-full border transition active:scale-95',
         labelled ? 'inline-flex min-h-9 items-center gap-1.5 px-3.5 text-xs font-bold' : 'grid size-9 place-items-center',
         on ? 'border-[#f5c451] bg-[#fff6dc] text-[#e0a100]' : 'border-[#e3d6bf] bg-white text-[#9a7b4f] hover:border-[#e0a100] hover:text-[#e0a100]',
         className,
       )}
     >
-      <LiquidIcon shape="star" filled={on} size={labelled ? 16 : 18} />
+      {!labelled && burst}
+      <span className="relative">
+        {labelled && burst}
+        <LiquidIcon shape="star" filled={on} size={labelled ? 16 : 18} />
+      </span>
       {labelled && (on ? 'Starred' : 'Star roadmap')}
     </button>
   );

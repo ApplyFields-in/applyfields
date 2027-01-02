@@ -11,7 +11,7 @@ export function QuickEligibility() {
     'mt-1.5 w-full rounded-xl border border-[#c4d2e3] bg-white px-3 py-2.5 text-sm text-[#082046] outline-none focus:border-[#0e7bf4]';
   const label = 'block text-xs font-bold text-[#082046]';
   return (
-    <section aria-labelledby="quick-eligibility" className="rounded-2xl border border-[#d5e1ef] bg-[#F4F8FD] p-5 sm:p-6">
+    <section aria-labelledby="quick-eligibility" className="soft-blue-card rounded-2xl border border-[#d5e1ef] bg-[#F4F8FD] p-5 sm:p-6">
       <div className="flex items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-[#0e7bf4] shadow-xs">
           <BadgeCheck className="size-5" aria-hidden="true" />
@@ -58,7 +58,7 @@ export function QuickEligibility() {
         </div>
         <button
           type="submit"
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#082046] px-5 text-sm font-bold text-white hover:bg-[#0e7bf4] sm:col-span-2 lg:col-span-1"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-linear-135 from-[#082046] to-[#0b4fae] px-5 text-sm font-bold text-white hover:from-[#0b4fae] hover:to-[#0e7bf4] sm:col-span-2 lg:col-span-1"
         >
           Check now <ArrowRight className="size-4" aria-hidden="true" />
         </button>
